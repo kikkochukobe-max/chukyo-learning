@@ -162,6 +162,13 @@ assets/                共通モジュール（全ツールがscriptタグで読
 learning/
   index.php              学習ツール目次ページ（配下の*.htmlを毎リクエスト自動スキャン。
                          titleタグから表示名取得。ファイルをアップするだけで一覧に反映）
+                         学年バッジ・学年タブはファイル名（es5 等）から作る。**対象が複数学年の
+                         ツールは `<meta name="divp-grade" content="小5,小6">`** を書くと、バッジが
+                         「小5・小6」になり両方の学年タブに出る（ファイル名は unit_key と一緒に
+                         変えられないので、あとから対象を広げるときもこちらで足す。
+                         組み込み済み: math_es5_keisan_kufuu）。
+                         **カードに注意書きを出したいときは `<meta name="divp-note" content="…">`**
+                         （タイトルの下に「※ …」で1行。例: 計算の工夫の「小5は約分を習ってから」）
   math/                  教科ごとのフォルダ（学校種・学年はファイル名側で表現）
   english/
   science/
@@ -359,6 +366,7 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
    条件は**ツール内の乱数が1か所に集まっていること**（`ri()` だけが乱数を使う形。
    `Math.random()` を各所で直接呼んでいると種で再現できない）。
    組み込み済み: math_js2_ichijikansu（生成関数50個以上・モード13種）/
+   math_es5_keisan_kufuu（`{m:しゅるい, v:枠(a/b), s:種}`。タイムアタックの1問も同じ形で記録する）/
    math_es5_baisu_yakusu / math_es5_tsuubun_kagen / math_es6_rittai_taiseki / math_es5_menseki / math_es6_hi / math_es5_heikin / math_es5_tanniryou / math_es5_hayasa / math_es6_kakudai_shukuzu / math_es6_hirei_hanpirei / math_es6_taisho_zukei / math_js1_hirei_hanpirei /
    math_js1_kankeishiki（`{g:生成関数のid, s:種}`。モードではなく**生成関数そのもの**を
    保存する形＝「カテゴリ×等式/不等式」で選ぶツールでも、実際に出た1本を復元できる。
@@ -532,8 +540,16 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
    `min_ms`(これより速いタイムは save_time.php が**保存しない**) /
    `suspect_ms`(これより速いと講師ページに「速すぎ」の印。保存はする)。
    表示は mypage.php（カード）と teacher.php の生徒詳細（表）の2箇所。
+   `ranking` が true の単元は teacher.php のランキングビューにも**単元ごとに1枚**表が出る
+   （以前は100マス直書きだった。今は time_rank_units() をループ）。
    組み込み済み: math_es_hyakumasu(100マス・ランキング有) /
+   math_es5_keisan_kufuu(計算の工夫deタイムアタック・14問・ランキング有。question_key='set') /
    math_js3_aichi_daimon1(本番セット10問・ランキング無・得点10点満点・出題範囲をmetaに)。
+   ⚠ **「まちがえたら正解するまで同じ問題」型は `total` を書かない**（ミスを1問で何回も数えるので
+   miss_count が問題数を超えるので、save_time.php が「あり得ない」として拒否する）。
+   ⚠ タイムを順位で比べる単元は**毎回の難しさをそろえる**こと。計算の工夫は
+   「7しゅるい×枠a・b＝14問を毎回1問ずつ」で組んでいる（buildSet()）。枠の数のはんいを
+   広げると過去のタイムと比べられなくなる。
    1問ごとの所要時間は別で、`Divp.answer` に `time_taken_sec` を渡すと answer_logs に入る
    （大問1は組み込み済み。離席ぶんを混ぜないよう10分超は記録しない。
    サーバー側も 0以下・1時間超は null にして保存する＝列が signed INT なので

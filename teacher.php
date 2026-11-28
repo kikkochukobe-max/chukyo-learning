@@ -235,7 +235,7 @@ $rankSubject = '';    // モード一覧を絞る教科。'' なら全教科
 $rankSubjectOptions = [];
 $rankGrade = '';      // 学年フィルタ。'' なら全学年
 $rankGradeOptions = [];
-$showTimeRank = false;   // 100マスのタイムアタック表を出すか（絞り込み対象外なら出さない）
+$timeRanks = [];         // タイムアタック表（台帳で ranking=true の単元ごと。絞り込み対象外の単元は入れない）
 if ($rankView) {
     require_once __DIR__ . '/api/ranking.php';
     $showTest = isset($_GET['showtest']);   // テスト生を表示するトグル（既定は除外）
@@ -342,21 +342,21 @@ if ($rankView) {
         'xp'      => ranking_ranked($rows, 'xp'),
     ];
 
-    // 100マス（タイムアタック）ランキング: メインと同じスコープ（教室×期間 or イベント）で集計。
+    // タイムアタックのランキング（100マス・計算の工夫 など、台帳 time_units() で ranking=true の単元）:
+    // メインと同じスコープ（教室×期間 or イベント）で集計。
     // 志望校モードは「速さ」となじまないので出さない。
-    // 教科・モードで絞り込んでいて100マスが対象外になる時（例: 英語で絞る）もまるごと出さない。
-    $timeRankUnit = 'math_es_hyakumasu';
-    $timeRankLabel = time_rank_units()[$timeRankUnit] ?? $timeRankUnit;
-    $timeRankRows = [];
-    $showTimeRank = $rankSchool === 0
-        && ($rankUnit === '' || $rankUnit === $timeRankUnit)
-        && ($rankSubject === '' || $rankSubject === subject_of($timeRankUnit));
-    if ($showTimeRank) {
-        if ($evMode) {
-            $timeRankRows = time_ranking_rows($pdo, $rankEvent['classroom_ids'] ?? null, $timeRankUnit, $evFromStr, $evToStr, $showTest);
-        } else {
-            $scopeCids = !empty($cids) ? $cids : $allowedClassroomIds;
-            $timeRankRows = time_ranking_rows($pdo, $scopeCids, $timeRankUnit, $fromStr, $toStr, $showTest);
+    // 教科・モードで絞り込んでいてその単元が対象外になる時（例: 英語で絞る）もその表は出さない。
+    if ($rankSchool === 0) {
+        foreach (time_rank_units() as $tUnit => $tLabel) {
+            if ($rankUnit !== '' && $rankUnit !== $tUnit) continue;
+            if ($rankSubject !== '' && $rankSubject !== subject_of($tUnit)) continue;
+            if ($evMode) {
+                $tRows = time_ranking_rows($pdo, $rankEvent['classroom_ids'] ?? null, $tUnit, $evFromStr, $evToStr, $showTest);
+            } else {
+                $scopeCids = !empty($cids) ? $cids : $allowedClassroomIds;
+                $tRows = time_ranking_rows($pdo, $scopeCids, $tUnit, $fromStr, $toStr, $showTest);
+            }
+            $timeRanks[] = ['unit' => $tUnit, 'label' => $tLabel, 'rows' => $tRows];
         }
     }
 }
@@ -1775,9 +1775,9 @@ function ssl_row_html(array $ssl): string
         <option value="correct">正解数</option>
         <option value="rate">正答率</option>
         <option value="xp">XP</option>
-<?php if ($showTimeRank): ?>
-        <option value="time"><?= h($timeRankLabel) ?></option>
-<?php endif; ?>
+<?php foreach ($timeRanks as $tr): ?>
+        <option value="time-<?= h($tr['unit']) ?>"><?= h($tr['label']) ?></option>
+<?php endforeach; ?>
       </select>
     </label>
   </div>
@@ -1819,12 +1819,12 @@ function ssl_row_html(array $ssl): string
 <?php endforeach; ?>
   </div>
 
-<?php if ($showTimeRank): ?>
-  <!-- 100マス たし算 タイムアタック ランキング（速い順） -->
-  <div class="card" data-rank="time" style="border-top-color:var(--kin);">
-    <h2><?= h($timeRankLabel) ?> タイムアタック <span style="font-size:11px;color:var(--ink-soft);font-weight:500;">（ベストタイムの速い順）</span></h2>
+<?php foreach ($timeRanks as $tr): $timeRankUnit = $tr['unit']; $timeRankRows = $tr['rows']; ?>
+  <!-- タイムアタック ランキング（速い順）。台帳 time_units() で ranking=true の単元ごとに1枚 -->
+  <div class="card" data-rank="time-<?= h($timeRankUnit) ?>" style="border-top-color:var(--kin);">
+    <h2><?= h(preg_replace('/\s*タイムアタック$/u', '', $tr['label'])) ?> タイムアタック <span style="font-size:11px;color:var(--ink-soft);font-weight:500;">（ベストタイムの速い順）</span></h2>
 <?php if (count($timeRankRows) === 0): ?>
-    <p style="font-size:13px;color:var(--ink-soft);">この期間に 100マスで遊んだ生徒はいません</p>
+    <p style="font-size:13px;color:var(--ink-soft);">この期間に <?= h($tr['label']) ?> の記録がある生徒はいません</p>
 <?php else: ?>
     <div class="scroll">
     <table class="rankt" style="table-layout:fixed;width:auto;min-width:460px;">
@@ -1850,7 +1850,7 @@ function ssl_row_html(array $ssl): string
     </div>
 <?php endif; ?>
   </div>
-<?php endif; ?>
+<?php endforeach; ?>
 
 <?php elseif ($selfView): ?>
   <!-- ============ 自習報告（担当教室の生徒が書いた自習記録をまとめて見る） ============ -->

@@ -111,6 +111,12 @@ foreach ($dirs as $dir) {
         if (preg_match('/<meta\s+name=["\']divp-device["\']\s+content=["\'](.*?)["\']/iu', $head, $m)) {
             $device = trim($m[1]);
         }
+        // カードの注意書き（ツール側に <meta name="divp-note" content="小5は約分を習ってから"> があれば
+        // タイトルの下に「※ …」で出す。対象学年のただし書きなど、選ぶ前に知ってほしい1行用）
+        $note = '';
+        if (preg_match('/<meta\s+name=["\']divp-note["\']\s+content=["\'](.*?)["\']/iu', $head, $m)) {
+            $note = trim(html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'));
+        }
         // 教科の相乗り（ツール側に <meta name="divp-subject" content="english"> があれば、
         // 置いてあるフォルダに加えてその教科のタブ・セクションにも同じカードを出す。カンマ区切りで複数可。
         // 例: allgrade のローマ字マスターを英語タブにも出す）
@@ -123,6 +129,14 @@ foreach ($dirs as $dir) {
         $name = basename($file);
         [$title, $sub] = $rawTitle !== '' ? parse_title($rawTitle) : [pathinfo($name, PATHINFO_FILENAME), ''];
         $grade = grade_badge($name);
+        // 複数学年が対象のツール（ツール側に <meta name="divp-grade" content="小5,小6"> があれば、
+        // バッジは「小5・小6」、学年タブは 小5 と 小6 の両方に出す）。
+        // ファイル名の学年（es5 等）は unit_key と同じく変えられないので、対象を広げるときはこちらで足す。
+        // 校種（算数／数学の振り分け）はファイル名どおり＝並び順は先頭の学年で決まる。
+        if (preg_match('/<meta\s+name=["\']divp-grade["\']\s+content=["\'](.*?)["\']/iu', $head, $m)) {
+            preg_match_all('/[小中高]\d/u', $m[1], $gm);
+            if (!empty($gm[0])) $grade = implode('・', array_values(array_unique($gm[0])));
+        }
         if ($grade === '' && $folder === 'allgrade') $grade = '全学年';
         // math フォルダは校種で「算数（小学生）」と「数学（中高生）」に分けて表示する
         $group = $folder;
@@ -136,6 +150,7 @@ foreach ($dirs as $dir) {
             'sub'    => $sub,
             'grade'  => $grade,
             'device' => $device,
+            'note'   => $note,
             'isNew'  => (time() - (int)filemtime($file)) < 60 * 60 * 24 * 30, // 30日以内は NEW
         ];
         $tools[] = $entry;
@@ -157,6 +172,7 @@ foreach ($manual as $i => $m) {
         'sub'      => $m['sub'] ?? '',
         'grade'    => $m['grade'] ?? '',
         'device'   => '',
+        'note'     => '',
         'isNew'    => false,
         'external' => true,
         'seq'      => $i,
@@ -207,7 +223,8 @@ foreach ($schoolGrades as $school => $max) {
 function grade_keys(string $grade, array $gradeTabs): string
 {
     if ($grade === '' || $grade === '全学年') return '*'; // 全学年ツール・学年不明はいつでも出す
-    if (preg_match('/\d/u', $grade)) return $grade;       // 小3 / 中1 など単一学年
+    // 小3 / 中1 など番号つき。「小5・小6」（divp-grade で複数学年）は 小5 と 小6 の両方のタブに出す
+    if (preg_match_all('/[小中高]\d/u', $grade, $m)) return implode(' ', $m[0]);
     $school = mb_substr($grade, 0, 1);                    // 小学 / 中学 / 高校 → その校種の全学年
     return implode(' ', array_filter($gradeTabs, function (string $g) use ($school): bool {
         return mb_substr($g, 0, 1) === $school;
@@ -376,6 +393,9 @@ function subject_color(array $subjects, string $folder): string
   .card .sub{
     font-size:12px;color:var(--ink-soft);margin-top:4px;line-height:1.5;
   }
+  .card .note{
+    font-size:11.5px;color:#9A6A1F;margin-top:5px;line-height:1.5;
+  }
   .card .go{
     display:flex;align-items:center;gap:4px;justify-content:flex-end;
     margin-top:10px;font-family:'Zen Maru Gothic',sans-serif;
@@ -426,6 +446,7 @@ function subject_color(array $subjects, string $folder): string
     .badge{font-size:10px;padding:3px 7px}
     .card h3{font-size:13.5px;line-height:1.35}
     .card .sub{font-size:11px;margin-top:3px;line-height:1.4}
+    .card .note{font-size:10.5px;margin-top:3px;line-height:1.4}
     .card .go{font-size:11px;margin-top:8px}
     .subject-group{margin-bottom:22px}
     .subject-head h2{font-size:16px}
@@ -491,6 +512,7 @@ function subject_color(array $subjects, string $folder): string
         </div>
         <h3><?= h($t['title']) ?></h3>
         <?php if ($t['sub'] !== ''): ?><p class="sub"><?= h($t['sub']) ?></p><?php endif; ?>
+        <?php if (($t['note'] ?? '') !== ''): ?><p class="note">※ <?= h($t['note']) ?></p><?php endif; ?>
         <?php if ($isExt): ?>
         <div class="go">ひらく ↗</div>
         <?php else: ?>

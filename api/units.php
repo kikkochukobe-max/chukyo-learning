@@ -93,6 +93,13 @@ return [
         'sub'   => '算数・小5',
         'url'   => '/learning/math/math_es5_heikin.html',
     ],
+    // 解き直しは question_params の {m:しゅるい, v:枠(a/b), s:種} で同じ問題を作り直す（CLAUDE.md 2d）。
+    // タイムアタックのタイムは time_records（api/time_ranking.php の time_units() に台帳）
+    'math_es5_keisan_kufuu' => [
+        'title' => '計算の工夫deタイムアタック',
+        'sub'   => '算数・小5・小6',
+        'url'   => '/learning/math/math_es5_keisan_kufuu.html',
+    ],
     // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
     'math_es5_tanniryou' => [
         'title' => '単位量あたりマスター',

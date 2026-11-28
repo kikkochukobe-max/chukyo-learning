@@ -39,6 +39,19 @@ function time_units(): array
             'min_ms'     => 30000,
             'suspect_ms' => 60000,
         ],
+        'math_es5_keisan_kufuu' => [
+            'label'        => '計算の工夫 タイムアタック',
+            'question_key' => 'set',
+            // 毎回「7しゅるい×2問」の同じ組み合わせ・同じ数のはんいで出す＝タイムを比べられるので順位に載せる
+            'ranking'      => true,
+            'order'        => 'time',
+            // total は書かない：まちがえると正解するまで同じ問題をやり直し、ミスは1問で何回も数える
+            // （total を書くと miss_count > total が「あり得ない」として拒否される）。
+            // 14問・答えは2〜5けた。打つだけでも1問2秒はかかる＝30秒未満は拒否、
+            // 小5が全問くふうして1問5秒＝70秒を切ったら先生が見て判断する
+            'min_ms'       => 30000,
+            'suspect_ms'   => 70000,
+        ],
         'math_js3_aichi_daimon1' => [
             'label'        => '愛知県 大問1 本番セット',
             'question_key' => 'set',
