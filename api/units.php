@@ -393,4 +393,11 @@ return [
         'sub'   => '理科・中2',
         'url'   => '/learning/science/science_js2_kishou.html',
     ],
+    // 中2「電流とその利用」。question_key はモード（kairo/teikou/energy/seiden/jikai/yuudou/keisan）。
+    // 解き直しは静的問題が {id}、生成問題が {gen,…} で、どちらもツール側で同じ問題を作り直す（気象マスターと同じ作り）
+    'science_js2_denryu_jikai' => [
+        'title' => '電流・磁界マスター',
+        'sub'   => '理科・中2',
+        'url'   => '/learning/science/science_js2_denryu_jikai.html',
+    ],
 ];

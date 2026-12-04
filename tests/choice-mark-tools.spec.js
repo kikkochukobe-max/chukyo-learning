@@ -269,6 +269,14 @@ const TOOLS = [
     next: '#next',
   },
   {
+    name: '電流・磁界マスター',
+    url: '/learning/science/science_js2_denryu_jikai.html',
+    start: async (page) => { await page.locator('#startMix').click(); },
+    choices: '#choices .ch',
+    grade: '#grade',
+    next: '#next',
+  },
+  {
     name: '現代文 文法四択問題',
     url: '/learning/japanese/japanese_js_bunpou_yontaku.html',
     start: async (page) => {
