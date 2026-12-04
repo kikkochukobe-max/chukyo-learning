@@ -11,15 +11,19 @@ require_once __DIR__ . '/kakomon_common.php';
 //   add_school    {target_school_id} または {name}          購入した過去問（高校）を足す（3校まで）
 //   remove_school {school_id}                               高校を外す（記録が1件でもあれば外せない）
 //   save_log      {log_id?, school_id, year, subject, lap,
-//                  score?, max_score?, rate?, good?, bad?}  1回ぶんの記録（log_id があれば修正）
+//                  score?, max_score?, rate?, calc_rate?,
+//                  good?, bad?}                             1回ぶんの記録（log_id があれば修正）
 //   delete_log    {log_id}                                  1回ぶんの記録を消す
 // action（公立。愛知県公立高校入試＝高校は持たない）:
 //   public_pace     {pace}                                   公立の全体の進み具合
 //   public_add_school {target_school_id} または {name}       受ける公立高校を足す（2校まで）
 //   public_remove_school {school_id}                         受ける公立高校を外す（記録とはひもづけないので、いつでも外せる）
 //   public_save_log {log_id?, year, group, subject, lap,
-//                    score, good?, bad?}                     group は 2022年度まで 'A'/'B'、以降は ''。score は 0〜22
+//                    score, calc_rate?, good?, bad?}         group は 2022年度まで 'A'/'B'、以降は ''。score は 0〜22
 //   public_delete_log {log_id}
+//
+// calc_rate = 数学の「計算問題だけの正答率(%)」。任意（空・省略なら NULL）。数学以外の科目では
+// 送られても捨てる（NULL で保存）。列 calc_rate が無いDB（migrate_kakomon_calc.sql 未適用）では触れない。
 //
 // どの action も成功すると {ok:true, state:<kakomon_state>} を返す＝画面はそれで描き直す。
 // XPは付けない（自己申告のため。自習の記録と同じ考え方）。
@@ -59,6 +63,34 @@ function kk_uint($v): ?int
     }
     $s = trim((string)$v);
     return preg_match('/^\d{1,5}(\.0+)?$/', $s) ? (int)$s : null;
+}
+
+// 得点率など 0〜100 の％（小数で来ても四捨五入して整数で持つ）。読めなければ null
+function kk_percent($v): ?int
+{
+    $raw = trim((string)$v);
+    if (!preg_match('/^\d{1,3}(\.\d+)?$/', $raw)) {
+        return null;
+    }
+    $p = (int)round((float)$raw);
+    return $p <= 100 ? $p : null;
+}
+
+// 数学の「計算問題だけの正答率」。数学以外・空欄は null（任意の欄）。値が変なら invalid_calc_rate で止める
+function kk_calc_rate(array $input, string $subject): ?int
+{
+    if ($subject !== KAKOMON_CALC_SUBJECT) {
+        return null;
+    }
+    $raw = trim((string)($input['calc_rate'] ?? ''));
+    if ($raw === '') {
+        return null;
+    }
+    $p = kk_percent($raw);
+    if ($p === null) {
+        kk_fail('invalid_calc_rate');
+    }
+    return $p;
 }
 
 // この生徒の高校か（よその生徒の school_id を送られても書かない）
@@ -216,15 +248,15 @@ if ($action === 'save_log') {
         $rate = (int)round(100 * $score / $maxScore);
     } else {
         // 得点率は小数で来ても四捨五入して整数で持つ
-        $raw = trim((string)($input['rate'] ?? ''));
-        if (!preg_match('/^\d{1,3}(\.\d+)?$/', $raw)) {
-            kk_fail('invalid_rate');
-        }
-        $rate = (int)round((float)$raw);
-        if ($rate < 0 || $rate > 100) {
+        $rate = kk_percent($input['rate'] ?? '');
+        if ($rate === null) {
             kk_fail('invalid_rate');
         }
     }
+
+    // ---- 数学だけ: 計算問題だけの正答率（任意） ----
+    $hasCalc = kakomon_calc_ready($pdo);
+    $calcRate = $hasCalc ? kk_calc_rate($input, $subject) : null;
 
     // ---- できたところ／できなかったところ ----
     $good = trim((string)($input['good'] ?? ''));
@@ -240,14 +272,22 @@ if ($action === 'save_log') {
         'sc' => $score, 'mx' => $maxScore, 'rate' => $rate, 'good' => $good, 'bad' => $bad,
         'sid' => $studentId,
     ];
+    // calc_rate 列が無いDBではSQLにも書かない（ネイティブのプリペアドは余分な値を渡すと例外になる）
+    $calcSet = '';
+    $calcIns = ['', ''];
+    if ($hasCalc) {
+        $params['calc'] = $calcRate;
+        $calcSet = ', calc_rate = :calc';
+        $calcIns = [', calc_rate', ', :calc'];
+    }
 
     try {
         if ($logId > 0) {
             $stmt = $pdo->prepare(
-                'UPDATE kakomon_logs
+                "UPDATE kakomon_logs
                  SET kschool_id = :ks, exam_year = :y, subject = :sub, lap = :lap,
-                     score = :sc, max_score = :mx, rate = :rate, good_text = :good, bad_text = :bad
-                 WHERE log_id = :id AND student_id = :sid'
+                     score = :sc, max_score = :mx, rate = :rate, good_text = :good, bad_text = :bad{$calcSet}
+                 WHERE log_id = :id AND student_id = :sid"
             );
             $stmt->execute($params + ['id' => $logId]);
             // 値が同じだと rowCount が0になるので、行があるかは別に確かめる
@@ -260,9 +300,9 @@ if ($action === 'save_log') {
             }
         } else {
             $stmt = $pdo->prepare(
-                'INSERT INTO kakomon_logs
-                   (student_id, kschool_id, exam_year, subject, lap, score, max_score, rate, good_text, bad_text, device_id)
-                 VALUES (:sid, :ks, :y, :sub, :lap, :sc, :mx, :rate, :good, :bad, :dev)'
+                "INSERT INTO kakomon_logs
+                   (student_id, kschool_id, exam_year, subject, lap, score, max_score, rate, good_text, bad_text, device_id{$calcIns[0]})
+                 VALUES (:sid, :ks, :y, :sub, :lap, :sc, :mx, :rate, :good, :bad, :dev{$calcIns[1]})"
             );
             $stmt->execute($params + ['dev' => device_id($pdo)]);
             $logId = (int)$pdo->lastInsertId();
@@ -360,6 +400,10 @@ if ($action === 'public_save_log') {
         kk_fail('invalid_public_score');
     }
 
+    // 数学だけ: 計算問題だけの正答率（任意）
+    $hasCalc = kakomon_calc_ready($pdo, true);
+    $calcRate = $hasCalc ? kk_calc_rate($input, $subject) : null;
+
     $good = trim((string)($input['good'] ?? ''));
     $bad = trim((string)($input['bad'] ?? ''));
     if (mb_strlen($good) > KAKOMON_TEXT_MAX || mb_strlen($bad) > KAKOMON_TEXT_MAX) {
@@ -372,14 +416,21 @@ if ($action === 'public_save_log') {
         'y' => $year, 'g' => $group, 'sub' => $subject, 'lap' => $lap,
         'sc' => $score, 'good' => $good, 'bad' => $bad, 'sid' => $studentId,
     ];
+    $calcSet = '';
+    $calcIns = ['', ''];
+    if ($hasCalc) {
+        $params['calc'] = $calcRate;
+        $calcSet = ', calc_rate = :calc';
+        $calcIns = [', calc_rate', ', :calc'];
+    }
 
     try {
         if ($logId > 0) {
             $stmt = $pdo->prepare(
-                'UPDATE kakomon_public_logs
+                "UPDATE kakomon_public_logs
                  SET exam_year = :y, exam_group = :g, subject = :sub, lap = :lap,
-                     score = :sc, good_text = :good, bad_text = :bad
-                 WHERE log_id = :id AND student_id = :sid'
+                     score = :sc, good_text = :good, bad_text = :bad{$calcSet}
+                 WHERE log_id = :id AND student_id = :sid"
             );
             $stmt->execute($params + ['id' => $logId]);
             if ($stmt->rowCount() === 0) {
@@ -391,9 +442,9 @@ if ($action === 'public_save_log') {
             }
         } else {
             $stmt = $pdo->prepare(
-                'INSERT INTO kakomon_public_logs
-                   (student_id, exam_year, exam_group, subject, lap, score, good_text, bad_text, device_id)
-                 VALUES (:sid, :y, :g, :sub, :lap, :sc, :good, :bad, :dev)'
+                "INSERT INTO kakomon_public_logs
+                   (student_id, exam_year, exam_group, subject, lap, score, good_text, bad_text, device_id{$calcIns[0]})
+                 VALUES (:sid, :y, :g, :sub, :lap, :sc, :good, :bad, :dev{$calcIns[1]})"
             );
             $stmt->execute($params + ['dev' => device_id($pdo)]);
             $logId = (int)$pdo->lastInsertId();

@@ -11,6 +11,7 @@ declare(strict_types=1);
 //   ・全体の進み具合
 //   ・1回ぶんの記録: 年度（2022年度まではA/Bグループも）・科目・何周目・点数（各教科22点満点）・できた／できなかった
 //   ・進捗表（年度×科目に周目と点数、5科の合計）と記録の一覧
+// 私立・公立とも、数学のときだけ「計算問題だけの正答率(%)」を書ける（任意。列 calc_rate が無いDBでは欄を出さない）。
 // 年度は西暦だけで出す（「2026年度」）。
 // 講師は /kakomon_teacher.php で読む。定義は api/kakomon_common.php、保存は api/save_kakomon.php。
 //
@@ -166,6 +167,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
   .score-row input{width:84px;text-align:right}
   .score-row .calc{margin-left:auto;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:15px}
   .score-row[hidden]{display:none}
+  .calc-ex{margin-left:auto;font-size:11px;color:var(--ink-soft)}
   .prev{margin-top:12px;padding:8px 10px;border-radius:8px;background:#FDF6F5;border-left:3px solid var(--shu);
     font-size:12px;word-break:break-word}
   .prev[hidden]{display:none}
@@ -202,6 +204,9 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
   .r-mid{color:#8A6D12;background:#FFF8E1}
   .r-low{color:#A9661B;background:#FBEBD9}
   .r-na{color:var(--ink-soft)}
+  /* 数学の「計算問題だけの正答率」。表のマスでは得点の下に小さく、一覧ではバッジで出す */
+  .lp small.cr{display:block;font-size:9px;font-weight:700;line-height:1.1;margin:0 0 1px}
+  .crb{font-size:11px;font-weight:700;font-family:'Zen Maru Gothic',sans-serif;padding:0 6px;border-radius:6px}
   details.logs{margin-top:10px}
   details.logs summary{cursor:pointer;font-size:12px;color:var(--ai);font-weight:700;
     font-family:'Zen Maru Gothic',sans-serif}
@@ -325,6 +330,14 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
               <span class="calc" id="kkPCalc"></span>
             </div>
           </div>
+          <div class="f-row" id="kkPMathCalcRow" hidden>
+            <label class="f-lbl" for="kkPMathCalc">計算問題だけの正答率<small>（数学だけ・わかれば）</small></label>
+            <div class="score-row">
+              <input type="number" id="kkPMathCalc" inputmode="numeric" min="0" max="100" placeholder="正答率" aria-label="計算問題だけの正答率">
+              <span>%</span>
+              <span class="calc-ex">例: 10問中8問できたら 80</span>
+            </div>
+          </div>
           <div class="f-row">
             <label class="f-lbl lbl-good" for="kkPGood">できたところ</label>
             <textarea id="kkPGood" placeholder="例: 大問1の計算は全部正解できた"></textarea>
@@ -413,6 +426,14 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
             <span>%</span>
           </div>
         </div>
+        <div class="f-row" id="kkMathCalcRow" hidden>
+          <label class="f-lbl" for="kkMathCalc">計算問題だけの正答率<small>（数学だけ・わかれば）</small></label>
+          <div class="score-row">
+            <input type="number" id="kkMathCalc" inputmode="numeric" min="0" max="100" placeholder="正答率" aria-label="計算問題だけの正答率">
+            <span>%</span>
+            <span class="calc-ex">例: 10問中8問できたら 80</span>
+          </div>
+        </div>
         <div class="f-row">
           <label class="f-lbl lbl-good" for="kkGood">できたところ</label>
           <textarea id="kkGood" placeholder="例: 大問1の計算は全部正解できた"></textarea>
@@ -492,6 +513,30 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
   }
   function attemptName(l) { return l.year + '年度 ' + (SUBJ[l.subject] || l.subject) + ' ' + l.lap + '周目'; }
 
+  // ---- 数学の「計算問題だけの正答率」（任意。私立・公立で共用） ----
+  // 欄は数学を選んだときだけ出す。列 calc_rate が無いDBでは meta.calc / meta.pub.calc が false＝出さない
+  var CALC_SUBJ = meta.calcSubject || 'math';
+  function calcShown(subject, enabled) { return !!enabled && subject === CALC_SUBJ; }
+  // 入力欄の値: 空欄なら ''（送らない）、0〜100 の数でなければ null
+  function readCalc(el) {
+    var v = el.value.trim();
+    if (v === '') return '';
+    return (/^\d+(\.\d+)?$/.test(v) && parseFloat(v) <= 100) ? v : null;
+  }
+  function calcCell(l) { return l.calc_rate != null ? '<small class="cr">計算' + l.calc_rate + '%</small>' : ''; }
+  function calcBadge(l) {
+    return l.calc_rate != null ? ' <span class="crb ' + rateClass(l.calc_rate) + '">計算 ' + l.calc_rate + '%</span>' : '';
+  }
+  function calcNote(l) { return l.calc_rate != null ? '（計算 ' + l.calc_rate + '%）' : ''; }
+  // 記録の束から計算の正答率の平均（書いた回だけ）。1回も無ければ ''
+  function calcAvgSum(logs) {
+    var c = logs.filter(function (l) { return l.calc_rate != null; });
+    if (!c.length) return '';
+    var s = 0;
+    c.forEach(function (l) { s += l.calc_rate; });
+    return '・計算 <b>' + Math.round(s / c.length) + '</b>%';
+  }
+
   // ============================================================
   // サーバーとのやりとり（成功したら state を差し替えて全部描き直す）
   // ============================================================
@@ -509,6 +554,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     invalid_max_score: '満点を正しく入れてください',
     invalid_score: '点数を正しく入れてください（満点より大きくはできません）',
     invalid_rate: '得点率は0〜100で入れてください',
+    invalid_calc_rate: '計算問題の正答率は0〜100で入れてください（わからなければ空のままでOK）',
     invalid_group: 'AグループかBグループかをえらんでください',
     invalid_public_score: '点数は0〜' + (meta.pub ? meta.pub.max : 22) + '点で入れてください',
     text_too_long: '「できたところ」「できなかったところ」は' + meta.textMax + '文字までです',
@@ -735,6 +781,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
 
     renderLaps();
     renderModes();
+    $('kkMathCalcRow').hidden = !calcShown(f.subject, meta.calc);
   }
 
   function renderLaps() {
@@ -760,7 +807,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     if (f.lap) for (var i = f.lap - 1; i >= 1; i--) if (done[i]) { prev = done[i]; break; }
     if (!prev) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
-    box.innerHTML = '<b>' + prev.lap + '周目のときは ' + prev.rate + '%</b>'
+    box.innerHTML = '<b>' + prev.lap + '周目のときは ' + prev.rate + '%' + calcNote(prev) + '</b>'
       + (prev.bad ? '<div class="t"><span class="lbl-bad">できなかったところ: </span>' + esc(prev.bad) + '</div>' : '');
   }
 
@@ -818,6 +865,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     f.lap = null;
     $('kkScore').value = '';
     $('kkRate').value = '';
+    $('kkMathCalc').value = '';
     $('kkGood').value = '';
     $('kkBad').value = '';
   }
@@ -839,6 +887,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     $('kkScore').value = l.score != null ? l.score : '';
     $('kkMax').value = l.max_score != null ? l.max_score : 100;
     $('kkRate').value = l.score != null ? '' : l.rate;
+    $('kkMathCalc').value = l.calc_rate != null ? l.calc_rate : '';
     $('kkGood').value = l.good || '';
     $('kkBad').value = l.bad || '';
     renderCalc();
@@ -881,6 +930,12 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
       if (!/^\d+(\.\d+)?$/.test(rt) || parseFloat(rt) > 100) { setMsg(msg, ERR.invalid_rate); return; }
       payload.rate = rt;
     }
+    // 数学だけ: 計算問題だけの正答率（空欄なら送らない＝なおすときに消すと NULL になる）
+    if (calcShown(f.subject, meta.calc)) {
+      var cr = readCalc($('kkMathCalc'));
+      if (cr === null) { setMsg(msg, ERR.invalid_calc_rate); return; }
+      if (cr !== '') payload.calc_rate = cr;
+    }
     if (payload.good.length > meta.textMax || payload.bad.length > meta.textMax) { setMsg(msg, ERR.text_too_long); return; }
 
     var wasEdit = !!f.editId;
@@ -909,7 +964,8 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
       }
       var sum = 0;
       logs.forEach(function (l) { sum += l.rate; });
-      head += '<span class="b-sum">記録 <b>' + logs.length + '</b>回・平均 <b>' + Math.round(sum / logs.length) + '</b>%</span></div>';
+      head += '<span class="b-sum">記録 <b>' + logs.length + '</b>回・平均 <b>' + Math.round(sum / logs.length) + '</b>%'
+        + calcAvgSum(logs) + '</span></div>';
 
       // 年度（新しい順）× 科目（記録のある科目だけ）
       var years = [], subs = {};
@@ -923,7 +979,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
             var cell = logs.filter(function (l) { return l.year === y && l.subject === k; })
               .sort(function (a, b) { return a.lap - b.lap; });
             return '<td>' + cell.map(function (l) {
-              return '<span class="lp ' + rateClass(l.rate) + '">' + (CIRCLED[l.lap] || l.lap) + l.rate + '%</span>';
+              return '<span class="lp ' + rateClass(l.rate) + '">' + (CIRCLED[l.lap] || l.lap) + l.rate + '%' + calcCell(l) + '</span>';
             }).join('') + '</td>';
           }).join('') + '</tr>';
         }).join('') + '</tbody></table></div>';
@@ -937,6 +993,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
           + ' <span class="lapb">' + l.lap + '周目</span>'
           + ' <span class="rt ' + rateClass(l.rate) + '">' + l.rate + '%</span>'
           + (l.score != null ? '<small>' + l.score + '/' + l.max_score + '点</small>' : '')
+          + calcBadge(l)
           + '<span class="lgd">' + esc(l.date_label) + ' 記録</span></div>'
           + (l.good ? '<div class="lgt"><i class="lbl-good">できた</i>' + esc(l.good) + '</div>' : '')
           + (l.bad ? '<div class="lgt"><i class="lbl-bad">できなかった</i>' + esc(l.bad) + '</div>' : '')
@@ -1100,6 +1157,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     }).join('');
     renderPubLaps();
     renderPubCalc();
+    $('kkPMathCalcRow').hidden = !calcShown(pf.subject, PUB.calc);
   }
 
   function renderPubLaps() {
@@ -1122,7 +1180,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     if (pf.lap) for (var j = pf.lap - 1; j >= 1; j--) if (done[j]) { prev = done[j]; break; }
     box.hidden = !prev;
     box.innerHTML = prev
-      ? '<b>' + prev.lap + '周目のときは ' + prev.score + '点</b>'
+      ? '<b>' + prev.lap + '周目のときは ' + prev.score + '点' + calcNote(prev) + '</b>'
         + (prev.bad ? '<div class="t"><span class="lbl-bad">できなかったところ: </span>' + esc(prev.bad) + '</div>' : '')
       : '';
   }
@@ -1168,6 +1226,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     pf.subject = null;
     pf.lap = null;
     $('kkPScore').value = '';
+    $('kkPMathCalc').value = '';
     $('kkPGood').value = '';
     $('kkPBad').value = '';
   }
@@ -1183,6 +1242,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     pf.subject = l.subject;
     pf.lap = l.lap;
     $('kkPScore').value = l.score;
+    $('kkPMathCalc').value = l.calc_rate != null ? l.calc_rate : '';
     $('kkPGood').value = l.good || '';
     $('kkPBad').value = l.bad || '';
     renderPubForm();
@@ -1213,6 +1273,11 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     var payload = { action: 'public_save_log', year: pf.year, group: hasGroups(pf.year) ? pf.group : '',
       subject: pf.subject, lap: pf.lap, score: parseInt(sc, 10), good: $('kkPGood').value, bad: $('kkPBad').value };
     if (pf.editId) payload.log_id = pf.editId;
+    if (calcShown(pf.subject, PUB.calc)) {
+      var cr = readCalc($('kkPMathCalc'));
+      if (cr === null) { setMsg(msg, ERR.invalid_calc_rate); return; }
+      if (cr !== '') payload.calc_rate = cr;
+    }
     if (payload.good.length > meta.textMax || payload.bad.length > meta.textMax) { setMsg(msg, ERR.text_too_long); return; }
 
     var wasEdit = !!pf.editId;
@@ -1240,7 +1305,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     var sum = 0;
     logs.forEach(function (l) { sum += l.score; });
     head += '<span class="b-sum">記録 <b>' + logs.length + '</b>回・平均 <b>' + (Math.round(10 * sum / logs.length) / 10)
-      + '</b>点（' + PUB.max + '点満点）</span></div>';
+      + '</b>点（' + PUB.max + '点満点）' + calcAvgSum(logs) + '</span></div>';
 
     var rows = [], seen = {};
     logs.forEach(function (l) {
@@ -1258,7 +1323,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
         var cells = SUBJ_ORDER.map(function (k) {
           var cell = inRow.filter(function (l) { return l.subject === k; }).sort(function (a, b) { return a.lap - b.lap; });
           return '<td>' + cell.map(function (l) {
-            return '<span class="lp ' + rateClass(pubRate(l.score)) + '">' + (CIRCLED[l.lap] || l.lap) + l.score + '</span>';
+            return '<span class="lp ' + rateClass(pubRate(l.score)) + '">' + (CIRCLED[l.lap] || l.lap) + l.score + calcCell(l) + '</span>';
           }).join('') + '</td>';
         }).join('');
         // 周目ごとの合計。5科そろっていない周は何科ぶんの合計かを添える
@@ -1286,6 +1351,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
         + ' <span class="lapb">' + l.lap + '周目</span>'
         + ' <span class="rt ' + rateClass(l.rate) + '">' + l.score + '点</span>'
         + '<small>／' + PUB.max + '点（' + l.rate + '%）</small>'
+        + calcBadge(l)
         + '<span class="lgd">' + esc(l.date_label) + ' 記録</span></div>'
         + (l.good ? '<div class="lgt"><i class="lbl-good">できた</i>' + esc(l.good) + '</div>' : '')
         + (l.bad ? '<div class="lgt"><i class="lbl-bad">できなかった</i>' + esc(l.bad) + '</div>' : '')

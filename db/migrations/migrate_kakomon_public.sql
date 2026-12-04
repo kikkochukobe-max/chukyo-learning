@@ -11,6 +11,8 @@
 --    2023年度からは1回なので ''（空文字。NULL だと UNIQUE が効かないため空文字で持つ）。
 --    境目の年度は api/kakomon_common.php の KAKOMON_PUBLIC_AB_LAST_YEAR。
 --  ・score は各教科22点満点の点数（0〜22）。得点率は表示のときに計算する（列は持たない）。
+--  ・calc_rate は数学のときだけ入る「計算問題だけの正答率(%)」（任意。後から足した列＝
+--    既存のDBには db/migrations/migrate_kakomon_calc.sql で足す）。
 --  ・kakomon_public_schools = 受ける公立高校（2校まで）。志望校マスター target_schools（公立）から選び、
 --    無い学校だけ手入力（私立の kakomon_schools と同じ形）。記録（kakomon_public_logs）とはひもづけない
 --    ＝問題が県内共通なので、同じ問題を高校ごとに二重に書かせない。
@@ -27,6 +29,7 @@ CREATE TABLE IF NOT EXISTS kakomon_public_logs (
   subject     VARCHAR(16)       NOT NULL,                -- japanese/math/english/science/social
   lap         TINYINT UNSIGNED  NOT NULL,                -- 何周目か 1〜4
   score       TINYINT UNSIGNED  NOT NULL,                -- 点数 0〜22（22点満点）
+  calc_rate   TINYINT UNSIGNED  DEFAULT NULL,            -- 数学だけ: 計算問題だけの正答率(%)（任意）
   good_text   VARCHAR(500)      DEFAULT NULL,            -- できたところ
   bad_text    VARCHAR(500)      DEFAULT NULL,            -- できなかったところ
   device_id   CHAR(36)          DEFAULT NULL,

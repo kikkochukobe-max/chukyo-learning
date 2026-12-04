@@ -25,6 +25,10 @@ const SCHOOL_REGIONS = [
     'mikawa' => '三河地区',
 ];
 
+// 「計算問題だけの正答率」を書ける科目（任意の欄。列 calc_rate は migrate_kakomon_calc.sql）。
+// 得点全体とは別に、計算の取りこぼしだけを追えるようにする
+const KAKOMON_CALC_SUBJECT = 'math';
+
 // 何周目まで記録できるか（1〜4周目）
 const KAKOMON_LAPS = 4;
 
@@ -42,7 +46,9 @@ const KAKOMON_PACE_DESCS = [
 ];
 
 // 生徒の画面で選べる年度の数（最新の年度から何年度ぶんさかのぼるか）
-const KAKOMON_YEAR_SPAN = 10;
+// 6年度ぶん（それより前の年度の記録も保存・表示はできる＝kakomon_year_ok() は30年度まで受け付け、
+// 古い記録を「なおす」ときはその年度を選択肢に足す）
+const KAKOMON_YEAR_SPAN = 6;
 
 // できたところ／できなかったところ の文字数上限（列は VARCHAR(500)）
 const KAKOMON_TEXT_MAX = 500;
@@ -92,6 +98,13 @@ function kakomon_public_ready(PDO $pdo): bool
             && table_has_column($pdo, 'kakomon_public_pace', 'pace');
     }
     return $ready;
+}
+
+// 「計算問題だけの正答率」の列 calc_rate があるか（migrate_kakomon_calc.sql）。$public で公立の表を見る。
+// 無ければ画面に欄を出さず、保存でも触れない（SQLを流す前に PHP だけ上がっても落ちない）
+function kakomon_calc_ready(PDO $pdo, bool $public = false): bool
+{
+    return table_has_column($pdo, $public ? 'kakomon_public_logs' : 'kakomon_logs', 'calc_rate');
 }
 
 // 公立の点数（22点満点）→ 得点率(%)
@@ -244,12 +257,13 @@ function kakomon_state(PDO $pdo, int $studentId): array
     }
 
     // ---- 1回ぶんの記録（新しく書いた順） ----
+    $calcCol = kakomon_calc_ready($pdo) ? 'calc_rate' : 'NULL AS calc_rate';
     $stmt = $pdo->prepare(
-        'SELECT log_id, kschool_id, exam_year, subject, lap, score, max_score, rate,
+        "SELECT log_id, kschool_id, exam_year, subject, lap, score, max_score, rate, {$calcCol},
                 good_text, bad_text, created_at, updated_at
          FROM kakomon_logs
          WHERE student_id = :sid
-         ORDER BY created_at DESC, log_id DESC'
+         ORDER BY created_at DESC, log_id DESC"
     );
     $stmt->execute(['sid' => $studentId]);
     $logs = [];
@@ -266,6 +280,7 @@ function kakomon_state(PDO $pdo, int $studentId): array
             'score'      => $r['score'] !== null ? (int)$r['score'] : null,
             'max_score'  => $r['max_score'] !== null ? (int)$r['max_score'] : null,
             'rate'       => (int)$r['rate'],
+            'calc_rate'  => $r['calc_rate'] !== null ? (int)$r['calc_rate'] : null,   // 数学の計算問題だけの正答率
             'good'       => $r['good_text'],
             'bad'        => $r['bad_text'],
             'created_at' => (string)$r['created_at'],
@@ -314,11 +329,12 @@ function kakomon_public_state(PDO $pdo, int $studentId): array
         ];
     }
 
+    $calcCol = kakomon_calc_ready($pdo, true) ? 'calc_rate' : 'NULL AS calc_rate';
     $stmt = $pdo->prepare(
-        'SELECT log_id, exam_year, exam_group, subject, lap, score, good_text, bad_text, created_at
+        "SELECT log_id, exam_year, exam_group, subject, lap, score, {$calcCol}, good_text, bad_text, created_at
          FROM kakomon_public_logs
          WHERE student_id = :sid
-         ORDER BY created_at DESC, log_id DESC'
+         ORDER BY created_at DESC, log_id DESC"
     );
     $stmt->execute(['sid' => $studentId]);
     $logs = [];
@@ -332,6 +348,7 @@ function kakomon_public_state(PDO $pdo, int $studentId): array
             'lap'        => (int)$r['lap'],
             'score'      => $score,
             'rate'       => kakomon_public_rate($score),
+            'calc_rate'  => $r['calc_rate'] !== null ? (int)$r['calc_rate'] : null,   // 数学の計算問題だけの正答率
             'good'       => $r['good_text'],
             'bad'        => $r['bad_text'],
             'created_at' => (string)$r['created_at'],
@@ -374,7 +391,11 @@ function kakomon_meta(PDO $pdo): array
     return [
         // 公立: 各教科の満点・A/Bグループと、A/Bがあった最後の年度
         'pub'            => ['max' => KAKOMON_PUBLIC_MAX, 'groups' => $groups, 'abLastYear' => KAKOMON_PUBLIC_AB_LAST_YEAR,
-                             'maxSchools' => KAKOMON_PUBLIC_MAX_SCHOOLS],
+                             'maxSchools' => KAKOMON_PUBLIC_MAX_SCHOOLS,
+                             'calc' => kakomon_public_ready($pdo) && kakomon_calc_ready($pdo, true)],
+        // 「計算問題だけの正答率」の欄を出す科目と、列があるか（無ければ欄を出さない）
+        'calcSubject'    => KAKOMON_CALC_SUBJECT,
+        'calc'           => kakomon_calc_ready($pdo),
         'publicSchools'  => kakomon_master_schools($pdo, 'public'),
         'regions'        => $regions,
         'subjects'       => $subjects,

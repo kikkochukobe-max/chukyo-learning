@@ -9,6 +9,7 @@
    ・同じ高校・年度・科目の次の周目が自動で選ばれ、前の周の「できなかったところ」が出る
    ・得点率で入れる／なおす／けす
    ・記録がある高校は外せない、同じ回は二重に記録できない（サーバーの 409 を文言で出す）
+   ・数学のときだけ「計算問題だけの正答率」を書ける（私立・公立。列が無いDBでは欄を出さない）
    ・生徒が書いた文はタグとして描かれない                                              */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -20,10 +21,13 @@ const TEMPLATE = SRC.slice(SRC.lastIndexOf('<!DOCTYPE html>'));
 const PAGE = '/kakomon-test.html';
 
 const YEARS = [];
-for (let y = 2026; y > 2016; y--) YEARS.push({ y, label: y + '年度' });
+for (let y = 2026; y > 2020; y--) YEARS.push({ y, label: y + '年度' });
 
 const META = {
-  pub: { max: 22, groups: [{ key: 'A', label: 'Aグループ' }, { key: 'B', label: 'Bグループ' }], abLastYear: 2022, maxSchools: 2 },
+  pub: { max: 22, groups: [{ key: 'A', label: 'Aグループ' }, { key: 'B', label: 'Bグループ' }], abLastYear: 2022, maxSchools: 2,
+    calc: true },
+  calcSubject: 'math',
+  calc: true,
   publicSchools: [{ id: 31, name: 'ひがし高校', region: null }, { id: 32, name: 'にし高校', region: null }, { id: 33, name: 'みなみ高校', region: null }],
   subjects: [
     { key: 'japanese', label: '国語' }, { key: 'math', label: '数学' }, { key: 'english', label: '英語' },
@@ -71,6 +75,16 @@ function makeFake(init) {
   };
   const fail = (error, status) => ({ status: status || 400, body: { ok: false, error } });
   const own = id => st.schools.some(s => s.id === id);
+  // 数学の「計算問題だけの正答率」（save_kakomon.php の kk_calc_rate と同じ約束）。
+  // 数学以外・空欄は null、0〜100 の数でなければ 'bad'
+  const calcOf = p => {
+    if (p.subject !== META.calcSubject) return null;
+    const raw = String(p.calc_rate == null ? '' : p.calc_rate).trim();
+    if (raw === '') return null;
+    if (!/^\d{1,3}(\.\d+)?$/.test(raw)) return 'bad';
+    const v = Math.round(parseFloat(raw));
+    return v <= 100 ? v : 'bad';
+  };
   function handle(p) {
     calls.push(p);
     if (p.action === 'pace') {
@@ -115,12 +129,14 @@ function makeFake(init) {
         rate = Math.round(parseFloat(p.rate));
         if (rate > 100) return fail('invalid_rate');
       }
+      const calc = calcOf(p);
+      if (calc === 'bad') return fail('invalid_calc_rate');
       const dup = st.logs.find(l => l.school_id === p.school_id && l.year === p.year
         && l.subject === p.subject && l.lap === p.lap && l.id !== p.log_id);
       if (dup) return fail('duplicate_log', 409);
       const rec = {
         school_id: p.school_id, year: p.year, subject: p.subject, lap: p.lap,
-        score: hasScore ? p.score : null, max_score: hasScore ? p.max_score : null, rate,
+        score: hasScore ? p.score : null, max_score: hasScore ? p.max_score : null, rate, calc_rate: calc,
         good: String(p.good || '').trim() || null, bad: String(p.bad || '').trim() || null,
         created_at: '2026-11-16 20:00:00', date_label: '11/16',
       };
@@ -180,12 +196,14 @@ function makeFake(init) {
       if (!p.subject) return fail('invalid_subject');
       if (!(p.lap >= 1 && p.lap <= 4)) return fail('invalid_lap');
       if (!Number.isInteger(p.score) || p.score < 0 || p.score > META.pub.max) return fail('invalid_public_score');
+      const calc = calcOf(p);
+      if (calc === 'bad') return fail('invalid_calc_rate');
       const dup = st.pub.logs.find(l => l.year === p.year && l.group === group && l.subject === p.subject
         && l.lap === p.lap && l.id !== p.log_id);
       if (dup) return fail('duplicate_log', 409);
       const rec = {
         year: p.year, group, subject: p.subject, lap: p.lap, score: p.score,
-        rate: Math.round(100 * p.score / META.pub.max),
+        rate: Math.round(100 * p.score / META.pub.max), calc_rate: calc,
         good: String(p.good || '').trim() || null, bad: String(p.bad || '').trim() || null,
         created_at: '2026-11-16 20:00:00', date_label: '11/16',
       };
@@ -655,6 +673,120 @@ test('公立のテーブルが無い（準備前）は公立タブだけ「準�
   await page.click('#kkTabs .ktab[data-tab="public"]');
   await expect(page.locator('#kkPubNotReady')).toBeVisible();
   await expect(page.locator('#kkPubBody')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('私立: 数学だけ「計算問題だけの正答率」を書け、表・一覧・前の周に出る', async ({ page }) => {
+  const state = emptyState();
+  state.schools = [{ id: 5, target_school_id: 11, name: 'さくら学園', log_count: 0 }];
+  const { fake, errors } = await open(page, readyBoot(state));
+
+  // 数学以外では欄を出さない
+  await page.selectOption('#kkFYear', '2025');
+  await expect(page.locator('#kkMathCalcRow')).toBeHidden();
+  await page.click('#kkFSubj .chip[data-key="english"]');
+  await expect(page.locator('#kkMathCalcRow')).toBeHidden();
+  await page.click('#kkFSubj .chip[data-key="math"]');
+  await expect(page.locator('#kkMathCalcRow')).toBeVisible();
+
+  // 0〜100 でなければ送らずに案内する
+  await page.fill('#kkScore', '72');
+  await page.fill('#kkMathCalc', '120');
+  const before = fake.calls.length;
+  await page.click('#kkSave');
+  await expect(page.locator('#kkFormMsg')).toContainText('計算問題の正答率は0〜100で入れてください');
+  expect(fake.calls.length).toBe(before);
+
+  await page.fill('#kkMathCalc', '80');
+  await page.click('#kkSave');
+  expect(fake.calls.at(-1)).toEqual({
+    action: 'save_log', school_id: 5, year: 2025, subject: 'math', lap: 1,
+    good: '', bad: '', score: 72, max_score: 100, calc_rate: '80',
+  });
+  // 保存したら欄は空にもどる
+  await expect(page.locator('#kkMathCalc')).toHaveValue('');
+
+  const board = page.locator('#kkBoards .board', { hasText: 'さくら学園' });
+  await expect(board.locator('.b-sum')).toContainText('記録 1回・平均 72%・計算 80%');
+  await expect(board.locator('table.grid .lp')).toHaveText('①72%計算80%');
+  await board.locator('details.logs summary').click();
+  await expect(board.locator('.lg1 .crb')).toHaveText('計算 80%');
+
+  // 次の周: 前の周の計算の正答率も出る
+  await page.click('#kkFSubj .chip[data-key="math"]');
+  await expect(page.locator('#kkFLap .chip.on')).toHaveText('2周目');
+  await expect(page.locator('#kkPrev')).toContainText('1周目のときは 72%（計算 80%）');
+
+  // 数学で書いてから英語に切りかえたら、計算の値は送らない
+  await page.fill('#kkMathCalc', '50');
+  await page.click('#kkFSubj .chip[data-key="english"]');
+  await expect(page.locator('#kkMathCalcRow')).toBeHidden();
+  await page.fill('#kkScore', '60');
+  await page.click('#kkSave');
+  expect(fake.calls.at(-1)).toEqual({
+    action: 'save_log', school_id: 5, year: 2025, subject: 'english', lap: 1,
+    good: '', bad: '', score: 60, max_score: 100,
+  });
+
+  // なおす: 入っていた値が欄にもどり、空にして保存すると消える（送らない＝NULL）
+  await board.locator('.lg', { hasText: '数学' }).locator('[data-edit]').click();
+  await expect(page.locator('#kkMathCalcRow')).toBeVisible();
+  await expect(page.locator('#kkMathCalc')).toHaveValue('80');
+  await page.fill('#kkMathCalc', '');
+  await page.click('#kkSave');
+  expect(fake.calls.at(-1)).not.toHaveProperty('calc_rate');
+  await expect(page.locator('#kkFormMsg')).toHaveText('なおしました: 2025年度 数学 1周目');
+  await expect(board.locator('table.grid .lp').first()).toHaveText('①72%');
+  await expect(board.locator('.b-sum')).not.toContainText('計算');
+  expect(errors).toEqual([]);
+});
+
+test('公立: 数学だけ「計算問題だけの正答率」を書け、表のマスに出る', async ({ page }) => {
+  const { fake, errors } = await open(page, readyBoot());
+  await page.click('#kkTabs .ktab[data-tab="public"]');
+  await page.selectOption('#kkPFYear', '2024');
+  await page.click('#kkPFSubj .chip[data-key="social"]');
+  await expect(page.locator('#kkPMathCalcRow')).toBeHidden();
+  await page.click('#kkPFSubj .chip[data-key="math"]');
+  await expect(page.locator('#kkPMathCalcRow')).toBeVisible();
+  await page.fill('#kkPScore', '15');
+  await page.fill('#kkPMathCalc', '65');
+  await page.click('#kkPSave');
+  expect(fake.calls.at(-1)).toEqual({
+    action: 'public_save_log', year: 2024, group: '', subject: 'math', lap: 1, score: 15, good: '', bad: '', calc_rate: '65',
+  });
+  const board = page.locator('#kkPubBoard .board');
+  const row = board.locator('table.grid tbody tr').first();
+  await expect(row.locator('td').nth(1)).toHaveText('①15計算65%');
+  // 合計のマスには計算を混ぜない
+  await expect(row.locator('td.total')).toHaveText('①15（1科）');
+  await expect(board.locator('.b-sum')).toContainText('・計算 65%');
+
+  // 次の周は前の周の計算の正答率も出る。なおすと値が欄にもどる
+  await page.click('#kkPFSubj .chip[data-key="math"]');
+  await expect(page.locator('#kkPPrev')).toContainText('1周目のときは 15点（計算 65%）');
+  await board.locator('details.logs summary').click();
+  await board.locator('[data-pedit]').first().click();
+  await expect(page.locator('#kkPMathCalc')).toHaveValue('65');
+  expect(errors).toEqual([]);
+});
+
+test('計算の正答率の列が無いDB（meta.calc=false）は欄を出さず、送らない', async ({ page }) => {
+  const boot = readyBoot();
+  boot.state.schools = [{ id: 5, target_school_id: 11, name: 'さくら学園', log_count: 0 }];
+  boot.meta = Object.assign({}, META, { calc: false, pub: Object.assign({}, META.pub, { calc: false }) });
+  const { fake, errors } = await open(page, boot);
+  await page.selectOption('#kkFYear', '2025');
+  await page.click('#kkFSubj .chip[data-key="math"]');
+  await expect(page.locator('#kkMathCalcRow')).toBeHidden();
+  await page.fill('#kkScore', '72');
+  await page.click('#kkSave');
+  expect(fake.calls.at(-1)).not.toHaveProperty('calc_rate');
+
+  await page.click('#kkTabs .ktab[data-tab="public"]');
+  await page.selectOption('#kkPFYear', '2024');
+  await page.click('#kkPFSubj .chip[data-key="math"]');
+  await expect(page.locator('#kkPMathCalcRow')).toBeHidden();
   expect(errors).toEqual([]);
 });
 

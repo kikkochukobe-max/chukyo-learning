@@ -15,6 +15,8 @@
 --    同じ回を2回入れないよう UNIQUE を張る（なおすときは UPDATE）。
 --    得点率 rate は必須（0〜100の整数）。点数で入れたときは score / max_score も残し、
 --    rate はサーバーが計算する。
+--    calc_rate は数学のときだけ入る「計算問題だけの正答率」（任意。後から足した列＝
+--    既存のDBには db/migrations/migrate_kakomon_calc.sql で足す）。
 --  ・kakomon_pace = 生徒が自分で選ぶ「全体の進み具合」（早い・普通・遅い）。1生徒1行。
 --    同じものを押し直しても updated_at は更新する（「この日の時点で普通」の確認になる）。
 --  ・学習ツールの実績(answer_logs / study_sessions)とは別枠。XPも付けない（自己申告のため）。
@@ -46,6 +48,7 @@ CREATE TABLE IF NOT EXISTS kakomon_logs (
   score       SMALLINT UNSIGNED DEFAULT NULL,            -- 点数（わかるときだけ）
   max_score   SMALLINT UNSIGNED DEFAULT NULL,            -- 満点（score と組で入る）
   rate        TINYINT UNSIGNED  NOT NULL,                -- 得点率(%) 0〜100
+  calc_rate   TINYINT UNSIGNED  DEFAULT NULL,            -- 数学だけ: 計算問題だけの正答率(%)（任意）
   good_text   VARCHAR(500)      DEFAULT NULL,            -- できたところ
   bad_text    VARCHAR(500)      DEFAULT NULL,            -- できなかったところ
   device_id   CHAR(36)          DEFAULT NULL,

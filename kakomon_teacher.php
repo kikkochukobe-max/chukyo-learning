@@ -8,6 +8,8 @@ declare(strict_types=1);
 //     列見出しを押すと並べ替え。
 //   個人（?student_id=）: 私立は高校ごとの進捗表（年度×科目に周目と得点率）、公立は年度（A/B）×科目
 //     ＋5科の合計の表。どちらも1回ずつの記録（得点・できたところ・できなかったところ）つき。
+// 数学の「計算問題だけの正答率」（生徒が任意で書く calc_rate）は、一覧の「計算」列（書いた回の平均）・
+//   個人の進捗表のマス（得点の下に小さく）・1回ずつの記録の得点欄に出す。列が無いDBでは出さない。
 // 一覧に出す生徒: 在籍（is_active=1）で、中3 か、私立・公立のどちらかに何か入力がある生徒。
 //   テスト生（氏名に「テスト」）は既定で出さない（?showtest=1 で出す。teacher.php と同じ方針）。
 // 権限: super_admin=全教室 / それ以外=担当教室のみ（teacher.php と同じ）。
@@ -142,6 +144,9 @@ $allowedIds = array_map(fn($c) => (int)$c['classroom_id'], $classrooms);
 
 $ready = kakomon_ready($pdo);
 $pubReady = kakomon_public_ready($pdo);
+// 数学の「計算問題だけの正答率」の列（migrate_kakomon_calc.sql）。無ければ一覧の「計算」列を出さない
+$calcReady = $ready && kakomon_calc_ready($pdo);
+$pubCalcReady = $pubReady && kakomon_calc_ready($pdo, true);
 $showTest = isset($_GET['showtest']);
 $kind = ((string)($_GET['kind'] ?? '')) === 'public' ? 'public' : 'private';
 $cid = isset($_GET['cid']) ? (int)$_GET['cid'] : 0;
@@ -176,6 +181,26 @@ function pscore_html(?float $score): string
     if ($score === null) return '<span class="rate na">—</span>';
     $txt = abs($score - round($score)) < 0.05 ? (string)(int)round($score) : number_format($score, 1);
     return '<span class="rate ' . kakomon_rate_class(100 * $score / KAKOMON_PUBLIC_MAX) . '">' . $txt . '</span>';
+}
+
+// 数学の「計算問題だけの正答率」。進捗表のマスでは得点の下に小さく出す（書いていない回は何も出さない）
+function calc_cell_html(array $l): string
+{
+    return $l['calc_rate'] !== null ? '<small class="cr">計算' . (int)$l['calc_rate'] . '%</small>' : '';
+}
+
+// 1回ずつの記録の得点欄に足す行
+function calc_line_html(array $l): string
+{
+    return $l['calc_rate'] !== null
+        ? '<div class="calcl"><span class="dim">計算</span> ' . rate_html((float)$l['calc_rate']) . '</div>' : '';
+}
+
+// 記録の束の「計算問題だけの正答率」の平均（書いた回だけ。1回も無ければ null）
+function calc_avg(array $logs): ?float
+{
+    $v = array_values(array_filter(array_column($logs, 'calc_rate'), fn($x) => $x !== null));
+    return $v ? array_sum($v) / count($v) : null;
 }
 
 function pace_html(?string $pace, ?string $at): string
@@ -244,10 +269,11 @@ if ($ready && $detailId === 0 && $allowedIds) {
     $stmt->execute($ids);
     $students = $stmt->fetchAll();
 
-    // 私立: 記録の集計（生徒ごと）
+    // 私立: 記録の集計（生徒ごと）。計算の正答率は書いた回だけの平均（AVG は NULL を数えない）
+    $calcAvgCol = $calcReady ? 'AVG(kl.calc_rate)' : 'NULL';
     $stmt = $pdo->prepare(
         "SELECT kl.student_id, COUNT(*) AS n, AVG(kl.rate) AS avg_rate, MAX(kl.created_at) AS last_at,
-                MAX(kl.lap) AS max_lap
+                MAX(kl.lap) AS max_lap, {$calcAvgCol} AS avg_calc
          FROM kakomon_logs kl JOIN students s ON s.student_id = kl.student_id
          WHERE s.classroom_id IN ($in)
          GROUP BY kl.student_id"
@@ -281,9 +307,10 @@ if ($ready && $detailId === 0 && $allowedIds) {
         foreach (array_keys(KAKOMON_SUBJECTS) as $k) {
             $subjCols .= ", AVG(CASE WHEN kpl.subject = '{$k}' THEN kpl.score END) AS a_{$k}";
         }
+        $pubCalcAvgCol = $pubCalcReady ? 'AVG(kpl.calc_rate)' : 'NULL';
         $stmt = $pdo->prepare(
             "SELECT kpl.student_id, COUNT(*) AS n, AVG(kpl.score) AS avg_score, MAX(kpl.created_at) AS last_at,
-                    MAX(kpl.lap) AS max_lap{$subjCols}
+                    MAX(kpl.lap) AS max_lap, {$pubCalcAvgCol} AS avg_calc{$subjCols}
              FROM kakomon_public_logs kpl JOIN students s ON s.student_id = kpl.student_id
              WHERE s.classroom_id IN ($in)
              GROUP BY kpl.student_id"
@@ -339,6 +366,7 @@ if ($ready && $detailId === 0 && $allowedIds) {
             'schools'        => $sch,
             'n'              => $a ? (int)$a['n'] : 0,
             'avg_rate'       => $a ? (float)$a['avg_rate'] : null,
+            'avg_calc'       => ($a && $a['avg_calc'] !== null) ? (float)$a['avg_calc'] : null,
             'last_at'        => $a ? (string)$a['last_at'] : null,
             'max_lap'        => $a ? (int)$a['max_lap'] : 0,
             // 公立
@@ -348,6 +376,7 @@ if ($ready && $detailId === 0 && $allowedIds) {
             'pub_n'          => $pa ? (int)$pa['n'] : 0,
             'pub_avg'        => $pa ? (float)$pa['avg_score'] : null,
             'pub_subj'       => $subjAvg,
+            'pub_avg_calc'   => ($pa && $pa['avg_calc'] !== null) ? (float)$pa['avg_calc'] : null,
             'pub_last_at'    => $pa ? (string)$pa['last_at'] : null,
             'pub_max_lap'    => $pa ? (int)$pa['max_lap'] : 0,
         ];
@@ -396,7 +425,7 @@ function board_html(array $logs): string
             $html .= '<td>';
             foreach ($cell as $l) {
                 $html .= '<span class="lp r-' . kakomon_rate_class((float)$l['rate']) . '">'
-                    . (CIRCLED[$l['lap']] ?? (string)$l['lap']) . (int)$l['rate'] . '%</span>';
+                    . (CIRCLED[$l['lap']] ?? (string)$l['lap']) . (int)$l['rate'] . '%' . calc_cell_html($l) . '</span>';
             }
             $html .= '</td>';
         }
@@ -436,7 +465,7 @@ function pub_board_html(array $logs): string
             $html .= '<td>';
             foreach ($cell as $l) {
                 $html .= '<span class="lp r-' . kakomon_rate_class((float)$l['rate']) . '">'
-                    . (CIRCLED[$l['lap']] ?? (string)$l['lap']) . (int)$l['score'] . '</span>';
+                    . (CIRCLED[$l['lap']] ?? (string)$l['lap']) . (int)$l['score'] . calc_cell_html($l) . '</span>';
                 $laps[$l['lap']]['sum'] = ($laps[$l['lap']]['sum'] ?? 0) + (int)$l['score'];
                 $laps[$l['lap']]['n'] = ($laps[$l['lap']]['n'] ?? 0) + 1;
             }
@@ -563,6 +592,9 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
   .lp small{font-size:9px;font-weight:500;margin-left:1px}
   table.grid thead th.total small,table.grid td.total .lp small{display:block;font-size:9px;font-weight:500;
     line-height:1.1;margin:0}
+  /* 数学の「計算問題だけの正答率」（マスでは得点の下に小さく） */
+  .lp small.cr{display:block;font-size:9px;font-weight:700;line-height:1.1;margin:0 0 1px}
+  .calcl{font-size:11px;margin-top:1px}
   .r-good{color:var(--ai);background:var(--ai-soft)}
   .r-mid{color:#8A6D12;background:#FFF8E1}
   .r-low{color:#A9661B;background:#FBEBD9}
@@ -621,9 +653,11 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php else:
     $dLogs = $dState['logs'];
     $dAvg = $dLogs ? array_sum(array_column($dLogs, 'rate')) / count($dLogs) : null;
+    $dCalcAvg = calc_avg($dLogs);
     $dPub = $dState['pub'];
     $dPubLogs = $dPub ? $dPub['logs'] : [];
     $dPubAvg = $dPubLogs ? array_sum(array_column($dPubLogs, 'score')) / count($dPubLogs) : null;
+    $dPubCalcAvg = calc_avg($dPubLogs);
     $order = array_flip(array_keys(KAKOMON_SUBJECTS));
     $gOrder = ['' => 0, 'A' => 1, 'B' => 2];
 ?>
@@ -642,6 +676,9 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
       <div><span class="k">購入した過去問</span><b><?= count($dState['schools']) ?></b>校</div>
       <div><span class="k">記録</span><b><?= count($dLogs) ?></b>回</div>
       <div><span class="k">平均得点率</span><?= rate_html($dAvg) ?></div>
+<?php if ($dCalcAvg !== null): ?>
+      <div><span class="k">数学の計算問題</span><?= rate_html($dCalcAvg) ?></div>
+<?php endif; ?>
     </div>
 <?php if ($dPub !== null): ?>
     <div class="profile">
@@ -650,6 +687,9 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
       <div><span class="k">受ける公立高校</span><?php if ($dPub['schools']): foreach ($dPub['schools'] as $ps): ?><span class="sch"><?= h($ps['name']) ?></span><?php endforeach; else: ?><span class="dim">未登録</span><?php endif; ?></div>
       <div><span class="k">記録</span><b><?= count($dPubLogs) ?></b>回</div>
       <div><span class="k">平均点</span><?= pscore_html($dPubAvg) ?><span class="dim">／<?= KAKOMON_PUBLIC_MAX ?></span></div>
+<?php if ($dPubCalcAvg !== null): ?>
+      <div><span class="k">数学の計算問題</span><?= rate_html($dPubCalcAvg) ?></div>
+<?php endif; ?>
     </div>
 <?php endif; ?>
   </section>
@@ -663,11 +703,12 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php foreach ($dState['schools'] as $sc):
     $sLogs = array_values(array_filter($dLogs, fn($l) => $l['school_id'] === $sc['id']));
     $sAvg = $sLogs ? array_sum(array_column($sLogs, 'rate')) / count($sLogs) : null;
+    $sCalcAvg = calc_avg($sLogs);
     // 1回ずつの記録は 年度の新しい順 → 科目 → 周目
     usort($sLogs, fn($a, $b) => [$b['year'], $order[$a['subject']] ?? 99, $a['lap']] <=> [$a['year'], $order[$b['subject']] ?? 99, $b['lap']]);
 ?>
   <section class="school">
-    <h2><span class="tag">私立</span><?= h($sc['name']) ?><span class="sum">記録 <?= count($sLogs) ?>回<?= $sAvg !== null ? '・平均 ' . (int)round($sAvg) . '%' : '' ?></span></h2>
+    <h2><span class="tag">私立</span><?= h($sc['name']) ?><span class="sum">記録 <?= count($sLogs) ?>回<?= $sAvg !== null ? '・平均 ' . (int)round($sAvg) . '%' : '' ?><?= $sCalcAvg !== null ? '・計算 ' . (int)round($sCalcAvg) . '%' : '' ?></span></h2>
     <?= board_html($sLogs) ?>
 <?php if ($sLogs): ?>
     <table class="logs">
@@ -678,7 +719,7 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
           <td class="head nowrap"><?= (int)$l['year'] ?>年度</td>
           <td class="head nowrap"><?= h(KAKOMON_SUBJECTS[$l['subject']] ?? $l['subject']) ?></td>
           <td class="head nowrap"><?= (int)$l['lap'] ?>周目</td>
-          <td class="nowrap" data-label="得点"><?= rate_html((float)$l['rate']) ?><?= $l['score'] !== null ? ' <span class="dim">' . (int)$l['score'] . '/' . (int)$l['max_score'] . '点</span>' : '' ?></td>
+          <td class="nowrap" data-label="得点"><?= rate_html((float)$l['rate']) ?><?= $l['score'] !== null ? ' <span class="dim">' . (int)$l['score'] . '/' . (int)$l['max_score'] . '点</span>' : '' ?><?= calc_line_html($l) ?></td>
           <td class="txt good" data-label="できた"><?= $l['good'] !== null ? h($l['good']) : '<span class="dim">—</span>' ?></td>
           <td class="txt bad" data-label="できなかった"><?= $l['bad'] !== null ? h($l['bad']) : '<span class="dim">—</span>' ?></td>
           <td class="nowrap dim" data-label="記録"><?= h($l['date_label']) ?></td>
@@ -695,7 +736,7 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
         <=> [$a['year'], $gOrder[$b['group']] ?? 9, $order[$b['subject']] ?? 99, $b['lap']]);
 ?>
   <section class="pub">
-    <h2><span class="tag">公立</span>愛知県公立高校入試<span class="sum">各教科<?= KAKOMON_PUBLIC_MAX ?>点満点・記録 <?= count($dPubLogs) ?>回</span></h2>
+    <h2><span class="tag">公立</span>愛知県公立高校入試<span class="sum">各教科<?= KAKOMON_PUBLIC_MAX ?>点満点・記録 <?= count($dPubLogs) ?>回<?= $dPubCalcAvg !== null ? '・計算 ' . (int)round($dPubCalcAvg) . '%' : '' ?></span></h2>
     <?= pub_board_html($dPubLogs) ?>
 <?php if ($dPubLogs): ?>
     <table class="logs">
@@ -706,7 +747,7 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
           <td class="head nowrap"><?= h(kakomon_public_exam_label((int)$l['year'], (string)$l['group'])) ?></td>
           <td class="head nowrap"><?= h(KAKOMON_SUBJECTS[$l['subject']] ?? $l['subject']) ?></td>
           <td class="head nowrap"><?= (int)$l['lap'] ?>周目</td>
-          <td class="nowrap" data-label="得点"><?= pscore_html((float)$l['score']) ?><span class="dim">／<?= KAKOMON_PUBLIC_MAX ?>点（<?= (int)$l['rate'] ?>%）</span></td>
+          <td class="nowrap" data-label="得点"><?= pscore_html((float)$l['score']) ?><span class="dim">／<?= KAKOMON_PUBLIC_MAX ?>点（<?= (int)$l['rate'] ?>%）</span><?= calc_line_html($l) ?></td>
           <td class="txt good" data-label="できた"><?= $l['good'] !== null ? h($l['good']) : '<span class="dim">—</span>' ?></td>
           <td class="txt bad" data-label="できなかった"><?= $l['bad'] !== null ? h($l['bad']) : '<span class="dim">—</span>' ?></td>
           <td class="nowrap dim" data-label="記録"><?= h($l['date_label']) ?></td>
@@ -783,10 +824,16 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php foreach (KAKOMON_SUBJECTS as $label): ?>
         <th class="num subj" data-type="num"><?= h(mb_substr($label, 0, 1)) ?></th>
 <?php endforeach; ?>
+<?php if ($pubCalcReady): ?>
+        <th class="num subj" data-type="num" title="数学の計算問題だけの正答率（書いた回の平均）">計算</th>
+<?php endif; ?>
 <?php else: ?>
         <th data-type="num">購入した過去問（記録した回数）</th>
         <th class="num" data-type="num">記録</th>
         <th class="num" data-type="num">平均得点率</th>
+<?php if ($calcReady): ?>
+        <th class="num" data-type="num" title="数学の計算問題だけの正答率（書いた回の平均）">数学の計算</th>
+<?php endif; ?>
 <?php endif; ?>
         <th class="num" data-type="num">最高周目</th>
         <th class="num" data-type="num">最後に記録</th>
@@ -816,10 +863,16 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php foreach (array_keys(KAKOMON_SUBJECTS) as $k): ?>
           <td class="num" data-v="<?= $r['pub_subj'][$k] !== null ? round($r['pub_subj'][$k], 2) : -1 ?>"><?= pscore_html($r['pub_subj'][$k]) ?></td>
 <?php endforeach; ?>
+<?php if ($pubCalcReady): ?>
+          <td class="num" data-v="<?= $r['pub_avg_calc'] !== null ? round($r['pub_avg_calc'], 1) : -1 ?>"><?= rate_html($r['pub_avg_calc']) ?></td>
+<?php endif; ?>
 <?php else: ?>
           <td data-v="<?= count($r['schools']) ?>"><?php if ($r['schools']): foreach ($r['schools'] as $sc): ?><span class="sch"><?= h($sc['name']) ?><b><?= $sc['n'] ?></b></span><?php endforeach; else: ?><span class="dim">未登録</span><?php endif; ?></td>
           <td class="num" data-v="<?= $rN ?>"><?= $rN > 0 ? $rN . '回' : '<span class="dim">0</span>' ?></td>
           <td class="num" data-v="<?= $r['avg_rate'] !== null ? round($r['avg_rate'], 1) : -1 ?>"><?= rate_html($r['avg_rate']) ?></td>
+<?php if ($calcReady): ?>
+          <td class="num" data-v="<?= $r['avg_calc'] !== null ? round($r['avg_calc'], 1) : -1 ?>"><?= rate_html($r['avg_calc']) ?></td>
+<?php endif; ?>
 <?php endif; ?>
           <td class="num" data-v="<?= $rMaxLap ?>"><?= $rMaxLap > 0 ? $rMaxLap . '周目' : '<span class="dim">—</span>' ?></td>
           <td class="num" data-v="<?= $rLast !== null ? h(str_replace([' ', '-', ':'], '', $rLast)) : 0 ?>"><?= $rLast !== null ? h(kakomon_date_label($rLast)) : '<span class="dim">—</span>' ?></td>
@@ -829,9 +882,9 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
     </table>
     </div>
 <?php if ($kind === 'public'): ?>
-    <p class="note">進み具合は生徒が自分で選んだもの（日付はそれを選んだ日）。平均点は各教科<?= KAKOMON_PUBLIC_MAX ?>点満点で、全年度・全周目の記録の平均（国〜社は科目ごと）。列の見出しを押すと並べ替えられます。</p>
+    <p class="note">進み具合は生徒が自分で選んだもの（日付はそれを選んだ日）。平均点は各教科<?= KAKOMON_PUBLIC_MAX ?>点満点で、全年度・全周目の記録の平均（国〜社は科目ごと）。<?= $pubCalcReady ? '「計算」は数学の計算問題だけの正答率で、生徒が書いた回だけの平均。' : '' ?>列の見出しを押すと並べ替えられます。</p>
 <?php else: ?>
-    <p class="note">進み具合は生徒が自分で選んだもの（日付はそれを選んだ日）。平均得点率は全科目・全周目の記録の平均。列の見出しを押すと並べ替えられます。</p>
+    <p class="note">進み具合は生徒が自分で選んだもの（日付はそれを選んだ日）。平均得点率は全科目・全周目の記録の平均。<?= $calcReady ? '「数学の計算」は計算問題だけの正答率で、生徒が書いた回だけの平均。' : '' ?>列の見出しを押すと並べ替えられます。</p>
 <?php endif; ?>
 <?php endif; ?>
   </section>
