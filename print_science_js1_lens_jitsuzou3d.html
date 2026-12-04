@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>凸レンズの実像を立体で作図しよう（中1理科・印刷プリント）｜中京個別指導学院</title>
+<style>@page{size:A4 portrait;margin:0}</style>
+<style>
+/* 中1理科「光の性質」凸レンズの実像を立体（3D）で作図する印刷プリント。A4たて3枚。
+   1枚目＝解説（立体の作図・横から／真上から・見る向き） 2枚目＝作図の練習 3枚目＝確認問題。
+   学習ツールではないので learning/ に置かない（index.php の一覧に出さない）。外部通信なし。
+
+   図はすべて JS が3Dの座標から描く。投影は「平行投影」（遠近法を使わない）にしてある:
+   - 平行な線は図の上でも平行、同じ直線の上の長さの比も図の上でそのまま
+     ＝生徒が紙の上で定規だけで作図できる（中心Oをはさんで同じ長さ＝点対称、など）。
+   - 物体の板とスクリーンを「同じ向き」から見た図になる。遠近法でカメラを2枚の間に置くと
+     2枚を向かい合う側から見ることになり、像が「上下だけ逆」に写ってしまう。
+   カメラは光源の側・手前・少し上（yaw 36°, pitch 15°）。だから図の物体は「光源側から見た形」、
+   スクリーンの像は「凸レンズ側から見た形」で、像はちょうど180°回した形に見える。 */
+:root{
+  --paper:#FFFFFF; --ink:#1F1F1F; --sub:#55524A; --faint:#8B877C; --rule:#C9C5BA;
+  --shu:#C73E2E; --ai:#2C5F8A; --backdrop:#E6E3DA; --tipbg:#F4F2EC;
+  --rayA:#D9412B; --rayB:#2465B3; --rayAd:none; --rayBd:none;
+  --glow:#FFE58F; --glowE:#C1840F;
+  --pl1:#A7A49C; --pl2:#C8C5BD; --pl3:#8D8A83;
+  --sc1:#FDFCF8; --sc2:#E6E3DA; --sc3:#CFCBC1;
+  --rl1:#DCD8CE; --rl2:#EEEBE3; --rl3:#C4C0B5;
+  --lensF:rgba(150,205,240,.34); --lensB:rgba(110,170,215,.30); --lensE:#4F86B0;
+  --font:"BIZ UDPGothic","Yu Gothic","YuGothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+  --latin:Arial,"Helvetica Neue",Helvetica,sans-serif;
+}
+/* 白黒プリンター用：色を使わず、Bの光を破線にして区別する */
+body.mono{
+  --rayA:#1F1F1F; --rayB:#1F1F1F; --rayBd:2.2 1.1;
+  --glow:#FFFFFF; --glowE:#1F1F1F;
+  --lensF:rgba(0,0,0,.05); --lensB:rgba(0,0,0,.09); --lensE:#333;
+  --ai:#1F1F1F; --shu:#1F1F1F;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--backdrop);color:var(--ink);font-family:var(--font);font-size:9.5pt;line-height:1.55;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* ---------- 画面用ツールバー ---------- */
+.tb{position:sticky;top:0;z-index:10;background:#33312B;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:13px}
+.tb b{font-size:15px}
+.tb .who{font-size:11px;background:#2C5F8A;border-radius:4px;padding:2px 7px;margin-left:-12px}
+.tb label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.tb button{font:inherit;font-weight:bold;background:#C73E2E;color:#fff;border:0;border-radius:6px;padding:7px 18px;cursor:pointer}
+.tb .note{flex-basis:100%;font-size:12px;color:#ddd8cc;line-height:1.6}
+.tb .note em{font-style:normal;color:#ffd98a}
+
+/* ---------- 用紙（A4たて。紙297mmより6mm低くして、端数で白紙が出ないようにする） ---------- */
+#out{padding:16px 12px 60px;overflow-x:auto}
+.sheet{width:210mm;height:291mm;margin:0 auto 10mm;padding:9mm 12mm 7mm;background:var(--paper);
+  box-shadow:0 2px 10px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column;position:relative;break-inside:avoid}
+@media print{
+  body{background:#fff}
+  .tb{display:none}
+  .divp-header{display:none!important}
+  #out{padding:0}
+  .sheet{margin:0;box-shadow:none;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+}
+
+/* ---------- 見出し ---------- */
+.hd{flex:none;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:.45mm solid var(--ink);padding-bottom:1.4mm}
+.hd .hl{display:flex;align-items:center;gap:2.5mm}
+.badge{font-weight:bold;font-size:9pt;color:#fff;background:var(--ai);border-radius:1.5mm;padding:.6mm 2.6mm;white-space:nowrap}
+.pg{font-weight:bold;font-size:10.5pt;border:.35mm solid var(--ink);border-radius:1.5mm;padding:.2mm 2.4mm}
+.hd .hr{display:flex;align-items:flex-end;gap:5mm;font-size:10pt}
+.hd .ln{display:inline-block;width:46mm;border-bottom:.25mm solid var(--ink);margin-left:2mm;height:5mm;vertical-align:bottom}
+.stamp{display:none;font-weight:bold;font-size:11pt;color:var(--shu);border:.45mm solid var(--shu);border-radius:1.5mm;padding:.3mm 3mm}
+body.show-ans .stamp{display:inline-block}
+.ft{flex:none;margin-top:auto;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--faint);padding-top:1mm}
+
+h1.ttl{margin:3mm 0 0;font-size:17pt;line-height:1.25;letter-spacing:.03em}
+h1.ttl em{font-style:normal;color:var(--ai);border-bottom:.8mm solid var(--glow);padding:0 .5mm}
+.subt{margin:.8mm 0 0;font-size:10.5pt;font-weight:bold;color:var(--sub)}
+.lead{margin:2mm 0 0;font-size:9.3pt;line-height:1.65}
+.fig{flex:none;display:flex;justify-content:center;margin-top:1mm}
+.fig svg{max-width:100%;height:auto}
+
+.legend{display:flex;flex-wrap:wrap;gap:1mm 6mm;justify-content:center;font-size:8.6pt;margin-top:.5mm;padding:1.4mm 3mm;background:var(--tipbg);border-radius:1.5mm}
+.legend span{display:inline-flex;align-items:center;gap:1.4mm;white-space:nowrap}
+.legend svg{display:inline-block}
+.legend .rl{display:flex;gap:6mm}
+
+/* 横・真上 */
+.two{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:2.5mm}
+.mv{border:.3mm solid var(--rule);border-radius:2mm;padding:1.6mm 2mm 1.4mm;display:flex;flex-direction:column;align-items:center}
+.mvh{align-self:stretch;font-size:9.5pt;border-bottom:.25mm dashed var(--rule);padding-bottom:.6mm;margin-bottom:.6mm}
+.mvh b{font-size:11pt;color:var(--ai)}
+.mvh small{font-size:7.8pt;color:var(--sub);margin-left:1mm}
+.mvr{align-self:stretch;text-align:right;font-size:9.5pt;margin-top:.2mm}
+.mvr b{font-size:11.5pt;color:var(--shu)}
+.mvn{align-self:stretch;text-align:right;font-size:7.5pt;color:var(--sub);line-height:1.3}
+.pr{font-family:var(--latin)}
+.matome{flex:none;margin-top:2.2mm;text-align:center;font-size:10.5pt;font-weight:bold;border:.45mm solid var(--ink);border-radius:2mm;padding:1.6mm 3mm}
+.matome b{color:var(--shu);font-size:12.5pt}
+
+/* 見る向き */
+.views{flex:none;margin-top:3mm;border:.45mm solid var(--ai);border-radius:2mm;padding:1.8mm 3mm 2.2mm}
+.views h3{margin:0 0 1mm;font-size:11pt;color:var(--ai)}
+.views h3 small{font-size:8.5pt;color:var(--sub);font-weight:normal;margin-left:2mm}
+.vrow{display:flex;gap:2.5mm;align-items:flex-start}
+.vsch{flex:none;display:flex;flex-direction:column;align-items:center;font-size:7.5pt;color:var(--sub)}
+.cards{display:flex;gap:2mm;flex:1}
+.card{flex:1;border:.3mm solid var(--rule);border-radius:1.5mm;padding:1mm 1mm 1.2mm;display:flex;flex-direction:column;align-items:center;text-align:center}
+.card .ch{font-size:7.9pt;line-height:1.35;min-height:8mm;display:flex;align-items:center;justify-content:center}
+.card .ch .n{font-weight:bold;margin-right:.6mm}
+.card .ct{margin-top:.8mm;font-size:8.3pt;font-weight:bold}
+.card .ct.hot{color:var(--shu)}
+.rule{margin-top:1.8mm;display:grid;grid-template-columns:1fr 1fr;gap:2mm;font-size:9pt}
+.rule div{background:var(--tipbg);border-radius:1.5mm;padding:1.2mm 2.5mm;line-height:1.5}
+.rule b{color:var(--shu)}
+
+/* ---------- 問題 ---------- */
+.qh{margin:3mm 0 0;font-size:11pt;display:flex;align-items:center;gap:2mm}
+.qn{display:inline-block;background:var(--ink);color:#fff;border-radius:1.2mm;padding:.2mm 2.2mm;font-size:10pt}
+.qt{margin:1mm 0 0;font-size:9.2pt}
+ol.steps{margin:.8mm 0 0;padding-left:0;list-style:none;counter-reset:st;font-size:9.2pt;line-height:1.55}
+ol.steps li{margin:.2mm 0;padding-left:7.5mm;text-indent:-7.5mm;counter-increment:st}
+ol.steps li::before{content:"(" counter(st) ") ";display:inline-block;width:7.5mm;text-indent:0}
+.hint{margin-top:.6mm;font-size:8.5pt;background:var(--tipbg);border-radius:1.5mm;padding:1mm 2.5mm;line-height:1.5}
+.hint b{color:var(--shu)}
+.grow{display:flex;gap:4mm;align-items:stretch;margin-top:1.5mm}
+.gq{font-size:9pt;line-height:1.5;flex:1}
+.gbox{display:flex;flex-direction:column;align-items:center;font-size:7.8pt;color:var(--sub);gap:.4mm}
+.gpair{display:flex;align-items:center;gap:2mm}
+.arr{font-size:13pt;color:var(--faint)}
+.alines{display:flex;flex-direction:column;gap:1.2mm;margin-top:1.2mm;font-size:9.2pt}
+.alines .bl{display:inline-flex;align-items:flex-end;gap:1mm}
+.alines .bl .w{display:inline-block;min-width:22mm;border-bottom:.25mm solid var(--ink);text-align:center;height:6mm}
+.ansT{visibility:hidden;color:var(--shu);font-weight:bold}
+body.show-ans .ansT{visibility:visible}
+.sAns{display:none}
+body.show-ans .sAns{display:inline}
+
+/* 確認問題 */
+.mc{margin-top:2.2mm;padding-top:1.6mm;border-top:.25mm dashed var(--rule)}
+.mc:first-of-type{border-top:0}
+.mcq{font-size:9.5pt;line-height:1.6}
+.mcq .ig{display:inline-block;vertical-align:middle;margin:0 .6mm}
+.chs{display:flex;gap:5mm;margin-top:1mm;align-items:flex-end}
+.chs .c{display:flex;flex-direction:column;align-items:center;font-size:9pt;font-weight:bold;position:relative}
+.chs .c.ok::after{content:"";position:absolute;left:50%;top:50%;width:19mm;height:21.5mm;transform:translate(-50%,-50%);border:.55mm solid var(--shu);border-radius:50%;display:none}
+body.show-ans .chs .c.ok::after{display:block}
+.chs .ab{margin-left:auto;display:inline-flex;align-items:flex-end;gap:1mm;font-size:9.5pt}
+.chs .ab .w{display:inline-block;min-width:22mm;border-bottom:.25mm solid var(--ink);text-align:center;height:6.5mm}
+.mcn{font-size:8.3pt;color:var(--shu);margin-top:.4mm;visibility:hidden}
+body.show-ans .mcn{visibility:visible}
+.tch{margin:1mm 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.6mm 6mm;font-size:9.3pt}
+.tch li .k{font-weight:bold;margin-right:1.5mm}
+.tch li.ok .k{position:relative}
+body.show-ans .tch li.ok .k{color:var(--shu)}
+body.show-ans .tch li.ok .k::after{content:"";position:absolute;left:50%;top:50%;width:5.8mm;height:5.8mm;transform:translate(-50%,-52%);border:.45mm solid var(--shu);border-radius:50%}
+.memo{margin-top:1.5mm;border:.3mm solid var(--rule);border-radius:1.5mm;position:relative;height:76mm;overflow:hidden}
+.memo .lines{position:absolute;inset:7mm 4mm 3mm;background:repeating-linear-gradient(transparent 0 8.4mm,#D9D5CA 8.4mm 8.65mm)}
+.memo .mh{position:absolute;left:3mm;top:1.2mm;font-size:8.3pt;color:var(--sub)}
+.memo .ex{position:absolute;inset:0;background:#fff;padding:1.8mm 3mm;display:none}
+body.show-ans .memo .ex{display:flex;gap:3mm;align-items:center}
+body.show-ans .memo .lines,body.show-ans .memo .mh{display:none}
+.memo .ex p{margin:0;font-size:9pt;line-height:1.7;flex:1}
+.memo .ex p b{color:var(--shu)}
+.sum{margin-top:2.5mm;border:.45mm solid var(--ink);border-radius:2mm;padding:1.6mm 3mm;font-size:9.2pt}
+.sum h3{margin:0 0 .6mm;font-size:10.5pt}
+.sum ul{margin:0;padding-left:5mm;line-height:1.65}
+.sum b{color:var(--shu)}
+
+/* ---------- 図（SVG）。1単位＝1mm ---------- */
+.f3{display:block;overflow:visible}
+.f3 text{font-family:var(--font);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:.65px;stroke-linejoin:round}
+.f3 .lb{font-weight:bold}
+.f3 .lbS{fill:var(--sub)}
+.f3 .lbP{font-family:var(--latin);font-weight:bold}
+.f3 .lbA{font-family:var(--latin);font-weight:bold;fill:var(--rayA)}
+.f3 .lbB{font-family:var(--latin);font-weight:bold;fill:var(--rayB)}
+.f3 .lbAns{font-family:var(--latin);font-weight:bold;fill:var(--shu)}
+.f3 .lbHot{font-weight:bold;fill:var(--shu)}
+.axis{stroke:#6B675E;stroke-width:.26;stroke-dasharray:2.6 .9 .5 .9;fill:none}
+.rA{stroke:var(--rayA);stroke-width:.5;fill:none;stroke-dasharray:var(--rayAd);stroke-linecap:round;stroke-linejoin:round}
+.rB{stroke:var(--rayB);stroke-width:.5;fill:none;stroke-dasharray:var(--rayBd);stroke-linecap:round;stroke-linejoin:round}
+.rX{stroke:var(--faint);stroke-width:.4;fill:none;stroke-dasharray:1.2 .8}
+.aA{fill:var(--rayA)} .aB{fill:var(--rayB)}
+.rl1{fill:var(--rl1);stroke:#9C988E;stroke-width:.2} .rl2{fill:var(--rl2);stroke:#9C988E;stroke-width:.2} .rl3{fill:var(--rl3);stroke:#9C988E;stroke-width:.2}
+.pl1{fill:var(--pl1);fill-opacity:.8;stroke:#55524A;stroke-width:.22} .pl2{fill:var(--pl2);stroke:#55524A;stroke-width:.22} .pl3{fill:var(--pl3);stroke:#55524A;stroke-width:.22}
+.sc1{fill:var(--sc1);stroke:#55524A;stroke-width:.25} .sc2{fill:var(--sc2);stroke:#55524A;stroke-width:.22} .sc3{fill:var(--sc3);stroke:#55524A;stroke-width:.22}
+.po{fill:#B5B1A7;stroke:#7A766D;stroke-width:.18}
+.glyph{fill:var(--glow);stroke:var(--glowE);stroke-width:.32;stroke-linejoin:round}
+.slotO{stroke:var(--glowE);stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.slotI{stroke:var(--glow);stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lensB{fill:var(--lensB);stroke:var(--lensE);stroke-width:.25}
+.lensF{fill:var(--lensF);stroke:var(--lensE);stroke-width:.35}
+.lensHL{fill:none;stroke:#fff;stroke-width:.7;stroke-linecap:round;opacity:.9}
+.card2{fill:#3A3833;stroke:#1F1F1F;stroke-width:.25}
+.fdot,.odot,.ptd{fill:var(--ink)}
+.dm{stroke:var(--sub);stroke-width:.22;fill:none} .dmA{fill:var(--sub)}
+.bulb{fill:var(--glow);stroke:var(--glowE);stroke-width:.35} .bg{stroke:var(--glowE);stroke-width:.3;stroke-linecap:round}
+.xm{stroke:var(--ink);stroke-width:.35;stroke-linecap:round}
+.ansL{stroke:var(--shu);stroke-width:.38;fill:none}
+.ansI{stroke:var(--shu);stroke-width:1.05;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ansD{fill:var(--shu)}
+.edgeP{stroke:var(--pl3);stroke-width:1.6;stroke-linecap:butt}
+.edgeS{stroke:var(--sc3);stroke-width:1.2;stroke-linecap:butt}
+.edgeG{stroke:var(--glowE);stroke-width:1.8;stroke-linecap:butt}
+.edgeGi{stroke:var(--glow);stroke-width:1.0;stroke-linecap:butt}
+.cardBgO{fill:var(--pl1);stroke:#55524A;stroke-width:.25}
+.cardBgS{fill:var(--sc1);stroke:#55524A;stroke-width:.25}
+.eyeW{fill:#fff;stroke:#33312B;stroke-width:.3}
+.eyeP{fill:#33312B}
+.vArr{stroke:var(--ai);stroke-width:.4;fill:none}
+.vArrH{fill:var(--ai)}
+.gdot{fill:#9A968C}
+.gl{fill:none;stroke:var(--ink);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.gcBg{fill:#fff;stroke:#8B877C;stroke-width:.3}
+.f3 .gcT{font-family:var(--latin);font-weight:bold;fill:var(--ink);stroke:none}
+</style>
+</head>
+<body>
+<div class="tb">
+  <b>凸レンズの実像を立体で作図しよう</b><span class="who">中1理科・印刷</span>
+  <label><input type="checkbox" id="cbAns"> 解答を表示</label>
+  <label><input type="checkbox" id="cbMono"> 白黒プリンター用</label>
+  <button id="btnPrint" type="button">印刷する</button>
+  <div class="note">A4たて3枚（1枚目＝解説、2枚目＝作図の練習、3枚目＝確認問題）。必要なページだけ印刷するときは、印刷画面の「ページ」で指定してください。
+  立体の図は<em>平行投影</em>（遠近法を使わない描き方）なので、平行な線は図でも平行、同じ直線の上の長さの比もそのまま＝<em>定規で作図できます</em>。
+  「白黒プリンター用」にすると、Bから出た光が破線になります。</div>
+</div>
+
+<div id="out">
+
+<!-- ======================= 1枚目：解説 ======================= -->
+<section class="sheet">
+  <header class="hd">
+    <div class="hl"><span class="badge">中1理科　光の性質</span><span class="pg">解説</span></div>
+    <div class="hr"><span class="stamp">解答</span><span>名前<span class="ln"></span></span></div>
+  </header>
+  <h1 class="ttl">凸レンズの実像を<em>立体</em>で作図しよう</h1>
+  <p class="subt">スクリーンにうつる像は、どうして「上下」だけでなく「左右」まで逆になるの？</p>
+  <p class="lead">光源・物体（Fの形の穴をあけた板）・凸レンズ・スクリーンを光軸にそって並べます。物体を<b>焦点距離の2倍</b>の位置に置くと、
+    反対側の<b>焦点距離の2倍</b>の位置に、物体と<b>同じ大きさ</b>の実像ができます。物体の点Aと点Bから出た光の道すじを、立体のまま作図すると…</p>
+  <div class="fig" id="fig1"></div>
+  <div class="legend">
+    <span><b>①</b> 光軸に平行に進んだ光 → 凸レンズで屈折して、反対側の焦点を通る</span>
+    <span><b>②</b> 凸レンズの中心Oを通る光 → まっすぐ進む</span>
+    <span class="rl"><span><svg width="9mm" height="2mm" viewBox="0 0 9 2" class="f3"><line x1=".5" y1="1" x2="8.5" y2="1" class="rA"/></svg>点Aから出た光</span>
+    <span><svg width="9mm" height="2mm" viewBox="0 0 9 2" class="f3"><line x1=".5" y1="1" x2="8.5" y2="1" class="rB"/></svg>点Bから出た光</span></span>
+  </div>
+  <div class="two">
+    <div class="mv"><div class="mvh"><b>横</b>から見ると<small>（いつもの作図）</small></div><div id="figSide"></div><div class="mvr">上にあった点Aが、下にうつる → <b>上下</b>が逆</div></div>
+    <div class="mv"><div class="mvh"><b>真上</b>から見ると<small>（図の下が手前）</small></div><div id="figTop"></div><div class="mvr">右にあった点Bが、左にうつる → <b>左右</b>が逆</div>
+      <div class="mvn">※左右は、光源側に立ってスクリーンの方を向いたときの向き</div></div>
+  </div>
+  <div class="matome">2つを合わせると… 実像は、物体を <b>180°回した形</b>（上下左右が逆）になる</div>
+  <div class="views">
+    <h3>見る向きに注意！<small>どこから見るかで、像の見え方が変わる</small></h3>
+    <div class="vrow">
+      <div class="vsch"><div id="figViews"></div>真上から見た図</div>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div class="rule">
+      <div>物体と像を<b>同じ向き</b>から見る（①と②）<br>→ <b>上下左右が逆</b>（180°回した形）</div>
+      <div>物体と像を<b>向かい合う向き</b>から見る（①と③）<br>→ <b>上下だけが逆</b>（左右はそのまま）</div>
+    </div>
+  </div>
+  <footer class="ft"><span>中京個別指導学院</span><span>1 / 3</span></footer>
+</section>
+
+<!-- ======================= 2枚目：作図の練習 ======================= -->
+<section class="sheet">
+  <header class="hd">
+    <div class="hl"><span class="badge">中1理科　光の性質</span><span class="pg">作図の練習</span></div>
+    <div class="hr"><span class="stamp">解答</span><span>名前<span class="ln"></span></span></div>
+  </header>
+
+  <h2 class="qh"><span class="qn">問1</span>物体を焦点距離の2倍の位置に置いた（「P」の形の穴）</h2>
+  <p class="qt">スクリーンは、像ができる位置（反対側の焦点距離の2倍の位置）に置いてあります。</p>
+  <ol class="steps">
+    <li>点Aから凸レンズの中心Oを通る直線をひき、スクリーンの上に、<b>O からの長さが AO と同じ</b>になる点 A′ をとりなさい。B′〜E′ も同じようにとりなさい。</li>
+    <li>A′→B′→C′→D′→E′ の順に結んで、スクリーンにできる像をかきなさい。</li>
+  </ol>
+  <div class="fig" id="figQ1"></div>
+  <div class="hint">ヒント：物体が焦点距離の2倍の位置にあると、像は反対側の焦点距離の2倍の位置に<b>同じ大きさ</b>でできる。
+    だから像の点は、<b>Oをはさんで同じ長さ</b>のところにある（Oを中心とした点対称）。</div>
+  <div class="grow">
+    <div class="gq">(3) 光源側から見ると、物体は右のように見えます。<br>スクリーンの像を<b>凸レンズ側</b>から見た形を、マスにかきなさい。<br><br>
+      (4) 半透明のスクリーンの<b>うら側</b>（凸レンズと反対側）から見た像の形も、かきなさい。</div>
+    <div class="gpair">
+      <div class="gbox"><div id="gObj"></div>光源側から見た物体</div>
+      <span class="arr">▶</span>
+      <div class="gbox"><div id="gRot"></div>(3) 凸レンズ側から見た像</div>
+      <div class="gbox"><div id="gFlip"></div>(4) うら側から見た像</div>
+    </div>
+  </div>
+
+  <h2 class="qh" style="margin-top:3.5mm"><span class="qn">問2</span>物体を焦点距離の3倍の位置に置いた（「L」の形の穴）</h2>
+  <p class="qt">スクリーンは像ができる位置（焦点距離の1.5倍の位置）に置いてあります。凸レンズの上の点 A<sub>1</sub>・B<sub>1</sub>・C<sub>1</sub> は、
+    点A・B・Cから<b>光軸に平行に</b>進んだ光が凸レンズに当たる点です。</p>
+  <ol class="steps">
+    <li>A→A<sub>1</sub> と進み、凸レンズで屈折して<b>スクリーン側の焦点</b>を通る光を、スクリーンまでかきなさい。B・Cも同じようにかきなさい。</li>
+    <li>A・B・Cから<b>凸レンズの中心O</b>を通る光をかき、(1)の光と交わる点を A′・B′・C′ としなさい。</li>
+    <li>A′・B′・C′ を結んで、スクリーンにできる像をかきなさい。</li>
+  </ol>
+  <div class="fig" id="figQ2"></div>
+  <div class="alines">
+    <span class="bl">(4) 像の大きさは、物体の大きさの何倍ですか。<span class="w"><span class="ansT">0.5倍（2分の1）</span></span></span>
+    <span class="bl">(5) OA′ の長さは、AO の長さの何倍ですか（定規ではかろう）。<span class="w"><span class="ansT">0.5倍</span></span></span>
+  </div>
+  <footer class="ft"><span>中京個別指導学院</span><span>2 / 3</span></footer>
+</section>
+
+<!-- ======================= 3枚目：確認問題 ======================= -->
+<section class="sheet">
+  <header class="hd">
+    <div class="hl"><span class="badge">中1理科　光の性質</span><span class="pg">確認問題</span></div>
+    <div class="hr"><span class="stamp">解答</span><span>名前<span class="ln"></span></span></div>
+  </header>
+
+  <h2 class="qh"><span class="qn">問3</span>見る向きと像の形</h2>
+  <p class="qt">凸レンズで、スクリーンに物体の実像をうつしました。像は、ア〜エのどれのように見えますか。</p>
+  <div id="mcs"></div>
+
+  <h2 class="qh" style="margin-top:3mm"><span class="qn">問4</span>凸レンズを半分かくすと？</h2>
+  <p class="qt">スクリーンに「F」の実像がはっきりうつっています。凸レンズの<b>上半分</b>を黒い紙でおおうと、スクリーンの像はどうなりますか。</p>
+  <ul class="tch">
+    <li><span class="k">ア</span>像の上半分が消える</li>
+    <li><span class="k">イ</span>像の下半分が消える</li>
+    <li class="ok"><span class="k">ウ</span>像の形はそのままで、全体が暗くなる</li>
+    <li><span class="k">エ</span>像が消えて、何もうつらなくなる</li>
+  </ul>
+  <div class="memo">
+    <span class="mh">考え方を書いてみよう（立体の作図を思い出して）</span>
+    <div class="lines"></div>
+    <div class="ex"><div id="figFan"></div>
+      <p>答え　<b>ウ</b><br>物体の1点（A）から出た光は、凸レンズの<b>どの部分を通っても</b>、像の1点（A′）に集まる。
+      上半分をかくしても、下半分を通った光だけで像の<b>全体</b>ができる。<br>
+      ただし、通る光の量が減るので<b>暗く</b>なる。<br>（「像は上下が逆だから下半分が消える」と考えるのはまちがい）</p></div>
+  </div>
+
+  <div class="sum">
+    <h3>まとめ</h3>
+    <ul>
+      <li>凸レンズでできる実像は、立体で見ると<b>上下も左右も逆</b>＝物体を<b>180°回した形</b>。</li>
+      <li>物体が焦点距離の2倍の位置にあるとき、像の点は凸レンズの中心Oをはさんで<b>同じ長さ</b>のところにできる（同じ大きさ）。</li>
+      <li>物体と<b>同じ向き</b>から像を見れば上下左右が逆、<b>向かい合う向き</b>（スクリーンのうら側など）から見れば上下だけが逆。</li>
+    </ul>
+  </div>
+  <footer class="ft"><span>中京個別指導学院</span><span>3 / 3</span></footer>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+var D2R=Math.PI/180;
+function f2(n){return Math.round(n*100)/100;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* ---------- 投影 ----------
+   座標：x＝光軸（光の進む向き）、y＝上、z＝手前（光源側に立ってスクリーンを向いたときの右）。
+   平行投影。yaw で光軸を奥へ、pitch で上から見下ろす。返す座標はSVG（mm、yは下向き）。 */
+function view3(yaw,pitch,k){
+  var s=Math.sin(yaw*D2R),c=Math.cos(yaw*D2R),sp=Math.sin(pitch*D2R),cp=Math.cos(pitch*D2R);
+  return {k:k,dir:[s*cp,-sp,-c*cp],
+    P:function(p){return [k*(c*p[0]+s*p[2]),-k*(s*sp*p[0]+cp*p[1]-c*sp*p[2])];}};
+}
+function viewSide(kx,ky){return {k:kx,dir:[0,0,-1],P:function(p){return [kx*p[0],-ky*p[1]];}};}
+function viewTop(kx,ky){return {k:kx,dir:[0,-1,0],P:function(p){return [kx*p[0],ky*p[2]];}};}
+
+function textW(s,fs){var w=0,t=String(s).replace(/_(\w)$/,"$1");for(var i=0;i<t.length;i++){w+=t.charCodeAt(i)>0x2000?1:0.62;}return w*fs;}
+function markup(s){return esc(s).replace(/_(\w)$/,'<tspan font-size="70%" dy="0.9">$1</tspan>');}
+
+function Fig(v){this.v=v;this.s=[];this.b=[Infinity,Infinity,-Infinity,-Infinity];}
+Fig.prototype={
+  ext:function(x,y){var b=this.b;if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y;},
+  q:function(p){var r=this.v.P(p);this.ext(r[0],r[1]);return r;},
+  add:function(t){this.s.push(t);},
+  pts:function(ps){var self=this;return ps.map(function(p){var r=self.q(p);return f2(r[0])+","+f2(r[1]);}).join(" ");},
+  poly:function(ps,cls){this.add('<polygon class="'+cls+'" points="'+this.pts(ps)+'"/>');},
+  pl:function(ps,cls){this.add('<polyline class="'+cls+'" points="'+this.pts(ps)+'"/>');},
+  ln:function(a,b,cls){this.pl([a,b],cls);},
+  dot:function(p,r,cls){var c=this.q(p);this.add('<circle class="'+cls+'" cx="'+f2(c[0])+'" cy="'+f2(c[1])+'" r="'+r+'"/>');},
+  cross:function(p,r,cls){var c=this.q(p);this.add('<path class="'+cls+'" d="M'+f2(c[0]-r)+','+f2(c[1]-r)+'L'+f2(c[0]+r)+','+f2(c[1]+r)+'M'+f2(c[0]-r)+','+f2(c[1]+r)+'L'+f2(c[0]+r)+','+f2(c[1]-r)+'"/>');},
+  tri:function(tx,ty,ux,uy,L,W,cls){var bx=tx-ux*L,by=ty-uy*L;
+    this.add('<polygon class="'+cls+'" points="'+f2(tx)+','+f2(ty)+' '+f2(bx-uy*W/2)+','+f2(by+ux*W/2)+' '+f2(bx+uy*W/2)+','+f2(by-ux*W/2)+'"/>');},
+  /* 線分の途中に進む向きの矢印 */
+  mid:function(a,b,cls,t){var A=this.v.P(a),B=this.v.P(b),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);if(L<6)return;
+    var ux=dx/L,uy=dy/L,tt=(t==null?0.5:t);this.tri(A[0]+dx*tt+ux*.85,A[1]+dy*tt+uy*.85,ux,uy,1.7,1.25,cls);},
+  /* b の位置に先端がくる矢印（寸法線） */
+  tip:function(a,b,cls){var A=this.v.P(a),B=this.q(b),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1;this.tri(B[0],B[1],dx/L,dy/L,1.5,1.1,cls);},
+  txAt:function(x,y,str,cls,anchor,fs){fs=fs||3.2;anchor=anchor||"middle";var w=textW(str,fs);
+    var x0=anchor==="middle"?x-w/2:(anchor==="end"?x-w:x);this.ext(x0-.4,y-fs*.9);this.ext(x0+w+.4,y+fs*.3);
+    this.add('<text class="'+cls+'" x="'+f2(x)+'" y="'+f2(y)+'" font-size="'+fs+'" text-anchor="'+anchor+'">'+markup(str)+'</text>');},
+  tx:function(p,str,dx,dy,cls,anchor,fs){var c=this.v.P(p);this.txAt(c[0]+dx,c[1]+dy,str,cls,anchor,fs);},
+  out:function(pad){pad=(pad==null?1.2:pad);var b=this.b,x=b[0]-pad,y=b[1]-pad,w=b[2]-b[0]+2*pad,h=b[3]-b[1]+2*pad;
+    return '<svg class="f3" xmlns="http://www.w3.org/2000/svg" viewBox="'+f2(x)+' '+f2(y)+' '+f2(w)+' '+f2(h)+'" width="'+f2(w)+'mm" height="'+f2(h)+'mm">'+this.s.join("")+'</svg>';}
+};
+/* 点 p のラベルを、中心 c から外向きに離して置く */
+function lblOut(g,p,c,str,cls,dist,fs){dist=dist||2.6;fs=fs||3.3;var A=g.v.P(p),C=g.v.P(c),dx=A[0]-C[0],dy=A[1]-C[1],L=Math.hypot(dx,dy);
+  if(L<.01){dx=0;dy=-1;}else{dx/=L;dy/=L;}g.txAt(A[0]+dx*dist,A[1]+dy*dist+fs*.36,str,cls,"middle",fs);}
+
+/* ---------- 部品 ---------- */
+/* 直方体：見えている3面だけ描く（見る向き dir から決める） */
+function box(g,x0,x1,y0,y1,z0,z1,cl){var d=g.v.dir,X=d[0]>0?x0:x1,Y=d[1]<0?y1:y0,Z=d[2]<0?z1:z0;
+  g.poly([[x0,y0,Z],[x1,y0,Z],[x1,y1,Z],[x0,y1,Z]],cl[2]);
+  g.poly([[x0,Y,z0],[x1,Y,z0],[x1,Y,z1],[x0,Y,z1]],cl[1]);
+  g.poly([[X,y0,z0],[X,y1,z0],[X,y1,z1],[X,y0,z1]],cl[0]);}
+function rail(g,x0,x1,yr){box(g,x0,x1,yr-3,yr,-5,5,["rl1","rl2","rl3"]);}
+function stand(g,x,yb,yr){box(g,x-4,x+4,yr,yr+2.4,-6,6,["rl1","rl2","rl3"]);box(g,x-.8,x+.8,yr+2.4,yb,-.8,.8,["po","po","po"]);}
+function plateBox(g,x,h){box(g,x,x+1.6,-h.hy,h.hy,-h.hz,h.hz,["pl1","pl2","pl3"]);}
+function screenBox(g,x,h){box(g,x,x+1.6,-h.hy,h.hy,-h.hz,h.hz,["sc1","sc2","sc3"]);}
+function circ(x,r,a0,a1,st){var ps=[];for(var a=a0;a<=a1+1e-9;a+=st){ps.push([x,r*Math.sin(a*D2R),r*Math.cos(a*D2R)]);}return ps;}
+function lens(g,R){g.poly(circ(1.3,R,0,355,5),"lensB");g.poly(circ(-1.3,R,0,355,5),"lensF");g.pl(circ(-1.3,R*.78,105,160,5),"lensHL");}
+function bulb(g,xb,rb){box(g,xb-2.3,xb+2.3,-rb-4.5,-rb+.6,-2.3,2.3,["po","po","po"]);
+  var c=g.q([xb,0,0]),r=rb*g.v.k,s="";g.ext(c[0]-r*1.8,c[1]-r*1.8);g.ext(c[0]+r*1.8,c[1]+r);
+  [150,190,230,270,310,350,30].forEach(function(a){var t=a*D2R;s+='<line class="bg" x1="'+f2(c[0]+Math.cos(t)*r*1.3)+'" y1="'+f2(c[1]+Math.sin(t)*r*1.3)+'" x2="'+f2(c[0]+Math.cos(t)*r*1.75)+'" y2="'+f2(c[1]+Math.sin(t)*r*1.75)+'"/>';});
+  g.add(s+'<circle class="bulb" cx="'+f2(c[0])+'" cy="'+f2(c[1])+'" r="'+f2(r)+'"/>');}
+function dimX(g,x0,x1,y,z,label){g.ln([x0,y,z],[x1,y,z],"dm");g.ln([x0,y-1.5,z],[x0,y+1.5,z],"dm");g.ln([x1,y-1.5,z],[x1,y+1.5,z],"dm");
+  var m=[(x0+x1)/2,y,z];g.tip(m,[x0,y,z],"dmA");g.tip(m,[x1,y,z],"dmA");g.tx(m,label,0,3.9,"lbS","middle",2.7);}
+/* 光：a→b を線と矢印で */
+function ray(g,a,b,k,t){g.ln(a,b,"r"+k);g.mid(a,b,"a"+k,t);}
+/* 文字（2Dの多角形 lx,ly）を x の面に置く。m<0 なら上下左右が逆（像） */
+function glyph(g,poly,x,m){g.poly(poly.map(function(p){return [x-.05,p[1]*m,p[0]*m];}),"glyph");}
+function slot(g,ps){g.pl(ps,"slotO");g.pl(ps,"slotI");}
+
+/* 太字の F（中心が原点、高さ10） */
+var F_POLY=[[0,0],[2,0],[2,4],[5.2,4],[5.2,5.9],[2,5.9],[2,8.1],[6.4,8.1],[6.4,10],[0,10]].map(function(p){return [p[0]-3.2,p[1]-5];});
+
+/* ======================= 1枚目：立体の図 ======================= */
+function buildFig1(){
+  var f=40,xo=-2*f,xs=2*f,sc=2.3,R=19,xb=xo-26,rb=5,yr=-27;
+  var pl={hz:13,hy:16},sr={hz:19,hy:18};
+  var g=new Fig(view3(36,15,0.84)),O=[0,0,0];
+  var A=[xo,5*sc,-3.2*sc],B=[xo,5*sc,3.2*sc];
+  var Ai=[xs,-A[1],-A[2]],Bi=[xs,-B[1],-B[2]],QA=[0,A[1],A[2]],QB=[0,B[1],B[2]];
+  rail(g,xb-12,xs+12,yr);
+  [[xs,-sr.hy],[0,-R],[xo,-pl.hy],[xb,-rb-4.5]].forEach(function(e){stand(g,e[0],e[1],yr);});
+  dimX(g,xo,0,yr-5.5,7,"焦点距離の2倍");dimX(g,0,xs,yr-5.5,7,"焦点距離の2倍");
+  screenBox(g,xs,sr);
+  glyph(g,F_POLY,xs,-sc);
+  g.ln([xs,0,0],O,"axis");
+  ray(g,QA,Ai,"A",.42);ray(g,O,Ai,"A",.55);ray(g,QB,Bi,"B",.42);ray(g,O,Bi,"B",.55);
+  g.dot([f,0,0],.8,"fdot");
+  lens(g,R);
+  g.ln(O,[xo,0,0],"axis");
+  ray(g,A,QA,"A",.62);ray(g,A,O,"A",.62);ray(g,B,QB,"B",.62);ray(g,B,O,"B",.62);
+  g.dot([-f,0,0],.8,"fdot");g.dot(O,.6,"odot");
+  plateBox(g,xo,pl);
+  glyph(g,F_POLY,xo,sc);
+  g.dot(A,.65,"ptd");g.dot(B,.65,"ptd");g.dot(Ai,.65,"ptd");g.dot(Bi,.65,"ptd");
+  g.ln([xo,0,0],[xb-15,0,0],"axis");
+  bulb(g,xb,rb);
+  /* ラベル */
+  var C0=[xo,0,0],C1=[xs,0,0];
+  lblOut(g,A,C0,"A","lbA",3,3.6);lblOut(g,B,C0,"B","lbB",3,3.6);
+  lblOut(g,Ai,C1,"A′","lbA",2.6,3.6);lblOut(g,Bi,C1,"B′","lbB",2.6,3.6);
+  g.tx([xb,rb,0],"光源",0,-3.2,"lb","middle",3.2);
+  g.tx([xo,pl.hy,0],"物体",0,-5.6,"lb","middle",3.4);
+  g.tx([xo,pl.hy,0],"（Fの形の穴をあけた板）",0,-1.9,"lbS","middle",2.6);
+  g.tx([0,R,0],"凸レンズ",0,-2.4,"lb","middle",3.4);
+  g.tx([xs,sr.hy,0],"スクリーン",0,-2.6,"lb","middle",3.4);
+  g.tx([xb-15,0,0],"光軸",-1,1.1,"lbS","end",2.8);
+  /* スクリーン側の焦点は光が集まって通るので、ラベルは上に逃がす */
+  g.tx([-f,0,0],"焦点",0,4.2,"lbS","middle",2.7);g.tx([f,0,0],"焦点",0,-2.2,"lbS","middle",2.7);
+  g.tx(O,"O",-3.2,4.6,"lbP","middle",3);
+  g.tx([xs+1.6,-3,sr.hz],"実像",2.2,0,"lbHot","start",3.6);
+  g.tx([xs+1.6,-3,sr.hz],"上下左右が逆",2.2,4.2,"lbHot","start",2.7);
+  document.getElementById("fig1").innerHTML=g.out(1);
+}
+
+/* 横から見た図・真上から見た図（2Dの作図） */
+function lens2d(g,R,w,onZ){var a=[],b=[],i,y,x;for(i=0;i<=40;i++){y=-R+2*R*i/40;x=w*Math.sqrt(Math.max(0,1-(y/R)*(y/R)));
+  a.push(onZ?[x,0,y]:[x,y,0]);b.unshift(onZ?[-x,0,y]:[-x,y,0]);}g.poly(a.concat(b),"lensF");}
+function buildSide(){
+  var f=40,xo=-80,xs=80,R=19,h=11.5,O=[0,0,0];
+  var g=new Fig(viewSide(0.46,0.86));
+  g.ln([xo-8,0,0],[xs+8,0,0],"axis");
+  g.ln([xo,-16,0],[xo,16,0],"edgeP");g.ln([xo,-h,0],[xo,h,0],"edgeG");g.ln([xo,-h,0],[xo,h,0],"edgeGi");
+  g.ln([xs,-18,0],[xs,18,0],"edgeS");g.ln([xs,-h,0],[xs,h,0],"edgeG");g.ln([xs,-h,0],[xs,h,0],"edgeGi");
+  lens2d(g,R,2.8,false);
+  var A=[xo,h,0],Q=[0,h,0],Ai=[xs,-h,0];
+  ray(g,A,Q,"A",.55);ray(g,Q,Ai,"A",.4);ray(g,A,O,"A",.55);ray(g,O,Ai,"A",.6);
+  g.dot([-f,0,0],.7,"fdot");g.dot([f,0,0],.7,"fdot");g.dot(A,.65,"ptd");g.dot(Ai,.65,"ptd");
+  g.tx([-f,0,0],"焦点",0,4,"lbS","middle",2.6);g.tx([f,0,0],"焦点",0,-2.6,"lbS","middle",2.6);
+  g.tx(A,"A",-1.6,-.4,"lbA","end",3.3);g.tx(Ai,"A′",1.6,2.4,"lbA","start",3.3);
+  g.tx([xo,16,0],"物体",0,-1.6,"lbS","middle",2.6);g.tx([0,R,0],"凸レンズ",0,-1.6,"lbS","middle",2.6);g.tx([xs,18,0],"スクリーン",0,-1.6,"lbS","middle",2.6);
+  g.tx([xo,8,0],"上",-3,1,"lb","end",3);g.tx([xo,-8,0],"下",-3,1,"lb","end",3);
+  g.tx([xs,8,0],"上",3,1,"lb","start",3);g.tx([xs,-8,0],"下",3,1,"lb","start",3);
+  document.getElementById("figSide").innerHTML=g.out(1);
+}
+function buildTop(){
+  var f=40,xo=-80,xs=80,R=19,w=7.36,O=[0,0,0];
+  var g=new Fig(viewTop(0.46,0.86));
+  g.ln([xo-8,0,0],[xs+8,0,0],"axis");
+  g.ln([xo,0,-13],[xo,0,13],"edgeP");g.ln([xo,0,-w],[xo,0,w],"edgeG");g.ln([xo,0,-w],[xo,0,w],"edgeGi");
+  g.ln([xs,0,-19],[xs,0,19],"edgeS");g.ln([xs,0,-w],[xs,0,w],"edgeG");g.ln([xs,0,-w],[xs,0,w],"edgeGi");
+  lens2d(g,R,2.8,true);
+  var B=[xo,0,w],Q=[0,0,w],Bi=[xs,0,-w];
+  ray(g,B,Q,"B",.55);ray(g,Q,Bi,"B",.4);ray(g,B,O,"B",.55);ray(g,O,Bi,"B",.6);
+  g.dot([-f,0,0],.7,"fdot");g.dot([f,0,0],.7,"fdot");g.dot(B,.65,"ptd");g.dot(Bi,.65,"ptd");
+  g.tx([-f,0,0],"焦点",0,-2,"lbS","middle",2.6);g.tx([f,0,0],"焦点",0,5.2,"lbS","middle",2.6);
+  g.tx(B,"B",-1.6,2.6,"lbB","end",3.3);g.tx(Bi,"B′",1.6,-.6,"lbB","start",3.3);
+  g.tx([xo,0,-13],"物体",0,-1.4,"lbS","middle",2.6);g.tx([0,0,-R],"凸レンズ",0,-1.4,"lbS","middle",2.6);g.tx([xs,0,-19],"スクリーン",0,-1.4,"lbS","middle",2.6);
+  g.tx([xo,0,-3],"左",-3,1,"lb","end",3);g.tx([xo,0,3],"右",-3,1,"lb","end",3);
+  g.tx([xs,0,-3],"左",3,1,"lb","start",3);g.tx([xs,0,3],"右",3,1,"lb","start",3);
+  document.getElementById("figTop").innerHTML=g.out(1);
+}
+
+/* 見る向き：真上から見た模式図と、3枚のカード */
+function eye(x,y,ang){return '<g transform="translate('+x+','+y+') rotate('+ang+')"><path class="eyeW" d="M-2.6,0Q0,-2 2.6,0Q0,2 -2.6,0Z"/><circle class="eyeP" cx=".75" cy="0" r=".95"/></g>';}
+function varr(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,bx=x2-ux*1.5,by=y2-uy*1.5;
+  return '<line class="vArr" x1="'+x1+'" y1="'+y1+'" x2="'+f2(bx)+'" y2="'+f2(by)+'"/><polygon class="vArrH" points="'+x2+','+y2+' '+f2(bx-uy*.6)+','+f2(by+ux*.6)+' '+f2(bx+uy*.6)+','+f2(by-ux*.6)+'"/>';}
+function buildViews(){
+  var ay=15,s='<svg class="f3" viewBox="0 0 76 33" width="76mm" height="33mm">';
+  s+='<line class="axis" x1="9" y1="'+ay+'" x2="66" y2="'+ay+'"/>';
+  s+='<circle class="bulb" cx="13" cy="'+ay+'" r="2"/>';
+  s+='<rect class="pl1" x="21" y="'+(ay-7)+'" width="1.4" height="14"/><line class="edgeG" x1="21.7" y1="'+(ay-4)+'" x2="21.7" y2="'+(ay+4)+'" style="stroke-width:1"/>';
+  var lp="";for(var i=0;i<=20;i++){var y=-8+16*i/20;lp+=(i?"L":"M")+f2(39+1.6*Math.sqrt(1-(y/8)*(y/8)))+","+f2(ay+y);}
+  for(i=20;i>=0;i--){y=-8+16*i/20;lp+="L"+f2(39-1.6*Math.sqrt(1-(y/8)*(y/8)))+","+f2(ay+y);}
+  s+='<path class="lensF" d="'+lp+'Z"/>';
+  s+='<rect class="sc1" x="57" y="'+(ay-8.5)+'" width="1.3" height="17"/><line class="edgeG" x1="57.65" y1="'+(ay-4)+'" x2="57.65" y2="'+(ay+4)+'" style="stroke-width:.8"/>';
+  s+=eye(4.5,7,18)+varr(7.4,8,19.6,11.6);
+  s+=eye(49,25,-46)+varr(51,23,56.2,17.6);
+  s+=eye(72,ay,180)+varr(69.2,ay,59.8,ay);
+  /* 目の番号は目のそば、器具の名前は器具の上（②の目と重ならないように） */
+  s+='<text x="4.5" y="3.6" font-size="3.2" text-anchor="middle" class="lb">①</text>';
+  s+='<text x="44.6" y="29" font-size="3.2" text-anchor="middle" class="lb">②</text>';
+  s+='<text x="72" y="'+(ay-3.8)+'" font-size="3.2" text-anchor="middle" class="lb">③</text>';
+  s+='<text x="13" y="'+(ay+6.2)+'" font-size="2.4" text-anchor="middle" class="lbS">光源</text>';
+  s+='<text x="21.7" y="'+(ay-8.4)+'" font-size="2.4" text-anchor="middle" class="lbS">物体</text>';
+  s+='<text x="39" y="'+(ay-9.4)+'" font-size="2.4" text-anchor="middle" class="lbS">凸レンズ</text>';
+  s+='<text x="57.6" y="'+(ay-9.9)+'" font-size="2.4" text-anchor="middle" class="lbS">スクリーン</text>';
+  s+='</svg>';
+  document.getElementById("figViews").innerHTML=s;
+  function fcard(mode,bg){var t={n:"",rot:"rotate(180)",vf:"scale(1,-1)"}[mode];
+    var pts=F_POLY.map(function(p){return f2(p[0]*1.5)+","+f2(-p[1]*1.5);}).join(" ");
+    return '<svg class="f3" viewBox="-10 -10 20 20" width="17mm" height="17mm"><rect class="'+bg+'" x="-9.6" y="-9.6" width="19.2" height="19.2" rx="1.2"/><g transform="'+t+'"><polygon class="glyph" points="'+pts+'"/></g></svg>';}
+  document.getElementById("cards").innerHTML=
+    '<div class="card"><div class="ch"><span><span class="n">①</span>光源側から見た<br>物体</span></div>'+fcard("n","cardBgO")+'<div class="ct">もとの形</div></div>'+
+    '<div class="card"><div class="ch"><span><span class="n">②</span>凸レンズ側から見た<br>スクリーンの像</span></div>'+fcard("rot","cardBgS")+'<div class="ct hot">上下左右が逆</div></div>'+
+    '<div class="card"><div class="ch"><span><span class="n">③</span>スクリーンの<br><b>うら側</b>から見た像</span></div>'+fcard("vf","cardBgS")+'<div class="ct hot">上下だけ逆</div></div>';
+}
+
+/* ======================= 2枚目：作図の練習 ======================= */
+/* 問1：P（2f）。中心Oを通る直線を同じ長さだけのばす */
+function buildQ1(){
+  var f=38,xo=-2*f,xs=2*f,xb=xo-24,rb=4.5,sc=5.4,R=17,yr=-23,O=[0,0,0];
+  var pl={hz:12.5,hy:15},sr={hz:15,hy:17};
+  var g=new Fig(view3(36,15,0.84));
+  var G=[[0,0],[0,4],[3,4],[3,2],[0,2]],N=["A","B","C","D","E"];
+  var P=G.map(function(p){return [xo,(p[1]-2)*sc,(p[0]-1.5)*sc];});
+  var Pi=P.map(function(p){return [xs,-p[1],-p[2]];});
+  rail(g,xb-10,xs+10,yr);
+  [[xs,-sr.hy],[0,-R],[xo,-pl.hy],[xb,-rb-4.5]].forEach(function(e){stand(g,e[0],e[1],yr);});
+  dimX(g,xo,0,yr-5.5,7,"焦点距離の2倍");dimX(g,0,xs,yr-5.5,7,"焦点距離の2倍");
+  screenBox(g,xs,sr);
+  g.ln([xs,0,0],O,"axis");
+  g.dot([f,0,0],.75,"fdot");
+  lens(g,R);
+  g.ln(O,[xo,0,0],"axis");
+  g.dot([-f,0,0],.75,"fdot");
+  plateBox(g,xo,pl);
+  slot(g,P);
+  P.forEach(function(p){g.dot(p,.6,"ptd");});
+  g.ln([xo,0,0],[xb-13,0,0],"axis");
+  bulb(g,xb,rb);
+  g.dot(O,.75,"odot");
+  /* 解答 */
+  g.add('<g class="sAns">');
+  P.forEach(function(p,i){g.ln(p,Pi[i],"ansL");});
+  g.pl(Pi,"ansI");Pi.forEach(function(p){g.dot(p,.6,"ansD");});
+  Pi.forEach(function(p,i){lblOut(g,p,[xs,0,0],N[i]+"′","lbAns",2.7,3.2);});
+  g.add('</g>');
+  P.forEach(function(p,i){lblOut(g,p,[xo,0,0],N[i],"lbP",2.6,3.3);});
+  g.tx([xb,rb,0],"光源",0,-3,"lb","middle",3);
+  g.tx([xo,pl.hy,0],"物体",0,-2.2,"lb","middle",3.2);
+  g.tx([0,R,0],"凸レンズ",0,-2.2,"lb","middle",3.2);
+  g.tx([xs,sr.hy,0],"スクリーン",0,-2.4,"lb","middle",3.2);
+  g.tx([-f,0,0],"焦点",0,4,"lbS","middle",2.6);g.tx([f,0,0],"焦点",0,-2.2,"lbS","middle",2.6);
+  g.tx(O,"O",-2.6,4.4,"lbP","middle",3.2);
+  document.getElementById("figQ1").innerHTML=g.out(1);
+}
+/* 問2：L（3f→1.5f）。平行な光と中心を通る光の2本で作図する */
+function buildQ2(){
+  var f=30,xo=-3*f,xs=1.5*f,xb=xo-22,rb=4.5,sc=6,R=17,yr=-24,O=[0,0,0],Fp=[f,0,0];
+  var pl={hz:11,hy:16},sr={hz:11,hy:13};
+  var g=new Fig(view3(36,15,0.86));
+  var G=[[0,4],[0,0],[2,0]],N=["A","B","C"];
+  var P=G.map(function(p){return [xo,(p[1]-2)*sc,(p[0]-1)*sc];});
+  var Q=P.map(function(p){return [0,p[1],p[2]];});
+  var Pi=P.map(function(p){return [xs,-p[1]/2,-p[2]/2];});
+  rail(g,xb-10,xs+10,yr);
+  [[xs,-sr.hy],[0,-R],[xo,-pl.hy],[xb,-rb-4.5]].forEach(function(e){stand(g,e[0],e[1],yr);});
+  dimX(g,xo,0,yr-5.5,7,"焦点距離の3倍");dimX(g,0,xs,yr-5.5,7,"焦点距離の1.5倍");
+  screenBox(g,xs,sr);
+  g.ln([xs,0,0],O,"axis");
+  g.dot(Fp,.75,"fdot");
+  lens(g,R);
+  Q.forEach(function(q){g.cross(q,.85,"xm");});
+  g.ln(O,[xo,0,0],"axis");
+  g.dot([-f,0,0],.75,"fdot");
+  plateBox(g,xo,pl);
+  slot(g,P);
+  P.forEach(function(p){g.dot(p,.6,"ptd");});
+  g.ln([xo,0,0],[xb-13,0,0],"axis");
+  bulb(g,xb,rb);
+  g.dot(O,.75,"odot");
+  g.add('<g class="sAns">');
+  P.forEach(function(p,i){g.ln(p,Q[i],"ansL");g.ln(Q[i],Pi[i],"ansL");g.ln(p,Pi[i],"ansL");});
+  g.pl(Pi,"ansI");Pi.forEach(function(p){g.dot(p,.6,"ansD");});
+  Pi.forEach(function(p,i){lblOut(g,p,[xs,0,0],N[i]+"′","lbAns",2.6,3.1);});
+  g.add('</g>');
+  P.forEach(function(p,i){lblOut(g,p,[xo,0,0],N[i],"lbP",2.6,3.3);});
+  Q.forEach(function(q,i){lblOut(g,q,O,N[i]+"_1","lbP",2.8,3.1);});
+  g.tx([xb,rb,0],"光源",0,-3,"lb","middle",3);
+  g.tx([xo,pl.hy,0],"物体",0,-2.2,"lb","middle",3.2);
+  g.tx([0,R,0],"凸レンズ",0,-2.2,"lb","middle",3.2);
+  g.tx([xs,sr.hy,0],"スクリーン",0,-2.4,"lb","middle",3.2);
+  g.tx([-f,0,0],"焦点",0,4,"lbS","middle",2.6);g.tx(Fp,"焦点",0,-2.2,"lbS","middle",2.6);
+  g.tx(O,"O",-2.6,4.4,"lbP","middle",3.2);
+  document.getElementById("figQ2").innerHTML=g.out(1);
+}
+/* 点のマス（問1の(3)(4)） */
+function dotGrid(el,cols,rows,cell,poly,cls){
+  var m=3,W=cols*cell+2*m,H=rows*cell+2*m,s='<svg class="f3" viewBox="0 0 '+W+' '+H+'" width="'+W+'mm" height="'+H+'mm"><rect x=".2" y=".2" width="'+(W-.4)+'" height="'+(H-.4)+'" rx="1" fill="#fff" stroke="#B9B5AA" stroke-width=".3"/>';
+  for(var i=0;i<=cols;i++)for(var j=0;j<=rows;j++)s+='<circle class="gdot" cx="'+(m+i*cell)+'" cy="'+(m+j*cell)+'" r=".55"/>';
+  if(poly){var pts=poly.map(function(p){return (m+p[0]*cell)+","+(m+(rows-p[1])*cell);}).join(" ");
+    s+=(cls==="ans"?'<g class="sAns"><polyline class="ansI" style="stroke-width:1.2" points="'+pts+'"/></g>':'<polyline class="gl" points="'+pts+'"/>');}
+  document.getElementById(el).innerHTML=s+'</svg>';
+}
+
+/* ======================= 3枚目：確認問題 ======================= */
+function gc(ch,mode,mm){var t={n:"",rot:"rotate(180)",mir:"scale(-1,1)",vf:"scale(1,-1)"}[mode],fs=14;
+  return '<svg class="f3" viewBox="-10 -10 20 20" width="'+mm+'mm" height="'+mm+'mm"><rect class="gcBg" x="-9.6" y="-9.6" width="19.2" height="19.2" rx="1.2"/><g transform="'+t+'"><text class="gcT" x="0" y="'+f2(fs*.36)+'" font-size="'+fs+'" text-anchor="middle" style="stroke:none">'+ch+'</text></g></svg>';}
+function buildMC(){
+  var K=["ア","イ","ウ","エ","オ"];
+  var Q=[
+    {q:'光源側から見ると <span class="ig">'+gc("R","n",7)+'</span> に見える物体を使いました。スクリーンの像を<b>凸レンズ側</b>から見ると、どう見えますか。',ch:"R",m:["rot","mir","vf","n"],a:[0],note:"物体（光源側から）と像（凸レンズ側から）を同じ向きから見ている → 180°回した形"},
+    {q:'(1)の像を、半透明のスクリーンの<b>うら側</b>（凸レンズと反対側）から見ると、どう見えますか。',ch:"R",m:["n","rot","vf","mir"],a:[2],note:"向かい合う向きから見ている → 上下だけが逆"},
+    {q:'物体を<b>凸レンズ側</b>から見ると <span class="ig">'+gc("G","n",7)+'</span> に見えました。スクリーンの像を<b>うら側</b>から見ると、どう見えますか。',ch:"G",m:["vf","rot","mir","n"],a:[1],note:"凸レンズ側から物体を見る向きと、うら側から像を見る向きは同じ → 180°回した形"},
+    {q:'光源側から見た物体と、凸レンズ側から見たスクリーンの像が、<b>まったく同じ形</b>に見えるのはどれですか。<b>すべて</b>選びなさい。',ch:"FHLNS",m:["n","n","n","n","n"],a:[1,3,4],note:"180°回しても同じ形になる文字（点対称な文字）"}
+  ];
+  var h="";
+  Q.forEach(function(it,qi){
+    h+='<div class="mc"><div class="mcq">('+(qi+1)+') '+it.q+'</div><div class="chs">';
+    it.m.forEach(function(md,i){var ch=it.ch.length>1?it.ch.charAt(i):it.ch;
+      h+='<div class="c'+(it.a.indexOf(i)>=0?" ok":"")+'">'+gc(ch,md,15)+'<span>'+K[i]+'</span></div>';});
+    h+='<span class="ab">答え<span class="w"><span class="ansT">'+it.a.map(function(i){return K[i];}).join("・")+'</span></span></span></div>';
+    h+='<div class="mcn">'+it.note+'</div></div>';
+  });
+  document.getElementById("mcs").innerHTML=h;
+}
+/* 問4の解説図：上半分を黒い紙でかくしても、下半分を通った光がA′に集まる */
+function buildFan(){
+  var f=40,xo=-80,xs=80,sc=2.3,R=19,yr=-27,O=[0,0,0];
+  var pl={hz:13,hy:16},sr={hz:19,hy:18};
+  var g=new Fig(view3(36,15,0.43));
+  var A=[xo,5*sc,-3.2*sc],Ai=[xs,-A[1],-A[2]];
+  var L=[[.9,200],[.9,235],[.9,270],[.9,305],[.9,340],[.5,215],[.5,270],[.5,325]].map(function(e){var a=e[1]*D2R;return [0,R*e[0]*Math.sin(a),R*e[0]*Math.cos(a)];});
+  var U=[[.6,60],[.6,130]].map(function(e){var a=e[1]*D2R;return [-2.4,R*e[0]*Math.sin(a),R*e[0]*Math.cos(a)];});
+  rail(g,xo-10,xs+10,yr);
+  [[xs,-sr.hy],[0,-R],[xo,-pl.hy]].forEach(function(e){stand(g,e[0],e[1],yr);});
+  screenBox(g,xs,sr);glyph(g,F_POLY,xs,-sc);
+  g.ln([xs,0,0],O,"axis");
+  L.forEach(function(p){g.ln(p,Ai,"rA");});
+  lens(g,R);
+  g.poly(circ(-2.4,R*1.06,0,180,6).concat([[-2.4,0,-R*1.06]]),"card2");
+  g.ln(O,[xo,0,0],"axis");
+  L.forEach(function(p){g.ln(A,p,"rA");});
+  U.forEach(function(p){g.ln(A,p,"rX");});
+  plateBox(g,xo,pl);glyph(g,F_POLY,xo,sc);
+  g.dot(A,.6,"ptd");g.dot(Ai,.6,"ptd");
+  lblOut(g,A,[xo,0,0],"A","lbA",2.2,3.2);lblOut(g,Ai,[xs,0,0],"A′","lbA",2.4,3.2);
+  g.tx([0,R*1.06,0],"黒い紙",0,-1.6,"lb","middle",2.8);
+  g.tx([xs,sr.hy,0],"スクリーン",0,-1.8,"lbS","middle",2.6);
+  document.getElementById("figFan").innerHTML=g.out(.8);
+}
+
+buildFig1();buildSide();buildTop();buildViews();
+buildQ1();buildQ2();
+dotGrid("gObj",3,4,5,[[0,0],[0,4],[3,4],[3,2],[0,2]]);
+dotGrid("gRot",3,4,5,[[3,4],[3,0],[0,0],[0,2],[3,2]],"ans");
+dotGrid("gFlip",3,4,5,[[0,4],[0,0],[3,0],[3,2],[0,2]],"ans");
+buildMC();buildFan();
+/* 本文（HTML）の「′」は和文フォントだと全角幅で間延びするので、欧文フォントで出す（図の中は .lbP 等で欧文） */
+(function wrapPrime(root){
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),list=[],n;
+  while((n=w.nextNode())){if(n.nodeValue.indexOf("′")>=0&&!(n.parentNode.closest&&n.parentNode.closest("svg")))list.push(n);}
+  list.forEach(function(t){var span=document.createElement("span");
+    span.innerHTML=esc(t.nodeValue).replace(/′/g,'<span class="pr">′</span>');t.parentNode.replaceChild(span,t);});
+})(document.getElementById("out"));
+
+document.getElementById("cbAns").addEventListener("change",function(){document.body.classList.toggle("show-ans",this.checked);});
+document.getElementById("cbMono").addEventListener("change",function(){document.body.classList.toggle("mono",this.checked);});
+document.getElementById("btnPrint").addEventListener("click",function(){window.print();});
+})();
+</script>
+</body>
+</html>
