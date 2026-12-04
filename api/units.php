@@ -24,6 +24,12 @@ return [
         'sub'   => '数学・中3',
         'url'   => '/learning/math/math_js3_souji.html',
     ],
+    // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    'math_js3_sanheihou' => [
+        'title' => '三平方の定理マスター',
+        'sub'   => '数学・中3',
+        'url'   => '/learning/math/math_js3_sanheihou.html',
+    ],
     // 生成関数からの復元ではなく retry_queue.replay_json の再表示で解き直す
     // （migrate_retry_replay.sql / 詳細はツール内の initRetry のコメント）
     'math_js3_aichi_daimon1' => [

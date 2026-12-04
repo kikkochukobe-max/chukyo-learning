@@ -211,6 +211,16 @@ const TOOLS = [
     next: '#nextBtn',
   },
   {
+    name: '三平方の定理マスター',
+    url: '/learning/math/math_js3_sanheihou.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
     name: '円周角マスター',
     url: '/learning/math/math_js3_enshuukaku.html',
     start: async (page) => {
