@@ -221,6 +221,26 @@ const TOOLS = [
     next: '#nextBtn',
   },
   {
+    name: '標本調査マスター',
+    url: '/learning/math/math_js3_hyouhon_chousa.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '関数y=ax²マスター',
+    url: '/learning/math/math_js3_nijikansu.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
     name: '円周角マスター',
     url: '/learning/math/math_js3_enshuukaku.html',
     start: async (page) => {
