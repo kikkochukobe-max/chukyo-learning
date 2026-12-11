@@ -4,12 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>同訓異字・同音異字 ランダム25問（講師用・印刷）｜中京個別指導学院</title>
+<title>漢字の知識 確認テスト・テキスト（同訓異字・同音異字・同音異義語・熟字訓／講師用・印刷）｜中京個別指導学院</title>
 <style>@page{size:A4 landscape;margin:8mm}</style>
 <style>
 /* 講師用の印刷ツール（生徒用ではない）。学習記録・正解エフェクトなどの共通モジュールは読まない。
-   問題は プリント用/同訓意義.pdf（漢字の知識 6「同訓異字・同音異字」p.30〜33）の全262問を書き写したもの。
+   問題は プリント用/同訓異字.pdf（漢字の知識 6「同訓異字・同音異字」p.30〜33）の262問と、
+   プリント用/同音異義・熟字訓.pdf（7「同音異義語」p.38〜39 のチェック124問・8「熟字訓」p.43 のチェック83問）を
+   書き写したもの（基本問題・発展問題は選択式・組み問題なので入れていない）。
    用紙は A4横に縦書き25列。紙(194mm)より6mm低くして、端数で白紙のページが出ないようにしてある。
+   モードは2つ: 「確認テスト」= 25問1枚（問題＋解答）／「テキスト」= 表紙＋問題ページ（1ページ25問・ページ数は講師が決める）
+   ＋巻末の解答。テキストは同じセット番号なら同じ並びで、ページ数を増やしても前のページは変わらない
+   （1ページ目から順に作るので、先頭は常に同じ）。問題を出しきると並べ直して2周めに入る。
+   テキストのページの組み方は3つ: ランダムに混ぜる／カテゴリーごと（教材の順）／カテゴリーごと（中はシャッフル）。
+   カテゴリーごとは1ページに1カテゴリー（同訓異字・同音異字・同音異義語・熟字訓）だけで、URL に &o=c / &o=cs が付く。
+   講師向けの取り扱い説明書は print_japanese_js_doukun_douon_manual.html（ツールバー右端の「？ 使い方」から別タブで開く）。
+   ⚠ ボタン名・選択肢・問題数・印刷の組み方を変えたら、説明書も合わせて直すこと。 */
+/* ⚠ 改ページは JS（syncPrintClass）が「印刷する用紙の2枚目から」に .pb を付けて切る。
+   表紙・問題・解答のどれを刷るかで先頭が変わるため、CSSの並びだけでは決められない。
    書体は教科書体。Chrome(Windows)では「UD Digi Kyokasho NK」の名前でしか当たらない
    （"UD デジタル 教科書体 N-R" / "UD Digi Kyokasho N-R" は無視されて明朝・ゴシックに落ちた）。 */
 :root{
@@ -34,6 +45,13 @@ body{background:var(--backdrop);color:var(--ink);font-family:var(--gothic);font-
 .tb button.ghost{background:#5b584f;padding:5px 12px;font-weight:normal}
 .tb input[type=text]{font:inherit;width:6.5em;padding:4px 6px;border:1px solid #888;border-radius:4px;text-transform:uppercase;letter-spacing:.06em}
 .tb .code{font:bold 16px/1 var(--gothic);letter-spacing:.08em;color:#ffd98a}
+.tb input[type=number]{font:inherit;width:4.2em;padding:4px 6px;border:1px solid #888;border-radius:4px}
+.tb .hint{font-size:11px;color:#ddd8cc}
+.tb .hint button{font-size:11px;padding:2px 8px}
+body:not(.mText) .tb .onlyText{display:none}
+.tb a.help{margin-left:auto;color:#ffd98a;text-decoration:none;font-size:12px;white-space:nowrap;
+  border:1px solid #ffd98a;border-radius:4px;padding:4px 10px}
+.tb a.help:hover{background:#ffd98a;color:#33312B}
 .tb .note{flex-basis:100%;font-size:12px;color:#ddd8cc;line-height:1.6}
 .tb .note em{font-style:normal;color:#ffd98a}
 
@@ -47,6 +65,7 @@ body{background:var(--backdrop);color:var(--ink);font-family:var(--gothic);font-
 .hd{flex:none;border-bottom:.35mm solid var(--ink);padding:0 1mm 1.6mm;display:grid;grid-template-columns:1fr auto;row-gap:1.4mm;align-items:end}
 .hd h1{margin:0;font:bold 17pt/1.1 var(--gothic);letter-spacing:.04em}
 .hd h1 small{font-size:10pt;font-weight:normal;margin-left:2mm;color:var(--sub)}
+.hd h1 .kai{color:var(--shu);margin-right:3mm}
 .hd .fields{display:flex;gap:7mm;align-items:flex-end;font-size:10.5pt}
 .hd .fields .ln{display:inline-block;border-bottom:.25mm solid var(--ink);vertical-align:bottom}
 .hd .fields .date .ln{width:9mm}
@@ -68,6 +87,11 @@ body{background:var(--backdrop);color:var(--ink);font-family:var(--gothic);font-
   font:15.5pt/1 var(--kyoka);letter-spacing:.03em}
 /* 傍線（縦書きなので文字の右側に引く） */
 .txt .bo{border-right:.4mm solid var(--ink);padding-right:.5mm}
+.txt.tight{font-size:14.5pt;letter-spacing:0}
+/* 熟字訓は語だけなので大きく。熟字訓だけのシートは教材と同じく傍線を引かない */
+.txt.jk{font-size:20pt;letter-spacing:.12em}
+.rgJ .txt .bo{border-right:0;padding-right:0}
+.box .a.long{font-size:13pt;letter-spacing:0}
 .box{flex:none;margin-top:3mm;width:9mm;height:42mm;border:.3mm solid #333;
   writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center}
 .box .a{font:15pt/1 var(--kyoka);color:var(--shu);letter-spacing:.06em}
@@ -79,34 +103,79 @@ body{background:var(--backdrop);color:var(--ink);font-family:var(--gothic);font-
 .sub .nt{color:var(--shu)}
 .sub .ot{color:var(--faint)}
 
+/* ---------- テキストの表紙（横書き。用紙の大きさは問題ページと同じ） ---------- */
+.sheet.cover{display:grid;grid-template-columns:minmax(0,1fr) 118mm;column-gap:10mm;padding:10mm 11mm 9mm 13mm;position:relative}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4mm;background:var(--shu)}
+.cv-l{display:flex;flex-direction:column;min-width:0;min-height:0}
+.cv-kick{align-self:flex-start;font:bold 11pt/1 var(--gothic);color:var(--shu);border:.45mm solid var(--shu);border-radius:1.5mm;padding:1.5mm 3.5mm;letter-spacing:.12em}
+.cv-title{margin:6mm 0 0;font:46pt/1.15 var(--kyoka);letter-spacing:.06em;font-weight:normal}
+.cv-title.two{font-size:40pt}
+.cv-sub{margin-top:3mm;padding-top:3mm;border-top:.6mm solid var(--ink);font:bold 20pt/1.2 var(--gothic);letter-spacing:.2em}
+.cv-info{margin-top:5mm;font-size:11pt;line-height:1.7}
+.cv-info b{font-size:15pt;color:var(--shu)}
+.cv-info .cov{display:block;color:var(--sub);font-size:9.5pt}
+.cv-name{margin-top:auto;display:flex;gap:7mm;align-items:flex-end;font-size:12pt}
+.cv-name .ln{display:inline-block;border-bottom:.3mm solid var(--ink);margin-left:2mm;height:9mm;vertical-align:bottom}
+.cv-name .w1{width:22mm} .cv-name .w2{width:72mm}
+.cv-how{margin:6mm 0 0;padding:2.5mm 4mm 2.5mm 9mm;background:#F4F1EA;border-radius:2mm;font-size:9.5pt;line-height:1.65}
+.cv-foot{margin-top:4mm;display:flex;justify-content:space-between;align-items:baseline;font-size:9pt;color:var(--sub)}
+.cv-foot b{font-size:12pt;color:var(--ink);letter-spacing:.08em}
+.cv-r{display:flex;flex-direction:column;min-height:0}
+.cv-r h2{margin:0 0 3mm;font:bold 13pt/1 var(--gothic);padding-left:2.5mm;border-left:1.2mm solid var(--shu)}
+.cv-tbls{flex:1;min-height:0;display:flex;gap:4mm;align-items:flex-start}
+.cv-tbl{flex:1;border-collapse:collapse;font-size:9.5pt}
+.cv-tbl th{font:bold 9pt/1 var(--gothic);background:#33312B;color:#fff;padding:1.6mm 0;border:.25mm solid #33312B}
+.cv-tbl td{border:.25mm solid #9a958a;text-align:center;padding:0}
+.cv-tbl td.k{font-weight:bold;width:15mm;line-height:1.15}
+.cv-tbl td.k small{display:block;font:normal 6.5pt/1.1 var(--gothic);color:var(--sub);white-space:nowrap}
+.cv-info .cov.runs{color:var(--ink);font-size:9pt;margin-top:1mm}
+.cv-tbl td.d,.cv-tbl td.s{color:var(--faint)}
+.cv-tbl td.s{text-align:right;padding-right:2mm}
+
 @media print{
   body{background:#fff}
   .tb,.cap{display:none}
   #out{padding:0;overflow:visible}
   .sheet{margin:0;box-shadow:none;break-inside:avoid}
-  body.noQ .sheetQ,body.noA .sheetA{display:none}
-  body:not(.noQ):not(.noA) .sheetA{break-before:page;page-break-before:always}
+  body.noC .sheetC,body.noQ .sheetQ,body.noA .sheetA{display:none}
+  .sheet.pb{break-before:page;page-break-before:always}
 }
 </style>
 </head>
 <body>
 <div class="tb">
-  <b>同訓異字・同音異字 ランダム25問</b><span class="who">講師用</span>
+  <b>漢字の知識</b><span class="who">講師用</span>
+  <span class="grp">作るもの：
+    <label><input type="radio" name="md" value="test" checked> 確認テスト（25問・1枚）</label>
+    <label><input type="radio" name="md" value="text"> テキスト（表紙つき）</label>
+  </span>
   <span class="grp">出題範囲：
     <label><input type="radio" name="rg" value="K" checked> <span data-lbl="K"></span></label>
     <label><input type="radio" name="rg" value="O"> <span data-lbl="O"></span></label>
     <label><input type="radio" name="rg" value="A"> <span data-lbl="A"></span></label>
+    <label><input type="radio" name="rg" value="G"> <span data-lbl="G"></span></label>
+    <label><input type="radio" name="rg" value="J"> <span data-lbl="J"></span></label>
+    <label><input type="radio" name="rg" value="S"> <span data-lbl="S"></span></label>
   </span>
+  <span class="grp onlyText">ページの組み方：
+    <label><input type="radio" name="od" value="r" checked> ランダムに混ぜる</label>
+    <label><input type="radio" name="od" value="c"> カテゴリーごと（教材の順）</label>
+    <label><input type="radio" name="od" value="cs"> カテゴリーごと（中はシャッフル）</label>
+  </span>
+  <span class="grp onlyText">問題ページ数
+    <input type="number" id="pagesIn" min="1" max="40" step="1" value="5" aria-label="問題ページ数"> ページ
+    <span class="hint" id="pagesHint"></span></span>
   <button id="btnNew" type="button">新しい25問を出す</button>
   <span class="grp">セット番号 <span class="code" id="codeNow"></span>
     <input type="text" id="setIn" maxlength="6" placeholder="K1234" aria-label="セット番号">
     <button id="btnLoad" class="ghost" type="button">呼び出す</button></span>
   <span class="grp">印刷：
+    <label class="onlyText"><input type="checkbox" id="pC" checked> 表紙</label>
     <label><input type="checkbox" id="pQ" checked> 問題用紙</label>
     <label><input type="checkbox" id="pA" checked> 解答</label></span>
   <button id="btnPrint" type="button">印刷する（A4横）</button>
-  <div class="note">問題用紙と解答の右上に、同じ<em>セット番号</em>が入ります。あとで解答だけ刷り直したいときは、セット番号を入れて「呼び出す」と同じ25問が出ます（URL にも残るので、開き直しても同じ問題のままです）。
-    出典：プリント用/同訓意義.pdf（同訓異字 p.30〜31・同音異字 p.32〜33）。解答の下の小さい字は「同じ読みのほかの漢字」です。</div>
+  <a class="help" href="print_japanese_js_doukun_douon_manual.html" target="_blank" rel="noopener">？ 使い方（取り扱い説明書）</a>
+  <div class="note" id="note"></div>
 </div>
 <div id="out"></div>
 
@@ -199,31 +268,127 @@ var ON = [
  ['ボウ',[[130,'危急存[ボウ]のとき。','亡','存亡'],[131,'進行を[ボウ]害する。','妨','妨害'],[132,'事故を[ボウ]止する。','防','防止'],[133,'将来の展[ボウ]。','望','展望']]],
  ['ヨウ',[[134,'国旗を掲[ヨウ]する。','揚','掲揚'],[135,'ゆっくり静[ヨウ]する。','養','静養'],[136,'動[ヨウ]を隠す。','揺','動揺'],[137,'出動を[ヨウ]請する。','要','要請']]]
 ];
+/* 同音異義語（プリント用/同音異義・熟字訓.pdf 7「同音異義語」チェック p.38〜39）。
+   [ ] のカタカナが傍線部で、答えは熟語。グループは教材の中かっこ（同じ読みのまとまり）。 */
+var GO = [
+ ['イガイ',[[1,'[イガイ]に大きい。','意外'],[2,'彼[イガイ]は参加する。','以外']]],
+ ['イギ',[[3,'[イギ]のある仕事。','意義'],[4,'同音[イギ]語を区別する。','異義'],[5,'[イギ]を唱える。','異議']]],
+ ['イシ',[[6,'[イシ]が薄弱だ。','意志'],[7,'本人の[イシ]を確かめる。','意思'],[8,'故人の[イシ]を尊重する。','遺志']]],
+ ['イドウ',[[9,'体育館に[イドウ]する。','移動'],[10,'両者の[イドウ]を調べる。','異同'],[11,'父が本社に[イドウ]になる。','異動']]],
+ ['カイトウ',[[12,'クイズの[カイトウ]を見る。','解答'],[13,'アンケートの[カイトウ]。','回答']]],
+ ['カイホウ',[[14,'校庭を[カイホウ]する。','開放'],[15,'人質を[カイホウ]する。','解放'],[16,'病気が[カイホウ]に向かう。','快方'],[17,'病人を[カイホウ]する。','介抱']]],
+ ['カクシン',[[18,'技術の[カクシン]を図る。','革新'],[19,'[カクシン]がもてない。','確信'],[20,'話の[カクシン]に触れる。','核心']]],
+ ['カテイ',[[21,'結果より[カテイ]が大事だ。','過程'],[22,'雨が降ると[カテイ]する。','仮定'],[23,'中学校の[カテイ]を終える。','課程']]],
+ ['カンキ',[[24,'勝利に[カンキ]する。','歓喜'],[25,'上空が[カンキ]に覆われる。','寒気'],[26,'注意を[カンキ]する。','喚起'],[27,'室内の[カンキ]をする。','換気']]],
+ ['カンシ',[[28,'プール内を[カンシ]する。','監視'],[29,'衆人[カンシ]の中で演説する。','環視']]],
+ ['カンシュウ',[[30,'日本固有の[カンシュウ]。','慣習'],[31,'三万人の[カンシュウ]。','観衆'],[32,'国語辞典の[カンシュウ]。','監修']]],
+ ['カンショウ',[[33,'絵画を[カンショウ]する。','鑑賞'],[34,'熱帯魚を[カンショウ]する。','観賞'],[35,'他人に[カンショウ]する。','干渉'],[36,'[カンショウ]にひたる。','感傷']]],
+ ['キカイ',[[37,'工場の[キカイ]化を進める。','機械'],[38,'[キカイ]体操の選手。','器械'],[39,'絶好の[キカイ]を逃す。','機会']]],
+ ['キカン',[[40,'消化[キカン]の検査をする。','器官'],[41,'交通[キカン]を利用する。','機関'],[42,'有効[キカン]が切れる。','期間'],[43,'宇宙から[キカン]する。','帰還']]],
+ ['キセイ',[[44,'大型車を[キセイ]する。','規制'],[45,'お盆休みに[キセイ]する。','帰省'],[46,'[キセイ]虫を調べる。','寄生'],[47,'[キセイ]をそがれる。','気勢'],[48,'それは[キセイ]の事実だ。','既成'],[49,'政治資金を[キセイ]する。','規正']]],
+ ['キョウソウ',[[50,'なわとびの[キョウソウ]。','競争'],[51,'百メートル[キョウソウ]。','競走']]],
+ ['キョウハク',[[52,'犯人に[キョウハク]される。','脅迫'],[53,'[キョウハク]観念。','強迫']]],
+ ['コウイ',[[54,'ほのかな[コウイ]を寄せる。','好意'],[55,'人々の[コウイ]に感謝する。','厚意']]],
+ ['コウセイ',[[56,'文章の[コウセイ]を考える。','構成'],[57,'[コウセイ]に判断する。','公正'],[58,'[コウセイ]に残る偉業。','後世'],[59,'文章を[コウセイ]する。','校正'],[60,'会社の[コウセイ]施設。','厚生'],[61,'青少年を[コウセイ]させる。','更生']]],
+ ['コウソウ',[[62,'[コウソウ]ビルの建設。','高層'],[63,'小説の[コウソウ]を練る。','構想']]],
+ ['サイカイ',[[64,'幼なじみと[サイカイ]する。','再会'],[65,'試合が[サイカイ]される。','再開']]],
+ ['サイゲン',[[66,'[サイゲン]なく繰り返す。','際限'],[67,'事件を[サイゲン]する。','再現']]],
+ ['サイゴ',[[68,'[サイゴ]まであきらめない。','最後'],[69,'壮絶な[サイゴ]を遂げる。','最期']]],
+ ['シジ',[[70,'彼の意見を[シジ]する。','支持'],[71,'監督の[シジ]に従う。','指示']]],
+ ['シュウカン',[[72,'交通安全[シュウカン]。','週間'],[73,'[シュウカン]誌を購読する。','週刊'],[74,'朝食をとる[シュウカン]。','習慣']]],
+ ['シュウシ',[[75,'[シュウシ]無言の状態。','終始'],[76,'[シュウシ]が合わない。','収支']]],
+ ['シュウシュウ',[[77,'切手の[シュウシュウ]。','収集'],[78,'[シュウシュウ]がつかない。','収拾']]],
+ ['シュウリョウ',[[79,'会議が[シュウリョウ]する。','終了'],[80,'博士課程の[シュウリョウ]。','修了']]],
+ ['ショウガイ',[[81,'[ショウガイ]を乗り越える。','障害'],[82,'[ショウガイ]保険に入る。','傷害'],[83,'幸せな[ショウガイ]を送る。','生涯']]],
+ ['シンニュウ',[[84,'車両が[シンニュウ]する。','進入'],[85,'泥棒が[シンニュウ]する。','侵入'],[86,'水が[シンニュウ]する。','浸入']]],
+ ['セイシ',[[87,'片足を上げて[セイシ]する。','静止'],[88,'[セイシ]を振り切る。','制止']]],
+ ['ソウゾウ',[[89,'母の反応を[ソウゾウ]する。','想像'],[90,'天地を[ソウゾウ]する。','創造']]],
+ ['タイショウ',[[91,'[タイショウ]的な姉妹。','対照'],[92,'中学生が[タイショウ]の本。','対象'],[93,'左右[タイショウ]の図形。','対称']]],
+ ['タイセイ',[[94,'[タイセイ]を崩す。','体勢'],[95,'受け入れ[タイセイ]が整う。','態勢'],[96,'試合の[タイセイ]が決まる。','大勢']]],
+ ['ツイキュウ',[[97,'幸せを[ツイキュウ]する。','追求'],[98,'真理を[ツイキュウ]する。','追究'],[99,'責任を[ツイキュウ]する。','追及']]],
+ ['ナイゾウ',[[100,'[ナイゾウ]の検査をする。','内臓'],[101,'マイクを[ナイゾウ]する。','内蔵']]],
+ ['ヒッシ',[[102,'[ヒッシ]の形相で逃げる。','必死'],[103,'国民の反発は[ヒッシ]だ。','必至']]],
+ ['ヒナン',[[104,'政府の対応を[ヒナン]する。','非難'],[105,'台風で[ヒナン]する。','避難']]],
+ ['フシン',[[106,'[フシン]感を抱く。','不信'],[107,'[フシン]な人物を見かける。','不審'],[108,'成績が[フシン]だ。','不振']]],
+ ['フヘン',[[109,'一定[フヘン]の速度。','不変'],[110,'[フヘン]的な現象。','普遍'],[111,'[フヘン]不党の立場。','不偏']]],
+ ['ヘイコウ',[[112,'[ヘイコウ]線をたどる。','平行'],[113,'川と線路が[ヘイコウ]する。','並行'],[114,'[ヘイコウ]感覚を鍛える。','平衡']]],
+ ['ホショウ',[[115,'品質を[ホショウ]する。','保証'],[116,'安全を[ホショウ]する。','保障'],[117,'損害を[ホショウ]する。','補償']]],
+ ['ムジョウ',[[118,'人生に[ムジョウ]を感じる。','無常'],[119,'[ムジョウ]にも拒否された。','無情'],[120,'[ムジョウ]の喜びである。','無上']]],
+ ['ヨウイ',[[121,'人数分の皿を[ヨウイ]する。','用意'],[122,'完走は[ヨウイ]ではない。','容易']]],
+ ['ヨウリョウ',[[123,'箱の[ヨウリョウ]を調べる。','容量'],[124,'[ヨウリョウ]を得ない。','要領']]]
+];
+/* 熟字訓（同PDF 8「熟字訓」チェック p.43）。語そのものを出し、読みをひらがなで答える。
+   1〜32 小学校・33〜80 中学校・81〜83 高校で学習する読み（教材の区分）。答えは教材に無いので常用漢字表の付表による */
+var JK = [
+ [1,'明日','あす'],[2,'お母さん','おかあさん'],[3,'お父さん','おとうさん'],[4,'大人','おとな'],[5,'河原・川原','かわら'],
+ [6,'昨日','きのう'],[7,'今日','きょう'],[8,'果物','くだもの'],[9,'今朝','けさ'],[10,'景色','けしき'],
+ [11,'今年','ことし'],[12,'清水','しみず'],[13,'上手','じょうず'],[14,'七夕','たなばた'],[15,'一日','ついたち'],
+ [16,'手伝う','てつだう'],[17,'時計','とけい'],[18,'友達','ともだち'],[19,'兄さん','にいさん'],[20,'姉さん','ねえさん'],
+ [21,'博士','はかせ'],[22,'二十日','はつか'],[23,'一人','ひとり'],[24,'二人','ふたり'],[25,'二日','ふつか'],
+ [26,'下手','へた'],[27,'部屋','へや'],[28,'迷子','まいご'],[29,'真っ赤','まっか'],[30,'真っ青','まっさお'],
+ [31,'眼鏡','めがね'],[32,'八百屋','やおや'],
+ [33,'小豆','あずき'],[34,'硫黄','いおう'],[35,'意気地','いくじ'],[36,'田舎','いなか'],[37,'海原','うなばら'],
+ [38,'乳母','うば'],[39,'浮つく','うわつく'],[40,'笑顔','えがお'],[41,'叔父・伯父','おじ'],[42,'乙女','おとめ'],
+ [43,'叔母・伯母','おば'],[44,'お巡りさん','おまわりさん'],[45,'風邪','かぜ'],[46,'仮名','かな'],[47,'為替','かわせ'],
+ [48,'心地','ここち'],[49,'早乙女','さおとめ'],[50,'差し支える','さしつかえる'],[51,'五月晴れ','さつきばれ'],[52,'早苗','さなえ'],
+ [53,'五月雨','さみだれ'],[54,'時雨','しぐれ'],[55,'竹刀','しない'],[56,'芝生','しばふ'],[57,'三味線','しゃみせん'],
+ [58,'砂利','じゃり'],[59,'白髪','しらが'],[60,'相撲','すもう'],[61,'草履','ぞうり'],[62,'太刀','たち'],
+ [63,'立ち退く','たちのく'],[64,'足袋','たび'],[65,'梅雨','つゆ'],[66,'凸凹','でこぼこ'],[67,'名残','なごり'],
+ [68,'雪崩','なだれ'],[69,'二十・二十歳','はたち'],[70,'波止場','はとば'],[71,'日和','ひより'],[72,'吹雪','ふぶき'],
+ [73,'土産','みやげ'],[74,'息子','むすこ'],[75,'紅葉','もみじ'],[76,'木綿','もめん'],[77,'最寄り','もより'],
+ [78,'大和','やまと'],[79,'行方','ゆくえ'],[80,'若人','わこうど'],
+ [81,'玄人','くろうと'],[82,'素人','しろうと'],[83,'猛者','もさ']
+];
 /* 採点で迷いやすいもの（解答用紙に朱で添える） */
-var NOTES = { K47:'「替える」も可', K110:'「計る」も可' };
+var NOTES = { K47:'「替える」も可', K110:'「計る」も可', G95:'「体制」も可',
+  J1:'「あした」も可', J15:'「いちにち」は×', J65:'「ばいう」は×', J75:'「こうよう」は×' };
 
 function flatten(list, kind){
   var out = [];
-  list.forEach(function(g){
+  list.forEach(function(g, gi){
     var members = g[1].map(function(x){ return x[2]; });
     g[1].forEach(function(x){
-      out.push({ kind:kind, no:x[0], text:x[1], ans:x[2], word:x[3]||'', read:g[0],
+      out.push({ kind:kind, no:x[0], text:x[1], ans:x[2], word:x[3]||'', read:g[0], grp:kind+gi,
         others:members.filter(function(m){ return m !== x[2]; }),
         note:NOTES[kind+x[0]]||'' });
     });
   });
   return out;
 }
-var POOL_K = flatten(KUN,'K'), POOL_O = flatten(ON,'O');
+var POOL_K = flatten(KUN,'K'), POOL_O = flatten(ON,'O'), POOL_G = flatten(GO,'G');
+/* 熟字訓は語全体が傍線部（熟字訓だけのシートでは .rgJ で線を消す。ほかと混ぜたときは「線部」の指示に合わせて引く） */
+var POOL_J = JK.map(function(x){
+  return { kind:'J', no:x[0], text:'['+x[1]+']', ans:x[2], word:'', read:'', grp:'J'+x[0], others:[], note:NOTES['J'+x[0]]||'' };
+});
+/* ⚠ K・O・A の pool は追加前と同じ中身・同じ順に保つこと（以前のセット番号から同じ問題を出すため）。
+   範囲を増やすときは新しい英字を足す */
 var RANGES = {
-  K:{ label:'同訓異字', title:'同訓異字 確認テスト', pool:POOL_K,
+  K:{ label:'同訓異字', title:'同訓異字 確認テスト', pool:POOL_K, cover:['同訓異字'],
       ins:'線部を漢字に直しなさい。送り仮名が必要な場合は、合わせて書きなさい。' },
-  O:{ label:'同音異字', title:'同音異字 確認テスト', pool:POOL_O,
+  O:{ label:'同音異字', title:'同音異字 確認テスト', pool:POOL_O, cover:['同音異字'],
       ins:'線部のカタカナを漢字に直しなさい。' },
-  A:{ label:'両方', title:'同訓異字・同音異字 確認テスト', pool:POOL_K.concat(POOL_O),
-      ins:'線部を漢字に直しなさい。送り仮名が必要な場合は、合わせて書きなさい。' }
+  A:{ label:'同訓＋同音異字', name:'同訓異字・同音異字', title:'同訓異字・同音異字 確認テスト', pool:POOL_K.concat(POOL_O),
+      cover:['同訓異字・','同音異字'],
+      ins:'線部を漢字に直しなさい。送り仮名が必要な場合は、合わせて書きなさい。' },
+  G:{ label:'同音異義語', title:'同音異義語 確認テスト', pool:POOL_G, cover:['同音異義語'],
+      ins:'線部のカタカナを漢字に直しなさい。' },
+  J:{ label:'熟字訓', title:'熟字訓 確認テスト', pool:POOL_J, cover:['熟字訓'], noBar:true,
+      ins:'次の熟字訓の読みを、ひらがなで書きなさい。',
+      how:'まちがえた熟字訓は、声に出して読みながら覚え直します。' },
+  S:{ label:'4つすべて', name:'漢字の知識 総まとめ', title:'漢字の知識 総まとめテスト', pool:POOL_K.concat(POOL_O, POOL_G, POOL_J),
+      cover:['漢字の知識','総まとめ'], kick:'同訓異字・同音異字・同音異義語・熟字訓',
+      ins:'線部のかな・カタカナは漢字に直し（送り仮名も書く）、漢字は読みをひらがなで書きなさい。' }
 };
 var N = 25;
+var PAGES_MAX = 40;
+/* 範囲 → ふくまれるカテゴリー（テキストの「カテゴリーごと」で、この順にページを並べる） */
+var CATS = { K:['K'], O:['O'], A:['K','O'], G:['G'], J:['J'], S:['K','O','G','J'] };
+/* テキストのページの組み方: r=全体をランダム / c=カテゴリーごと・教材の順 / cs=カテゴリーごと・中はシャッフル */
+var order = 'r';
+function lapPages(k, ord){
+  ord = ord || order;
+  return ord === 'r' ? Math.ceil(RANGES[k].pool.length / N) : catLap(k, ord === 'cs' ? mulberry32(0) : null).length;
+}
 
 /* ===== セット番号 → 25問（同じ番号なら必ず同じ25問・同じ並び） ===== */
 function hash(s){ var h = 2166136261; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); } return h>>>0; }
@@ -235,10 +400,84 @@ function pick(code){
   for (var i=idx.length-1;i>0;i--){ var j = Math.floor(rnd()*(i+1)); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
   return idx.slice(0, Math.min(N, pool.length)).map(function(i){ return pool[i]; });
 }
+/* テキスト: セット番号 → ページごとの25問。
+   全問を並べた1周を順に詰め、出しきったら並べ直して次の周へ。
+   周の変わり目のページで同じ問題が2回出ないよう、そのページにもう載っている問題は周の最後へ回す
+   （1周は125問以上あるので、回した問題は必ず次のページ以降に落ちる）。
+   乱数は1周につき同じ回数しか引かないので、ページ数を増やしても前のページの中身は変わらない。 */
+function textPages(code, pages, ord){
+  ord = ord || order;
+  if (ord !== 'r') return catPages(code, pages, ord);
+  var pool = RANGES[code.charAt(0)].pool, rnd = mulberry32(hash('doukun-text:'+code));
+  var need = pages * N, seq = [];
+  while (seq.length < need){
+    var lap = pool.map(function(_,i){ return i; });
+    for (var i=lap.length-1;i>0;i--){ var j = Math.floor(rnd()*(i+1)); var t = lap[i]; lap[i] = lap[j]; lap[j] = t; }
+    var later = [];
+    lap.forEach(function(x){
+      var pageStart = seq.length - seq.length % N;
+      if (seq.indexOf(x, pageStart) >= 0) later.push(x); else seq.push(x);
+    });
+    seq = seq.concat(later);
+  }
+  var out = [];
+  for (var p=0;p<pages;p++) out.push(seq.slice(p*N, (p+1)*N).map(function(i){ return pool[i]; }));
+  return out;
+}
+/* カテゴリーごと: 1ページに1カテゴリーだけ。カテゴリーの変わり目でページを改めるので、
+   1ページの問題数は25問以下で、カテゴリーの中で均等にならす（最後のページだけ数問、を避ける）。
+   教材の順(rnd なし)は同じ読みのまとまり（あう＝会う・合う・遭う など）をページの途中で切らない。 */
+function catLap(k, rnd){
+  var pages = [];
+  CATS[k].forEach(function(c){
+    var pool = RANGES[c].pool;
+    if (rnd){
+      var idx = pool.map(function(_,i){ return i; });
+      for (var i=idx.length-1;i>0;i--){ var j = Math.floor(rnd()*(i+1)); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+      /* 最小のページ数で、1ページの問題数を均等に（137問なら 23・23・23・23・23・22） */
+      var P0 = Math.ceil(idx.length / N), at = 0;
+      for (var p=0;p<P0;p++){
+        var size = Math.floor(idx.length / P0) + (p < idx.length % P0 ? 1 : 0);
+        pages.push(idx.slice(at, at+size).map(function(i){ return pool[i]; }));
+        at += size;
+      }
+    } else {
+      var groups = [], page = [];
+      pool.forEach(function(it){
+        var g = groups[groups.length-1];
+        if (g && g[0].grp === it.grp) g.push(it); else groups.push([it]);
+      });
+      /* 25問ずつ詰めるだけだと最後のページが2問になる（同訓異字）。ページ数は最小のまま、
+         1ページの上限を均等な数から少しずつ上げて、そのページ数に収まる最小の上限で組む */
+      var pack = function(cap){
+        var out = [], page = [];
+        groups.forEach(function(g){
+          if (page.length + g.length > cap){ out.push(page); page = []; }
+          page = page.concat(g);
+        });
+        if (page.length) out.push(page);
+        return out;
+      };
+      var P = pack(N).length, best = null;
+      for (var cap = Math.ceil(pool.length / P); cap <= N && !best; cap++){
+        var tryP = pack(cap);
+        if (tryP.length <= P) best = tryP;
+      }
+      pages = pages.concat(best);
+    }
+  });
+  return pages;
+}
+/* ページ数が1周より多ければ、もう1周（教材の順は同じ並び、シャッフルは並べ直す）。少なければ先頭から */
+function catPages(code, pages, ord){
+  var rnd = ord === 'cs' ? mulberry32(hash('doukun-cat:'+code)) : null, out = [];
+  while (out.length < pages) out = out.concat(catLap(code.charAt(0), rnd));
+  return out.slice(0, pages);
+}
 function parseCode(s){
   var m = String(s||'').trim().toUpperCase().replace(/[\s\-ー－]/g,'')
           .replace(/[０-９Ａ-Ｚ]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
-          .match(/^([KOA])(\d{4})$/);
+          .match(/^([KOAGJS])(\d{4})$/);
   return m ? m[1]+m[2] : null;
 }
 function newCode(kind, prev){
@@ -251,22 +490,32 @@ function newCode(kind, prev){
 function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function textHtml(t){ return esc(t).replace(/\[([^\]]+)\]/, '<span class="bo">$1</span>'); }
 
-function sheetHtml(code, items, isAns){
+/* kai を渡すとテキストの1ページ（第kai回／全total回）。名前は表紙に書くのでページには出さない */
+function sheetHtml(code, items, isAns, kai, total){
   var R = RANGES[code.charAt(0)];
-  var h = '<div class="cap"><b>'+(isAns?'解答（講師用）':'問題用紙')+'</b>　セット番号 '+code+'</div>';
-  h += '<section class="sheet '+(isAns?'sheetA':'sheetQ')+'">';
-  h += '<header class="hd"><h1>'+esc(R.title)+(isAns?'<small>解答</small>':'')+'<small>全'+items.length+'問</small></h1>';
+  /* ページの問題が1カテゴリーだけなら、指示文・見出し・傍線の有無はそのカテゴリーのものを使う
+     （「4つすべて」をカテゴリーごとに組んだとき、熟字訓のページだけ「読みを書きなさい」になる） */
+  var RP = items.every(function(it){ return it.kind === items[0].kind; }) ? RANGES[items[0].kind] : R;
+  var pk = RP === R ? code.charAt(0) : items[0].kind;
+  var h = kai
+    ? '<div class="cap"><b>第'+kai+'回 '+(isAns?'解答':'問題')+'</b>　テキスト '+code+'（全'+total+'回）</div>'
+    : '<div class="cap"><b>'+(isAns?'解答（講師用）':'問題用紙')+'</b>　セット番号 '+code+'</div>';
+  h += '<section class="sheet '+(isAns?'sheetA':'sheetQ')+' rg'+pk+'">';
+  h += '<header class="hd"><h1>'+(kai ? '<span class="kai">第'+kai+'回</span>'+esc(RP.name||RP.label) : esc(R.title))
+     + (isAns?'<small>解答</small>':'')+'<small>全'+items.length+'問</small></h1>';
   h += isAns ? '<div class="fields"><span class="ansmark">解　答</span></div>'
              : '<div class="fields"><span class="date"><span class="ln"></span>月<span class="ln"></span>日</span>'
-               +'<span class="name">名前 <span class="ln"></span></span>'
+               +(kai ? '' : '<span class="name">名前 <span class="ln"></span></span>')
                +'<span class="score">点数 <span class="ln"></span>／'+items.length+'</span></div>';
-  h += '<p class="ins"><span class="bar"></span>'+esc(R.ins)+'</p>';
-  h += '<div class="meta">No. <b>'+code+'</b>　中京個別指導学院</div></header>';
+  h += '<p class="ins">'+(RP.noBar?'':'<span class="bar"></span>')+esc(RP.ins)+'</p>';
+  h += '<div class="meta">No. <b>'+code+'</b>'+(kai ? '　'+kai+'／'+total+'回' : '')+'　中京個別指導学院</div></header>';
   h += '<div class="qs">';
   items.forEach(function(it, i){
     h += '<div class="q"><div class="num">'+(i+1)+'</div>';
-    h += '<div class="txt">'+textHtml(it.text)+'</div>';
-    h += '<div class="box">'+(isAns ? '<span class="a'+(it.ans.length===1?' one':'')+'">'+esc(it.ans)+'</span>' : '')+'</div>';
+    /* 列の高さ(71mm)に入るのは12字まで。13字の文（衆人カンシの中で演説する。）だけ字を詰める */
+    var len = it.text.replace(/[\[\]]/g,'').length;
+    h += '<div class="txt'+(it.kind==='J'?' jk':len>12?' tight':'')+'">'+textHtml(it.text)+'</div>';
+    h += '<div class="box">'+(isAns ? '<span class="a'+(it.ans.length===1?' one':it.ans.length>=6?' long':'')+'">'+esc(it.ans)+'</span>' : '')+'</div>';
     h += '<div class="sub">';
     if (isAns){
       if (it.word) h += '<span class="w">（'+esc(it.word)+'）</span>';
@@ -276,28 +525,133 @@ function sheetHtml(code, items, isAns){
     h += '</div>';
     h += '</div>';
   });
+  /* 25問に満たないページ（カテゴリーの最後）も列の幅はそろえる＝左側を空の列で埋める */
+  for (var e=items.length;e<N;e++) h += '<div class="q"></div>';
   h += '</div></section>';
   return h;
 }
 
-var cur = null;
+/* テキストの表紙。右に「学習の記録」（回・実施日・点数・確認）を回数ぶん並べる */
+function coverHtml(code, pagesItems){
+  var k = code.charAt(0), R = RANGES[k], n = pagesItems.length, all = R.pool.length;
+  var lens = pagesItems.map(function(p){ return p.length; });
+  var total = lens.reduce(function(a,b){ return a+b; }, 0);
+  var lo = Math.min.apply(null, lens), hi = Math.max.apply(null, lens);
+  var byCat = order !== 'r' && CATS[k].length > 1;   /* 表の「回」にカテゴリー名を添える */
+  var cov = total < all ? '全'+all+'問のうち'+total+'問が出ます。'
+          : total === all ? '全'+all+'問がすべて出ます。'
+          : '全'+all+'問がすべて出たあと、'+(order === 'c' ? '' : '並べかえて')+'くり返し出ます。';
+  /* カテゴリーごとなら「第1〜6回 同訓異字」のように、どの回がどのカテゴリーかを書く */
+  var runs = [];
+  if (byCat) pagesItems.forEach(function(p, i){
+    var r = runs[runs.length-1], c = p[0].kind;
+    if (r && r.c === c) r.to = i+1; else runs.push({ c:c, from:i+1, to:i+1 });
+  });
+  var runTxt = runs.map(function(r){
+    return '第'+r.from+(r.to > r.from ? '〜'+r.to : '')+'回 '+RANGES[r.c].label;
+  }).join('　');
+  var h = '<div class="cap"><b>表紙</b>　テキスト '+code+'（全'+n+'回）</div>';
+  h += '<section class="sheet sheetC cover"><div class="cv-l">';
+  h += '<div class="cv-kick">'+esc(R.kick||'漢字の知識')+'</div>';
+  h += '<h1 class="cv-title'+(R.cover.length>1?' two':'')+'">'+R.cover.map(esc).join('<br>')+'</h1>';
+  h += '<div class="cv-sub">練習テキスト</div>';
+  h += '<div class="cv-info"><b>全'+n+'回</b>　'+total+'問（1回'+(lo === hi ? lo : lo+'〜'+hi)+'問）'
+     + (runTxt ? '<span class="cov runs">'+esc(runTxt)+'</span>' : '')
+     + '<span class="cov">'+esc(cov)+'</span></div>';
+  h += '<div class="cv-name"><span>学年<span class="ln w1"></span></span><span>名前<span class="ln w2"></span></span></div>';
+  h += '<ol class="cv-how"><li>'+(lo === hi ? '1回'+lo+'問' : '1回1ページ')+'。教科書や辞書を見ないで解きます。</li>'
+     + '<li>丸つけをしたら、右の「学習の記録」に日付と点数を書きます。</li>'
+     + '<li>'+esc(R.how||'まちがえた問題は、解答の「ほか」の漢字といっしょに覚え直します。')+'</li></ol>';
+  h += '<div class="cv-foot"><b>中京個別指導学院</b><span>No. '+code+'</span></div>';
+  h += '</div><div class="cv-r"><h2>学習の記録</h2><div class="cv-tbls">';
+  /* 20回までは1列、それより多いと2列に分ける。行の高さは回数に合わせて縮める */
+  var cols = n > 20 ? 2 : 1, rows = Math.ceil(n / cols);
+  var rowH = Math.min(9, Math.floor(148 / (rows + 1) * 10) / 10);
+  for (var c=0;c<cols;c++){
+    h += '<table class="cv-tbl"><thead><tr><th>回</th><th>実施日</th><th>点数</th><th>確認</th></tr></thead><tbody>';
+    for (var r=0;r<rows;r++){
+      var q = c*rows + r + 1;
+      h += q <= n
+        ? '<tr style="height:'+rowH+'mm"><td class="k">第'+q+'回'+(byCat ? '<small>'+esc(RANGES[pagesItems[q-1][0].kind].label)+'</small>' : '')
+          + '</td><td class="d">／</td><td class="s">／'+lens[q-1]+'</td><td></td></tr>'
+        : '<tr style="height:'+rowH+'mm"><td></td><td></td><td></td><td></td></tr>';
+    }
+    h += '</tbody></table>';
+  }
+  h += '</div></div></section>';
+  return h;
+}
+
+var cur = null, mode = 'test';
+function pagesNow(){
+  var el = document.getElementById('pagesIn');
+  var v = parseInt(String(el.value).replace(/[０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); }), 10);
+  if (!(v >= 1)) v = lapPages(cur ? cur.charAt(0) : 'K');
+  if (v > PAGES_MAX) v = PAGES_MAX;
+  el.value = v;
+  return v;
+}
 function show(code, push){
   cur = code;
-  var items = pick(code);
-  document.getElementById('out').innerHTML = sheetHtml(code, items, false) + sheetHtml(code, items, true);
+  var k = code.charAt(0), R = RANGES[k], out = document.getElementById('out');
+  document.body.classList.toggle('mText', mode === 'text');
+  if (mode === 'text'){
+    var pages = pagesNow(), list = textPages(code, pages), h = coverHtml(code, list);
+    list.forEach(function(items, i){ h += sheetHtml(code, items, false, i+1, pages); });
+    list.forEach(function(items, i){ h += sheetHtml(code, items, true, i+1, pages); });
+    out.innerHTML = h;
+    document.title = (R.name||R.label)+' 練習テキスト '+code+'（全'+pages+'回）｜講師用';
+  } else {
+    var items = pick(code);
+    out.innerHTML = sheetHtml(code, items, false) + sheetHtml(code, items, true);
+    document.title = R.title+' '+code+'｜講師用';
+  }
   document.getElementById('codeNow').textContent = code;
   document.getElementById('setIn').value = '';
-  var rg = document.querySelector('input[name=rg][value="'+code.charAt(0)+'"]');
+  var rg = document.querySelector('input[name=rg][value="'+k+'"]');
   if (rg) rg.checked = true;
-  document.title = RANGES[code.charAt(0)].title+' '+code+'｜講師用';
+  var md = document.querySelector('input[name=md][value="'+mode+'"]');
+  if (md) md.checked = true;
+  var od = document.querySelector('input[name=od][value="'+order+'"]');
+  if (od) od.checked = true;
+  var lp = lapPages(k);
+  document.getElementById('pagesHint').innerHTML = '（全'+R.pool.length+'問を1周＝'+lp+'ページ'
+    + (mode === 'text' && pagesNow() !== lp ? '　<button class="ghost" type="button" id="btnLap">'+lp+'ページにする</button>' : '') + '）';
+  document.getElementById('btnNew').textContent = mode === 'text' ? '新しいテキストを作る' : '新しい25問を出す';
+  document.getElementById('note').innerHTML = mode === 'text'
+    ? 'テキストは<em>表紙＋問題ページ（1ページ25問まで）＋巻末の解答</em>です。同じ<em>セット番号</em>なら同じ問題が同じ順に出ます。'
+      + 'ページ数をあとから増やしても、前のページの問題は変わりません（URL にも残るので、開き直しても同じテキストのままです）。'
+      + (order === 'r'
+        ? '問題を出しきると並べかえて2周めに入ります（同じページに同じ問題は出ません）。'
+        : '<em>カテゴリーごと</em>は1ページに1つのカテゴリーだけを載せ、カテゴリーの最後のページは25問に満たないことがあります。'
+          + (order === 'c' ? '「教材の順」は同じ読みのまとまり（会う・合う・遭う など）をページの途中で切りません。' : '')
+          + 'ページ数を1周より少なくすると、後ろのカテゴリーから出なくなります。')
+      + '印刷で「解答」を外すと生徒用だけ刷れます。'
+    : '問題用紙と解答の右上に、同じ<em>セット番号</em>が入ります。あとで解答だけ刷り直したいときは、セット番号を入れて「呼び出す」と同じ25問が出ます（URL にも残るので、開き直しても同じ問題のままです）。'
+      + '出典：プリント用/同訓異字.pdf（同訓異字 p.30〜31・同音異字 p.32〜33）・プリント用/同音異義・熟字訓.pdf（同音異義語 p.38〜39・熟字訓 p.43）。解答の下の小さい字は「同じ読みのほかの漢字・熟語」です。';
+  syncPrintClass();
   if (push){
-    try { history.replaceState(null, '', location.pathname + '?set=' + code); } catch(e) { /* file:// で拒否されても動作には影響しない */ }
+    var qs = mode === 'text' ? '?text=' + code + '&p=' + pagesNow() + (order === 'r' ? '' : '&o=' + order) : '?set=' + code;
+    try { history.replaceState(null, '', location.pathname + qs); } catch(e) { /* file:// で拒否されても動作には影響しない */ }
   }
 }
 
+/* 刷るものだけに印を付け、2枚目から改ページ（先頭は表紙・問題・解答のどれにもなりうる） */
 function syncPrintClass(){
-  document.body.classList.toggle('noQ', !document.getElementById('pQ').checked);
-  document.body.classList.toggle('noA', !document.getElementById('pA').checked);
+  var hide = { sheetC: !document.getElementById('pC').checked,
+               sheetQ: !document.getElementById('pQ').checked,
+               sheetA: !document.getElementById('pA').checked };
+  document.body.classList.toggle('noC', hide.sheetC);
+  document.body.classList.toggle('noQ', hide.sheetQ);
+  document.body.classList.toggle('noA', hide.sheetA);
+  var first = true;
+  Array.prototype.forEach.call(document.querySelectorAll('#out .sheet'), function(s){
+    var off = (hide.sheetC && s.classList.contains('sheetC')) || (hide.sheetQ && s.classList.contains('sheetQ'))
+           || (hide.sheetA && s.classList.contains('sheetA'));
+    s.classList.toggle('pb', !off && !first);
+    if (!off) first = false;
+  });
+  return !first;   /* 1枚でも刷るものがあるか */
 }
 
 /* ラベルの問題数はデータから数える */
@@ -306,32 +660,58 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-lbl]'), function(e
   el.textContent = RANGES[k].label + '（' + RANGES[k].pool.length + '問）';
 });
 Array.prototype.forEach.call(document.querySelectorAll('input[name=rg]'), function(r){
-  r.addEventListener('change', function(){ if (r.checked) show(newCode(r.value, cur), true); });
+  r.addEventListener('change', function(){
+    if (!r.checked) return;
+    /* 「1周ぶん」のままなら、範囲を変えたら新しい範囲の1周ぶんに合わせる */
+    if (pagesNow() === lapPages(cur.charAt(0))) document.getElementById('pagesIn').value = lapPages(r.value);
+    show(newCode(r.value, cur), true);
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll('input[name=md]'), function(r){
+  r.addEventListener('change', function(){ if (r.checked){ mode = r.value; show(cur, true); } });
+});
+Array.prototype.forEach.call(document.querySelectorAll('input[name=od]'), function(r){
+  r.addEventListener('change', function(){
+    if (!r.checked) return;
+    /* 「1周ぶん」のままなら、組み方を変えたら新しい組み方の1周ぶんに合わせる */
+    if (pagesNow() === lapPages(cur.charAt(0))) document.getElementById('pagesIn').value = lapPages(cur.charAt(0), r.value);
+    order = r.value; show(cur, true);
+  });
+});
+document.getElementById('pagesIn').addEventListener('change', function(){ show(cur, true); });
+document.getElementById('pagesHint').addEventListener('click', function(e){
+  if (e.target && e.target.id === 'btnLap'){ document.getElementById('pagesIn').value = lapPages(cur.charAt(0)); show(cur, true); }
 });
 document.getElementById('btnNew').addEventListener('click', function(){ show(newCode(cur.charAt(0), cur), true); });
 function loadTyped(){
   var c = parseCode(document.getElementById('setIn').value);
-  if (!c){ alert('セット番号は「K1234」のように、英字1つ（K=同訓異字 / O=同音異字 / A=両方）と数字4けたで入れてください。'); return; }
+  if (!c){ alert('セット番号は「K1234」のように、英字1つ（K=同訓異字 / O=同音異字 / A=同訓＋同音異字 / G=同音異義語 / J=熟字訓 / S=4つすべて）と数字4けたで入れてください。'); return; }
   show(c, true);
 }
 document.getElementById('btnLoad').addEventListener('click', loadTyped);
 document.getElementById('setIn').addEventListener('keydown', function(e){ if (e.key === 'Enter') loadTyped(); });
-document.getElementById('pQ').addEventListener('change', syncPrintClass);
-document.getElementById('pA').addEventListener('change', syncPrintClass);
+['pC','pQ','pA'].forEach(function(id){ document.getElementById(id).addEventListener('change', syncPrintClass); });
 document.getElementById('btnPrint').addEventListener('click', function(){
-  if (!document.getElementById('pQ').checked && !document.getElementById('pA').checked){
-    alert('「問題用紙」か「解答」のどちらかにチェックを入れてください。'); return;
+  if (!syncPrintClass()){
+    alert(mode === 'text' ? '「表紙」「問題用紙」「解答」のどれかにチェックを入れてください。'
+                          : '「問題用紙」か「解答」のどちらかにチェックを入れてください。'); return;
   }
   window.print();
 });
 
-syncPrintClass();
-var q = /[?&]set=([^&#]+)/.exec(location.search);
-var start = q ? parseCode(decodeURIComponent(q[1])) : null;
+var qT = /[?&]text=([^&#]+)/.exec(location.search), qS = /[?&]set=([^&#]+)/.exec(location.search);
+var qP = /[?&]p=(\d+)/.exec(location.search);
+var start = null;
+if (qT && (start = parseCode(decodeURIComponent(qT[1])))){
+  mode = 'text';
+  if (qP) document.getElementById('pagesIn').value = qP[1];
+  var qO = /[?&]o=(cs|c)\b/.exec(location.search);
+  if (qO) order = qO[1];
+} else if (qS) start = parseCode(decodeURIComponent(qS[1]));
 show(start || newCode('K', null), !start);
 
 /* テスト用の入口（画面からは使わない） */
-window.__doukun = { POOL_K:POOL_K, POOL_O:POOL_O, pick:pick, parseCode:parseCode, show:show, sheetHtml:sheetHtml };
+window.__doukun = { POOL_K:POOL_K, POOL_O:POOL_O, POOL_G:POOL_G, POOL_J:POOL_J, pick:pick, textPages:textPages, lapPages:lapPages, parseCode:parseCode, show:show, sheetHtml:sheetHtml };
 })();
 </script>
 </body>
