@@ -3,13 +3,15 @@
 # 上書きアップロードした修正が生徒の端末に届かない（一般常識バトルの失格修正で踏んだ）。
 # 毎回「変わったか」だけをサーバーに確認させる。変わっていなければ304で速い。
 <IfModule mod_headers.c>
-  <FilesMatch "\.html$">
+  # .js も同じ扱い（冬期講習テキストの解説ページは touki1m_data.js / touki1m_kaisetsu.js を読む。
+  # HTML だけ新しくなって古い .js が残ると、問題と解説がずれる）
+  <FilesMatch "\.(html|js)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
 <IfModule mod_expires.c>
   ExpiresActive On
-  <FilesMatch "\.html$">
+  <FilesMatch "\.(html|js)$">
     ExpiresDefault "access plus 0 seconds"
   </FilesMatch>
 </IfModule>
