@@ -21,6 +21,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/api/db.php';
 require_once __DIR__ . '/api/helpers.php';
 require_once __DIR__ . '/api/kakomon_common.php';
+require_once __DIR__ . '/api/line_common.php';
 
 $actor = current_actor();
 
@@ -61,6 +62,8 @@ $boot = [
     'student' => ['name' => (string)$student['student_name'], 'classroom' => (string)$student['classroom_name']],
     'state'   => $ready ? kakomon_state($pdo, $studentId) : null,
     'meta'    => $ready ? kakomon_meta($pdo) : null,
+    // 公式LINEの連携（表と config がそろうまで enabled=false＝欄を出さない）
+    'line'    => line_student_state($pdo, $studentId),
 ];
 // JSON_HEX_TAG: 生徒が書いた文に "</script>" があってもタグを閉じさせない
 $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
@@ -184,6 +187,21 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     width:100%;margin-top:8px;padding:9px 14px;border-radius:999px;cursor:pointer;
     background:transparent;color:var(--ink-soft);border:1.5px solid var(--grid)}
   .cancel[hidden]{display:none}
+
+  /* ---------- LINEでおしらせを受けとる ---------- */
+  .card.line{border-top-color:#06C755}
+  .ln-steps{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+  .ln-step{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+  .ln-step .no{flex:0 0 22px;height:22px;border-radius:50%;background:#06C755;color:#fff;text-align:center;
+    font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:12px;line-height:22px}
+  .ln-step .bd{flex:1;min-width:0}
+  .ln-btn{display:inline-block;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:13px;
+    margin-top:6px;padding:8px 14px;border-radius:999px;cursor:pointer;text-decoration:none;
+    background:#06C755;color:#fff;border:none}
+  .ln-btn.sub{background:var(--white);color:#06A148;border:1.5px solid #06C755}
+  .ln-code{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:30px;letter-spacing:.15em;
+    font-feature-settings:'tnum';margin-top:4px}
+  .ln-done{margin-top:8px;font-size:14px;font-weight:700;color:var(--midori)}
 
   /* ---------- 高校ごとの進捗表 ---------- */
   .card.board{border-top-color:var(--kin)}
@@ -451,6 +469,14 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     <!-- 高校ごとの進捗表 -->
     <div id="kkBoards"></div>
   </div>
+
+  <!-- 公式LINEでおしらせを受けとる（api/line_link.php。連携は公式LINEに送った連携コードで api/line_webhook.php がする） -->
+  <section class="card line" id="kkLine" hidden>
+    <div class="c-title">LINEでおしらせを受けとる</div>
+    <div class="c-sub">週に1回、塾の公式LINEから「過去問を記録しよう」のおしらせが届くよ</div>
+    <div id="kkLineBody"></div>
+    <div class="msg" id="kkLineMsg"></div>
+  </section>
 </div>
 
 <script type="application/json" id="kk-boot"><?= $bootJson ?></script>
@@ -1401,8 +1427,89 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     });
     if (pubOpen && $('kkPubLogs')) $('kkPubLogs').open = true;
   }
+  // ============================================================
+  // LINEでおしらせを受けとる。連携の手順: ①友だち追加 → ②連携コードを出す → LINEで送る → ③確かめる
+  var line = boot.line || { enabled: false };
+  var lineCode = null;   // 出したコード {code, minutes, message_url}
+  function lineCall(action) {
+    setMsg($('kkLineMsg'), '');
+    return fetch('/api/line_link.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ action: action })
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.ok && data && data.ok) {
+          line = data.line;
+          return data;
+        }
+        var code = data && data.error;
+        setMsg($('kkLineMsg'), ERR[code] || ('うまくいきませんでした（' + (code || res.status) + '）'));
+        return null;
+      });
+    }).catch(function () {
+      setMsg($('kkLineMsg'), '通信できませんでした。電波のよいところでもう一度ためしてください');
+      return null;
+    });
+  }
+  function renderLine() {
+    $('kkLine').hidden = !line.enabled;
+    if (!line.enabled) return;
+    var h;
+    if (line.linked) {
+      h = '<div class="ln-done">✓ LINEと連携ずみ' + (line.linked_at ? '（' + esc(line.linked_at) + 'から）' : '') + '</div>'
+        + '<button type="button" class="cancel" id="kkLineOff">連携をやめる（おしらせが届かなくなる）</button>';
+    } else {
+      h = '<div class="ln-steps">'
+        + '<div class="ln-step"><span class="no">1</span><div class="bd">塾の公式LINEを友だちに追加する（追加ずみなら次へ）<br>'
+        + '<a class="ln-btn sub" href="' + esc(line.friend_url) + '" target="_blank" rel="noopener">友だち追加</a></div></div>'
+        + '<div class="ln-step"><span class="no">2</span><div class="bd">';
+      if (lineCode) {
+        h += 'このコードを塾のLINEに送ってね（' + lineCode.minutes + '分間使えるよ）'
+          + '<div class="ln-code" id="kkLineCode">' + esc(lineCode.code) + '</div>'
+          + '<a class="ln-btn" href="' + esc(lineCode.message_url) + '">LINEを開いて送る</a>';
+      } else {
+        h += '連携コードを出して、塾のLINEに送る<br>'
+          + '<button type="button" class="ln-btn" id="kkLineIssue">連携コードを出す</button>';
+      }
+      h += '</div></div>';
+      if (lineCode) {
+        h += '<div class="ln-step"><span class="no">3</span><div class="bd">送ったら、ここで確かめる<br>'
+          + '<button type="button" class="ln-btn sub" id="kkLineCheck">連携できたか確かめる</button></div></div>';
+      }
+      h += '</div>';
+    }
+    $('kkLineBody').innerHTML = h;
+  }
+  $('kkLine').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.id === 'kkLineIssue') {
+      lineCall('issue').then(function (data) {
+        if (!data) return;
+        lineCode = { code: data.code, minutes: data.minutes, message_url: data.message_url };
+        renderLine();
+      });
+    } else if (t.id === 'kkLineCheck') {
+      lineCall('status').then(function (data) {
+        if (!data) return;
+        if (line.linked) lineCode = null;
+        renderLine();
+        setMsg($('kkLineMsg'), line.linked ? '連携できました！' : 'まだ連携できていません。コードを塾のLINEに送ったか確かめてね', line.linked);
+      });
+    } else if (t.id === 'kkLineOff') {
+      if (!window.confirm('LINEの連携をやめますか？おしらせが届かなくなります')) return;
+      lineCall('unlink').then(function (data) {
+        if (!data) return;
+        renderLine();
+        setMsg($('kkLineMsg'), '連携をやめました', true);
+      });
+    }
+  });
+
   showTab(tab);
   renderAll();
+  renderLine();
 })();
 </script>
 </body>

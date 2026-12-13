@@ -999,6 +999,22 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
      API の応答・検証を変えたら、テストの偽物（makeFake）も合わせる。
    - 未適用でも落ちない: kakomon_ready() が false なら生徒は「準備中」、講師は「migrate_kakomon.sql を実行して」、
      API は schema_not_ready(503)、マイページは入口を出さない。
+5l. **公式LINEから生徒へ過去問の記録の催促（週1回・自動）**: 送るのは**生徒だけ**（保護者には送らない。2026-12 ユーザーの判断）。
+   LINE Messaging API の push。表は db/migrations/migrate_line_link.sql（line_links / line_link_codes / line_push_logs。
+   schema_full.sql には無い）。共通部分は api/line_common.php（文面 LINE_KAKOMON_TEXT もここ）。
+   config.php に `line_channel_secret` / `line_channel_access_token` / `line_basic_id`（@から）を書く。
+   **表と config がそろうまで過去問ページに欄を出さない**（line_enabled()）。
+   - 連携: 生徒が /kakomon.php の「LINEでおしらせを受けとる」で①友だち追加 ②連携コード（6桁・30分・1回かぎり）を出す →
+     「LINEを開いて送る」で公式LINEに「連携コード 123456」を送る → api/line_webhook.php（署名を確かめる）が userId を
+     line_links に入れて返信する。③「連携できたか確かめる」。生徒API は api/line_link.php（status / issue / unlink）。
+     **webhook はコードだけのメッセージにしか反応しない**＝塾の1対1のチャットはこれまでどおり管理画面で続けられる。
+     ブロック（unfollow）されたらひもづけを消す。
+   - 送信: api/run_line_kakomon_reminder.php を Heteml の cron で週1回（トークンは run_deactivation.php と同じ）。
+     相手は LINE連携ずみ・在籍中・中3（kakomon_is_js3）の全員。6日以内に送れた生徒は飛ばす（cron が2回動いても1通）。
+     429（月の通数の上限）が返ったらそこで止める。送った結果は line_push_logs。
+   - ⚠ **push は1人1通ずつ月の通数を使う**（無料プランは月200通で、塾の一斉配信と同じ枠）。webhook の返信は数えない。
+     LINE から送ったメッセージは、塾の管理画面のチャット履歴には出ない（生徒のトーク画面には出る）。
+   回帰テストは tests/kakomon.spec.js の「LINE:」2本（偽の api/line_link.php で受ける）。
 6. **実機で1周**: ログイン→解く→answer_logs→マイページ反映まで確認
 7. 平方根が1周通っていれば「計算どぅする？」
    (math_es_keisan_dousuru、13カテゴリのIDをquestion_keyに)も横展開

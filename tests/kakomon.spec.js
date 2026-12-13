@@ -808,3 +808,51 @@ test('生徒が書いた文はタグとして描かれない', async ({ page }) 
   await expect(page.locator('#kkSchools b')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// ---- 公式LINEの連携（api/line_link.php と同じ約束の偽物で受ける） ----
+test('LINE: 設定前（boot.line が無い・enabled=false）は欄を出さない', async ({ page }) => {
+  const { errors } = await open(page, readyBoot());
+  await expect(page.locator('#kkLine')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('LINE: 連携コードを出す → 確かめる → 連携ずみになり、やめると元に戻る', async ({ page }) => {
+  const boot = readyBoot();
+  boot.line = { enabled: true, linked: false, linked_at: null, friend_url: 'https://line.me/R/ti/p/%40abc' };
+  const srv = { linked: false, calls: [] };
+  const lineState = () => ({ enabled: true, linked: srv.linked, linked_at: srv.linked ? '12/13' : null, friend_url: boot.line.friend_url });
+  await page.route('**/api/line_link.php', async r => {
+    const p = JSON.parse(r.request().postData() || '{}');
+    srv.calls.push(p.action);
+    let body;
+    if (p.action === 'issue') body = { ok: true, line: lineState(), code: '012345', minutes: 30, message_url: 'https://line.me/R/oaMessage/%40abc/?%E9%80%A3%E6%90%BA%E3%82%B3%E3%83%BC%E3%83%89%20012345' };
+    else if (p.action === 'unlink') { srv.linked = false; body = { ok: true, line: lineState() }; }
+    else body = { ok: true, line: lineState() };
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  const { errors } = await open(page, boot);
+  const card = page.locator('#kkLine');
+  await expect(card).toBeVisible();
+  await expect(card.locator('a', { hasText: '友だち追加' })).toHaveAttribute('href', 'https://line.me/R/ti/p/%40abc');
+
+  await page.click('#kkLineIssue');
+  await expect(page.locator('#kkLineCode')).toHaveText('012345');
+  await expect(card.locator('a', { hasText: 'LINEを開いて送る' })).toHaveAttribute('href', /oaMessage\/%40abc\/\?/);
+
+  // まだ送っていない
+  await page.click('#kkLineCheck');
+  await expect(page.locator('#kkLineMsg')).toContainText('まだ連携できていません');
+  await expect(page.locator('#kkLineCode')).toHaveText('012345');
+
+  // 公式LINEに送った（webhook がひもづけた）あと
+  srv.linked = true;
+  await page.click('#kkLineCheck');
+  await expect(card.locator('.ln-done')).toContainText('連携ずみ（12/13から）');
+  await expect(page.locator('#kkLineMsg')).toHaveText('連携できました！');
+
+  await page.click('#kkLineOff');
+  await expect(page.locator('#kkLineIssue')).toBeVisible();
+  await expect(page.locator('#kkLineMsg')).toHaveText('連携をやめました');
+  expect(srv.calls).toEqual(['issue', 'status', 'status', 'unlink']);
+  expect(errors).toEqual([]);
+});
