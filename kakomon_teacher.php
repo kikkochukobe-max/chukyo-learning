@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 // 過去問の進捗（講師が見る画面。読むだけ）。私立・公立（愛知県公立高校入試）の両方。
 //   一覧（既定）: 担当教室の生徒全体。上のタブで「私立」「公立」を切りかえる（?kind=public）。
-//     私立: 全体の進み具合・購入した過去問・記録の回数・平均得点率・最高周目・最後に記録した日
+//     私立: 全体の進み具合・購入した過去問・進捗(%)・記録の回数・平均得点率・最高周目・最後に記録した日
+//       進捗(%) = 解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × 5年分 × 3周）。計算は kakomon_progress()。
+//       受ける科目（5科／3科＝推薦）は個人ページで講師が切りかえる（api/kakomon_subject_plan.php）。
 //     公立: 全体の進み具合・記録の回数・平均点（22点満点）と科目ごとの平均点・最高周目・最後に記録した日
 //     列見出しを押すと並べ替え。
 //   個人（?student_id=）: 私立は高校ごとの進捗表（年度×科目に周目と得点率）、公立は年度（A/B）×科目
@@ -147,6 +149,9 @@ $pubReady = kakomon_public_ready($pdo);
 // 数学の「計算問題だけの正答率」の列（migrate_kakomon_calc.sql）。無ければ一覧の「計算」列を出さない
 $calcReady = $ready && kakomon_calc_ready($pdo);
 $pubCalcReady = $pubReady && kakomon_calc_ready($pdo, true);
+$collectReady = $ready && kakomon_collect_ready($pdo);   // 私立の「解答用紙を回収した」チェック欄
+// 私立の「受ける科目」（5科／3科＝推薦）の表（migrate_kakomon_subject_plan.sql）。無ければ全員5科で数え、切りかえを出さない
+$planReady = $ready && kakomon_subject_plan_ready($pdo);
 $showTest = isset($_GET['showtest']);
 $kind = ((string)($_GET['kind'] ?? '')) === 'public' ? 'public' : 'private';
 $cid = isset($_GET['cid']) ? (int)$_GET['cid'] : 0;
@@ -203,6 +208,20 @@ function calc_avg(array $logs): ?float
     return $v ? array_sum($v) / count($v) : null;
 }
 
+// 全体の進捗（%。kakomon_progress() の返り値）。バー＋％＋「解いた科目／分母」。高校が未登録なら —。
+// $withPlan: 5科でない生徒に「3科（推薦）」の印を付ける（一覧用。個人ページは切りかえボタンがあるので付けない）
+function progress_html(array $p, bool $withPlan = true): string
+{
+    if (!$p['total']) {
+        return '<span class="rate na">—</span>';
+    }
+    $full = $p['pct'] >= 100 ? ' full' : '';
+    return '<span class="pg"><span class="pgbar' . $full . '"><i style="width:' . (int)$p['pct'] . '%"></i></span>'
+        . '<b class="pgp' . $full . '">' . (int)$p['pct'] . '%</b></span>'
+        . '<small class="pgc">' . (int)$p['done'] . '／' . (int)$p['total'] . '</small>'
+        . ($withPlan && $p['plan'] !== KAKOMON_SUBJECT_PLAN_DEFAULT ? '<span class="plan3">' . h($p['plan_label']) . '</span>' : '');
+}
+
 function pace_html(?string $pace, ?string $at): string
 {
     if ($pace === null || !isset(KAKOMON_PACES[$pace])) {
@@ -256,14 +275,17 @@ if ($ready && $detailId === 0 && $allowedIds) {
     $testCond = $showTest ? '' : " AND s.student_name NOT LIKE '%テスト%'";
     $pubPaceCol = $pubReady ? 'kpp.pace AS pub_pace, kpp.updated_at AS pub_pace_at' : 'NULL AS pub_pace, NULL AS pub_pace_at';
     $pubPaceJoin = $pubReady ? 'LEFT JOIN kakomon_public_pace kpp ON kpp.student_id = s.student_id' : '';
+    $planCol = $planReady ? 'ksp.subject_plan' : 'NULL AS subject_plan';
+    $planJoin = $planReady ? 'LEFT JOIN kakomon_subject_plan ksp ON ksp.student_id = s.student_id' : '';
 
     $stmt = $pdo->prepare(
         "SELECT s.student_id, s.student_name, s.grade, s.classroom_id, c.classroom_name,
-                kp.pace, kp.updated_at AS pace_at, {$pubPaceCol}
+                kp.pace, kp.updated_at AS pace_at, {$pubPaceCol}, {$planCol}
          FROM students s
          JOIN classrooms c ON c.classroom_id = s.classroom_id
          LEFT JOIN kakomon_pace kp ON kp.student_id = s.student_id
          {$pubPaceJoin}
+         {$planJoin}
          WHERE s.is_active = 1 AND s.classroom_id IN ($in){$testCond}"
     );
     $stmt->execute($ids);
@@ -297,7 +319,21 @@ if ($ready && $detailId === 0 && $allowedIds) {
     $stmt->execute($ids);
     $schoolsBy = [];
     foreach ($stmt->fetchAll() as $r) {
-        $schoolsBy[(int)$r['student_id']][] = ['name' => (string)$r['name'], 'n' => (int)$r['n']];
+        $schoolsBy[(int)$r['student_id']][] = ['id' => (int)$r['kschool_id'], 'name' => (string)$r['name'], 'n' => (int)$r['n']];
+    }
+
+    // 私立: 全体の進捗の材料＝高校×科目ごとに、3周目までの記録の数（高校×年度×科目×周目 は UNIQUE＝1行が1つ）。
+    // 計算そのものは kakomon_progress()（生徒ページ・個人ページと同じ関数）
+    $stmt = $pdo->prepare(
+        "SELECT kl.kschool_id, kl.subject, COUNT(*) AS n
+         FROM kakomon_logs kl JOIN students s ON s.student_id = kl.student_id
+         WHERE s.classroom_id IN ($in) AND kl.lap <= " . KAKOMON_TARGET_LAPS . "
+         GROUP BY kl.kschool_id, kl.subject"
+    );
+    $stmt->execute($ids);
+    $solved = [];
+    foreach ($stmt->fetchAll() as $r) {
+        $solved[(int)$r['kschool_id']][(string)$r['subject']] = (int)$r['n'];
     }
 
     // 公立: 記録の集計（生徒ごと。科目ごとの平均点も）。科目キーはコード内の定数だけ
@@ -364,6 +400,8 @@ if ($ready && $detailId === 0 && $allowedIds) {
             'pace'           => $pace,
             'pace_at'        => $pace !== null ? (string)$s['pace_at'] : null,
             'schools'        => $sch,
+            'progress'       => kakomon_progress(array_column($sch, 'id'), $solved,
+                                    kakomon_subject_plan_key($s['subject_plan'] !== null ? (string)$s['subject_plan'] : null)),
             'n'              => $a ? (int)$a['n'] : 0,
             'avg_rate'       => $a ? (float)$a['avg_rate'] : null,
             'avg_calc'       => ($a && $a['avg_calc'] !== null) ? (float)$a['avg_calc'] : null,
@@ -580,6 +618,25 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
   .rate.low{color:#A9661B}
   .rate.na{color:var(--ink-soft);font-weight:400}
 
+  /* 全体の進捗（%） */
+  .pg{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+  .pgbar{display:inline-block;width:64px;height:8px;border-radius:999px;background:var(--grid);overflow:hidden}
+  .pgbar i{display:block;height:100%;border-radius:999px;background:var(--ai)}
+  .pgbar.full i{background:var(--kin)}
+  .pgp{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;color:var(--ai);min-width:34px;text-align:right;
+    font-feature-settings:'tnum'}
+  .pgp.full{color:#8A6D12}
+  .pgc{display:block;font-size:10px;color:var(--ink-soft);font-feature-settings:'tnum'}
+  .profile .pgc{display:inline;margin-left:6px}
+  .plan3{display:inline-block;font-size:10px;font-weight:700;padding:0 7px;border-radius:999px;margin-top:2px;
+    background:#FBEBD9;color:#A9661B;white-space:nowrap}
+  /* 個人: 受ける科目（5科／3科＝推薦）の切りかえ */
+  .plansw{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .planb{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;padding:2px 12px;border-radius:999px;
+    cursor:pointer;background:var(--white);color:var(--ink-soft);border:1.5px solid var(--grid)}
+  .planb.on{background:var(--ai);border-color:var(--ai);color:#fff;cursor:default}
+  .plansw.busy{opacity:.5;pointer-events:none}
+
   /* 個人: 進捗表 */
   .gridwrap{overflow-x:auto;margin-top:10px}
   table.grid{border-collapse:collapse;font-size:12px;min-width:320px}
@@ -606,6 +663,14 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
   table.logs td.txt{white-space:pre-wrap;word-break:break-word;min-width:160px}
   table.logs td.good{color:var(--midori)}
   table.logs td.bad{color:#8A4E10}
+  /* 個人: 解答用紙を回収したか（講師がチェック） */
+  .ck{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink-soft);
+    cursor:pointer;padding:2px 8px;border-radius:999px;border:1px dashed #cbd5e1;background:var(--white)}
+  .ck input{width:15px;height:15px;accent-color:var(--midori);cursor:pointer}
+  .ck small{font-size:10px;font-weight:500}
+  .ck.on{color:var(--midori);background:var(--midori-soft);border:1px solid var(--midori)}
+  .ck.busy{opacity:.5;pointer-events:none}
+  .ck.err{border-color:var(--shu);color:var(--shu)}
   .profile{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
   .profile .k{font-size:11px;color:var(--ink-soft);margin-right:6px}
   .profile .kind{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:12px;min-width:30px}
@@ -623,6 +688,8 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
   @media print{
     body{background:#fff;padding:0;zoom:.85}
     .nav,.kinds,.tabs,.btnprint,.divp-header{display:none!important}
+    .planb:not(.on){display:none}
+    .planb.on{background:none;color:var(--ink);border:none;padding:0}
     section{box-shadow:none;border:1px solid var(--grid);break-inside:avoid}
     table.list th{cursor:default}
   }
@@ -654,6 +721,8 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
     $dLogs = $dState['logs'];
     $dAvg = $dLogs ? array_sum(array_column($dLogs, 'rate')) / count($dLogs) : null;
     $dCalcAvg = calc_avg($dLogs);
+    $dProg = $dState['progress'];
+    $dProgBySchool = array_column($dProg['schools'], null, 'id');
     $dPub = $dState['pub'];
     $dPubLogs = $dPub ? $dPub['logs'] : [];
     $dPubAvg = $dPubLogs ? array_sum(array_column($dPubLogs, 'score')) / count($dPubLogs) : null;
@@ -672,6 +741,14 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
     <h2>全体</h2>
     <div class="profile">
       <span class="kind" style="color:#8A6D12">私立</span>
+      <div><span class="k">進捗</span><?= progress_html($dProg, false) ?></div>
+      <div class="plansw" id="planSw" data-student="<?= (int)$detail['student_id'] ?>"><span class="k">受ける科目</span>
+<?php if ($planReady): foreach (KAKOMON_SUBJECT_PLANS as $pk => $pv): ?>
+        <button type="button" class="planb<?= $dProg['plan'] === $pk ? ' on' : '' ?>" data-plan="<?= h($pk) ?>" title="<?= h($pv['desc']) ?>で数える"><?= h($pv['label']) ?></button>
+<?php endforeach; else: ?>
+        <b><?= h(KAKOMON_SUBJECT_PLANS[KAKOMON_SUBJECT_PLAN_DEFAULT]['label']) ?></b><span class="dim">（3科（推薦）への切りかえは db/migrations/migrate_kakomon_subject_plan.sql を実行すると使えます）</span>
+<?php endif; ?>
+      </div>
       <div><span class="k">進み具合（本人）</span><?= pace_html($dState['pace'], $detail['pace_at']) ?></div>
       <div><span class="k">購入した過去問</span><b><?= count($dState['schools']) ?></b>校</div>
       <div><span class="k">記録</span><b><?= count($dLogs) ?></b>回</div>
@@ -704,15 +781,16 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
     $sLogs = array_values(array_filter($dLogs, fn($l) => $l['school_id'] === $sc['id']));
     $sAvg = $sLogs ? array_sum(array_column($sLogs, 'rate')) / count($sLogs) : null;
     $sCalcAvg = calc_avg($sLogs);
+    $sProg = $dProgBySchool[$sc['id']] ?? null;
     // 1回ずつの記録は 年度の新しい順 → 科目 → 周目
     usort($sLogs, fn($a, $b) => [$b['year'], $order[$a['subject']] ?? 99, $a['lap']] <=> [$a['year'], $order[$b['subject']] ?? 99, $b['lap']]);
 ?>
   <section class="school">
-    <h2><span class="tag">私立</span><?= h($sc['name']) ?><span class="sum">記録 <?= count($sLogs) ?>回<?= $sAvg !== null ? '・平均 ' . (int)round($sAvg) . '%' : '' ?><?= $sCalcAvg !== null ? '・計算 ' . (int)round($sCalcAvg) . '%' : '' ?></span></h2>
+    <h2><span class="tag">私立</span><?= h($sc['name']) ?><span class="sum"><?= $sProg ? '進捗 ' . (int)$sProg['pct'] . '%（' . (int)$sProg['done'] . '／' . (int)$sProg['total'] . '）・' : '' ?>記録 <?= count($sLogs) ?>回<?= $sAvg !== null ? '・平均 ' . (int)round($sAvg) . '%' : '' ?><?= $sCalcAvg !== null ? '・計算 ' . (int)round($sCalcAvg) . '%' : '' ?></span></h2>
     <?= board_html($sLogs) ?>
 <?php if ($sLogs): ?>
     <table class="logs">
-      <thead><tr><th>年度</th><th>科目</th><th>周目</th><th>得点</th><th>できたところ</th><th>できなかったところ</th><th>記録した日</th></tr></thead>
+      <thead><tr><th>年度</th><th>科目</th><th>周目</th><th>得点</th><th>できたところ</th><th>できなかったところ</th><th>記録した日</th><?php if ($collectReady): ?><th>解答用紙</th><?php endif; ?></tr></thead>
       <tbody>
 <?php foreach ($sLogs as $l): ?>
         <tr>
@@ -723,6 +801,9 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
           <td class="txt good" data-label="できた"><?= $l['good'] !== null ? h($l['good']) : '<span class="dim">—</span>' ?></td>
           <td class="txt bad" data-label="できなかった"><?= $l['bad'] !== null ? h($l['bad']) : '<span class="dim">—</span>' ?></td>
           <td class="nowrap dim" data-label="記録"><?= h($l['date_label']) ?></td>
+<?php if ($collectReady): ?>
+          <td class="nowrap collect" data-label="解答用紙"><label class="ck<?= $l['collected_label'] !== null ? ' on' : '' ?>"><input type="checkbox" data-log="<?= (int)$l['id'] ?>"<?= $l['collected_label'] !== null ? ' checked' : '' ?>>回収<small><?= h((string)$l['collected_label']) ?></small></label></td>
+<?php endif; ?>
         </tr>
 <?php endforeach; ?>
       </tbody>
@@ -757,6 +838,70 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
     </table>
 <?php endif; ?>
   </section>
+<?php endif; ?>
+<?php if ($collectReady): ?>
+<script>
+// 解答用紙を回収した／していない（チェックするとすぐ保存。失敗したら元に戻す）
+(function () {
+  document.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb.matches || !cb.matches('.ck input[data-log]')) return;
+    var lab = cb.closest('.ck'), small = lab.querySelector('small');
+    var want = cb.checked;
+    lab.classList.add('busy');
+    lab.classList.remove('err');
+    fetch('/api/kakomon_collect.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ log_id: Number(cb.getAttribute('data-log')), collected: want })
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (d) {
+        if (!res.ok || !d || !d.ok) throw new Error((d && d.error) || ('http_' + res.status));
+        return d;
+      });
+    }).then(function (d) {
+      cb.checked = d.collected;
+      lab.classList.toggle('on', d.collected);
+      small.textContent = d.label || '';
+    }).catch(function () {
+      cb.checked = !want;
+      lab.classList.add('err');
+      alert('保存できませんでした。ページを開き直してから、もう一度チェックしてください。');
+    }).then(function () {
+      lab.classList.remove('busy');
+    });
+  });
+})();
+</script>
+<?php endif; ?>
+<?php if ($planReady): ?>
+<script>
+// 受ける科目（5科／3科＝推薦）の切りかえ。押すとすぐ保存し、進捗の数字が全部変わるので読み直す
+(function () {
+  var sw = document.getElementById('planSw');
+  if (!sw) return;
+  sw.addEventListener('click', function (e) {
+    var b = e.target.closest('.planb');
+    if (!b || b.classList.contains('on')) return;
+    sw.classList.add('busy');
+    fetch('/api/kakomon_subject_plan.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ student_id: Number(sw.getAttribute('data-student')), plan: b.getAttribute('data-plan') })
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (d) {
+        if (!res.ok || !d || !d.ok) throw new Error((d && d.error) || ('http_' + res.status));
+        location.reload();
+      });
+    }).catch(function () {
+      sw.classList.remove('busy');
+      alert('切りかえられませんでした。ページを開き直してから、もう一度押してください。');
+    });
+  });
+})();
+</script>
 <?php endif; ?>
 <?php endif; ?>
 
@@ -815,7 +960,11 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php if ($multiClass): ?>
         <th data-type="num">教室</th>
 <?php endif; ?>
+<?php if ($kind === 'public'): ?>
         <th data-type="num">学年</th>
+<?php else: ?>
+        <th class="num" data-type="num" title="解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × <?= KAKOMON_TARGET_YEARS ?>年分 × <?= KAKOMON_TARGET_LAPS ?>周）">全体の進捗</th>
+<?php endif; ?>
         <th data-type="num">進み具合</th>
 <?php if ($kind === 'public'): ?>
         <th data-type="num">受ける公立高校</th>
@@ -854,7 +1003,11 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php if ($multiClass): ?>
           <td class="nowrap" data-v="<?= $r['classroom_id'] ?>"><?= h($r['classroom_name']) ?></td>
 <?php endif; ?>
+<?php if ($isPub): ?>
           <td class="nowrap" data-v="<?= grade_sort_key($r['grade']) ?>"><?= h(grade_label($r['grade'])) ?: '<span class="dim">—</span>' ?></td>
+<?php else: ?>
+          <td class="num" data-v="<?= $r['progress']['pct'] ?? -1 ?>"><?= progress_html($r['progress']) ?></td>
+<?php endif; ?>
           <td class="nowrap" data-v="<?= $paceKey ?>"><?= pace_html($rPace, $rPaceAt) ?></td>
 <?php if ($isPub): ?>
           <td data-v="<?= count($r['pub_schools']) ?>"><?php if ($r['pub_schools']): foreach ($r['pub_schools'] as $pn): ?><span class="sch"><?= h($pn) ?></span><?php endforeach; else: ?><span class="dim">未登録</span><?php endif; ?></td>
@@ -884,7 +1037,7 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php if ($kind === 'public'): ?>
     <p class="note">進み具合は生徒が自分で選んだもの（日付はそれを選んだ日）。平均点は各教科<?= KAKOMON_PUBLIC_MAX ?>点満点で、全年度・全周目の記録の平均（国〜社は科目ごと）。<?= $pubCalcReady ? '「計算」は数学の計算問題だけの正答率で、生徒が書いた回だけの平均。' : '' ?>列の見出しを押すと並べ替えられます。</p>
 <?php else: ?>
-    <p class="note">進み具合は生徒が自分で選んだもの（日付はそれを選んだ日）。平均得点率は全科目・全周目の記録の平均。<?= $calcReady ? '「数学の計算」は計算問題だけの正答率で、生徒が書いた回だけの平均。' : '' ?>列の見出しを押すと並べ替えられます。</p>
+    <p class="note">進捗は「解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × <?= KAKOMON_TARGET_YEARS ?>年分 × <?= KAKOMON_TARGET_LAPS ?>周）」。1回の記録（高校・年度・科目・周目）を1つと数え、<?= KAKOMON_TARGET_LAPS ?>周目までを数える（4周目は数えない）。受ける科目はふだん5科で、推薦の生徒は個人ページで「3科（推薦）」に切りかえると国数英だけで数える。進み具合は生徒が自分で選んだもの（日付はそれを選んだ日）。平均得点率は全科目・全周目の記録の平均。<?= $calcReady ? '「数学の計算」は計算問題だけの正答率で、生徒が書いた回だけの平均。' : '' ?>列の見出しを押すと並べ替えられます。</p>
 <?php endif; ?>
 <?php endif; ?>
   </section>

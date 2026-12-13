@@ -10,6 +10,8 @@
    ・得点率で入れる／なおす／けす
    ・記録がある高校は外せない、同じ回は二重に記録できない（サーバーの 409 を文言で出す）
    ・数学のときだけ「計算問題だけの正答率」を書ける（私立・公立。列が無いDBでは欄を出さない）
+   ・全体の進捗(%)＝解いた科目数 ÷（高校の数 × 受ける科目の数 × 5年分 × 3周）。3科（推薦）の生徒は国数英だけ
+     （計算はサーバー。偽物の progressOf は api/kakomon_common.php の kakomon_progress と同じ約束）
    ・生徒が書いた文はタグとして描かれない                                              */
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
@@ -28,7 +30,7 @@ const META = {
     calc: true },
   calcSubject: 'math',
   calc: true,
-  publicSchools: [{ id: 31, name: 'ひがし高校', region: null }, { id: 32, name: 'にし高校', region: null }, { id: 33, name: 'みなみ高校', region: null }],
+  publicSchools: [{ id: 31, name: 'ひがし高校', region: 'owari1a' }, { id: 32, name: 'にし高校', region: 'owari12a' }, { id: 33, name: 'みなみ高校', region: 'owari2a' }, { id: 34, name: 'きた高校', region: 'owari1b' }],
   subjects: [
     { key: 'japanese', label: '国語' }, { key: 'math', label: '数学' }, { key: 'english', label: '英語' },
     { key: 'science', label: '理科' }, { key: 'social', label: '社会' },
@@ -40,7 +42,11 @@ const META = {
     { key: 'slow', label: '遅い', desc: '予定より遅れている' },
   ],
   years: YEARS,
-  regions: [{ key: 'nagoya', label: '名古屋地区' }, { key: 'owari', label: '尾張地区' }, { key: 'mikawa', label: '三河地区' }],
+  regions: [{ key: 'nagoya', label: '名古屋地区' }, { key: 'owari', label: '尾張地区' }, { key: 'mikawa', label: '三河地区' },
+    { key: 'owari1a', label: '尾張学区 1群 Aグループ', includes: ['owari1a', 'owari12a'] },
+    { key: 'owari1b', label: '尾張学区 1群 Bグループ', includes: ['owari1b', 'owari12b'] },
+    { key: 'owari2a', label: '尾張学区 2群 Aグループ', includes: ['owari2a', 'owari12a'] },
+    { key: 'owari2b', label: '尾張学区 2群 Bグループ', includes: ['owari2b', 'owari12b'] }],
   privateSchools: [
     { id: 11, name: 'さくら学園', region: 'nagoya' }, { id: 15, name: 'つばさ高校', region: 'nagoya' },
     { id: 12, name: 'みどり高校', region: 'owari' }, { id: 13, name: 'あおば高校', region: 'mikawa' },
@@ -63,6 +69,35 @@ function bootJson(boot) {
     .replace(/</g, '\\u003C').replace(/>/g, '\\u003E').replace(/&/g, '\\u0026').replace(/'/g, '\\u0027');
 }
 
+// 全体の進捗（api/kakomon_common.php の kakomon_progress と同じ約束。state.progress に入る）。
+// 受ける科目は state.progress.plan（講師が切りかえる。無ければ 5科）
+const SUBJECT_PLANS = {
+  five: { label: '5科', desc: '国数英理社', subjects: ['japanese', 'math', 'english', 'science', 'social'] },
+  three: { label: '3科（推薦）', desc: '国数英', subjects: ['japanese', 'math', 'english'] },
+};
+const TARGET_YEARS = 5;
+const TARGET_LAPS = 3;
+function progressOf(st) {
+  const plan = (st.progress && SUBJECT_PLANS[st.progress.plan]) ? st.progress.plan : 'five';
+  const P = SUBJECT_PLANS[plan];
+  const perSubj = TARGET_YEARS * TARGET_LAPS;
+  const per = P.subjects.length * perSubj;
+  const schools = st.schools.map(s => {
+    let d = 0;
+    P.subjects.forEach(k => {
+      const n = st.logs.filter(l => l.school_id === s.id && l.subject === k && l.lap <= TARGET_LAPS).length;
+      d += Math.min(n, perSubj);
+    });
+    return { id: s.id, done: d, total: per, pct: Math.floor(100 * d / per) };
+  });
+  const done = schools.reduce((a, s) => a + s.done, 0);
+  const total = per * schools.length;
+  return {
+    plan, plan_label: P.label, plan_desc: P.desc, n_schools: schools.length, n_subjects: P.subjects.length,
+    years: TARGET_YEARS, laps: TARGET_LAPS, done, total, pct: total > 0 ? Math.floor(100 * done / total) : null, schools,
+  };
+}
+
 // api/save_kakomon.php と同じ約束で動く偽物
 function makeFake(init) {
   const st = JSON.parse(JSON.stringify(init));
@@ -71,6 +106,7 @@ function makeFake(init) {
   const calls = [];
   const out = (extra) => {
     st.schools.forEach(s => { s.log_count = st.logs.filter(l => l.school_id === s.id).length; });
+    st.progress = progressOf(st);
     return { status: 200, body: Object.assign({ ok: true, state: JSON.parse(JSON.stringify(st)) }, extra || {}) };
   };
   const fail = (error, status) => ({ status: status || 400, body: { ok: false, error } });
@@ -232,6 +268,8 @@ async function open(page, boot) {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('dialog', d => d.accept());
+  // PHP の kakomon_state と同じく、最初の画面にも進捗を入れて渡す
+  if (boot.state) boot.state.progress = progressOf(boot.state);
   const fake = makeFake(boot.state || emptyState());
   const html = TEMPLATE.replace('<?= $bootJson ?>', bootJson(boot));
   await page.route(/fonts\.(googleapis|gstatic)\.com|chukyokobetsu\.com/, r => r.abort());
@@ -526,6 +564,9 @@ test('私立／公立のタブを切りかえ、最後に開いた方を覚え�
   await expect(page.locator('#kkPub')).toBeVisible();
   await expect(page.locator('#kkPubBody')).toBeVisible();
   await expect(page.locator('#kkPubSchools')).toContainText('まだ登録していません');
+  // 公立のプルダウンは群・グループの見出しで区切り、1・2群共通校（にし高校）は1群・2群の両方に出す
+  expect(await page.locator('#kkPubAddSel optgroup').evaluateAll(gs => gs.map(g => g.label + ':' + [...g.children].map(o => o.textContent).join(','))))
+    .toEqual(['尾張学区 1群 Aグループ:ひがし高校,にし高校', '尾張学区 1群 Bグループ:きた高校', '尾張学区 2群 Aグループ:にし高校,みなみ高校']);
   await page.reload();
   await expect(page.locator('#kkTabs .ktab.on')).toHaveText('公立高校');
   await expect(page.locator('#kkPub')).toBeVisible();
@@ -548,14 +589,14 @@ test('公立: 22点満点で記録し、2022年度まではA/Bを選ぶ。表に
   await page.click('#kkPubAddOpen');
   await expect(page.locator('#kkPubAddSel option[value="31"]')).toHaveCount(0);
   await page.selectOption('#kkPubAddSel', 'other');
-  await page.fill('#kkPubAddName', 'きた高校');
+  await page.fill('#kkPubAddName', 'ほくと高校');
   await page.click('#kkPubAddBtn');
-  expect(fake.calls.at(-1)).toEqual({ action: 'public_add_school', name: 'きた高校' });
-  await expect(page.locator('#kkPubSchools .sch')).toHaveText(['ひがし高校×', 'きた高校×']);
+  expect(fake.calls.at(-1)).toEqual({ action: 'public_add_school', name: 'ほくと高校' });
+  await expect(page.locator('#kkPubSchools .sch')).toHaveText(['ひがし高校×', 'ほくと高校×']);
   await expect(page.locator('#kkPubAddOpen')).toBeHidden();
   await expect(page.locator('#kkPubSchoolFull')).toHaveText('公立高校は2校まで登録できます（入れかえるときは × で外してね）');
   // 公立の高校は記録とひもづかないので、いつでも外せる
-  await page.locator('#kkPubSchools .sch', { hasText: 'きた高校' }).locator('.x').click();
+  await page.locator('#kkPubSchools .sch', { hasText: 'ほくと高校' }).locator('.x').click();
   expect(fake.calls.at(-1)).toEqual({ action: 'public_remove_school', school_id: 101 });
   await expect(page.locator('#kkPubSchools .sch')).toHaveCount(1);
   await expect(page.locator('#kkPubAddOpen')).toBeVisible();
@@ -787,6 +828,100 @@ test('計算の正答率の列が無いDB（meta.calc=false）は欄を出さず
   await page.selectOption('#kkPFYear', '2024');
   await page.click('#kkPFSubj .chip[data-key="math"]');
   await expect(page.locator('#kkPMathCalcRow')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+// 記録を1件作る（進捗のテスト用。周目・得点はどうでもよい）
+const logOf = (id, schoolId, subject, year, lap) => ({
+  id, school_id: schoolId, year, subject, lap: lap || 1, score: null, max_score: null, rate: 70, calc_rate: null,
+  good: null, bad: null, created_at: '2026-11-10 19:00:00', date_label: '11/10',
+});
+
+test('全体の進捗は高校を登録してから出し、0%から始まる', async ({ page }) => {
+  const { errors } = await open(page, readyBoot());
+  await expect(page.locator('#kkProgCard')).toBeHidden();
+  await addSchoolFromList(page, 11);
+  await expect(page.locator('#kkProgCard')).toBeVisible();
+  await expect(page.locator('#kkProgPct')).toHaveText('0');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 0 ／ 75');
+  await expect(page.locator('#kkProgPlan')).toHaveText('5科');
+  await expect(page.locator('#kkProgNote')).toContainText('登録した1校 × 5科（国数英理社）× 5年分 × 3周');
+  // 1校だけのときは高校ごとの内わけを出さない（上と同じになるので）
+  await expect(page.locator('#kkProgSchools .pg-sch')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('全体の進捗: 解いた科目数 ÷（高校の数×5科×5年×3周）。周目ごとに1つ、4周目は数えず、記録すると増える', async ({ page }) => {
+  const state = emptyState();
+  state.schools = [
+    { id: 5, target_school_id: 12, name: 'みどり高校', log_count: 0 },
+    { id: 6, target_school_id: null, name: 'ひかり高校', log_count: 0 },
+  ];
+  state.logs = [
+    logOf(1, 5, 'english', 2026, 1), logOf(2, 5, 'english', 2026, 2),   // 1周目・2周目 → 2つ
+    logOf(3, 5, 'english', 2026, 4),                                     // 4周目 → 数えない
+    ...[2026, 2025, 2024, 2023, 2022, 2021].map((y, i) => logOf(10 + i, 5, 'math', y)),   // 6年度の1周目 → 6つ
+    logOf(20, 5, 'science', 2025),
+  ];
+  const { fake, errors } = await open(page, readyBoot(state));
+  // みどり高校 2+6+1=9、ひかり高校 0 → 9 ÷（2校×5科×5年×3周=150）= 6%
+  await expect(page.locator('#kkProgPct')).toHaveText('6');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 9 ／ 150');
+  await expect(page.locator('#kkProgNote')).toContainText('登録した2校 × 5科（国数英理社）× 5年分 × 3周');
+  expect(await page.locator('#kkProgBar').evaluate(el => el.style.width)).toBe('6%');
+  await expect(page.locator('#kkProgSchools .pg-sch')).toHaveText([/みどり高校\s*9／75（12%）/, /ひかり高校\s*0／75（0%）/]);
+
+  // ひかり高校の国語 2026年度 1周目 を記録すると 10/150
+  await page.click('#kkFSchool .chip:has-text("ひかり高校")');
+  await page.selectOption('#kkFYear', '2026');
+  await page.click('#kkFSubj .chip[data-key="japanese"]');
+  await page.fill('#kkScore', '60');
+  await page.click('#kkSave');
+  expect(fake.calls.at(-1)).toMatchObject({ action: 'save_log', school_id: 6, year: 2026, subject: 'japanese', lap: 1 });
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 10 ／ 150');
+  await expect(page.locator('#kkProgSchools .pg-sch').nth(1)).toContainText('1／75（1%）');
+
+  // 同じ回の2周目も1つ増える → 11/150 = 7%
+  await page.selectOption('#kkFYear', '2026');
+  await page.click('#kkFSubj .chip[data-key="japanese"]');
+  await expect(page.locator('#kkFLap .chip.on')).toHaveText('2周目');
+  await page.fill('#kkScore', '80');
+  await page.click('#kkSave');
+  await expect(page.locator('#kkFormMsg')).toContainText('記録しました');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 11 ／ 150');
+  await expect(page.locator('#kkProgPct')).toHaveText('7');
+  expect(errors).toEqual([]);
+});
+
+test('推薦（3科）の生徒は国数英だけで数え、理科・社会の記録は数えない。100%で金色になる', async ({ page }) => {
+  const state = emptyState();
+  state.schools = [{ id: 5, target_school_id: 12, name: 'みどり高校', log_count: 0 }];
+  const years = [2026, 2025, 2024, 2023, 2022];
+  let id = 1;
+  const laps3 = subj => years.flatMap(y => [1, 2, 3].map(lap => logOf(id++, 5, subj, y, lap)));
+  state.logs = [
+    ...laps3('japanese'),
+    ...laps3('math'),
+    ...laps3('english').filter(l => !(l.year === 2026 && l.lap === 3)),   // 英語は2026年度の3周目だけまだ
+    logOf(id++, 5, 'science', 2026), logOf(id++, 5, 'social', 2026),       // 3科なので数えない
+  ];
+  state.progress = { plan: 'three' };   // 講師が「3科（推薦）」に切りかえた生徒
+  const { errors } = await open(page, readyBoot(state));
+  // 44 ÷（1校×3科×5年×3周=45）= 97%（切り捨て）
+  await expect(page.locator('#kkProgPlan')).toHaveText('3科（推薦）');
+  await expect(page.locator('#kkProgPct')).toHaveText('97');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 44 ／ 45');
+  await expect(page.locator('#kkProgNote')).toContainText('登録した1校 × 3科（国数英）× 5年分 × 3周');
+  await expect(page.locator('#kkProgPctBox')).not.toHaveClass(/full/);
+
+  await page.selectOption('#kkFYear', '2026');
+  await page.click('#kkFSubj .chip[data-key="english"]');
+  await expect(page.locator('#kkFLap .chip.on')).toHaveText('3周目');
+  await page.fill('#kkScore', '75');
+  await page.click('#kkSave');
+  await expect(page.locator('#kkProgPct')).toHaveText('100');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 45 ／ 45');
+  await expect(page.locator('#kkProgPctBox')).toHaveClass(/full/);
   expect(errors).toEqual([]);
 });
 

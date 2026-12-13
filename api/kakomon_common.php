@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // 過去問の記録の共通定義。
 //   私立: kakomon_schools / kakomon_logs / kakomon_pace（db/migrations/migrate_kakomon.sql）
+//         kakomon_subject_plan（受ける科目 5科／3科。db/migrations/migrate_kakomon_subject_plan.sql）
 //   公立: kakomon_public_logs / kakomon_public_pace（db/migrations/migrate_kakomon_public.sql）
 // 生徒ページ kakomon.php・生徒API save_kakomon.php・講師ページ kakomon_teacher.php・mypage.php が読む。
 // 科目名や進み具合の文言を1か所にまとめておかないと、画面ごとに表記がブレる。
@@ -20,14 +21,48 @@ const KAKOMON_SUBJECTS = [
 // 志望校マスター target_schools.region の地区（db/migrations/migrate_target_school_region.sql）。
 // 並びは「高校を追加」のプルダウンで見出しを出す順。ここに無い値・NULL は最後の「その他」にまとめる
 const SCHOOL_REGIONS = [
+    // 私立（db/seeds/seed_target_schools_private_aichi.sql）
     'nagoya' => '名古屋地区',
     'owari'  => '尾張地区',
     'mikawa' => '三河地区',
+    // 公立〈普通科〉尾張学区（db/seeds/seed_target_schools_public_owari.sql）
+    'owari1a' => '尾張学区 1群 Aグループ',
+    'owari1b' => '尾張学区 1群 Bグループ',
+    'owari2a' => '尾張学区 2群 Aグループ',
+    'owari2b' => '尾張学区 2群 Bグループ',
+    // 公立〈専門学科〉尾張学区（db/seeds/seed_target_schools_public_owari_senmon.sql）
+    'owarisp' => '尾張学区 専門学科',
 ];
 
 // 「計算問題だけの正答率」を書ける科目（任意の欄。列 calc_rate は migrate_kakomon_calc.sql）。
 // 得点全体とは別に、計算の取りこぼしだけを追えるようにする
 const KAKOMON_CALC_SUBJECT = 'math';
+
+// 見出しに「あわせて出す」地区。1・2群共通校（owari12a/b）は1校として登録し、
+// 1群・2群どちらの見出しにも出す（生徒は自分の群の見出しで探すため）
+const SCHOOL_REGION_ALSO = [
+    'owari1a' => ['owari12a'],
+    'owari1b' => ['owari12b'],
+    'owari2a' => ['owari12a'],
+    'owari2b' => ['owari12b'],
+];
+
+// region 列に入っていてよい値（見出しそのもの＋あわせて出すだけの値）
+function kakomon_region_ok(?string $r): bool
+{
+    if ($r === null || $r === '') {
+        return false;
+    }
+    if (isset(SCHOOL_REGIONS[$r])) {
+        return true;
+    }
+    foreach (SCHOOL_REGION_ALSO as $also) {
+        if (in_array($r, $also, true)) {
+            return true;
+        }
+    }
+    return false;
+}
 
 // 何周目まで記録できるか（1〜4周目）
 const KAKOMON_LAPS = 4;
@@ -58,6 +93,23 @@ const KAKOMON_MAX_SCHOOLS = 3;
 
 // 満点の上限（列は SMALLINT UNSIGNED。誤入力の 10000 点などを弾く）
 const KAKOMON_SCORE_MAX = 1000;
+
+// ---- 全体の進捗（私立） ----
+// 進捗(%) = 解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × KAKOMON_TARGET_YEARS 年分 × KAKOMON_TARGET_LAPS 周）。切り捨て。
+//  ・「解いた科目」は 高校×年度×科目×周目 の記録1つで1と数える。数えるのは KAKOMON_TARGET_LAPS 周目まで（4周目は数えない）。
+//  ・1つの高校×科目で数えるのは 年度×周 の分母ぶん（15）まで（6年度ぶん解いても100%を超えない）。
+//  ・受ける科目に入っていない科目の記録（3科の生徒の理科・社会）は数えない。
+// 計算は kakomon_progress() の1本だけ（生徒ページ・講師の一覧・講師の個人ページが同じ数字を出す）。
+const KAKOMON_TARGET_YEARS = 5;
+const KAKOMON_TARGET_LAPS = 3;
+
+// 受ける科目。講師があとから切りかえる（kakomon_subject_plan に行が無い生徒は KAKOMON_SUBJECT_PLAN_DEFAULT）。
+// 推薦の生徒は国数英の3科
+const KAKOMON_SUBJECT_PLANS = [
+    'five'  => ['label' => '5科', 'desc' => '国数英理社', 'subjects' => ['japanese', 'math', 'english', 'science', 'social']],
+    'three' => ['label' => '3科（推薦）', 'desc' => '国数英', 'subjects' => ['japanese', 'math', 'english']],
+];
+const KAKOMON_SUBJECT_PLAN_DEFAULT = 'five';
 
 // ---- 公立（愛知県公立高校入試。学力検査は県内共通なので高校は持たない） ----
 // 各教科の満点
@@ -105,6 +157,83 @@ function kakomon_public_ready(PDO $pdo): bool
 function kakomon_calc_ready(PDO $pdo, bool $public = false): bool
 {
     return table_has_column($pdo, $public ? 'kakomon_public_logs' : 'kakomon_logs', 'calc_rate');
+}
+
+// 私立の記録に「解答用紙を回収したか」の列があるか（migrate_kakomon_sheet_collected.sql）。
+// 無ければ講師画面にチェック欄を出さない
+function kakomon_collect_ready(PDO $pdo): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        $ready = table_has_column($pdo, 'kakomon_logs', 'sheet_collected_at');
+    }
+    return $ready;
+}
+
+// 受ける科目（5科／3科）の表があるか（migrate_kakomon_subject_plan.sql）。
+// 無ければ全員 5科 で数え、講師画面に切りかえを出さない
+function kakomon_subject_plan_ready(PDO $pdo): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        $ready = table_has_column($pdo, 'kakomon_subject_plan', 'subject_plan');
+    }
+    return $ready;
+}
+
+// 受ける科目のキーとして正しければそのまま、ほか（NULL・知らない値）は既定の 5科
+function kakomon_subject_plan_key(?string $plan): string
+{
+    return ($plan !== null && isset(KAKOMON_SUBJECT_PLANS[$plan])) ? $plan : KAKOMON_SUBJECT_PLAN_DEFAULT;
+}
+
+// 1人ぶんの受ける科目（表が無い・行が無いなら 5科）
+function kakomon_subject_plan_of(PDO $pdo, int $studentId): string
+{
+    if (!kakomon_subject_plan_ready($pdo)) {
+        return KAKOMON_SUBJECT_PLAN_DEFAULT;
+    }
+    $stmt = $pdo->prepare('SELECT subject_plan FROM kakomon_subject_plan WHERE student_id = :sid');
+    $stmt->execute(['sid' => $studentId]);
+    $p = $stmt->fetchColumn();
+    return kakomon_subject_plan_key($p === false ? null : (string)$p);
+}
+
+// 全体の進捗（私立）。計算の約束は KAKOMON_TARGET_YEARS のところに書いた。
+//   $schoolIds  登録した高校（kakomon_schools.kschool_id）の並び
+//   $solved     [kschool_id][subject] = 記録の数（KAKOMON_TARGET_LAPS 周目までのもの。年度×周目で1つ）
+// 高校が0校なら total=0・pct=null（画面は進捗を出さない）。
+function kakomon_progress(array $schoolIds, array $solved, string $plan): array
+{
+    $plan = kakomon_subject_plan_key($plan);
+    $subjects = KAKOMON_SUBJECT_PLANS[$plan]['subjects'];
+    $perSubj = KAKOMON_TARGET_YEARS * KAKOMON_TARGET_LAPS;   // 1校×1科目あたりの分母（5年×3周＝15）
+    $per = count($subjects) * $perSubj;                       // 1校あたりの分母
+    $done = 0;
+    $schools = [];
+    foreach ($schoolIds as $id) {
+        $id = (int)$id;
+        $d = 0;
+        foreach ($subjects as $k) {
+            $d += min((int)($solved[$id][$k] ?? 0), $perSubj);
+        }
+        $schools[] = ['id' => $id, 'done' => $d, 'total' => $per, 'pct' => intdiv(100 * $d, $per)];
+        $done += $d;
+    }
+    $total = $per * count($schools);
+    return [
+        'plan'       => $plan,
+        'plan_label' => KAKOMON_SUBJECT_PLANS[$plan]['label'],
+        'plan_desc'  => KAKOMON_SUBJECT_PLANS[$plan]['desc'],
+        'n_schools'  => count($schools),
+        'n_subjects' => count($subjects),
+        'years'      => KAKOMON_TARGET_YEARS,
+        'laps'       => KAKOMON_TARGET_LAPS,
+        'done'       => $done,
+        'total'      => $total,
+        'pct'        => $total > 0 ? intdiv(100 * $done, $total) : null,
+        'schools'    => $schools,
+    ];
 }
 
 // 公立の点数（22点満点）→ 得点率(%)
@@ -222,7 +351,7 @@ function kakomon_master_schools(PDO $pdo, string $kind): array
     return array_map(fn($r) => [
         'id'     => (int)$r['target_school_id'],
         'name'   => (string)$r['name'],
-        'region' => isset($r['region'], SCHOOL_REGIONS[$r['region']]) ? (string)$r['region'] : null,
+        'region' => (isset($r['region']) && kakomon_region_ok((string)$r['region'])) ? (string)$r['region'] : null,
     ], $rows);
 }
 
@@ -258,9 +387,10 @@ function kakomon_state(PDO $pdo, int $studentId): array
 
     // ---- 1回ぶんの記録（新しく書いた順） ----
     $calcCol = kakomon_calc_ready($pdo) ? 'calc_rate' : 'NULL AS calc_rate';
+    $collectCol = kakomon_collect_ready($pdo) ? 'sheet_collected_at' : 'NULL AS sheet_collected_at';
     $stmt = $pdo->prepare(
         "SELECT log_id, kschool_id, exam_year, subject, lap, score, max_score, rate, {$calcCol},
-                good_text, bad_text, created_at, updated_at
+                good_text, bad_text, created_at, updated_at, {$collectCol}
          FROM kakomon_logs
          WHERE student_id = :sid
          ORDER BY created_at DESC, log_id DESC"
@@ -285,6 +415,8 @@ function kakomon_state(PDO $pdo, int $studentId): array
             'bad'        => $r['bad_text'],
             'created_at' => (string)$r['created_at'],
             'date_label' => kakomon_date_label((string)$r['created_at']),
+            // 解答用紙を回収した日（講師画面だけが使う。未回収・列が無い環境は null）
+            'collected_label' => $r['sheet_collected_at'] !== null ? kakomon_date_label((string)$r['sheet_collected_at']) : null,
         ];
     }
     foreach ($schools as &$s) {
@@ -292,12 +424,23 @@ function kakomon_state(PDO $pdo, int $studentId): array
     }
     unset($s);
 
+    // 全体の進捗: 高校×科目ごとに、3周目までの記録の数（高校×年度×科目×周目 は UNIQUE なので1行＝1つ）
+    $solved = [];
+    foreach ($logs as $l) {
+        if ($l['lap'] <= KAKOMON_TARGET_LAPS) {
+            $solved[$l['school_id']][$l['subject']] = ($solved[$l['school_id']][$l['subject']] ?? 0) + 1;
+        }
+    }
+
     return [
         'pace'               => $pace,
         'pace_label'         => $pace !== null ? KAKOMON_PACES[$pace] : null,
         'pace_updated_label' => $pace !== null ? kakomon_date_label((string)$p['updated_at']) : null,
         'schools'            => $schools,
         'logs'               => $logs,
+        // 全体の進捗（解いた科目数 ÷ 高校の数×受ける科目の数×5年分×3周）。受ける科目は講師が切りかえる
+        'progress'           => kakomon_progress(array_column($schools, 'id'), $solved,
+                                    kakomon_subject_plan_of($pdo, $studentId)),
         // 公立（テーブルが無ければ null＝公立タブは「準備中」）
         'pub'                => kakomon_public_ready($pdo) ? kakomon_public_state($pdo, $studentId) : null,
     ];
@@ -382,7 +525,8 @@ function kakomon_meta(PDO $pdo): array
     }
     $regions = [];
     foreach (SCHOOL_REGIONS as $k => $v) {
-        $regions[] = ['key' => $k, 'label' => $v];
+        // includes = この見出しに並べる region（自分＋あわせて出す共通校）
+        $regions[] = ['key' => $k, 'label' => $v, 'includes' => array_merge([$k], SCHOOL_REGION_ALSO[$k] ?? [])];
     }
     $groups = [];
     foreach (KAKOMON_PUBLIC_GROUPS as $k => $v) {

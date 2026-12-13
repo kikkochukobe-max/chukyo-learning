@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 // 過去問の記録（生徒が入力する画面）。「私立高校」「公立高校」のタブで切りかえる。
 // 私立:
+//   ・全体の進捗(%)＝解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × 5年分 × 3周）。購入した過去問を1校以上登録すると出る。
+//     計算はサーバー（kakomon_progress）。受ける科目（5科／3科＝推薦）は講師が切りかえる（生徒は見るだけ）
 //   ・全体の進み具合（早い／普通／遅い。購入した過去問を1校以上登録すると出る）
 //   ・購入した過去問（高校）の登録（3校まで）
 //   ・1回ぶんの記録: 高校・年度・科目・何周目(1〜4)・得点率（わかれば点数）・できたところ・できなかったところ
@@ -108,6 +110,28 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
   .msg.err{color:var(--shu)}
   .msg.ok{color:var(--midori)}
   .hint{font-size:12px;color:var(--ink-soft);padding:6px 0}
+
+  /* ---------- 全体の進捗（%） ---------- */
+  .card.prog{border-top-color:var(--ai)}
+  .pg-plan{font-size:11px;font-weight:700;margin-left:8px;padding:1px 9px;border-radius:999px;vertical-align:2px;
+    background:var(--ai-soft);color:var(--ai);font-family:'Zen Maru Gothic',sans-serif}
+  .pg-main{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}
+  .pg-pct{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:20px;color:var(--ai);
+    font-feature-settings:'tnum';line-height:1.1}
+  .pg-pct b{font-size:44px}
+  .pg-pct.full{color:var(--kin)}
+  .pg-cnt{font-size:13px;color:var(--ink-soft);font-feature-settings:'tnum'}
+  .pg-cnt b{color:var(--ink);font-size:16px;font-family:'Zen Maru Gothic',sans-serif}
+  .pg-bar{display:block;height:12px;border-radius:999px;background:var(--grid);overflow:hidden;margin-top:6px}
+  .pg-bar i{display:block;height:100%;border-radius:999px;background:var(--ai);min-width:0}
+  .pg-bar.full i{background:var(--kin)}
+  .pg-schools:empty{display:none}
+  .pg-schools{margin-top:10px;border-top:1px dashed var(--grid);padding-top:6px}
+  .pg-sch{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0}
+  .pg-sch .nm{flex:0 0 40%;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pg-sch .pg-bar{flex:1;height:8px;margin-top:0}
+  .pg-sch .c{flex:0 0 7.8em;color:var(--ink-soft);font-feature-settings:'tnum';text-align:right;white-space:nowrap}
+  .pg-sch .c b{color:var(--ink)}
 
   /* ---------- 全体の進み具合 ---------- */
   .paces{display:flex;gap:8px;margin-top:10px}
@@ -376,6 +400,18 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
 
   <!-- ============ 私立 ============ -->
   <div id="kkMain" hidden>
+    <!-- 全体の進捗（解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × 5年分 × 3周）。高校を登録すると出る） -->
+    <section class="card prog" id="kkProgCard" hidden>
+      <div class="c-title">全体の進捗<span class="pg-plan" id="kkProgPlan"></span></div>
+      <div class="pg-main">
+        <span class="pg-pct" id="kkProgPctBox"><b id="kkProgPct"></b>%</span>
+        <span class="pg-cnt" id="kkProgCnt"></span>
+      </div>
+      <div class="pg-bar"><i id="kkProgBar"></i></div>
+      <div class="c-sub" id="kkProgNote"></div>
+      <div class="pg-schools" id="kkProgSchools"></div>
+    </section>
+
     <!-- 全体の進み具合 -->
     <section class="card" id="kkPaceCard">
       <div class="c-title">全体の進み具合</div>
@@ -387,7 +423,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
 
     <!-- 購入した過去問（高校） -->
     <section class="card" id="kkSchoolCard">
-      <div class="c-title">購入した過去問</div>
+      <div class="c-title">購入した過去問（４年分以上のもの）</div>
       <div class="c-sub">買った（持っている）過去問の高校を登録しよう</div>
       <div class="schools" id="kkSchools"></div>
       <p class="hint" id="kkSchoolFull" hidden></p>
@@ -626,6 +662,33 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
   }
 
   // ============================================================
+  // 全体の進捗（%）。計算はサーバー（api/kakomon_common.php の kakomon_progress）がして state.progress で届く:
+  //   解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × 5年分 × 3周）。受ける科目（5科／3科＝推薦）は先生が切りかえる
+  // ============================================================
+  function renderProgress() {
+    var p = state.progress;
+    var card = $('kkProgCard');
+    card.hidden = !p || !p.total;
+    if (card.hidden) return;
+    var full = p.pct >= 100;
+    $('kkProgPlan').textContent = p.plan_label;
+    $('kkProgPct').textContent = p.pct;
+    $('kkProgPctBox').classList.toggle('full', full);
+    $('kkProgCnt').innerHTML = '解いた科目 <b>' + p.done + '</b> ／ ' + p.total;
+    $('kkProgBar').style.width = p.pct + '%';
+    $('kkProgBar').parentNode.classList.toggle('full', full);
+    $('kkProgNote').textContent = '登録した' + p.n_schools + '校 × ' + p.n_subjects + '科（' + p.plan_desc + '）× '
+      + p.years + '年分 × ' + p.laps + '周（' + p.laps + '周目まで数えます）';
+    // 2校以上なら高校ごとの内わけも出す（1校なら上と同じなので出さない）
+    $('kkProgSchools').innerHTML = p.schools.length > 1 ? p.schools.map(function (ps) {
+      var s = schoolById(ps.id);
+      return '<div class="pg-sch"><span class="nm">' + esc(s ? s.name : '') + '</span>'
+        + '<span class="pg-bar' + (ps.pct >= 100 ? ' full' : '') + '"><i style="width:' + ps.pct + '%"></i></span>'
+        + '<span class="c"><b>' + ps.done + '</b>／' + ps.total + '（' + ps.pct + '%）</span></div>';
+    }).join('') : '';
+  }
+
+  // ============================================================
   // 全体の進み具合
   // ============================================================
   // 私立・公立で共用（ps = {pace, pace_label, pace_updated_label}）
@@ -664,10 +727,12 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
     var regions = meta.regions || [];
     var list;
     if (avail.some(function (p) { return p.region; })) {
+      // includes: その見出しに並べる region（1・2群共通校は1群・2群の両方の見出しに出る）
+      var inc = function (r) { return r.includes || [r.key]; };
       var known = {};
-      regions.forEach(function (r) { known[r.key] = true; });
+      regions.forEach(function (r) { inc(r).forEach(function (k) { known[k] = true; }); });
       var groups = regions.map(function (r) {
-        return { label: r.label, items: avail.filter(function (p) { return p.region === r.key; }) };
+        return { label: r.label, items: avail.filter(function (p) { return inc(r).indexOf(p.region) >= 0; }) };
       });
       groups.push({ label: 'その他', items: avail.filter(function (p) { return !known[p.region]; }) });
       list = groups.filter(function (g) { return g.items.length; }).map(function (g) {
@@ -1416,6 +1481,7 @@ $bootJson = json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
       if (d.open && m) open[m.getAttribute('data-board-msg')] = true;
     });
     var pubOpen = !!($('kkPubLogs') && $('kkPubLogs').open);
+    renderProgress();
     renderPace();
     renderSchools();
     renderForm();
