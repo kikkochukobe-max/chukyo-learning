@@ -4,296 +4,509 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light only">
-<title>文字式の計算マスター | 中1数学 | 中京個別指導学院</title>
+<title>文字式マスター（計算集中トレーニング）｜中1数学 文字の式｜中京個別指導学院</title>
 <meta name="description" content="中学1年生向け・文字式の計算練習サイト。項えらび・係数・1次式・同類項・加減・×÷・分配法則・四則ミックスをドリル形式で学べます。名古屋の個別指導塾 中京個別指導学院（焼山・植田・長久手・神丘・一社・高針・吉根・志段味・有松）の無料学習ツール。">
 <meta name="keywords" content="文字式,計算,中1,数学,同類項,係数,分配法則,中京個別指導学院,焼山,植田,長久手,神丘,一社,高針,吉根,志段味,有松">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<!-- 印刷シートのロゴ透かし（ChukyoPrint） -->
 <script src="/assets/print-watermark.js"></script>
-<script src="/assets/divp-core.js" defer></script>
-<script src="/assets/divp-header.js" defer></script>
-<script src="/assets/divp-correct-jh.js" defer></script>
 <style>
-:root{
-  --washi:#F7F3E9;        /* 和紙 */
-  --washi-deep:#EFE8D8;
-  --ink:#3A3226;          /* 墨 */
-  --ink-soft:#6B6152;
-  --sakura:#C9556B;       /* 山桜 */
-  --sakura-deep:#A63E54;
-  --sakura-pale:#F3DDE1;
-  --leaf:#5E7A5A;         /* 若葉（正解） */
-  --line:#D9CFBB;
-  --card:#FFFDF8;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;color-scheme:light}
-body{
-  font-family:"M PLUS Rounded 1c",sans-serif;
-  color:var(--ink);
-  background:var(--washi);
-  background-image:
-    radial-gradient(circle at 15% 20%, rgba(201,85,107,.04), transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(94,122,90,.04), transparent 40%),
-    repeating-linear-gradient(0deg, transparent 0 2px, rgba(58,50,38,.012) 2px 4px);
-  min-height:100vh;
-}
-.wrap{max-width:780px;margin:0 auto;padding:0 14px 60px}
+  /* レイアウト・配色は正負の数マスター（math_js1_seihunokazu）にそろえてある */
+  :root{
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    --ok:#3E8E5A;           /* 答え合わせの正解の緑（divp-choice-mark.js の既定と同じ） */
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; -webkit-text-size-adjust:100%; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
 
-/* ---- header ---- */
-.divp-header{min-height:0}
-header.site{
-  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
-  padding:18px 2px 10px;border-bottom:3px double var(--line);margin-bottom:14px;
-}
-h1{
-  font-family:"Shippori Mincho",serif;font-weight:700;font-size:1.5rem;letter-spacing:.06em;
-}
-h1 .accent{color:var(--sakura-deep)}
-.sub{font-size:.78rem;color:var(--ink-soft);letter-spacing:.05em}
-/* 印刷ボタン（ヘッダー右） */
-.print-btn{
-  margin-left:auto;align-self:center;
-  display:inline-flex;align-items:center;gap:5px;
-  font-family:"M PLUS Rounded 1c",sans-serif;font-size:.78rem;font-weight:700;
-  color:var(--sakura-deep);background:var(--card);
-  border:1.5px solid var(--line);border-radius:10px;
-  padding:7px 12px;cursor:pointer;letter-spacing:.04em;transition:all .15s;
-}
-.print-btn:hover{border-color:var(--sakura);background:var(--sakura-pale)}
-.print-btn:active{transform:translateY(1px)}
-.print-btn .pi{font-size:1rem;line-height:1}
-/* ---- control rows ---- */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(58,50,38,.05);overflow:hidden}
-.panel-toggle{
-  width:100%;display:flex;align-items:center;gap:10px;
-  background:none;border:none;cursor:pointer;font-family:inherit;color:var(--ink);
-  padding:12px 14px;text-align:left;
-}
-.panel-toggle .ptl{
-  font-family:"Shippori Mincho",serif;font-weight:600;font-size:.9rem;letter-spacing:.1em;
-}
-.panel-toggle .pt-now{
-  flex:1;font-size:.78rem;color:var(--ink-soft);font-weight:700;letter-spacing:.02em;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s;
-}
-.panel-toggle .pt-caret{color:var(--ink-soft);font-size:.9rem;transition:transform .2s}
-.panel.collapsed .pt-caret{transform:rotate(-90deg)}
-.panel-body{
-  padding:2px 14px 12px;overflow:hidden;
-  max-height:400px;transition:max-height .28s ease, opacity .2s, padding .28s;
-}
-.panel.collapsed .panel-body{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
-.panel:not(.collapsed) .pt-now{opacity:0}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0}
-.rlbl{
-  font-family:"Shippori Mincho",serif;font-size:.78rem;font-weight:600;color:var(--ink-soft);
-  min-width:5.2em;letter-spacing:.1em;
-}
-/* 連結セグメント */
-.seg{
-  border:1px solid var(--line);border-radius:0;overflow:hidden;background:var(--washi-deep);
-  box-shadow:inset 0 1px 2px rgba(58,50,38,.06), 0 1px 2px rgba(58,50,38,.04);
-}
-.chip{
-  position:relative;padding:11px 12px;background:transparent;border:none;
-  font-family:"M PLUS Rounded 1c",sans-serif;font-size:.82rem;font-weight:700;
-  color:var(--ink-soft);cursor:pointer;user-select:none;letter-spacing:.03em;
-  text-align:center;transition:color .15s, background .2s;
-}
-.chip:hover{color:var(--sakura-deep);background:rgba(255,255,255,.5)}
-.chip.on{
-  color:#fff;background:var(--sakura);
-  background-image:linear-gradient(180deg, var(--sakura) 0%, var(--sakura-deep) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 3px rgba(0,0,0,.12);
-  text-shadow:0 1px 1px rgba(0,0,0,.15);
-}
-.chip.on:hover{color:#fff}
-/* モード: 4列グリッド → 縦横に罫線が入る */
-#catRow .seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
-#catRow .chip{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-#catRow .chip:nth-child(4n){border-right:none}
-#catRow .chip:nth-last-child(-n+4){border-bottom:none}
-/* むずかしさ: 3等分フル幅 */
-#diffRow .seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
-#diffRow .chip{border-right:1px solid var(--line)}
-#diffRow .chip:last-child{border-right:none}
-#diffRow .rlbl,#catRow .rlbl{min-width:100%;margin-bottom:6px}
-@media(max-width:520px){
-  .chip{padding:11px 8px;font-size:.8rem}
-  #catRow .seg{grid-template-columns:repeat(2,1fr)}
-  #catRow .chip{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-  #catRow .chip:nth-child(4n){border-right:1px solid var(--line)}
-  #catRow .chip:nth-child(2n){border-right:none}
-  #catRow .chip:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
-  #catRow .chip:nth-last-child(-n+2){border-bottom:none}
-}
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .nb{ display:inline-block; white-space:nowrap; font-size:.8em; }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  /* 名前が長い（文字式マスター（計算集中トレーニング））ので、せまい画面では折り返してよい */
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; min-width:0; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .mode-back.next-to{ margin-left:6px; }
 
-/* ---- question card ---- */
-.qcard{
-  position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:22px 18px 20px;box-shadow:0 3px 14px rgba(58,50,38,.07);
-}
-.qtag{
-  position:absolute;top:-11px;left:16px;
-  font-family:"Shippori Mincho",serif;font-size:.75rem;font-weight:600;letter-spacing:.14em;
-  background:var(--ink);color:var(--washi);padding:3px 12px;border-radius:4px;
-}
-.prompt{
-  font-family:"Shippori Mincho",serif;font-size:1rem;font-weight:600;letter-spacing:.05em;
-  margin-bottom:14px;padding-left:2px;
-}
-.qtex{
-  text-align:center;font-size:1.7rem;min-height:2.4em;
-  padding:10px 6px 16px;overflow:hidden;white-space:nowrap;
-  display:flex;align-items:center;justify-content:center;
-}
-.qtex-inner{display:inline-block;transform-origin:center}
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
 
-/* ---- choices ---- */
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:520px){.choices{grid-template-columns:repeat(2,1fr)}}
-.choices.four{grid-template-columns:repeat(2,1fr)}
-.cbtn{
-  min-height:58px;display:flex;align-items:center;justify-content:center;
-  background:#fff;border:2px solid var(--line);border-radius:12px;cursor:pointer;
-  font-size:1.1rem;transition:all .12s;padding:8px 6px;overflow:hidden;
-}
-.cbtn:hover{border-color:var(--sakura);transform:translateY(-1px)}
-.cbtn.sel{border-color:var(--sakura);background:var(--sakura-pale)}
-.cbtn.ok{border-color:var(--leaf);background:#EAF1E8}
-.cbtn.ng{border-color:var(--sakura-deep);background:#F7E4E7;opacity:.85}
-.cbtn.dim{opacity:.45;pointer-events:none}
-.cbtn:disabled{cursor:default}
-.coef2{display:grid;grid-template-columns:1fr;gap:16px}
-.coefcol .collbl{
-  font-family:"Shippori Mincho",serif;font-size:.85rem;font-weight:600;text-align:center;
-  margin-bottom:8px;letter-spacing:.06em;
-}
-.coefcol .choices{grid-template-columns:repeat(3,1fr)}
+  /* ---- 問題カード ----
+     正解の「はんこ」(divp-correct-jh.js) はこのカードの中に出る。
+     直径171pxなので overflow:hidden にしない（はんこの上下が切れる） */
+  .card{
+    position:relative;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
+  }
+  .card .qtag{
+    display:inline-block;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .card .prompt{
+    font-size:16px; line-height:1.9;
+    letter-spacing:.02em;
+  }
+  .qtex{
+    text-align:center;font-size:1.7rem;min-height:2.4em;
+    padding:8px 4px 4px;overflow:hidden;white-space:nowrap;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .qtex-inner{display:inline-block;transform-origin:center}
 
-/* ---- verdict / actions ---- */
-.actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-.btn{
-  font-family:inherit;font-size:.95rem;font-weight:800;letter-spacing:.04em;
-  padding:12px 30px;border-radius:0;border:none;cursor:pointer;transition:all .15s;
-}
-.btn-main{
-  background:var(--sakura);color:#fff;
-  background-image:linear-gradient(180deg, var(--sakura) 0%, var(--sakura-deep) 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 5px rgba(166,62,84,.28);
-  text-shadow:0 1px 1px rgba(0,0,0,.15);
-}
-.btn-main:hover{background:var(--sakura-deep)}
-.btn-sub{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
-.btn-sub:hover{border-color:var(--sakura)}
-.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
-.verdict{margin-top:14px;text-align:center;min-height:1.6em;font-weight:700}
-.verdict .ok{color:var(--leaf);font-size:1.1rem}
-.verdict .cheer{color:var(--sakura-deep);font-size:1.05rem}
-.verdict .ng{color:var(--sakura-deep)}
-.verdict .ans{margin-top:6px;font-weight:500;color:var(--ink);font-size:1.05rem}
-.expl{
-  margin-top:14px;text-align:left;background:var(--washi-deep);
-  border:1px solid var(--line);border-left:4px solid var(--leaf);
-  padding:12px 16px;
-}
-.expl-head{
-  font-family:"Shippori Mincho",serif;font-size:.78rem;font-weight:600;
-  color:var(--leaf);letter-spacing:.12em;margin-bottom:8px;
-}
-.expl-line{margin:5px 0;font-weight:500;line-height:1.6}
-.expl-line.expl-text{font-size:.86rem;color:var(--ink-soft);white-space:normal}
-.expl-line:not(.expl-text){font-size:1.05rem;padding-left:2px;white-space:nowrap;overflow:hidden}
+  /* ---- 選択肢 ---- */
+  .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(max-width:520px){.choices{grid-template-columns:repeat(2,1fr)}}
+  .choices.four{grid-template-columns:repeat(2,1fr)}
+  .cbtn{
+    min-height:58px;
+    display:flex; align-items:center; justify-content:center;
+    padding:8px 6px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:19px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .cbtn.sel{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .cbtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .cbtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+  /* 答え合わせ：正解=緑 / 選んだ不正解=朱 / 残り=薄く */
+  .cbtn.ok{ background:#EAF4EE; border-color:var(--ok); border-bottom-color:var(--ok); color:var(--ok); }
+  .cbtn.ng{ background:#FDECE9; border-color:var(--shu); border-bottom-color:var(--shu); color:var(--shu); }
+  .cbtn.dim{ opacity:.45; }
+  .cbtn.ok, .cbtn.ng, .cbtn.dim{ pointer-events:none; transform:none; }
+  .coef2{ display:flex; flex-direction:column; gap:14px; }
+  .coefcol .collbl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--ai);
+    letter-spacing:.04em;
+    margin-bottom:8px;
+  }
+  .coefcol .choices{grid-template-columns:repeat(3,1fr)}
 
-/* ---- score ---- */
-.score{
-  display:flex;gap:18px;justify-content:center;margin-top:16px;
-  font-family:"Shippori Mincho",serif;font-size:.85rem;color:var(--ink-soft);letter-spacing:.06em;
-}
-.score b{color:var(--sakura-deep);font-size:1.05rem;margin-left:4px}
+  /* ---- フィードバック ---- */
+  .feedback{ display:none; }
+  .feedback.show{ display:flex; flex-direction:column; gap:10px; }
+  .fb-msg{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .fb-msg.good{ color:var(--shu); }
+  .fb-msg.bad{ color:var(--ai); }
+  .fb-ans{
+    text-align:center;
+    font-size:15px; font-weight:700;
+  }
+  .fb-ans .katex{ font-size:1.2em; }
+  .expl{
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:2.05;
+  }
+  .expl:empty{ display:none; }
+  .expl-head{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    display:block; margin-bottom:4px;
+  }
+  .expl-line{ margin:3px 0; line-height:1.7; }
+  .expl-line.expl-text{ font-size:13.5px; white-space:normal; }
+  .expl-line:not(.expl-text){ font-size:16px; padding-left:2px; white-space:nowrap; overflow:hidden; }
+  .toast{
+    text-align:center;
+    font-size:13px; font-weight:700; color:var(--ai);
+    min-height:20px;
+  }
 
-/* ---- local hanko fallback ---- */
-.hanko{
-  position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-8deg) scale(.3);
-  width:120px;height:120px;border:5px solid var(--sakura-deep);border-radius:50%;
-  color:var(--sakura-deep);font-family:"Shippori Mincho",serif;font-weight:700;font-size:2.2rem;
-  display:flex;align-items:center;justify-content:center;letter-spacing:.1em;
-  opacity:0;pointer-events:none;z-index:99;background:rgba(255,253,248,.6);
-}
-.hanko.show{animation:hk .9s ease forwards}
-@keyframes hk{
-  0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.3)}
-  30%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1.08)}
-  45%{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
-  80%{opacity:1}
-  100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
-}
-footer{margin-top:36px;text-align:center;font-size:.75rem;color:var(--ink-soft)}
-footer a{color:var(--sakura-deep)}
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; }
+  .bigBtn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-logo-sub{
+    display:block;
+    font-size:15px; color:var(--shu);
+    letter-spacing:.12em;
+    margin-top:2px;
+  }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  /* むずかしさ（基本・標準・応用）。モードを押す前に選ぶ */
+  .m-diff{
+    display:flex; align-items:center; gap:10px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:10px 12px;
+  }
+  .m-diff-lbl{
+    flex:none;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--ai);
+    letter-spacing:.04em;
+  }
+  .m-diff-btns{ flex:1; display:flex; gap:6px; }
+  .m-diff-btns button{
+    flex:1;
+    min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:14px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-diff-btns button.on{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .m-diff-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.mix{ border-color:var(--kin); border-bottom-color:var(--kin); }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* 解き直し(?retry=1)の案内帯 */
+  #retryBanner{
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12.5px; line-height:1.6;
+    color:#6E5518;
+  }
+
+  /* ---- モード画面の「プリントを印刷する」 ---- */
+  .m-print{
+    background:#fff;
+    border:1.5px dashed #CFC9B8;
+    border-radius:16px;
+    padding:12px 14px 14px;
+  }
+  .m-print-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    margin-bottom:9px;
+  }
+  .m-print-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    margin-top:1px;
+  }
+  .m-print-btns{ display:flex; flex-wrap:wrap; gap:7px; }
+  .m-print-btns button{
+    flex:1 1 calc(25% - 7px);
+    min-width:88px; min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-print-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- 共通モジュールが読めないときの「正解」はんこ ---- */
+  .hanko{
+    position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-8deg) scale(.3);
+    width:120px;height:120px;border:5px solid var(--shu);border-radius:50%;
+    color:var(--shu);font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:2.2rem;
+    display:flex;align-items:center;justify-content:center;letter-spacing:.1em;
+    opacity:0;pointer-events:none;z-index:99;background:rgba(255,255,255,.6);
+  }
+  .hanko.show{animation:hk .9s ease forwards}
+  @keyframes hk{
+    0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.3)}
+    30%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1.08)}
+    45%{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+    80%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+  }
+  @media print{
+    /* 印刷は別ウィンドウで作る。この画面そのものと共通ヘッダーは紙に出さない */
+    .divp-header{ display:none !important; }
+  }
 </style>
 </head>
-<body>
+<body class="choosing" data-theme="jh" data-effect="stamp">
+
+<!-- 共通ヘッダー(ロゴ・ログイン窓)の差し込み先。script は body 直後に置くこと -->
 <div class="divp-header"></div>
-<div class="wrap">
-  <header class="site">
-    <h1>文字式の計算<span class="accent">マスター</span></h1>
-    <span class="sub">中1数学｜項・係数・1次式の計算</span>
-    <button class="print-btn" id="btnPrint" type="button" title="いま選んでいるモードの練習プリントを作る" aria-label="印刷"><span class="pi">🖨</span><span>プリント</span></button>
+<!-- 学習記録システム共通モジュール -->
+<script src="/assets/divp-core.js" defer></script>
+<script src="/assets/divp-header.js" defer></script>
+<!-- 中学ツールなので正解演出は「正解」はんこ（divp-core.js より後ろに置くこと） -->
+<script src="/assets/divp-correct-jh.js" defer></script>
+
+<div class="mode-screen" id="modeScreen">
+  <div class="m-logo">文字式マスター<span class="m-logo-sub">計算集中トレーニング</span></div>
+  <div class="m-sub">中1 数学 ／ 練習したいものを選んでください</div>
+  <div id="retryBannerSlot"></div>
+
+  <div class="m-diff" id="diffRow">
+    <span class="m-diff-lbl">むずかしさ</span>
+    <div class="m-diff-btns">
+      <button type="button" class="on" data-diff="easy">基本</button>
+      <button type="button" data-diff="normal">標準</button>
+      <button type="button" data-diff="hard">応用</button>
+    </div>
+  </div>
+
+  <button type="button" class="m-card" data-cat="term">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><text x="23" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#33312B" font-family="Times New Roman,serif"><tspan font-style="italic">3x</tspan><tspan fill="#8B877C">−</tspan>5</text><path d="M5,30 L21,30" stroke="#C73E2E" stroke-width="2.2" stroke-linecap="round"/><path d="M25,30 L41,30" stroke="#2C5F8A" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    <span class="m-body"><span class="m-name">項えらび</span>
+    <span class="m-desc">式の項を、符号もふくめてすべて選ぶ</span></span>
+  </button>
+  <button type="button" class="m-card" data-cat="coef">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="17" cy="20" r="11" fill="#FDECE9" stroke="#C73E2E" stroke-width="1.6"/><text x="17" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#C73E2E">−4</text><text x="35" y="25" text-anchor="middle" font-size="16" font-weight="700" font-style="italic" fill="#33312B" font-family="Times New Roman,serif">x</text></svg></span>
+    <span class="m-body"><span class="m-name">係数</span>
+    <span class="m-desc">文字の前の数（係数）を答える・分数の係数・文字が2つの式</span></span>
+  </button>
+  <button type="button" class="m-card" data-cat="linear">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="3" y="7" width="40" height="26" rx="13" fill="#F7FBF8" stroke="#3E8E5A" stroke-width="1.6"/><text x="23" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#33312B" font-family="Times New Roman,serif"><tspan font-style="italic">x</tspan>+1</text></svg></span>
+    <span class="m-body"><span class="m-name">1次式えらび</span>
+    <span class="m-desc">1次式はどれ？（x² や xy をふくまない式を見分ける）</span></span>
+  </button>
+  <button type="button" class="m-card" data-cat="douruikou">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="2" y="9" width="15" height="20" rx="4" fill="#FDECE9"/><rect x="25" y="9" width="17" height="20" rx="4" fill="#FDECE9"/><text x="23" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#33312B" font-family="Times New Roman,serif">2<tspan font-style="italic">x</tspan>+3<tspan font-style="italic">x</tspan></text></svg></span>
+    <span class="m-body"><span class="m-name">同類項</span>
+    <span class="m-desc">文字の項どうし・数の項どうしをそれぞれまとめる</span></span>
+  </button>
+  <button type="button" class="m-card" data-cat="kagen">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><text x="23" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#33312B">( )<tspan fill="#C73E2E">−</tspan>( )</text></svg></span>
+    <span class="m-body"><span class="m-name">加減 (±)</span>
+    <span class="m-desc">かっこのついた1次式のたし算・ひき算</span></span>
+  </button>
+  <button type="button" class="m-card" data-cat="kakejowari">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><text x="14" y="28" text-anchor="middle" font-size="22" font-weight="700" fill="#C73E2E">×</text><text x="33" y="28" text-anchor="middle" font-size="22" font-weight="700" fill="#2C5F8A">÷</text></svg></span>
+    <span class="m-body"><span class="m-name">×÷ 数</span>
+    <span class="m-desc">文字の式に数をかける・数でわる（分数・小数も）</span></span>
+  </button>
+  <button type="button" class="m-card" data-cat="bunpai">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M8,15 Q16,3 24,15" fill="none" stroke="#C73E2E" stroke-width="1.5"/><path d="M8,15 Q22,-2 36,15" fill="none" stroke="#C73E2E" stroke-width="1.5"/><text x="23" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#33312B" font-family="Times New Roman,serif">2(<tspan font-style="italic">x</tspan>+3)</text></svg></span>
+    <span class="m-body"><span class="m-name">分配・かっこ</span>
+    <span class="m-desc">分配法則でかっこをはずして計算する</span></span>
+  </button>
+  <button type="button" class="m-card mix" data-cat="mix">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="23" cy="20" r="16" fill="#F4F1E8" stroke="#33312B" stroke-width="1.5"/><circle cx="17" cy="15" r="3.2" fill="#33312B"/><circle cx="28" cy="13" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/><circle cx="25" cy="25" r="3.2" fill="#C9A227"/><circle cx="15" cy="26" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">四則ミックス</span>
+    <span class="m-desc">たし算・ひき算・かけ算・わり算がまざった計算（テスト前の仕上げに）</span></span>
+  </button>
+
+  <div class="m-sep">プリントで練習したいときは</div>
+  <div class="m-print">
+    <div class="m-print-ttl">🖨 プリントを印刷する<span>A4・問題10問＋答えのページ／上で選んだむずかしさで作ります</span></div>
+    <div class="m-print-btns">
+      <button type="button" data-cat="term">項えらび</button>
+      <button type="button" data-cat="coef">係数</button>
+      <button type="button" data-cat="linear">1次式えらび</button>
+      <button type="button" data-cat="douruikou">同類項</button>
+      <button type="button" data-cat="kagen">加減</button>
+      <button type="button" data-cat="kakejowari">×÷ 数</button>
+      <button type="button" data-cat="bunpai">分配・かっこ</button>
+      <button type="button" data-cat="mix">四則ミックス</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <h1>文字式マスター<span class="nb">（計算集中トレーニング）</span><span class="sub" id="modeLabel">項えらび</span></h1>
+    <button type="button" class="mode-back" id="btnPrint" title="このモードのプリントを印刷">🖨 プリント</button>
+    <button type="button" class="mode-back next-to" id="homeBtn">ホームに戻る</button>
   </header>
 
-  <div class="panel" id="settingsPanel">
-    <button class="panel-toggle" id="panelToggle" aria-expanded="true" aria-controls="settingsBody">
-      <span class="ptl">設定</span>
-      <span class="pt-now" id="ptNow"></span>
-      <span class="pt-caret" aria-hidden="true">▾</span>
-    </button>
-    <div class="panel-body" id="settingsBody">
-      <div class="row" id="catRow">
-        <div class="rlbl">問題の種類</div>
-        <div class="seg">
-          <div class="chip on" data-cat="term">項えらび</div>
-          <div class="chip" data-cat="coef">係数</div>
-          <div class="chip" data-cat="linear">1次式えらび</div>
-          <div class="chip" data-cat="douruikou">同類項</div>
-          <div class="chip" data-cat="kagen">加減 (±)</div>
-          <div class="chip" data-cat="kakejowari">×÷ 数</div>
-          <div class="chip" data-cat="bunpai">分配・かっこ</div>
-          <div class="chip" data-cat="mix">四則ミックス</div>
-        </div>
-      </div>
-      <div class="row" id="diffRow">
-        <div class="rlbl">むずかしさ</div>
-        <div class="seg">
-          <div class="chip on" data-diff="easy">基本</div>
-          <div class="chip" data-diff="normal">標準</div>
-          <div class="chip" data-diff="hard">応用</div>
-        </div>
-      </div>
-    </div>
+  <div class="score">
+    <span>正解 <b id="scOk">0</b> / <span id="scAll">0</span></span>
+    <span class="streak">連続 <b id="scStreak">0</b></span>
   </div>
 
-  <div class="qcard">
-    <div class="qtag" id="qTag">項えらび</div>
+  <div class="card qcard" id="qcard">
+    <span class="qtag" id="qTag">項えらび</span>
     <div class="prompt" id="qPrompt"></div>
     <div class="qtex" id="qTex"><span class="qtex-inner" id="qTexInner"></span></div>
-    <div id="choiceArea"></div>
-    <div class="actions">
-      <button class="btn btn-main" id="btnCheck" style="display:none">答え合わせ</button>
-      <button class="btn btn-sub" id="btnNext">次の問題 ▶</button>
-    </div>
-    <div class="verdict" id="verdict"></div>
   </div>
 
-  <div class="score">
-    <span>正解<b id="scOk">0</b></span>
-    <span>問題数<b id="scAll">0</b></span>
-    <span>れんぞく<b id="scStreak">0</b></span>
-  </div>
+  <div id="choiceArea"></div>
 
+  <div class="toast" id="toast"></div>
+
+  <div class="feedback" id="feedback">
+    <div class="fb-msg" id="fbMsg"></div>
+    <div class="fb-ans" id="fbAns"></div>
+    <div class="expl" id="vExpl"></div>
+  </div>
+</div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="bigBtn" id="btnCheck">答え合わせ</button>
+    <button type="button" class="bigBtn next" id="btnNext" style="display:none">次の問題 ➜</button>
   </div>
 </div>
 <div class="hanko" id="hanko">正解</div>
@@ -1207,6 +1420,7 @@ function showQuestion(q){
   state.answered=false;
   // 前問の正解スタンプ／不正解バッジが残っていたら消す（正解ハンコは自動フェードしないため）
   document.querySelectorAll('.qcard .divp-hanko, .qcard .divp-nice').forEach(function(el){ el.remove(); });
+  updateNow();
   $("qTag").textContent=CATNAME[state.cat];
   $("qPrompt").textContent=q.prompt;
   const qt=$("qTex"), qi=$("qTexInner");
@@ -1219,10 +1433,14 @@ function showQuestion(q){
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>requestAnimationFrame(fitQ));
   }
   else{ qt.style.display="none"; }
-  $("verdict").innerHTML="";
+  $("toast").textContent="";
+  $("feedback").classList.remove("show");
+  $("fbMsg").textContent=""; $("fbAns").innerHTML=""; $("vExpl").innerHTML="";
   renderChoices();
-  $("btnCheck").style.display="";
+  $("btnCheck").style.display="block";
   $("btnCheck").disabled=false;
+  $("btnNext").style.display="none";
+  try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0,0); }
 }
 
 function newQuestion(){
@@ -1295,21 +1513,27 @@ function renderExpl(container, expl){
 
 function finish(isOk){
   state.answered=true; state.all++;
+  const msg=$("fbMsg");
+  $("toast").textContent="";
   if(isOk){ state.ok++; state.streak++; safeDivpCorrect();
-    $("verdict").innerHTML='<span class="ok">正解！</span>';
+    msg.className="fb-msg good"; msg.textContent="正解！";
   }else{
     state.streak=0; safeDivpIncorrect();
-    const v=$("verdict");
-    v.innerHTML='<span class="cheer">間違えても大丈夫！正しく覚え直そう！</span>'
-      +'<div class="ans">正しい答え → <span id="vAns"></span></div>'
-      +'<div class="expl" id="vExpl"></div>';
+    msg.className="fb-msg bad"; msg.textContent="間違えても大丈夫！正しく覚え直そう！";
+    $("fbAns").innerHTML='正しい答え → <span id="vAns"></span>';
     ktx($("vAns"), state.q.ansTexStr);
     renderExpl($("vExpl"), state.q.expl);
   }
+  $("feedback").classList.add("show");
   sendAnswer(isOk);
-  $("scOk").textContent=state.ok; $("scAll").textContent=state.all; $("scStreak").textContent=state.streak;
+  updateScore();
   $("btnCheck").disabled=true;
+  $("btnCheck").style.display="none";
+  $("btnNext").style.display="block";
   if(retryMode) updateRetryBanner();
+}
+function updateScore(){
+  $("scOk").textContent=state.ok; $("scAll").textContent=state.all; $("scStreak").textContent=state.streak;
 }
 
 function answerSingle(){
@@ -1347,29 +1571,45 @@ function answerCoef2(){
 $("btnCheck").onclick=()=>{ if(state.answered)return;
   if(state.q.kind==="multi") answerMulti();
   else if(state.q.kind==="coef2") answerCoef2();
-  else { if(!answerSingle()){ $("verdict").innerHTML='<span class="ng">答えを選んでね</span>'; } } };
+  else { if(!answerSingle()){ $("toast").textContent="答えを選んでね"; } } };
 $("btnNext").onclick=newQuestion;
 
 const DIFFNAME={easy:"基本",normal:"標準",hard:"応用"};
-function updateNow(){ $("ptNow").textContent=CATNAME[state.cat]+"／"+DIFFNAME[state.diff]; }
-const panel=$("settingsPanel"), pToggle=$("panelToggle");
-pToggle.onclick=()=>{ const c=panel.classList.toggle("collapsed");
-  pToggle.setAttribute("aria-expanded", c?"false":"true"); };
-document.querySelectorAll("#diffRow .chip").forEach(c=>{
-  c.onclick=()=>{ document.querySelectorAll("#diffRow .chip").forEach(x=>x.classList.remove("on"));
-    c.classList.add("on"); state.diff=c.dataset.diff; exitRetry(); updateNow(); newQuestion(); };
+/* ヘッダーの小さい文字：「同類項（標準）」。解き直し中はその旨も添える */
+function updateNow(){
+  $("modeLabel").textContent=(retryMode?"解き直し：":"")+CATNAME[state.cat]+"（"+DIFFNAME[state.diff]+"）";
+}
+/* ---------- モード選択画面 ---------- */
+document.querySelectorAll("#diffRow button").forEach(b=>{
+  b.onclick=()=>{ state.diff=b.dataset.diff; syncChips(); };
 });
-document.querySelectorAll("#catRow .chip").forEach(c=>{
-  c.onclick=()=>{ document.querySelectorAll("#catRow .chip").forEach(x=>x.classList.remove("on"));
-    c.classList.add("on"); state.cat=c.dataset.cat; exitRetry(); updateNow(); newQuestion(); };
+document.querySelectorAll(".m-card[data-cat]").forEach(b=>{
+  b.onclick=()=>startMode(b.dataset.cat);
 });
-/* カテゴリ/難易度を state に合わせてチップ表示を同期（解き直しの復元時に使う） */
+document.querySelectorAll(".m-print-btns button").forEach(b=>{
+  b.onclick=()=>openPrint(b.dataset.cat);
+});
+function startMode(cat){
+  if(!GEN[cat]) return;
+  exitRetry();
+  state.cat=cat; state.ok=0; state.all=0; state.streak=0;
+  updateScore();
+  document.body.classList.remove("choosing");
+  newQuestion();
+}
+function backHome(){
+  exitRetry();
+  state.q=null;
+  document.querySelectorAll('.qcard .divp-hanko, .qcard .divp-nice').forEach(function(el){ el.remove(); });
+  document.body.classList.add("choosing");
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+$("homeBtn").onclick=backHome;
+/* 難易度ボタンの表示を state に合わせる（解き直しの復元時にも使う） */
 function syncChips(){
-  document.querySelectorAll("#catRow .chip").forEach(x=>x.classList.toggle("on", x.dataset.cat===state.cat));
-  document.querySelectorAll("#diffRow .chip").forEach(x=>x.classList.toggle("on", x.dataset.diff===state.diff));
+  document.querySelectorAll("#diffRow button").forEach(x=>x.classList.toggle("on", x.dataset.diff===state.diff));
   updateNow();
 }
-updateNow();
 
 /* ================= 印刷（いま選んでいるモードを10問＋解答／別ウィンドウ） =================
  * 平方根マスターと同じ流儀: katex.renderToString で問題・解答をHTML化し、
@@ -1387,33 +1627,33 @@ const PRINT_INSTR={
 };
 const PRINT_LABELS=["ア","イ","ウ","エ","オ","カ"];
 // 問題オブジェクト → { q:問題LaTeX, a:解答LaTeX, tall?:縦長 }
-function printItem(q){
-  if(state.cat==="linear"){
+function printItem(q, cat){
+  if(cat==="linear"){
     // 選択肢を縦に並べ、記号で答えさせる。
     // LaTeX の array で縦に積むと分数が上下の行と重なるので、
     // 1行=1要素のHTML（opts）として渡し、行間はCSSで持たせる。
     const ans=q.options.map((o,i)=>o.ok?PRINT_LABELS[i]:null).filter(Boolean).join("、");
     return { opts:q.options.map(o=>o.tex), a:"\\text{"+ans+"}", tall:true };
   }
-  if(state.cat==="coef" && q.kind==="single"){
+  if(cat==="coef" && q.kind==="single"){
     // easy: 単一文字の係数。どの文字かを問題文に添える（prompt 例「x の係数を選ぼう」）
     const v=(q.prompt||"x の係数").split(" ")[0]||"x";
     return { q:q.tex+"\\qquad(\\text{"+v+" の係数})", a:q.ansTexStr };
   }
   return { q:q.tex||q.ansTexStr, a:q.ansTexStr };
 }
-function openPrint(){
-  const cat=state.cat, diff=state.diff;
+function openPrint(catArg){
+  const cat=(typeof catArg==="string" && GEN[catArg])? catArg : state.cat, diff=state.diff;
   const count = 10;                           // どのモードも10問（2列×5行）
   const items=[], seen=new Set();
   for(let attempt=0; items.length<count && attempt<count*10; attempt++){
-    const it=printItem(GEN[cat](diff));
+    const it=printItem(GEN[cat](diff), cat);
     const key=it.q||(it.opts?it.opts.join("|"):it.a);  // 選択肢問題は q を持たない
     if(seen.has(key)) continue;                // 同一問題の重複を避ける
     seen.add(key); items.push(it);
   }
   const label=CATNAME[cat]+"（"+DIFFNAME[diff]+"）";
-  buildPrintWindow("文字式の計算マスター", label, PRINT_INSTR[cat]||"次の問題を解きなさい。", items);
+  buildPrintWindow("文字式マスター（計算集中トレーニング）", label, PRINT_INSTR[cat]||"次の問題を解きなさい。", items);
 }
 function buildPrintWindow(title, label, instr, items){
   const rk=latex=>{ try{ return katex.renderToString(latex,{throwOnError:false,displayMode:false}); }catch(e){ return latex; } };
@@ -1516,7 +1756,7 @@ function buildPrintWindow(title, label, instr, items){
     else { try{ w.focus(); w.print(); }catch(e){} }
   }, 500);
 }
-$("btnPrint").addEventListener("click", openPrint);
+$("btnPrint").addEventListener("click", ()=>openPrint(state.cat));
 
 /* ================= 解き直し（DB連携） =================
  * ?retry=1 で開くと、divp-core の Divp.getRetries()（api/list_retries.php）から
@@ -1545,11 +1785,9 @@ let retryBanner=null;
 function updateRetryBanner(){
   if(!retryBanner){
     retryBanner=document.createElement("div");
-    retryBanner.style.cssText="background:#F3DDE1;border:1px solid var(--sakura);color:var(--sakura-deep);"
-      +"border-radius:12px;padding:9px 14px;margin-bottom:14px;font-weight:800;letter-spacing:.04em;"
-      +"font-size:.9rem;text-align:center;";
-    const wrap=document.querySelector(".wrap");
-    wrap.insertBefore(retryBanner, wrap.querySelector(".qcard"));
+    retryBanner.id="retryBanner";
+    const app=$("app");
+    app.insertBefore(retryBanner, $("qcard"));
   }
   const done=retryTotal-retryQueue.length;   // いま出している分も消化済みに数える
   if(!retryMode) retryBanner.textContent="🌸 解き直し完了！ よくがんばりました（"+retryTotal+"問）";
@@ -1575,24 +1813,32 @@ function initRetry(){
   Divp.getRetries().then(function(items){
     let use=(items||[]).filter(it=>validRetryParams(it.question_key, it.question_params));
     if(focusHash) use=use.filter(it=>it.params_hash===focusHash);
-    if(!use.length){ newQuestion(); return; }   // 解き直し対象なし → 通常出題
+    if(!use.length){   // 解き直し対象なし → モード選択画面のまま案内だけ出す
+      showRetryEmpty();
+      return;
+    }
     retryQueue=use.map(it=>reconstructQ(it.question_params));
     retryTotal=retryQueue.length;
     retryMode=true;
-    if(panel) panel.classList.add("collapsed");   // 設定パネルは畳んでおく
-    if(pToggle) pToggle.setAttribute("aria-expanded","false");
+    document.body.classList.remove("choosing");
     loadNextRetry();
-  }).catch(function(){ newQuestion(); });
+  }).catch(function(){});
+}
+function showRetryEmpty(){
+  const slot=$("retryBannerSlot");
+  if(slot.firstChild) return;
+  const e=document.createElement("div");
+  e.id="retryBanner";
+  e.textContent="解き直せる問題はまだありません。まちがえた問題がここにたまっていきます。";
+  slot.appendChild(e);
 }
 
-// divp-core は defer で head から読み込むため、DOMContentLoaded 時には Divp が使える。
-// 初回出題もここで一度だけ行う（?retry=1 は initRetry 経由、それ以外は通常出題）。
+// divp-core は defer で読み込むため、DOMContentLoaded 時には Divp が使える。
+// ふだんはモード選択画面から始まる。?retry=1 のときだけ解き直しを直接出す。
 function bootDivp(){
   if(window.Divp && typeof Divp.init==="function"){ try{ Divp.init(UNIT_KEY); }catch(e){} }
   if(/[?&]retry=1/.test(location.search) && window.Divp && typeof Divp.getRetries==="function"){
     initRetry();
-  }else{
-    newQuestion();
   }
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", bootDivp);

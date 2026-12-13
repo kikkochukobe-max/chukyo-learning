@@ -48,7 +48,7 @@ learning/
 |---|---|---|
 | `math_js3_heihokon` | math_js3_heihokonmaster.html（平方根マスター） | truefalse / simplify / addsub / muldiv / mixed / approx / intval / subst |
 | `math_js3_nijihoteishiki` | math_js3_nijihoteishiki.html（2次方程式マスター） | heihokon / katamari / heihokansei / insu_zumi / insu_jibun / kai_koshiki / random |
-| `math_js1_zettaichi` | math_js1_absolutevalue.html（絶対値 練習道場） | abs2num / num2abs / range / count / sort |
+| `math_js1_zettaichi` | ~~math_js1_absolutevalue.html（絶対値 練習道場）~~ **2026-12 廃止**。問題は正負の数マスター（`math_js1_seihunokazu`）の daishou へ移した | abs2num / num2abs / range / count / sort（過去の記録のみ） |
 | `math_js1_kariheikin` | math_js1_kariheikin.html（仮平均マスター） | basic / applied / reference（実戦モードは3種をランダム出題。難易度はquestion_params側） |
 | `math_js2_renritsu_riyou` | math_js2_renritsu_riyou.html（連立方程式マスター 文章題編） | suu1〜3 / kaimono1〜3 / kafusoku1〜3 / hayasa1〜3 / tsuka1〜3 / wariai1〜3 / shokuen1〜2 / mix（STEPキー） |
 

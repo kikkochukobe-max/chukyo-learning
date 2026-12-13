@@ -42,6 +42,66 @@ $manual = [
     ['folder' => 'social', 'grade' => '中学', 'title' => '年号ミニゲーム', 'href' => 'https://nenngouminige-mu.chukyo.workers.dev/Nenngouminige-mu'],
 ];
 
+// ---- 単元順（教科書の並び）----
+// 教科・校種（小／中／高）ごとに、この配列の並び順でカードを出す。
+// 自動スキャンのツールはファイル名（.html を除いたもの）、手動リンクは $manual の title で書く。
+// 教科が違っても同じ配列でよい（教科・校種で先に分けてから、この順で並べるため）。
+// ここに無いツールは同じ校種の最後に「学年順 → ファイル名順」で並ぶ＝書き忘れても一覧からは消えない。
+// 新しいツールを足したら、教科書の単元の位置に1行はさむ。
+$unitOrder = [
+    // ---- 算数 ----
+    'math_es_hyakumasu', 'math_es_enshuritsu',
+    // 小2
+    'math_es2_all',
+    // 小3: 時こくと時間 → わり算
+    'math_es3_all', 'math_es3_tokei', 'math_es3_warizan_sara', 'math_es3_warizanwakete',
+    // 小4: わり算の筆算 → 角の大きさ
+    'math_es4_all', 'math_es4_warizan_hissan', 'math_es4_bundoki-master',
+    // 小5: 整数の性質 → 分数（約分・通分）→ 平均 → 単位量あたり → 速さ → 図形の面積 →（小5・小6の計算の工夫）
+    'math_es5_baisu_yakusu', 'math_es5_koubai_kouyaku_visual', 'math_es5_yakubun', 'math_es5_tsuubun_kagen',
+    'math_es5_heikin', 'math_es5_heikinvisual', 'math_es5_tanniryou', 'math_es5_hayasa', 'math_es5_menseki',
+    'math_es5_keisan_kufuu',
+    // 小6: 対称な図形 → 文字と式 → 円の面積 → 立体の体積 → 比 → 拡大図と縮図 → 比例と反比例 →（計算のまとめ）
+    'math_es6_taisho_zukei', 'math_es6_mojishiki', 'math_es6_en_menseki', 'math_es6_en_menseki_nenrin',
+    'math_es6_rittai_taiseki', 'math_es6_hi', 'math_es6_kakudai_shukuzu', 'math_es6_hirei_hanpirei',
+    'math_es6_keisan_dousuru',
+
+    // ---- 数学 ----
+    // 中1: 正負の数 → 文字の式 → 方程式 → 比例と反比例 → 平面図形 → 空間図形 → データの活用
+    'math_js1_seihunokazu', 'math_js1_seihunohugohantei', 'math_js1_seihukeisanmaster',
+    'math_js1_seihunomahojin', 'math_js1_kariheikin',
+    'math_js1_mojishiki', 'math_js1_mojishiki_keisan', '文字の式対策', 'math_js1_kankeishiki',
+    'math_js1_houteishiki_master', 'math_js1_houteishiki_riyou', '方程式対策',
+    'math_js1_hirei_hanpirei', 'math_js1_heimen_zukei', 'math_js1_hyomenseki_taiseki',
+    'math_js1_data_katsuyou',
+    // 中2: 式の計算 → 連立方程式 → 一次関数 → 平行と合同（角度） → 三角形と四角形（証明） → 確率
+    'math_js2_keisan', '式の計算対策', '連立方程式対策', 'math_js2_renritsu_riyou',
+    'math_js2_ichijikansu', 'math_js2_ichijikansu_riyou', '一次関数対策', 'math_js2_kakudo',
+    'math_js2_shoumei', 'math_js2_kakuritsu',
+    // 中3: 展開と因数分解 → 平方根 → 二次方程式 → 関数y=ax² → 相似 → 円周角 → 三平方 → 標本調査 →（入試演習）
+    'math_js3_tenkai_inbunkai', '展開因数分解対策', 'math_js3_heihokonmaster', '平方根対策',
+    'math_js3_nijihoteishiki', 'math_js3_nijihoteishiki_riyou', '二次方程式対策',
+    'math_js3_nijikansu', 'math_js3_souji', 'math_js3_enshuukaku', 'math_js3_sanheihou', 'math_js3_hyouhon_chousa',
+    'math_js3_aichi_daimon1',
+    // 高校: 数I（2次関数・2次不等式）→ 数II（円と方程式）→ 数B（数列・漸化式）
+    'math_hs_nijikansu', 'math_hs_niji_futoushiki', 'math_hs_en_houteishiki', 'math_hs_suuretsu', 'math_hs_zenkashiki',
+
+    // ---- 理科 ----
+    // 中1: 生物 → 物質 → 光・音・力 → 大地
+    'science_js1_seibutsu', 'science_js1_busshitsu', 'science_js1_hikari_oto_chikara', 'science_js1_lens3d',
+    'science_js1_daichi',
+    // 中2: 生物のからだ → 電流 → 気象
+    'science_js2_seibutsu', 'science_js2_denryu_jikai', 'science_js2_jikaivisual', 'science_js2_kishou',
+    // 中3
+    'science_js3_ionlab',
+
+    // ---- 社会（中学は 地理 → 歴史 → 公民）----
+    'social_es4_todofuken',
+    'social_js_jisa', 'social_js1_sekai_chiri', 'social_js_shuyou_toshi',
+    'social_js_rekishi_ichimon', '歴史2章対策', '歴史3章対策', '歴史6章対策', '年号ミニゲーム',
+    '公民1編対策', '公民2編対策', '公民3編対策', '公民4編対策', '公民5編対策',
+];
+
 // <title> を「メインタイトル」「サブタイトル」に分解する。
 // ｜ | や前後スペース付きダッシュで区切り、塾名・地名の羅列（・が3個以上）は捨てる
 function parse_title(string $raw): array
@@ -145,6 +205,7 @@ foreach ($dirs as $dir) {
         }
         $entry = [
             'folder' => $group,
+            'key'    => pathinfo($name, PATHINFO_FILENAME), // 単元順（$unitOrder）を引くキー
             'href'   => $folder . '/' . $name,
             'title'  => $title,
             'sub'    => $sub,
@@ -167,6 +228,7 @@ foreach ($dirs as $dir) {
 foreach ($manual as $i => $m) {
     $tools[] = [
         'folder'   => $m['folder'],
+        'key'      => $m['title'], // 単元順（$unitOrder）を引くキー
         'href'     => $m['href'],
         'title'    => $m['title'],
         'sub'      => $m['sub'] ?? '',
@@ -179,15 +241,23 @@ foreach ($manual as $i => $m) {
     ];
 }
 
-// 教科の定義順 → 学年順（小1→…→高3）→ 同学年内は手動リンク優先 → ファイル名順に並べる
+// 教科の定義順 → 校種（小→中→高）→ 単元順（$unitOrder）→ 台帳に無いものは
+// 学年順（小1→…→高3）→ 同学年内は手動リンク優先 → ファイル名順に並べる
 $order = array_flip(array_keys($subjects));
-usort($tools, function (array $a, array $b) use ($order): int {
+$unitRank = array_flip($unitOrder);
+usort($tools, function (array $a, array $b) use ($order, $unitRank): int {
     $oa = $order[$a['folder']] ?? 999;
     $ob = $order[$b['folder']] ?? 999;
     if ($oa !== $ob) return $oa <=> $ob;
-    // 学年順（数学は 中1→中2→中3→高… の順。href文字列順だと高が中より先に来てしまうため）
+    // 校種（grade_rank の百の位: 1=小 2=中 3=高 8=不明 9=全学年）
     $ga = grade_rank($a['grade']);
     $gb = grade_rank($b['grade']);
+    if (intdiv($ga, 100) !== intdiv($gb, 100)) return $ga <=> $gb;
+    // 単元順（台帳にあるものが先。台帳の並びが学年順も兼ねている）
+    $ua = $unitRank[$a['key']] ?? PHP_INT_MAX;
+    $ub = $unitRank[$b['key']] ?? PHP_INT_MAX;
+    if ($ua !== $ub) return $ua <=> $ub;
+    // 学年順（数学は 中1→中2→中3→高… の順。href文字列順だと高が中より先に来てしまうため）
     if ($ga !== $gb) return $ga <=> $gb;
     // 同学年内では手動リンク（seq付き）を先に、$manual の並び順で固定
     $sa = $a['seq'] ?? PHP_INT_MAX;
@@ -362,23 +432,31 @@ function subject_color(array $subjects, string $folder): string
     font-size:12px;color:var(--ink-soft);font-weight:400;
   }
 
-  .grid-cards{
-    display:grid;gap:14px;
-    grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));
-  }
+  /* 縦一列のリスト。1枚＝1行: 学年バッジ｜タイトル・注意書き・説明｜その他のバッジ */
+  .grid-cards{display:flex;flex-direction:column;gap:7px}
   .card{
-    display:block;text-decoration:none;color:inherit;
-    background:var(--white);border-radius:var(--radius);
-    box-shadow:var(--shadow);padding:16px 16px 14px;
-    border-top:4px solid var(--grid);
+    display:flex;align-items:center;gap:10px;
+    text-decoration:none;color:inherit;
+    background:var(--white);border-radius:10px;
+    box-shadow:var(--shadow);padding:10px 14px;
+    border-left:4px solid var(--grid);
     transition:transform .15s, box-shadow .15s;
     position:relative;overflow:hidden;
   }
   .card:hover{
-    transform:translateY(-3px);
-    box-shadow:0 3px 8px rgba(51,49,43,.10), 0 12px 26px rgba(51,49,43,.10);
+    transform:translateX(2px);
+    box-shadow:0 2px 6px rgba(51,49,43,.10), 0 8px 18px rgba(51,49,43,.08);
   }
-  .card .badges{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  /* 学年は幅をそろえてタイトルの頭を縦にそろえる（空でも幅だけ取る） */
+  .card > .badge.grade{flex:none;min-width:58px;text-align:center}
+  .card > .badge.grade:empty{visibility:hidden}
+  .card .txt{
+    flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;
+    white-space:nowrap;overflow:hidden;
+  }
+  /* 狭いときは説明 → 注意書き → タイトルの順に「…」で縮む */
+  .card .txt > *{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .card .badges{flex:none;display:flex;gap:6px;align-items:center}
   .badge{
     font-family:'Zen Maru Gothic',sans-serif;font-weight:700;
     font-size:11px;line-height:1;padding:4px 9px;border-radius:999px;
@@ -387,23 +465,15 @@ function subject_color(array $subjects, string $folder): string
   .badge.new{background:var(--kin);color:var(--white);letter-spacing:.08em}
   .badge.device{background:#EAF1F7;border:1px solid #C5D6E4;color:var(--ai)}
   .card h3{
+    flex:0 1 auto;
     font-family:'Zen Maru Gothic',sans-serif;font-weight:700;
-    font-size:16px;line-height:1.45;letter-spacing:.01em;
+    font-size:15px;line-height:1.4;letter-spacing:.01em;
   }
-  .card .sub{
-    font-size:12px;color:var(--ink-soft);margin-top:4px;line-height:1.5;
-  }
-  .card .note{
-    font-size:11.5px;color:#9A6A1F;margin-top:5px;line-height:1.5;
-  }
-  .card .go{
-    display:flex;align-items:center;gap:4px;justify-content:flex-end;
-    margin-top:10px;font-family:'Zen Maru Gothic',sans-serif;
-    font-weight:700;font-size:12px;
-  }
+  .card .note{flex:0 100 auto;font-size:11.5px;color:#9A6A1F;line-height:1.4}
+  .card .sub{flex:0 10000 auto;font-size:12px;color:var(--ink-soft);line-height:1.4}
 
   /* ---------- 手動追加リンク（別サイトの対策アプリ）---------- */
-  /* 自動生成カード（白地＋教科色の上バー）と区別: 藍の破線枠＋淡い藍地＋別タブ */
+  /* 自動生成カード（白地＋教科色の左の帯）と区別: 藍の破線枠＋淡い藍地＋別タブ */
   .card.external{
     border:2px dashed var(--ai);
     background:linear-gradient(180deg,#F3F8FC,var(--white));
@@ -415,7 +485,6 @@ function subject_color(array $subjects, string $folder): string
   .badge.ext{
     background:var(--ai);color:var(--white);letter-spacing:.04em;
   }
-  .card.external .go{color:var(--ai)}
 
   .empty{
     text-align:center;padding:70px 16px;color:var(--ink-soft);
@@ -439,15 +508,17 @@ function subject_color(array $subjects, string $folder): string
     .tabs-grade{padding-bottom:7px}
     .wrap{padding:14px 12px 60px}
 
-    /* スマホは2列。カード幅が半分になるぶん、余白と文字も詰める */
-    .grid-cards{grid-template-columns:repeat(2, minmax(0,1fr));gap:9px}
-    .card{padding:11px 11px 10px;border-radius:12px}
-    .card .badges{gap:4px;margin-bottom:6px}
-    .badge{font-size:10px;padding:3px 7px}
+    /* スマホも1列。幅が狭いので説明（サブタイトル）は出さず、余白と文字を詰める */
+    .grid-cards{gap:6px}
+    .card{padding:9px 10px;gap:7px;border-radius:9px}
+    .card .badges{gap:4px}
+    .badge{font-size:10px;padding:3px 6px}
+    .card > .badge.grade{min-width:48px}
     .card h3{font-size:13.5px;line-height:1.35}
-    .card .sub{font-size:11px;margin-top:3px;line-height:1.4}
-    .card .note{font-size:10.5px;margin-top:3px;line-height:1.4}
-    .card .go{font-size:11px;margin-top:8px}
+    .card .sub{display:none}
+    .card .txt{flex-wrap:wrap}
+    .card .note{font-size:10.5px;flex-basis:100%} /* 注意書きがあるときだけ2行目に回してタイトルを削らない */
+    .badge.device .dv-t{display:none} /* 「PC・タブレット推奨」は💻だけにしてタイトルの幅を残す */
     .subject-group{margin-bottom:22px}
     .subject-head h2{font-size:16px}
   }
@@ -502,21 +573,20 @@ function subject_color(array $subjects, string $folder): string
         $isExt = !empty($t['external']); // 手動追加リンク（別サイトの対策アプリ）は別スタイル＋別タブ
       ?>
       <a class="card<?= $isExt ? ' external' : '' ?>" href="<?= h($t['href']) ?>"
-         <?php if ($isExt): ?>target="_blank" rel="noopener"<?php else: ?>style="border-top-color:<?= h($color) ?>"<?php endif; ?>
+         <?php if ($isExt): ?>target="_blank" rel="noopener"<?php else: ?>style="border-left-color:<?= h($color) ?>"<?php endif; ?>
          data-search="<?= h($search) ?>" data-grades="<?= h(grade_keys($t['grade'], $gradeTabs)) ?>">
+        <span class="badge grade"><?= h($t['grade']) ?></span>
+        <div class="txt">
+          <h3><?= h($t['title']) ?></h3>
+          <?php if (($t['note'] ?? '') !== ''): ?><p class="note">※ <?= h($t['note']) ?></p><?php endif; ?>
+          <?php if ($t['sub'] !== ''): ?><p class="sub"><?= h($t['sub']) ?></p><?php endif; ?>
+        </div>
+        <?php if ($isExt || $t['device'] !== '' || $t['isNew']): ?>
         <div class="badges">
-          <?php if ($t['grade'] !== ''): ?><span class="badge grade"><?= h($t['grade']) ?></span><?php endif; ?>
           <?php if ($isExt): ?><span class="badge ext">別サイト ↗</span><?php endif; ?>
-          <?php if ($t['device'] !== ''): ?><span class="badge device">💻 <?= h($t['device']) ?></span><?php endif; ?>
+          <?php if ($t['device'] !== ''): ?><span class="badge device" title="<?= h($t['device']) ?>">💻<span class="dv-t"> <?= h($t['device']) ?></span></span><?php endif; ?>
           <?php if ($t['isNew']): ?><span class="badge new">NEW</span><?php endif; ?>
         </div>
-        <h3><?= h($t['title']) ?></h3>
-        <?php if ($t['sub'] !== ''): ?><p class="sub"><?= h($t['sub']) ?></p><?php endif; ?>
-        <?php if (($t['note'] ?? '') !== ''): ?><p class="note">※ <?= h($t['note']) ?></p><?php endif; ?>
-        <?php if ($isExt): ?>
-        <div class="go">ひらく ↗</div>
-        <?php else: ?>
-        <div class="go" style="color:<?= h($color) ?>">はじめる →</div>
         <?php endif; ?>
       </a>
       <?php endforeach; ?>

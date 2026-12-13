@@ -251,6 +251,96 @@ const TOOLS = [
     next: '#nextBtn',
   },
   {
+    name: '角度マスター',
+    url: '/learning/math/math_js2_kakudo.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '証明マスター',
+    url: '/learning/math/math_js2_shoumei.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '平面図形マスター',
+    url: '/learning/math/math_js1_heimen_zukei.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '正負の数マスター',
+    url: '/learning/math/math_js1_seihunokazu.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: 'データ活用マスター',
+    url: '/learning/math/math_js1_data_katsuyou.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '文字式マスター',
+    url: '/learning/math/math_js1_mojishiki.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '展開と因数分解マスター',
+    url: '/learning/math/math_js3_tenkai_inbunkai.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '確率マスター',
+    url: '/learning/math/math_js2_kakuritsu.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '関係を表す式マスター',
+    url: '/learning/math/math_js1_kankeishiki.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="all"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
     name: '図形の面積マスター',
     url: '/learning/math/math_es5_menseki.html',
     start: async (page) => {

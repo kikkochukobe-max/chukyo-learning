@@ -7,6 +7,12 @@ return [
         'sub'   => '数学・中3',
         'url'   => '/learning/math/math_js3_heihokonmaster.html',
     ],
+    // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    'math_js3_tenkai_inbunkai' => [
+        'title' => '展開と因数分解マスター',
+        'sub'   => '数学・中3',
+        'url'   => '/learning/math/math_js3_tenkai_inbunkai.html',
+    ],
     'math_js3_nijihoteishiki' => [
         'title' => '二次方程式マスター',
         'sub'   => '数学・中3',
@@ -187,6 +193,14 @@ return [
         'sub'   => '数学・中1',
         'url'   => '/learning/math/math_js1_seihukeisanmaster.html',
     ],
+    // 正負の数の「計算以外」（表し方・数直線・絶対値と大小・素因数分解・数の範囲と逆数・利用）。
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）。
+    // 数直線と利用（表）の問題は図を question_figure に保存する（CLAUDE.md 2b）
+    'math_js1_seihunokazu' => [
+        'title' => '正負の数マスター',
+        'sub'   => '数学・中1',
+        'url'   => '/learning/math/math_js1_seihunokazu.html',
+    ],
     'math_js1_seihunomahojin' => [
         'title' => '魔法陣道場（正負の数）',
         'sub'   => '数学・中1',
@@ -198,10 +212,12 @@ return [
         'sub'   => '数学・中1',
         'url'   => '/learning/math/math_js1_seihunohugohantei.html',
     ],
+    // 2026-12 に廃止（問題は正負の数マスターの「絶対値と数の大小」へ移した）。ページが無いので url は持たない。
+    // 名前だけ残すのは、これまでの解答記録をカルテ・利用状況レポートに名前つきで出すため。
+    // たまっていた pending は db/maintenance/retire_math_js1_zettaichi.sql で畳む
     'math_js1_zettaichi' => [
         'title' => '絶対値 練習道場',
         'sub'   => '数学・中1',
-        'url'   => '/learning/math/math_js1_absolutevalue.html',
     ],
     'math_js1_kariheikin' => [
         'title' => '仮平均マスター',
@@ -214,8 +230,16 @@ return [
         'sub'   => '算数・小6',
         'url'   => '/learning/math/math_es6_mojishiki.html',
     ],
+    // 単元「文字の式」の全体（表し方・数量・式の値・項と係数・一次式の計算）を4択で練習する。
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）。
+    // 規則性（マッチ棒・碁石）の問題は図を question_figure に保存する（CLAUDE.md 2b）
+    'math_js1_mojishiki' => [
+        'title' => '文字式マスター',
+        'sub'   => '数学・中1',
+        'url'   => '/learning/math/math_js1_mojishiki.html',
+    ],
     'math_js1_mojishiki_keisan' => [
-        'title' => '文字式の計算マスター',
+        'title' => '文字式マスター（計算集中トレーニング）',
         'sub'   => '数学・中1',
         'url'   => '/learning/math/math_js1_mojishiki_keisan.html',
     ],
@@ -242,10 +266,23 @@ return [
         'sub'   => '数学・中1',
         'url'   => '/learning/math/math_js1_hirei_hanpirei.html',
     ],
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    // 図は question_figure で保存する（方眼・作図・おうぎ形など図が無いと解けない種類があるため）
+    'math_js1_heimen_zukei' => [
+        'title' => '平面図形マスター',
+        'sub'   => '数学・中1',
+        'url'   => '/learning/math/math_js1_heimen_zukei.html',
+    ],
     'math_js1_hyomenseki_taiseki' => [
         'title' => '立体マスター（表面積・体積）',
         'sub'   => '数学・中1',
         'url'   => '/learning/math/math_js1_hyomenseki_taiseki.html',
+    ],
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    'math_js1_data_katsuyou' => [
+        'title' => 'データ活用マスター',
+        'sub'   => '数学・中1',
+        'url'   => '/learning/math/math_js1_data_katsuyou.html',
     ],
     'math_es2_all' => [
         'title' => '小2算数まるごとパック',
@@ -320,6 +357,27 @@ return [
         'title' => '一次関数マスター 文章題編',
         'sub'   => '数学・中2',
         'url'   => '/learning/math/math_js2_ichijikansu_riyou.html',
+    ],
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    // 図は question_figure で保存する（図が無いと解けない種類があるため）
+    'math_js2_kakudo' => [
+        'title' => '角度マスター',
+        'sub'   => '数学・中2',
+        'url'   => '/learning/math/math_js2_kakudo.html',
+    ],
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    // 図（証明の穴埋めは図＋穴のあいた証明）は question_figure で保存する
+    'math_js2_shoumei' => [
+        'title' => '証明マスター',
+        'sub'   => '数学・中2',
+        'url'   => '/learning/math/math_js2_shoumei.html',
+    ],
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    // 図（ルーレット・点の移動）は question_figure で保存する
+    'math_js2_kakuritsu' => [
+        'title' => '確率マスター',
+        'sub'   => '数学・中2',
+        'url'   => '/learning/math/math_js2_kakuritsu.html',
     ],
     'allgrade_romaji' => [
         'title' => 'ローマ字マスター',

@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="only light">
+<title>データ活用マスター｜中1数学 データの活用｜中京個別指導学院</title>
+<meta name="description" content="中1数学のデータの活用を練習。度数分布表（階級・階級の幅・度数・階級値）、ヒストグラムと度数折れ線の読み取り、相対度数、累積度数と累積相対度数、代表値（平均値・中央値・最頻値）と範囲、多数回の実験の結果から考える確率まで。中京個別指導学院(神丘)の学習ツール。">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- 印刷シートのロゴ透かし（ChukyoPrint） -->
+<script src="/assets/print-watermark.js"></script>
+<style>
+  :root{
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    /* 答え合わせの色は共通モジュール(divp-choice-mark.js)の既定にそろえる */
+    --divp-mark-ok:#3E8E5A;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
+
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; white-space:nowrap; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .mode-back.next-to{ margin-left:6px; }
+
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
+  .score .qno{ margin-left:auto; color:var(--ai); }
+
+  /* ---- 問題カード ----
+     正解の「はんこ」(divp-correct-jh.js) はこのカードの中に出る。
+     直径171pxなので overflow:hidden にしない（はんこの上下が切れる） */
+  .card{
+    position:relative;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
+  }
+  .card .qtag{
+    display:inline-block;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .card .qtext{
+    font-size:16px; line-height:1.9;
+    letter-spacing:.02em;
+  }
+  .card .qtext b{ color:var(--shu); }
+
+  /* x の文字（表の空欄。教科書と同じくななめの文字） */
+  .v{
+    font-family:"Times New Roman", Times, serif;
+    font-style:italic; font-weight:700;
+    font-size:1.12em;
+    padding:0 .05em;
+  }
+  /* ア〜エのならび（印刷） */
+  .sit{ display:block; padding-left:1.6em; text-indent:-1.6em; }
+  .sit .sl{
+    display:inline-block; width:1.6em; text-indent:0;
+    font-family:"Zen Maru Gothic", sans-serif; font-weight:700; color:var(--ai);
+  }
+
+  /* ---- 問題の図 ---- */
+  .figwrap{
+    display:flex; justify-content:center;
+    margin:10px 0 0;
+  }
+  .figwrap:empty{ display:none; }
+  .figwrap svg{
+    width:100%; max-width:340px; height:auto;
+    border-radius:10px;
+  }
+
+  /* ---- 解答パーツ ---- */
+  .part{ display:flex; flex-direction:column; gap:8px; }
+  .p-label{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--ai);
+    letter-spacing:.04em;
+  }
+  .opts{ display:flex; flex-wrap:wrap; gap:8px; }
+  .optBtn{
+    position:relative;          /* 「正解」バッジの基準（divp-choice-mark.js） */
+    flex:1 1 calc(50% - 4px);
+    min-width:120px;
+    min-height:58px;
+    padding:8px 10px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:21px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1.4;
+  }
+  /* 文で答える選択肢は1列で、文字を小さく */
+  .optBtn.txt{
+    flex-basis:100%;
+    min-height:50px;
+    font-size:15px;
+    justify-content:flex-start;
+    text-align:left;
+    padding:8px 14px;
+  }
+  .optBtn .u{ font-size:.68em; margin-left:3px; color:var(--usuzumi); }
+  .optBtn.on{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .optBtn.on .u{ color:var(--shu); }
+  .optBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .optBtn:disabled{ cursor:default; transform:none; }
+  .optBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+  /* 選択肢の中身は1つの span に包む（flex のボタンの中で数と単位がばらばらにならないように） */
+  .optBtn .ov{ display:inline; }
+
+  /* ---- フィードバック ---- */
+  .feedback{ display:none; }
+  .feedback.show{ display:flex; flex-direction:column; gap:10px; }
+  .fb-msg{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .fb-msg.good{ color:var(--shu); }
+  .fb-msg.bad{ color:var(--ai); }
+  .expl{
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:2.05;
+  }
+  .expl b{ color:var(--shu); }
+  .expl .ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    display:block; margin-bottom:4px;
+  }
+  .expl .step{ display:block; }
+  .expl .kufu{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--grid);
+    font-size:13px; color:var(--ai);
+  }
+  .toast{
+    text-align:center;
+    font-size:13px; font-weight:700; color:var(--ai);
+    min-height:20px;
+  }
+
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; }
+  .bigBtn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.mix{ border-color:var(--kin); border-bottom-color:var(--kin); }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* まとめ（開閉） */
+  .m-sum{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:0 14px;
+  }
+  .m-sum summary{
+    cursor:pointer;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    padding:12px 0;
+    list-style-position:inside;
+  }
+  .m-sum summary span{ font-size:11px; font-weight:500; color:var(--usuzumi); margin-left:6px; }
+  .m-sum-body{ font-size:13px; line-height:1.85; padding:0 0 12px; }
+  .m-sum-body p{ margin:0 0 7px; }
+  .m-sum-body b{ color:var(--ai); }
+  .m-sum-body .em{ color:var(--shu); font-weight:700; }
+
+  /* 解き直し(?retry=1)の案内帯 */
+  #retryBanner{
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12.5px; line-height:1.6;
+    color:#6E5518;
+  }
+
+  /* ---- モード画面の「プリントを印刷する」 ---- */
+  .m-print{
+    background:#fff;
+    border:1.5px dashed #CFC9B8;
+    border-radius:16px;
+    padding:12px 14px 14px;
+  }
+  .m-print-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    margin-bottom:9px;
+  }
+  .m-print-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    margin-top:1px;
+  }
+  .m-print-btns{ display:flex; flex-wrap:wrap; gap:7px; }
+  .m-print-btns button{
+    flex:1 1 calc(25% - 7px);
+    min-width:88px; min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-print-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- データ活用マスターで足したもの ---- */
+  /* 問題文の中のデータのならび */
+  .nums{
+    display:block;
+    margin-top:6px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.04em;
+  }
+
+  /* ---- 印刷シート ---- */
+  .print-area{ display:none; }
+  @media print{
+    @page{ size:A4 portrait; margin:10mm 11mm; }
+    /* 共通ヘッダーは紙に出さない（assets/divp-header.js と同じ方針） */
+    .divp-header{ display:none !important; }
+    .mode-screen, .app, .bottom{ display:none !important; }
+    html, body{ background:#fff !important; min-height:0 !important; }
+    body{ display:block !important; }
+    .print-area{ display:block !important; color:#222; font-family:"Zen Kaku Gothic New", sans-serif; }
+    .sheet{ position:relative; page-break-after:always; break-after:page;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sheet:last-child{ page-break-after:auto; break-after:auto; }
+    .p-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end;
+      border-bottom:2px solid #33312B; padding-bottom:4px; margin-bottom:6px; }
+    .p-school{ font-size:11px; font-weight:700; color:#555; }
+    .p-title{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:19px; margin-top:1px; }
+    .p-title small{ font-size:12.5px; margin-left:8px; color:#555; }
+    .p-name{ font-size:12px; white-space:nowrap; }
+    .p-name span{ display:inline-block; border-bottom:1px solid #000; min-width:160px; margin-left:6px; }
+    .p-inst{ position:relative; z-index:1; font-size:11.5px; margin:0 0 6px; }
+    .p-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:3mm 7mm; }
+    .p-item{ break-inside:avoid; page-break-inside:avoid; padding:1mm 1mm 0; }
+    .p-no{ display:inline-block; font-weight:700; font-size:12px; background:#33312B; color:#fff;
+      border-radius:5px; padding:0 7px; margin-right:4px; }
+    .p-tag{ font-size:9.5px; color:#777; }
+    .p-q{ font-size:11px; line-height:1.55; margin:2px 0 0; }
+    .p-q b{ color:#222; }
+    .p-q .nums{ font-size:12.5px; margin-top:1mm; }
+    .p-opts{ font-size:10.5px; line-height:1.5; margin:1mm 0 0; }
+    .p-opts .sit .sl{ color:#222; }
+    /* 短い選択肢は1行に詰める（「A中学校」「どちらも同じ」を1行ずつ使うと A4 をこえた）。
+       長い選択肢は1行に収まらないので、ひとりでに1つずつの行になる */
+    .p-opts{ display:flex; flex-wrap:wrap; column-gap:4mm; }
+    .p-opts .sit{ flex:0 1 auto; max-width:100%; }
+    /* 表・ヒストグラムは数を読むので大きめ（viewBox があるので縦横比はくずれない） */
+    .p-fig{ margin:1.2mm 0 0; }
+    .p-fig svg{ display:block; width:100%; height:auto; max-height:42mm; margin:0 auto; }
+    .p-fig svg.divp-graph{ max-height:43mm; }   /* 46mm だとヒストグラムが6問ならんだときに A4 をこえた */
+    .p-fig.small svg{ max-height:36mm; }
+    .p-ans{ display:flex; align-items:flex-end; gap:6px; margin-top:1.5mm; font-size:11px; color:#555; }
+    .p-ans i{ flex:1; border-bottom:1px solid #333; height:6.5mm; font-style:normal; }
+    .a-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:2.5mm 7mm; }
+    .a-item{ break-inside:avoid; font-size:12px; line-height:1.6; border-bottom:1px dashed #ccc; padding:1.5mm 0 2mm; }
+    .a-item .a-v{ font-family:"Zen Maru Gothic", sans-serif; font-size:15px; font-weight:700; color:#C73E2E; margin-left:4px; }
+    .a-item .a-v .u{ font-size:.7em; margin-left:2px; }
+    .a-item .a-how{ display:block; font-size:10.5px; color:#555; line-height:1.6; margin-top:1px; }
+  }
+</style>
+</head>
+<body class="choosing" data-theme="jh" data-effect="stamp">
+
+<!-- 共通ヘッダー(ロゴ・ログイン窓)の差し込み先。script は body 直後に置くこと -->
+<div class="divp-header"></div>
+<!-- 学習記録システム共通モジュール -->
+<script src="/assets/divp-core.js" defer></script>
+<script src="/assets/divp-header.js" defer></script>
+<!-- 中学ツールなので正解演出は「正解」はんこ（divp-core.js より後ろに置くこと） -->
+<script src="/assets/divp-correct-jh.js" defer></script>
+<!-- 選択肢の答え合わせ表示（正解=緑 / 選んだ誤答=朱） -->
+<script src="/assets/divp-choice-mark.js" defer></script>
+
+<div class="mode-screen" id="modeScreen">
+  <div class="m-logo">データ活用マスター</div>
+  <div class="m-sub">中1 数学 ／ 練習したいものを選んでください</div>
+  <div id="retryBannerSlot"></div>
+
+  <button type="button" class="m-card" data-mode="dosuu">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="6" y="4" width="34" height="32" rx="3" fill="#FFFFFF" stroke="#33312B" stroke-width="1.4"/><rect x="6" y="4" width="34" height="7" fill="#F2EFE6" stroke="#33312B" stroke-width="1.2"/><path d="M6,17.5 L40,17.5 M6,24 L40,24 M6,30.5 L40,30.5 M24,4 L24,36" stroke="#33312B" stroke-width="1"/><path d="M10,14.5 L20,14.5 M10,21 L20,21 M10,27.5 L20,27.5" stroke="#8B877C" stroke-width="1.2"/><path d="M29,14.5 L35,14.5 M29,21 L35,21 M29,27.5 L35,27.5" stroke="#C73E2E" stroke-width="1.6"/></svg></span>
+    <span class="m-body"><span class="m-name">度数分布表</span>
+    <span class="m-desc">階級・階級の幅・度数・階級値／〜以上・〜未満の人数／データを階級に分ける</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="hist">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.2"><rect x="6" y="27" width="7" height="9"/><rect x="13" y="17" width="7" height="19"/><rect x="20" y="8" width="7" height="28"/><rect x="27" y="15" width="7" height="21"/><rect x="34" y="26" width="7" height="10"/></g><path d="M2.5,36 L9.5,27 L16.5,17 L23.5,8 L30.5,15 L37.5,26 L44,36" fill="none" stroke="#C73E2E" stroke-width="1.8" stroke-linejoin="round"/><path d="M2,36 L44,36" stroke="#33312B" stroke-width="1.4"/></svg></span>
+    <span class="m-body"><span class="m-name">ヒストグラムと度数折れ線</span>
+    <span class="m-desc">ヒストグラムの度数・全体の人数・割合を読む／度数折れ線を読む／わかることを選ぶ</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="soutai">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="4" y="17" width="38" height="12" fill="#F4F1E8" stroke="#33312B" stroke-width="1.3"/><rect x="4" y="17" width="12" height="12" fill="#FDECE9" stroke="#C73E2E" stroke-width="1.3"/><text x="10" y="12" text-anchor="middle" font-size="9" font-weight="700" fill="#C73E2E">0.3</text><text x="42" y="12" text-anchor="end" font-size="9" font-weight="700" fill="#33312B">1</text></svg></span>
+    <span class="m-body"><span class="m-name">相対度数</span>
+    <span class="m-desc">相対度数を求める・相対度数から度数や合計を求める・人数のちがう集団を比べる</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="ruiseki">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g fill="#FDECE9" stroke="#C73E2E" stroke-width="1.2"><rect x="6" y="30" width="7" height="6"/><rect x="13" y="23" width="7" height="13"/><rect x="20" y="14" width="7" height="22"/><rect x="27" y="8" width="7" height="28"/><rect x="34" y="5" width="7" height="31"/></g><path d="M2,36 L44,36" stroke="#33312B" stroke-width="1.4"/></svg></span>
+    <span class="m-body"><span class="m-name">累積度数と累積相対度数</span>
+    <span class="m-desc">累積度数・累積相対度数を求める／累積度数から度数／〜未満・〜以上の割合</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="daihyou">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M3,27 L43,27" stroke="#33312B" stroke-width="1.4"/><g fill="#2C5F8A"><circle cx="8" cy="22" r="2.6"/><circle cx="16" cy="22" r="2.6"/><circle cx="16" cy="16" r="2.6"/><circle cx="23" cy="22" r="2.6"/><circle cx="23" cy="16" r="2.6"/><circle cx="23" cy="10" r="2.6"/><circle cx="31" cy="22" r="2.6"/><circle cx="40" cy="22" r="2.6"/></g><path d="M23,29 L19,36 L27,36 Z" fill="#C73E2E"/></svg></span>
+    <span class="m-body"><span class="m-name">代表値と範囲</span>
+    <span class="m-desc">平均値・中央値・最頻値・範囲／度数分布表から平均値・最頻値・中央値の階級</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="kakuritsu">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M3,34 L43,34" stroke="#33312B" stroke-width="1.4"/><path d="M3,18 L43,18" stroke="#C9A227" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M4,6 L9,28 L14,10 L19,25 L24,14 L29,21 L34,16.5 L39,19 L43,18" fill="none" stroke="#C73E2E" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+    <span class="m-body"><span class="m-name">データにもとづく確率</span>
+    <span class="m-desc">多数回の実験の結果から確率を考える・確率から回数を予想する・確率の意味</span></span>
+  </button>
+  <button type="button" class="m-card mix" data-mode="mix">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="23" cy="20" r="16" fill="#F4F1E8" stroke="#33312B" stroke-width="1.5"/><circle cx="17" cy="15" r="3.2" fill="#33312B"/><circle cx="28" cy="13" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/><circle cx="25" cy="25" r="3.2" fill="#C9A227"/><circle cx="15" cy="26" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">ランダム</span>
+    <span class="m-desc">ぜんぶの種類をまぜて出題（テスト前の仕上げに）</span></span>
+  </button>
+
+  <details class="m-sum">
+    <summary>📘 データの活用のまとめ<span>（押すと開きます）</span></summary>
+    <div class="m-sum-body">
+      <p><b>度数分布表</b>…データをいくつかの区間（<b>階級</b>）に分けて、それぞれに入るデータの個数（<b>度数</b>）をまとめた表。区間のはばが<b>階級の幅</b>。</p>
+      <p>「15分以上20分未満」の階級に、<span class="em">15分は入るが、20分は入らない</span>（20分はとなりの階級）。</p>
+      <p><b>階級値</b>…階級のまん中の値（15分以上20分未満なら 17.5分）。</p>
+      <p><b>ヒストグラム</b>…階級の幅を横、度数を縦とする長方形をすき間なくならべたグラフ。<b>度数折れ線</b>…長方形の上の辺の中点を結んだ折れ線（両はしは度数0の階級があるとみて横の軸まで結ぶ）。</p>
+      <p><b>相対度数</b>＝その階級の度数÷度数の合計。<span class="em">合計は 1</span>。人数のちがう集団を比べるときに使う。</p>
+      <p><b>累積度数</b>…最初の階級からその階級までの度数の合計。<b>累積相対度数</b>＝累積度数÷度数の合計。</p>
+      <p><b>平均値</b>＝合計÷個数。<b>中央値</b>…小さい順にならべたときの中央の値（個数が偶数なら中央の2つの平均）。<b>最頻値</b>…いちばん多く出てくる値（度数分布表では、度数がもっとも多い階級の階級値）。<b>範囲</b>＝最大値−最小値。</p>
+      <p><b>度数分布表から平均値</b>＝（階級値×度数）の合計÷度数の合計。</p>
+      <p><b>確率</b>…多数回の実験で、あることがらの起こる相対度数がある値に近づくとき、その値をそのことがらの起こる確率と考える。</p>
+    </div>
+  </details>
+
+  <div class="m-sep">プリントで練習したいときは</div>
+  <div class="m-print">
+    <div class="m-print-ttl">🖨 プリントを印刷する<span>A4・問題＋答えのページ／押すたびにちがう問題</span></div>
+    <div class="m-print-btns">
+      <button type="button" data-mode="dosuu">度数分布表</button>
+      <button type="button" data-mode="hist">ヒストグラム</button>
+      <button type="button" data-mode="soutai">相対度数</button>
+      <button type="button" data-mode="ruiseki">累積度数</button>
+      <button type="button" data-mode="daihyou">代表値</button>
+      <button type="button" data-mode="kakuritsu">確率</button>
+      <button type="button" data-mode="mix">ランダム</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <h1>データ活用マスター<span class="sub" id="modeLabel">度数分布表</span></h1>
+    <button type="button" class="mode-back" id="printBtn" title="このモードのプリントを印刷">🖨 プリント</button>
+    <button type="button" class="mode-back next-to" id="homeBtn">ホームに戻る</button>
+  </header>
+
+  <div class="score">
+    <span>正解 <b id="scoreOk">0</b> / <span id="scoreAll">0</span></span>
+    <span class="streak">連続 <b id="scoreStreak">0</b></span>
+    <span class="qno" id="qNo"></span>
+  </div>
+
+  <div class="card" id="qcard">
+    <span class="qtag" id="qTag">問題</span>
+    <div class="qtext" id="qText"></div>
+    <div class="figwrap" id="figArea"></div>
+  </div>
+
+  <div id="partArea" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="feedback" id="feedback">
+    <div class="fb-msg" id="fbMsg"></div>
+    <div class="expl" id="expl"></div>
+  </div>
+</div>
+
+<!-- 印刷用（画面には出さない。印刷ボタンのたびに中身を作りなおす） -->
+<div class="print-area" id="printArea"></div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="bigBtn" id="checkBtn">答え合わせ</button>
+    <button type="button" class="bigBtn next" id="nextBtn" style="display:none">次の問題 ➜</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   データ活用マスター（数学・中1）
+   unit_key = math_js1_data_katsuyou
+   （出題エンジン・印刷・解き直しは正負の数マスター math_js1_seihunokazu と同じ作り）
+
+   ■ モードと question_key（モード名＝question_key）
+     dosuu     … 度数分布表（階級の幅／表の空欄の度数／〜以上・〜未満の人数／どの階級に入るか／
+                 データから度数を数える／階級値）
+     hist      … ヒストグラムと度数折れ線（ヒストグラムを読む／全体の人数／割合／度数折れ線を読む／
+                 ヒストグラムからわかること）
+     soutai    … 相対度数（相対度数を求める／相対度数から度数／度数と相対度数から合計／
+                 人数のちがう集団を比べる／相対度数の表の空欄）
+     ruiseki   … 累積度数と累積相対度数（累積度数を求める／累積相対度数を求める／累積度数から度数／
+                 累積相対度数から割合）
+     daihyou   … 代表値と範囲（平均値／中央値／最頻値／範囲／度数分布表から平均値／度数分布表から最頻値／
+                 中央値がふくまれる階級／代表値の大小）
+     kakuritsu … データにもとづく確率（実験の結果から確率／確率から回数を予想／実験の相対度数／
+                 確率の意味／どちらが起こりやすいか）
+     ランダム（モード mix）→ 上のぜんぶ（question_key は実際に出た種類）
+     日本語ラベルは db/seeds/seed_math_js1_data_katsuyou.sql で question_catalog へ。
+     箱ひげ図・四分位範囲は中2の受け持ちなので出さない。
+
+   ■ 解き直し（?retry=1）は「種(seed)方式」＝ CLAUDE.md 2d
+     乱数は ri()/pick()/shuffle() に一本化してあり、出題のたびに種を1つ引いて
+     question_params:{m:question_key, s:種} だけを保存する。
+     ⚠ 生成関数の中身を変えると、既存 pending の種から出る問題が変わる
+       （params_hash は同じままなので解き直し自体は成立する）。
+     ⚠ 生成関数の中で Math.random() を直接呼ばないこと（種で再現できなくなる）。
+     ⚠ sort() に乱数の比較関数を渡さない（並べかえは shuffle() だけ）。
+
+   ■ 図（question_figure）＝ CLAUDE.md 2b
+     度数分布表・ヒストグラム・度数折れ線・データの表・実験の結果の表は、画面に出した SVG を
+     Divp.answer に渡す（誤答のときだけ保存され、解き直しプリントに出る）。図の無い種類は問題文だけで解ける。
+     色・線はぜんぶ SVG の属性で書く（解き直しプリントにはツールの CSS が無い）。
+     文字の書体・太さは外側の <g> に1回だけ書く（表は文字が多く、1文字ずつ書くと20KBの上限に近づくため）。
+     使うタグは svg / rect / g / line / circle / polyline / polygon / text だけ（save_answer.php の FIG_TAGS の範囲）。
+     ⚠ テスト（tests/data-katsuyou.spec.js）は図の文字・長方形・折れ線を読んで答えを計算しなおす。
+       図の描き方（文字の位置・色）を変えたらテストの読み取りも合わせること。
+
+   ■ 文で答える問題（どの階級か・わかること・比べる・確率の意味など）は選択肢が問題の中身なので、
+     question_choices（{t:'tex', v:選択肢の文}）も送る（CLAUDE.md 2f）。生の「<」は書かない。
+     記録の答え（correct_answer / wrong_answer）は100バイトで切られるので、選択肢の文は短くしてあり、
+     送るときも capBytes() で文字の境目に合わせて切る。
+
+   ■ question_text は講師画面でプレーンテキストとして出る（CLAUDE.md 2a）。
+     表・図の中身は書かず「（表）」「（図）」と書いて、図といっしょに読めば解けるようにしてある。
+     { } \ ^ _ と生の「<」・「/」を入れない（255バイト＝日本語で約85字）。
+   ===================================================================== */
+
+var UNIT_KEY = "math_js1_data_katsuyou";
+
+/* ---------- 共通モジュールの安全呼び出し（未読込でも壊れない） ---------- */
+function safeDivp(fn){
+  try{
+    if(window.Divp && typeof window.Divp[fn] === "function"){
+      return window.Divp[fn].apply(window.Divp, [].slice.call(arguments,1));
+    }
+  }catch(e){}
+  return null;
+}
+/* 経過時間は端末の時計ではなく performance.now() で測る（CLAUDE.md 5a3） */
+function nowMs(){
+  return (window.performance && typeof performance.now === "function")
+    ? performance.now() : Date.now();
+}
+
+/* ---------- RNG（xorshift32・種から決まった順に出る） ---------- */
+var _rngState = 1;
+function rngSeed(s){ _rngState = (s>>>0) || 1; }
+function rngPick(){ return (Math.floor(Math.random()*4294967296)>>>0) || 1; }  /* 種そのものだけ真の乱数 */
+function rngNext(){
+  var x = _rngState;
+  x ^= x<<13; x >>>= 0; x ^= x>>>17; x ^= x<<5; x >>>= 0;
+  _rngState = x;
+  return x/4294967296;
+}
+function ri(min,max){ return Math.floor(rngNext()*(max-min+1))+min; }
+function pick(arr){ return arr[ri(0,arr.length-1)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=ri(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function rep(k, n){ var a = []; for(var i=0;i<n;i++) a.push(k); return a; }
+
+/* ---------- 数・文字 ---------- */
+function isInt(v){ return Math.abs(v-Math.round(v)) < 1e-9; }
+function rnd(x,d){ var m = Math.pow(10, d == null ? 3 : d); return Math.round(x*m)/m; }
+function nf(x){ var v = rnd(x,3); return String(v === 0 ? 0 : v); }
+/* fix：小数第何位まで書くか（相対度数は 0.20 のように2けたそろえる） */
+function fmtV(v, fix){ return fix ? rnd(v, fix).toFixed(fix) : nf(v); }
+function fx2(v){ return fmtV(v, 2); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function sum(a){ var s = 0; for(var i=0;i<a.length;i++) s += a[i]; return s; }
+function sortN(a){ var b = a.slice(); for(var i=1;i<b.length;i++) for(var j=i;j>0 && b[j-1]>b[j];j--){ var t=b[j]; b[j]=b[j-1]; b[j-1]=t; } return b; }
+function median(a){ var b = sortN(a), m = b.length>>1; return b.length % 2 ? b[m] : (b[m-1]+b[m])/2; }
+function maxOf(a){ return Math.max.apply(null, a); }
+function minOf(a){ return Math.min.apply(null, a); }
+function gcd(a,b){ a = Math.abs(a); b = Math.abs(b); while(b){ var t = a % b; a = b; b = t; } return a; }
+/* わり切れない数の表示（「6.4…」） */
+function approx(x){ return isInt(x*1000) ? nf(x) : (Math.floor(x*10)/10).toFixed(1)+"…"; }
+/* 記録用の文字列をバイト数で切る（question_text は 255バイト・答えは100バイト。文字の途中で切らない） */
+function utf8Len(s){
+  var b = 0;
+  for(var i=0;i<s.length;i++){ var c = s.charCodeAt(i); b += c < 0x80 ? 1 : c < 0x800 ? 2 : 3; }
+  return b;
+}
+function capBytes(s,max){
+  var out = "", b = 0;
+  for(var i=0;i<s.length;i++){
+    var c = s.charCodeAt(i), n = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+    if(b+n > max) break;
+    out += s.charAt(i); b += n;
+  }
+  return out;
+}
+var MI = "−";
+var XV = '<i class="v">x</i>';
+var KANA4 = ["ア","イ","ウ","エ"];
+function step(s){ return '<span class="step">'+s+'</span>'; }
+/* 解説の最後の行（テストは最後の太字が答えと一致するかを見る） */
+function ansStep(v, u, fix){ return step("答え　<b>"+fmtV(v, fix)+"</b>"+esc(u || "")); }
+/* 問題文の中のデータのならび */
+function dataH(vals, u){ return '<span class="nums">'+vals.join("、")+"（"+esc(u)+"）</span>"; }
+/* 画面の HTML → 記録用の文字 */
+function P(h){
+  return String(h)
+    .replace(/<span class="nums">/g, "　")
+    .replace(/<br\s*\/?>/g, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&");
+}
+
+/* ---------- 選択肢 ----------
+   選択肢は {html, plain, key, ok}。key が同じものは同じ選択肢とみなして重ねない
+   （数は値で比べる＝「0.2」と「0.20」は同じ選択肢）。plain は記録用（wrong_answer / correct_answer）。
+   dec：小数第何位まで認めるか（人数は 0、階級値は 1、相対度数は 2）、fix：書くけた数、lt：これより小さい数だけ */
+function optN(v, u, dec, fix, lt){
+  dec = dec == null ? 0 : dec;
+  var ok = typeof v === "number" && isFinite(v) && v > 0 && v < 1e7 && isInt(v*Math.pow(10, dec));
+  if(ok && lt != null) ok = v < lt - 1e-9;
+  var s = ok ? fmtV(v, fix) : "bad";
+  return { html: s+(u ? '<span class="u">'+esc(u)+'</span>' : ''), plain: s+u, key: "n"+(ok ? nf(v) : "bad"), ok: ok };
+}
+function optTxt(s){ return { html: esc(s), plain: s, key: "T"+s, ok: true, cls: "txt" }; }
+
+/* 正解1つ＋まちがい3つ。must（かならず入れるひっかけ）→ cands（ねらったまちがい。
+   この中からランダム）→ 足りなければ fb でうめる */
+function buildChoices(cor, cands, fb, must){
+  var out = [cor], seen = {}, i;
+  seen[cor.key] = 1;
+  function add(c){
+    if(out.length >= 4 || !c || !c.ok || seen[c.key]) return;
+    seen[c.key] = 1; out.push(c);
+  }
+  (must || []).forEach(add);
+  var cs = shuffle(cands);
+  for(i=0;i<cs.length;i++) add(cs[i]);
+  for(i=0;i<fb.length;i++) add(fb[i]);
+  var arr = shuffle(out);
+  return { options: arr, correct: arr.indexOf(cor) };
+}
+/* 足りないときのまちがい（答えの近くの数）。st：きざみ */
+function fbNum(v, st){
+  if(!st){
+    if(isInt(v)) st = v >= 200 ? 10 : 1;
+    else if(isInt(v*10)) st = 1;
+    else st = 0.05;
+  }
+  var out = [];
+  for(var k=1;k<=6;k++){ out.push(v+k*st); out.push(v-k*st); }
+  return out;
+}
+
+/* 問題をくみたてる（全種類共通）。o.fig はできあがりの SVG。
+   記録用の問題文は o.plain（無ければ画面の問題文から作る） */
+function mk(o){
+  var ch = o.options ? { options:o.options, correct:o.correct }
+                     : buildChoices(o.cor, o.cands || [], o.fb || [], o.must);
+  var chk = o.chk || {};
+  var plain = o.plain != null ? o.plain : P(o.q);
+  chk.plainBytes = utf8Len(plain);     /* 切る前のバイト数（テストが見る） */
+  return {
+    key:o.key, tag:o.tag,
+    qHtml:o.q, plainQ:capBytes(plain, 255),
+    fig:o.fig || "",
+    printOpts:!!o.printOpts,        /* 印刷で選択肢をア〜エで書き出す（文で答える問題） */
+    label:o.label || "",
+    u:o.u || "",
+    options:ch.options, correct:ch.correct,
+    ansText:ch.options[ch.correct].plain,
+    chk:chk,                       /* 回帰テスト用の中身（画面では使わない） */
+    expl:'<span class="ttl">解き方</span>' + o.expl
+        + (o.kufu ? '<div class="kufu">💡 ' + o.kufu + '</div>' : "")
+  };
+}
+/* 数の答えの問題（ans：答え、candv：ねらったまちがい、mustv：かならず入れるひっかけ、u：単位、
+   dec・fix・lt は optN と同じ、st：足りないときのまちがいのきざみ） */
+function numQ(o){
+  var u = o.u || "";
+  function f(v){ return optN(v, u, o.dec, o.fix, o.lt); }
+  o.cor = f(o.ans);
+  o.must = (o.mustv || []).map(f);
+  o.cands = (o.candv || []).filter(function(v){ return v != null; }).map(f);
+  o.fb = fbNum(o.ans, o.st).map(f);
+  o.chk = { ans:o.cor.plain, ansS:fmtV(o.ans, o.fix), corOk:o.cor.ok,
+            must:o.must.filter(function(c){ return c.ok && c.key !== o.cor.key; }).map(function(c){ return c.key; }) };
+  if(o.label == null) o.label = "答え";
+  return mk(o);
+}
+/* 文で答える問題（choices：選択肢の文字列、fixed：並べかえない）。
+   選択肢が問題の中身なので、印刷はア〜エで書き出し、記録にも question_choices を送る */
+function txtQ(o, choices, corText, fixed){
+  var arr = fixed ? choices.slice() : shuffle(choices);
+  o.options = arr.map(optTxt);
+  o.correct = arr.indexOf(corText);
+  o.chk = { key:"T"+corText };
+  o.printOpts = true;
+  return mk(o);
+}
+
+/* =====================================================================
+   SVG の部品（正負の数マスターと同じ）。図の外わくは中身（文字のはばのめやすも入れる）から決める
+   ＝文字が viewBox の外にはみ出さない。色・線はぜんぶ属性で書く。
+   ===================================================================== */
+var SVGFONT = "Zen Maru Gothic,Hiragino Maru Gothic ProN,HGMaruGothicMPRO,"
+            + "M PLUS Rounded 1c,Yu Gothic,sans-serif";
+var C = {
+  paper:"#FFFDF7", ink:"#33312B", sub:"#8B877C",
+  shu:"#C73E2E", ai:"#2C5F8A", fillA:"#DCE8F3", head:"#F2EFE6", gridL:"#E4E0D4"
+};
+function n2(x){ return Math.round(x*100)/100; }
+/* 文字のはばのめやす */
+function twEst(s,size){
+  var w = 0;
+  for(var i=0;i<s.length;i++) w += (s.charCodeAt(i) < 128 ? 0.6 : 1.0)*size;
+  return w;
+}
+function Cv(){ return { s:"", x0:1e9, y0:1e9, x1:-1e9, y1:-1e9 }; }
+function cvBox(cv,xa,ya,xb,yb){
+  cv.x0 = Math.min(cv.x0, xa, xb); cv.x1 = Math.max(cv.x1, xa, xb);
+  cv.y0 = Math.min(cv.y0, ya, yb); cv.y1 = Math.max(cv.y1, ya, yb);
+}
+function cvLine(cv,a,b,color,sw,dash){
+  cvBox(cv,a[0],a[1],b[0],b[1]);
+  cv.s += '<line x1="'+n2(a[0])+'" y1="'+n2(a[1])+'" x2="'+n2(b[0])+'" y2="'+n2(b[1])+'" stroke="'+color
+        + '" stroke-width="'+(sw||1.5)+'" stroke-linecap="round"'+(dash ? ' stroke-dasharray="'+dash+'"' : '')+'/>';
+}
+function cvRect(cv,x,y,w,h,fill,stroke,sw){
+  cvBox(cv,x,y,x+w,y+h);
+  cv.s += '<rect x="'+n2(x)+'" y="'+n2(y)+'" width="'+n2(w)+'" height="'+n2(h)+'" fill="'+fill+'"'
+        + (stroke ? ' stroke="'+stroke+'" stroke-width="'+(sw||1)+'"' : '')+'/>';
+}
+function cvCirc(cv,p,r,fill,stroke,sw){
+  cvBox(cv,p[0]-r,p[1]-r,p[0]+r,p[1]+r);
+  cv.s += '<circle cx="'+n2(p[0])+'" cy="'+n2(p[1])+'" r="'+n2(r)+'" fill="'+fill+'"'
+        + (stroke ? ' stroke="'+stroke+'" stroke-width="'+(sw||1)+'"' : '')+'/>';
+}
+function cvPolyline(cv,pts,color,sw){
+  pts.forEach(function(p){ cvBox(cv,p[0],p[1],p[0],p[1]); });
+  cv.s += '<polyline points="'+pts.map(function(p){ return n2(p[0])+","+n2(p[1]); }).join(" ")
+        + '" fill="none" stroke="'+color+'" stroke-width="'+(sw||1.5)+'" stroke-linejoin="round"/>';
+}
+/* 文字。halo：まわりに紙色のふちをつけて、線の上でも読めるようにする（表の中では付けない）。
+   it：ななめの文字（表の空欄の x）。書体と太さは cvFin が外側の <g> に書く */
+function cvTx(cv,x,y,s,color,anchor,size,halo,it){
+  size = size || 13; anchor = anchor || "middle";
+  var w = twEst(s,size), xl = anchor === "start" ? x : anchor === "end" ? x-w : x-w/2;
+  cvBox(cv, xl-2, y-size*0.68, xl+w+2, y+size*0.68);
+  cv.s += '<text x="'+n2(x)+'" y="'+n2(y)+'" text-anchor="'+anchor+'" dominant-baseline="middle"'
+        + ' font-size="'+size+'" fill="'+color+'"'
+        + (it ? ' font-style="italic"' : '')
+        + (halo === false ? '' : ' paint-order="stroke" stroke="'+C.paper+'" stroke-width="4" stroke-linejoin="round"')
+        + '>'+esc(s)+'</text>';
+}
+/* できあがり。minW よりせまい図は左右に余白を足して中央におく。cls：svg に付けるクラス（印刷の大きさ） */
+function cvFin(cv,minW,pad,aria,cls){
+  pad = (pad == null) ? 8 : pad;
+  var bw = cv.x1-cv.x0, bh = cv.y1-cv.y0;
+  var W = Math.max(minW || 0, bw+pad*2), H = bh+pad*2;
+  var dx = (W-bw)/2 - cv.x0, dy = pad - cv.y0;
+  return '<svg viewBox="0 0 '+n2(W)+' '+n2(H)+'" xmlns="http://www.w3.org/2000/svg"'
+       + (cls ? ' class="'+cls+'"' : '')+' role="img" aria-label="'+esc(aria || "問題の図")+'">'
+       + '<rect x="0" y="0" width="'+n2(W)+'" height="'+n2(H)+'" fill="'+C.paper+'"/>'
+       + '<g transform="translate('+n2(dx)+' '+n2(dy)+')" font-family="'+SVGFONT+'" font-weight="700">'+cv.s+'</g></svg>';
+}
+
+/* 度数分布表（たて書き）。d：{c:資料, e:区切り}、cols：[{h:見出し, v:[各階級の文字], total:合計の行の文字}]。
+   v の "x" は朱のななめ文字（表の空欄）、"" は何も書かない。opt.total が false なら合計の行を出さない。
+   ⚠ テストは「"～" のある行＝階級の行」「列の見出しの x ＝その列の文字の x」で表を読む */
+function ftFig(d, cols, opt){
+  opt = opt || {};
+  var c = d.c, e = d.e, nb = e.length-1, cv = Cv(), rh = 25, hh = 38, i, k, x;
+  var hd = "階級（"+c.u+"）";
+  var cw0 = Math.max(twEst(hd, 12)+16, twEst(nf(e[nb]), 13.5)*2 + 40);
+  var cws = cols.map(function(col){
+    var w = Math.max(twEst(col.h, 12)+14, 54);
+    col.v.concat([col.total || ""]).forEach(function(s){ w = Math.max(w, twEst(String(s), 13.5)+18); });
+    return w;
+  });
+  function cell(x, y, w, s, fill){
+    cvRect(cv, x, y, w, rh, fill || "#FFFFFF", C.ink, 1.1);
+    if(s !== "" && s != null){
+      var isX = s === "x";
+      cvTx(cv, x+w/2, y+rh/2, String(s), isX ? C.shu : C.ink, "middle", isX ? 16 : 13.5, false, isX);
+    }
+  }
+  /* 見出し */
+  cvRect(cv, 0, 0, cw0, hh, C.head, C.ink, 1.1);
+  cvTx(cv, cw0/2, hh*0.34, hd, C.ink, "middle", 12, false);
+  cvTx(cv, cw0*0.27, hh*0.76, "以上", C.sub, "middle", 9.5, false);
+  cvTx(cv, cw0*0.73, hh*0.76, "未満", C.sub, "middle", 9.5, false);
+  x = cw0;
+  cols.forEach(function(col, k){
+    cvRect(cv, x, 0, cws[k], hh, C.head, C.ink, 1.1);
+    cvTx(cv, x+cws[k]/2, hh/2, col.h, C.ink, "middle", 12, false);
+    x += cws[k];
+  });
+  /* 階級の行 */
+  for(i=0;i<nb;i++){
+    var y = hh + i*rh;
+    cvRect(cv, 0, y, cw0, rh, "#FFFFFF", C.ink, 1.1);
+    cvTx(cv, cw0*0.27, y+rh/2, nf(e[i]), C.ink, "middle", 13.5, false);
+    cvTx(cv, cw0*0.5, y+rh/2, "～", C.sub, "middle", 12, false);
+    cvTx(cv, cw0*0.73, y+rh/2, nf(e[i+1]), C.ink, "middle", 13.5, false);
+    x = cw0;
+    for(k=0;k<cols.length;k++){ cell(x, y, cws[k], cols[k].v[i]); x += cws[k]; }
+  }
+  /* 合計の行 */
+  if(opt.total !== false){
+    var yt = hh + nb*rh;
+    cvRect(cv, 0, yt, cw0, rh, C.head, C.ink, 1.1);
+    cvTx(cv, cw0/2, yt+rh/2, "合計", C.ink, "middle", 12.5, false);
+    x = cw0;
+    for(k=0;k<cols.length;k++){ cell(x, yt, cws[k], cols[k].total || "", C.head); x += cws[k]; }
+  }
+  return cvFin(cv, 0, 6, opt.aria || "度数分布表");
+}
+/* ヒストグラム（mode "bar"）・度数折れ線（mode "poly"）。縦の軸は 1 目もりごとに線、数字は 1 か 2 ごと。
+   度数折れ線は、両はしに度数0の階級があるとみて横の軸まで結ぶ（区切りを左右に1つずつ広げて描く）。
+   ⚠ テストは「text-anchor が end の文字＝縦の軸の数字」「y=13 の数字＝区切り」「#DCE8F3 の長方形＝柱」
+     「polyline の点＝度数折れ線」で図を読む */
+function histFig(d, mode){
+  var c = d.c, w = c.w, f = d.f, nb = f.length, poly = mode === "poly", i, y;
+  var E = d.e.slice(), F = f.slice();
+  if(poly){ E = [d.e[0]-w].concat(d.e, [d.e[nb]+w]); F = [0].concat(f, [0]); }
+  var n = F.length, bw = poly ? 36 : 44, W = bw*n, cv = Cv();
+  var yMax = maxOf(f) + 1; if(yMax % 2) yMax++;
+  var sy = Math.min(16, 160/yMax), H = yMax*sy, stepL = yMax > 10 ? 2 : 1;
+  for(y=0;y<=yMax;y++){
+    cvLine(cv, [0,-y*sy], [W,-y*sy], y ? C.gridL : C.ink, y ? 0.8 : 1.4);
+    if(y % stepL === 0) cvTx(cv, -6, -y*sy, String(y), C.sub, "end", 10.5);
+  }
+  if(!poly){
+    for(i=0;i<n;i++) if(F[i] > 0) cvRect(cv, i*bw, -F[i]*sy, bw, F[i]*sy, C.fillA, C.ai, 1.3);
+  }else{
+    var pts = F.map(function(v,i){ return [(i+0.5)*bw, -v*sy]; });
+    cvPolyline(cv, pts, C.shu, 2);
+    pts.forEach(function(p){ cvCirc(cv, p, 3, C.shu); });
+  }
+  cvLine(cv, [0,0], [0,-H], C.ink, 1.4);
+  for(i=0;i<=n;i++) cvTx(cv, i*bw, 13, nf(E[i]), C.ink, "middle", 10.5);
+  cvTx(cv, 0, -H-14, "（人）", C.sub, "middle", 10.5);
+  cvTx(cv, W+12, 13, "（"+c.u+"）", C.sub, "start", 10.5);
+  return cvFin(cv, 0, 10, poly ? "度数折れ線" : "ヒストグラム", "divp-graph");
+}
+/* データ（数だけ）をます目にならべた表。上に見出し */
+function gridFig(cap, vals, cols, aria){
+  var cv = Cv(), cw = 52, ch = 30;
+  cvTx(cv, cols*cw/2, -15, cap, C.ink, "middle", 12.5);
+  for(var i=0;i<vals.length;i++){
+    var c = i % cols, r = Math.floor(i/cols);
+    cvRect(cv, c*cw, r*ch, cw, ch, "#FFFFFF", C.ink, 1.1);
+    cvTx(cv, c*cw+cw/2, r*ch+ch/2, String(vals[i]), C.ink, "middle", 15, false);
+  }
+  return cvFin(cv, 300, 8, aria);   /* 列が少なくても画面いっぱいに引きのばさない */
+}
+/* 見出しの列つきの表（横書き。rows[0] が見出しの行） */
+function tableFig(rows, aria){
+  var cv = Cv(), ch = 30, i, j, lw = 0, cw = 34;
+  for(i=0;i<rows.length;i++){
+    lw = Math.max(lw, twEst(rows[i][0], 12.5) + 16);
+    for(j=1;j<rows[i].length;j++) cw = Math.max(cw, twEst(rows[i][j], i ? 14 : 12.5) + 14);
+  }
+  for(i=0;i<rows.length;i++){
+    var y = i*ch;
+    cvRect(cv, 0, y, lw, ch, C.head, C.ink, 1.1);
+    cvTx(cv, lw/2, y+ch/2, rows[i][0], C.ink, "middle", 12.5, false);
+    for(j=1;j<rows[i].length;j++){
+      var x = lw + (j-1)*cw;
+      cvRect(cv, x, y, cw, ch, i ? "#FFFFFF" : C.head, C.ink, 1.1);
+      cvTx(cv, x+cw/2, y+ch/2, rows[i][j], C.ink, "middle", i ? 14 : 12.5, false);
+    }
+  }
+  return cvFin(cv, 0, 6, aria);
+}
+
+/* =====================================================================
+   資料（度数分布表・ヒストグラムに使うもの）
+   e0：最初の階級の左はし、w：階級の幅（階級はいつも NCL 個）、ask：「何分」、
+   poly：度数折れ線を描ける（左に1つ広げても 0 以上）、raw：1つ1つのデータ（整数）を作れる、
+   mean：度数分布表から平均値を求める問題に使う（階級値×度数の計算が重くなりすぎない）
+   ===================================================================== */
+var NCL = 6;
+var DCTX = [
+  { t:"通学時間",               u:"分", e0:0,   w:5,  ask:"何分", poly:false, raw:true,  mean:true  },
+  { t:"ハンドボール投げの記録", u:"m",  e0:8,   w:4,  ask:"何m",  poly:true,  raw:true,  mean:true  },
+  { t:"1日の家庭学習の時間",     u:"分", e0:0,   w:30, ask:"何分", poly:false, raw:true,  mean:true  },
+  { t:"握力",                   u:"kg", e0:15,  w:5,  ask:"何kg", poly:true,  raw:true,  mean:true  },
+  { t:"身長",                   u:"cm", e0:140, w:5,  ask:"何cm", poly:true,  raw:true,  mean:false },
+  { t:"50m走の記録",            u:"秒", e0:6,   w:1,  ask:"何秒", poly:true,  raw:false, mean:true  },
+  { t:"1か月に読んだ本の冊数",   u:"冊", e0:0,   w:2,  ask:"何冊", poly:false, raw:true,  mean:true  },
+  { t:"反復横とびの回数",       u:"回", e0:30,  w:5,  ask:"何回", poly:true,  raw:true,  mean:false }
+];
+function edges(c){ var e = []; for(var i=0;i<=NCL;i++) e.push(c.e0 + i*c.w); return e; }
+function clsC(c, e, j){ return nf(e[j])+c.u+"以上"+nf(e[j+1])+c.u+"未満"; }
+function cls(d, j){ return clsC(d.c, d.e, j); }
+function cums(f){ var s = 0; return f.map(function(x){ s += x; return s; }); }
+/* f[a]〜f[b−1] の合計 */
+function sumR(f, a, b){ var s = 0; for(var i=a;i<b;i++) s += f[i]; return s; }
+/* 度数がいちばん多い階級（1つに決まらなければ −1） */
+function maxIdx(f){ var m = maxOf(f), k = -1, n = 0; for(var i=0;i<f.length;i++) if(f[i] === m){ k = i; n++; } return n === 1 ? k : -1; }
+function midv(d, j){ return (d.e[j] + d.e[j+1])/2; }
+/* 小さいほうから p 番目のデータが入る階級 */
+function clsOfPos(cm, p){ for(var i=0;i<cm.length;i++) if(cm[i] >= p) return i; return -1; }
+/* N 人を NCL 個の階級に分ける（山が1つの、それらしい形） */
+function distrib(N, nb){
+  var p = ri(1, nb-2), W = [], i;
+  for(i=0;i<nb;i++) W.push(Math.max(1, 8 - 3*Math.abs(i-p)) + ri(0,2));
+  var tw = sum(W), f = rep(0, nb);
+  for(var k=0;k<N;k++){ var r = ri(1,tw), q = 0; while(r > W[q]){ r -= W[q]; q++; } f[q]++; }
+  return f;
+}
+/* 度数 f[j] を v にかえ、ふえた（へった）ぶんをいちばん多い階級でうめて合計をそのままにする */
+function setF(f, j, v){
+  var diff = v - f[j], m = -1;
+  for(var i=0;i<f.length;i++) if(i !== j && (m < 0 || f[i] > f[m])) m = i;
+  if(f[m] - diff < 0) return false;
+  f[m] -= diff; f[j] = v;
+  return true;
+}
+/* 資料と度数を作る。o.Ns：人数の候補、o.ok：条件、o.poly / o.raw / o.mean：使える資料だけ */
+function getData(o){
+  o = o || {};
+  var pool = DCTX.filter(function(c){ return (!o.poly || c.poly) && (!o.raw || c.raw) && (!o.mean || c.mean); });
+  var Ns = o.Ns || [20,25,30,40], d = null;
+  for(var t=0;t<400;t++){
+    var c = pick(pool), N = pick(Ns);
+    d = { c:c, e:edges(c), N:N, f:distrib(N, NCL) };
+    if(!o.ok || o.ok(d)) return d;
+  }
+  return d;
+}
+function leadT(d){ return "下の表は、ある中学校の1年生"+d.N+"人の"+d.c.t+"を調べ、度数分布表に整理したものです。"; }
+function plT(d){ return "1年生"+d.N+"人の"+d.c.t+"の度数分布表（表）。"; }
+function leadH(d, withN){ return "下の図は、ある中学校の1年生"+(withN ? d.N+"人" : "")+"の"+d.c.t+"を調べ、ヒストグラムに表したものです。"; }
+function plH(d, withN){ return "1年生"+(withN ? d.N+"人" : "")+"の"+d.c.t+"のヒストグラム（図）。"; }
+function colF(d){ return { h:"度数（人）", v:d.f.map(String), total:String(d.N) }; }
+/* 「15分以上20分未満、20分以上25分未満、……」（階級の分け方を文で） */
+function splitTxt(c, e){ return clsC(c,e,0)+"、"+clsC(c,e,1)+"、……のように、"+nf(c.w)+c.u+"ごとの階級"; }
+/* 足した式（3＋5＋2） */
+function plusT(a){ return a.join("＋"); }
+
+/* =====================================================================
+   度数分布表（dosuu）
+   ===================================================================== */
+function d1(){
+  var d = getData(), c = d.c, e = d.e;
+  return numQ({
+    key:"dosuu", tag:"階級の幅", u:c.u,
+    q: leadT(d)+"この度数分布表の<b>階級の幅</b>は"+c.ask+"ですか。",
+    plain: plT(d)+"階級の幅は"+c.ask+"？",
+    fig: ftFig(d, [colF(d)]),
+    ans:c.w, mustv:[NCL], candv:[c.w*2, e[NCL]-e[0], maxOf(d.f), e[1]],
+    expl: step("階級の幅は、1つの階級の区間のはば。")
+        + step(cls(d,0)+"なら　"+nf(e[1])+MI+nf(e[0])+"＝"+nf(c.w))
+        + ansStep(c.w, c.u),
+    kufu:"どの階級も同じはば。階級の数（"+NCL+"個）とまちがえないこと"
+  });
+}
+function d2(){
+  var j = ri(1,4);
+  var d = getData({ ok:function(d){ return d.f[j] >= 1; } });
+  var v = d.f.map(String); v[j] = "x";
+  var oth = d.f.filter(function(x,i){ return i !== j; });
+  return numQ({
+    key:"dosuu", tag:"表の空欄の度数", label:"x にあてはまる数",
+    q: leadT(d)+"表の "+XV+" にあてはまる数を求めなさい。",
+    plain: plT(d)+"表の x にあてはまる数は？",
+    fig: ftFig(d, [{ h:"度数（人）", v:v, total:String(d.N) }]),
+    ans:d.f[j], mustv:[d.N - d.f[j]], candv:[d.f[j]+1, d.f[j]-1, d.f[j]+2, d.N],
+    expl: step("度数の合計が "+d.N+" 人なので、合計から x 以外の度数をひく。")
+        + step("x＝"+d.N+MI+"（"+plusT(oth)+"）")
+        + step("＝"+d.N+MI+(d.N - d.f[j])+"＝"+d.f[j])
+        + ansStep(d.f[j], ""),
+    kufu:"度数をぜんぶたすと、合計（調べた人数）になる"
+  });
+}
+function d3(){
+  var j = ri(2,4), ge = ri(0,1) === 1;
+  var d = getData({ ok:function(d){
+    var n = ge ? sumR(d.f, j, NCL) : sumR(d.f, 0, j);
+    return d.f[j] >= 1 && d.f[j-1] >= 1 && n > 0 && n < d.N;
+  } });
+  var c = d.c, e = d.e, f = d.f;
+  var cnt = ge ? sumR(f, j, NCL) : sumR(f, 0, j), trap = ge ? cnt - f[j] : cnt + f[j];
+  var parts = ge ? f.slice(j) : f.slice(0, j);
+  var cond = nf(e[j])+c.u+(ge ? "以上" : "未満");
+  return numQ({
+    key:"dosuu", tag:"以上・未満の人数", u:"人",
+    q: leadT(d)+c.t+"が<b>"+cond+"</b>の生徒は何人ですか。",
+    plain: plT(d)+c.t+"が"+cond+"の生徒は何人？",
+    fig: ftFig(d, [colF(d)]),
+    ans:cnt, mustv:[trap], candv:[d.N - cnt, cnt+1, cnt-1],
+    expl: step(cond+"の生徒は、"+(ge ? cls(d,j)+"の階級から下の階級まで" : "最初の階級から "+cls(d,j-1)+"の階級まで")+"の度数の合計。")
+        + step((parts.length > 1 ? plusT(parts)+"＝" : "")+cnt)
+        + ansStep(cnt, "人"),
+    kufu: ge ? "「"+cond+"」には、"+cls(d,j)+"の階級もふくまれる"
+             : "「"+cond+"」には、"+cls(d,j)+"の階級はふくまれない"
+  });
+}
+function d4(){
+  var c = pick(DCTX), e = edges(c), bd = ri(1,10) <= 6, j, v, s;
+  if(bd){ j = ri(1,4); v = e[j]; }
+  else{ j = ri(0,5); v = c.w === 1 ? e[j] + ri(1,9)/10 : e[j] + ri(1, c.w-1); }
+  /* 選択肢は続いた4つの階級。区切りちょうどの値なら、1つ下の階級（ひっかけ）もかならず入れる */
+  var sLo = Math.max(0, j-3), sHi = Math.min(bd ? j-1 : j, NCL-4);
+  s = ri(sLo, sHi);
+  var ch = [];
+  for(var k=s;k<s+4;k++) ch.push(clsC(c,e,k));
+  var cor = clsC(c,e,j);
+  return txtQ({
+    key:"dosuu", tag:"どの階級に入るか",
+    q: c.t+"を、"+splitTxt(c,e)+"に分けて度数分布表に整理します。"
+     + c.t+"が<b>"+nf(v)+c.u+"</b>の生徒は、どの階級に入りますか。",
+    plain: c.t+"を"+nf(c.w)+c.u+"ごとの階級に分ける。"+nf(v)+c.u+"の生徒はどの階級？",
+    expl: (bd ? step(nf(v)+c.u+"は「"+nf(e[j])+c.u+"以上」にあてはまるので、"+cor+"の階級に入る。")
+              + step(clsC(c,e,j-1)+"の階級には入らない（"+nf(v)+c.u+"未満ではないから）。")
+              : step(nf(e[j])+"≦"+nf(v)+"、"+nf(v)+"＜"+nf(e[j+1])+" なので、"+cor+"の階級に入る。"))
+        + step("答え　"+cor),
+    kufu:"「以上」はその数をふくみ、「未満」はその数をふくまない"
+  }, ch, cor, true);
+}
+function d5(){
+  var pool = DCTX.filter(function(c){ return c.raw; });
+  var c = pick(pool), e = edges(c), n = 20, j = ri(1,4), vals = [], cnt = 0, eqLo = 0, eqHi = 0, t, i, k;
+  for(t=0;t<200;t++){
+    var f = distrib(n, NCL);
+    vals = [];
+    for(i=0;i<NCL;i++) for(k=0;k<f[i];k++) vals.push(e[i] + ri(0, c.w-1));
+    vals = shuffle(vals);
+    /* 区切りちょうどの値を入れる（下のはしはふくむ・上のはしはふくまない） */
+    var a = ri(0,n-1), b = ri(0,n-2); if(b >= a) b++;
+    vals[a] = e[j]; vals[b] = e[j+1];
+    cnt = 0; eqLo = 0; eqHi = 0;
+    for(i=0;i<n;i++){
+      if(vals[i] >= e[j] && vals[i] < e[j+1]) cnt++;
+      if(vals[i] === e[j]) eqLo++;
+      if(vals[i] === e[j+1]) eqHi++;
+    }
+    if(cnt >= 2 && cnt <= 8) break;
+  }
+  var inC = sortN(vals.filter(function(x){ return x >= e[j] && x < e[j+1]; }));
+  var cl = cls({c:c, e:e}, j);
+  return numQ({
+    key:"dosuu", tag:"データから度数を数える", u:"人",
+    q: "下のデータは、ある中学校の1年生"+n+"人の"+c.t+"を調べたものです。度数分布表に整理するとき、<b>"+cl+"</b>の階級の度数は何人ですか。",
+    plain: "1年生"+n+"人の"+c.t+"のデータ（表）。"+cl+"の階級の度数は何人？",
+    fig: gridFig(n+"人の"+c.t+"（"+c.u+"）", vals, 5, "データの表"),
+    ans:cnt, mustv:[cnt + eqHi], candv:[cnt - eqLo, cnt+1, cnt-1],
+    expl: step(cl+"に入るのは　"+inC.join("、"))
+        + step(nf(e[j+1])+c.u+"は「未満」なのでふくまない（となりの階級に入る）。")
+        + ansStep(cnt, "人"),
+    kufu:"区切りちょうどの値（"+nf(e[j])+"・"+nf(e[j+1])+"）がどちらの階級に入るかに注意"
+  });
+}
+function d6(){
+  var c = pick(DCTX), e = edges(c), j = ri(0,5), m = (e[j]+e[j+1])/2, cl = clsC(c,e,j);
+  return numQ({
+    key:"dosuu", tag:"階級値", u:c.u, dec:1,
+    q: c.t+"を、"+splitTxt(c,e)+"に分けて度数分布表に整理しました。<b>"+cl+"</b>の階級の階級値は"+c.ask+"ですか。",
+    plain: c.t+"を"+nf(c.w)+c.u+"ごとの階級に分けた。"+cl+"の階級の階級値は"+c.ask+"？",
+    ans:m, candv:[e[j], e[j+1], c.w, e[j]+e[j+1], m+c.w],
+    expl: step("階級値は、その階級のまん中の値。")
+        + step("（"+nf(e[j])+"＋"+nf(e[j+1])+"）÷2＝"+nf(m))
+        + ansStep(m, c.u),
+    kufu:"階級値＝（階級の左はし＋右はし）÷2"
+  });
+}
+function gen_dosuu(){ var r = ri(1,10); return r <= 1 ? d1() : r <= 3 ? d2() : r <= 5 ? d3() : r <= 7 ? d4() : r <= 9 ? d5() : d6(); }
+
+/* =====================================================================
+   ヒストグラムと度数折れ線（hist）
+   ===================================================================== */
+function g1(){
+  var j = ri(0,5);
+  var d = getData({ ok:function(d){ return d.f[j] >= 1; } });
+  var f = d.f;
+  return numQ({
+    key:"hist", tag:"ヒストグラムを読む", u:"人",
+    q: leadH(d,true)+"<b>"+cls(d,j)+"</b>の階級の度数は何人ですか。",
+    plain: plH(d,true)+cls(d,j)+"の階級の度数は何人？",
+    fig: histFig(d,"bar"),
+    ans:f[j], candv:[j ? f[j-1] : null, j < NCL-1 ? f[j+1] : null, f[j]+1, f[j]-1],
+    expl: step(cls(d,j)+"の階級の長方形を見つける（左はしが "+nf(d.e[j])+"、右はしが "+nf(d.e[j+1])+"）。")
+        + step("長方形の高さを、縦の軸の目もりで読む。")
+        + ansStep(f[j], "人"),
+    kufu:"横の軸の数は階級の区切り。長方形1つが1つの階級"
+  });
+}
+function g2(){
+  var d = getData({ ok:function(d){ return d.f[0] >= 1 && d.f[NCL-1] >= 1; } });
+  var f = d.f;
+  return numQ({
+    key:"hist", tag:"ヒストグラムから全体の人数", u:"人",
+    q: leadH(d,false)+"調べた生徒は、全部で何人ですか。",
+    plain: plH(d,false)+"調べた生徒は全部で何人？",
+    fig: histFig(d,"bar"),
+    ans:d.N, mustv:[d.N - f[0]], candv:[d.N - f[NCL-1], d.N+1, d.N-1, maxOf(f)*NCL],
+    expl: step("それぞれの長方形の高さ（度数）を読んで、ぜんぶたす。")
+        + step(plusT(f)+"＝"+d.N)
+        + ansStep(d.N, "人"),
+    kufu:"長方形の数（階級の数）だけたす。両はしや、高さの低い長方形の読みわすれに注意"
+  });
+}
+function g3(){
+  var j = ri(2,4), ge = ri(0,1) === 1;
+  var d = getData({ Ns:[20,25,50], ok:function(d){
+    var n = ge ? sumR(d.f, j, NCL) : sumR(d.f, 0, j);
+    return d.f[j] >= 1 && d.f[j-1] >= 1 && n > 0 && n < d.N;
+  } });
+  var c = d.c, e = d.e, f = d.f, N = d.N;
+  var cnt = ge ? sumR(f, j, NCL) : sumR(f, 0, j), trap = ge ? cnt - f[j] : cnt + f[j];
+  var ans = cnt*100/N, parts = ge ? f.slice(j) : f.slice(0, j);
+  var cond = nf(e[j])+c.u+(ge ? "以上" : "未満");
+  return numQ({
+    key:"hist", tag:"ヒストグラムから割合", u:"%", lt:100,
+    q: leadH(d,true)+c.t+"が<b>"+cond+"</b>の生徒は、全体の何%ですか。",
+    plain: plH(d,true)+c.t+"が"+cond+"の生徒は全体の何%？",
+    fig: histFig(d,"bar"),
+    ans:ans, mustv:[trap*100/N], candv:[100 - ans, cnt],
+    expl: step(cond+"の生徒は　"+(parts.length > 1 ? plusT(parts)+"＝" : "")+cnt+"（人）")
+        + step(cnt+"÷"+N+"＝"+fx2(cnt/N)+"　→　"+nf(ans)+"%")
+        + ansStep(ans, "%"),
+    kufu:"割合（%）＝その人数÷全体の人数×100"
+  });
+}
+function g4(){
+  var j = ri(0,5);
+  var d = getData({ poly:true, ok:function(d){ return d.f[j] >= 1; } });
+  var f = d.f;
+  return numQ({
+    key:"hist", tag:"度数折れ線を読む", u:"人",
+    q: "下の図は、ある中学校の1年生"+d.N+"人の"+d.c.t+"を調べ、度数折れ線（度数分布多角形）に表したものです。<b>"
+     + cls(d,j)+"</b>の階級の度数は何人ですか。",
+    plain: "1年生"+d.N+"人の"+d.c.t+"の度数折れ線（図）。"+cls(d,j)+"の階級の度数は何人？",
+    fig: histFig(d,"poly"),
+    ans:f[j], candv:[j ? f[j-1] : null, j < NCL-1 ? f[j+1] : null, f[j]+1, f[j]-1],
+    expl: step("度数折れ線の点は、それぞれの階級の階級値（まん中の値）の上にある。")
+        + step(cls(d,j)+"の階級値は "+nf(midv(d,j))+"。その上の点の高さを縦の軸で読む。")
+        + ansStep(f[j], "人"),
+    kufu:"度数折れ線は、ヒストグラムの長方形の上の辺の中点を結んだもの"
+  });
+}
+function g5(){
+  var jg = ri(2,4), jl = ri(2,4);
+  var d = getData({ ok:function(d){
+    return maxIdx(d.f) >= 0 && d.f[jg] >= 1 && 2*sumR(d.f, 0, jl) !== d.N;
+  } });
+  var c = d.c, e = d.e, f = d.f, N = d.N, u = c.u, jm = maxIdx(f);
+  var ge = sumR(f, jg, NCL), lt = sumR(f, 0, jl), more = 2*lt > N;
+  var jn = jm === 0 ? 1 : jm === NCL-1 ? NCL-2 : jm + pick([-1,1]);
+  var T = [
+    { t:"階級の幅は"+nf(c.w)+u+"である",                   f:"階級の幅は"+nf(c.w*2)+u+"である" },
+    { t:"度数がもっとも多い階級は"+cls(d,jm)+"である",      f:"度数がもっとも多い階級は"+cls(d,jn)+"である" },
+    { t:nf(e[jg])+u+"以上の生徒は"+ge+"人である",           f:nf(e[jg])+u+"以上の生徒は"+(ge - f[jg])+"人である" },
+    { t:"調べた生徒は全部で"+N+"人である",                  f:"調べた生徒は全部で"+(N + pick([-2,-1,1,2]))+"人である" },
+    { t:nf(e[jl])+u+"未満の生徒は、全体の半分より"+(more ? "多い" : "少ない"),
+      f:nf(e[jl])+u+"未満の生徒は、全体の半分より"+(more ? "少ない" : "多い") }
+  ];
+  var ti = ri(0,4), others = shuffle([0,1,2,3,4].filter(function(i){ return i !== ti; })).slice(0,3);
+  var ch = [T[ti].t].concat(others.map(function(i){ return T[i].f; }));
+  return txtQ({
+    key:"hist", tag:"ヒストグラムからわかること",
+    q: leadH(d,false)+"このヒストグラムからわかることとして、<b>正しいもの</b>はどれですか。",
+    plain: plH(d,false)+"ヒストグラムからわかることとして正しいものは？",
+    fig: histFig(d,"bar"),
+    expl: step("階級の幅は "+nf(c.w)+u+"。全部で "+plusT(f)+"＝"+N+"（人）。")
+        + step("度数がもっとも多いのは "+cls(d,jm)+"（"+f[jm]+"人）。")
+        + step(nf(e[jg])+u+"以上は "+ge+"人。"+nf(e[jl])+u+"未満は "+lt+"人（全体の半分は "+nf(N/2)+"人）。")
+        + step("答え　"+T[ti].t),
+    kufu:"「以上」はその区切りから右の長方形、「未満」は左の長方形をたす"
+  }, ch, T[ti].t);
+}
+function gen_hist(){ var r = ri(1,10); return r <= 2 ? g1() : r <= 4 ? g2() : r <= 6 ? g3() : r <= 8 ? g4() : g5(); }
+
+/* =====================================================================
+   相対度数（soutai）。相対度数がちょうど小数第2位までになるよう、人数は 20・25・50 人
+   ===================================================================== */
+function s1(){
+  var j = ri(0,5);
+  var d = getData({ Ns:[20,25,50], ok:function(d){ return d.f[j] >= 1; } });
+  var f = d.f, N = d.N, r = f[j]/N, cm = cums(f);
+  return numQ({
+    key:"soutai", tag:"相対度数を求める", dec:2, fix:2, lt:1, st:1/N,
+    q: leadT(d)+"<b>"+cls(d,j)+"</b>の階級の相対度数を求めなさい。",
+    plain: plT(d)+cls(d,j)+"の階級の相対度数は？",
+    fig: ftFig(d, [colF(d)]),
+    ans:r, mustv:[f[j]/100], candv:[(f[j]+1)/N, (f[j]-1)/N, cm[j]/N],
+    expl: step("相対度数＝（その階級の度数）÷（度数の合計）")
+        + step(f[j]+"÷"+N+"＝"+fx2(r))
+        + ansStep(r, "", 2),
+    kufu:"度数の合計（"+N+"人）でわる。100でわるのではない"
+  });
+}
+function s2(){
+  var c = pick(DCTX), e = edges(c), j = ri(0,5), N = pick([20,25,50]), k = ri(2, Math.floor(N*0.4)), r = k/N;
+  var cl = clsC(c,e,j);
+  return numQ({
+    key:"soutai", tag:"相対度数から度数", u:"人",
+    q: "ある中学校の1年生"+N+"人の"+c.t+"を調べて度数分布表に整理したところ、<b>"+cl+"</b>の階級の相対度数は <b>"+fx2(r)+"</b> でした。この階級の度数は何人ですか。",
+    plain: "1年生"+N+"人の"+c.t+"で、"+cl+"の階級の相対度数は"+fx2(r)+"。この階級の度数は何人？",
+    ans:k, mustv:[Math.round(r*100)], candv:[N - k, k+1, k-1, k*2],
+    expl: step("相対度数＝度数÷度数の合計　なので、度数＝度数の合計×相対度数")
+        + step(N+"×"+fx2(r)+"＝"+k)
+        + ansStep(k, "人"),
+    kufu:"相対度数は「全体のうちの割合」。全体の人数にかけると人数がわかる"
+  });
+}
+function s3(){
+  var c = pick(DCTX), e = edges(c), j = ri(0,5), N = pick([20,25,40,50]), k = 2, t;
+  for(t=0;t<40;t++){ k = ri(2, Math.floor(N*0.4)); if(isInt(k*100/N)) break; }
+  var r = k/N, cl = clsC(c,e,j);
+  return numQ({
+    key:"soutai", tag:"度数と相対度数から合計", u:"人",
+    q: "ある中学校の1年生の"+c.t+"を調べて度数分布表に整理したところ、<b>"+cl+"</b>の階級の度数は <b>"+k+"人</b>、相対度数は <b>"+fx2(r)+"</b> でした。調べた生徒は全部で何人ですか。",
+    plain: "1年生の"+c.t+"の度数分布表で、"+cl+"の階級の度数は"+k+"人、相対度数は"+fx2(r)+"。全部で何人？",
+    ans:N, mustv:[Math.round(r*100)], candv:[N*2, N/2, N + k, N - k],
+    expl: step("相対度数＝度数÷度数の合計　なので、度数の合計＝度数÷相対度数")
+        + step(k+"÷"+fx2(r)+"＝"+N)
+        + ansStep(N, "人"),
+    kufu:"たしかめ："+k+"÷"+N+"＝"+fx2(r)+" になる"
+  });
+}
+var S4_CH = ["A中学校", "B中学校", "どちらも同じ", "人数がちがうので比べられない"];
+function s4(){
+  var c = pick(DCTX), e = edges(c), j = ri(1,4), r = ri(1,10);
+  var sc = r <= 5 ? "trap" : r <= 7 ? "eq" : "plain";
+  var NA = 20, NB = 25, fA = [2,4,7,5,2,0], fB = [3,5,8,5,3,1], ok = false, t;
+  for(t=0;t<300 && !ok;t++){
+    NA = pick([20,25,50]); NB = pick([20,25,50]);
+    if(NA === NB) continue;
+    fA = distrib(NA, NCL); fB = distrib(NB, NCL);
+    if(sc === "eq"){
+      var g = gcd(NA, NB), a = NA/g, b = NB/g, kmax = Math.floor(Math.min(NA*0.4/a, NB*0.4/b));
+      if(kmax < 1) continue;
+      var k = ri(1, kmax);
+      if(!setF(fA, j, a*k) || !setF(fB, j, b*k)) continue;
+    }
+    if(fA[j] < 1 || fB[j] < 1) continue;
+    var cmp = fA[j]*NB - fB[j]*NA;          /* 正なら A中学校のほうが割合が大きい */
+    if(sc === "eq") ok = cmp === 0;
+    else if(sc === "trap") ok = cmp !== 0 && fA[j] !== fB[j] && ((fA[j] > fB[j]) !== (cmp > 0));
+    else ok = cmp !== 0 && fA[j] !== fB[j] && ((fA[j] > fB[j]) === (cmp > 0));
+  }
+  var cm2 = fA[j]*NB - fB[j]*NA, cor = cm2 > 0 ? S4_CH[0] : cm2 < 0 ? S4_CH[1] : S4_CH[2];
+  var rA = fA[j]/NA, rB = fB[j]/NB, cl = clsC(c,e,j);
+  return txtQ({
+    key:"soutai", tag:"人数のちがう集団を比べる",
+    q: "下の表は、A中学校の1年生"+NA+"人とB中学校の1年生"+NB+"人の"+c.t+"を調べ、度数分布表に整理したものです。<b>"
+     + cl+"</b>の階級に入る生徒の割合が大きいのは、どちらの中学校ですか。",
+    plain: "A中学校"+NA+"人とB中学校"+NB+"人の"+c.t+"の度数分布表（表）。"+cl+"の階級の生徒の割合が大きいのはどちら？",
+    fig: ftFig({c:c, e:e}, [{ h:"A中（人）", v:fA.map(String), total:String(NA) },
+                            { h:"B中（人）", v:fB.map(String), total:String(NB) }]),
+    expl: step("人数（度数の合計）がちがうので、度数ではなく相対度数で比べる。")
+        + step("A中学校　"+fA[j]+"÷"+NA+"＝"+fx2(rA)+"、B中学校　"+fB[j]+"÷"+NB+"＝"+fx2(rB))
+        + step("答え　"+cor),
+    kufu:"度数の合計がちがう集団どうしも、相対度数にすると比べられる"
+  }, S4_CH, cor);
+}
+function s5(){
+  var j = ri(0,5);
+  var d = getData({ Ns:[20,25,50], ok:function(d){ return minOf(d.f) >= 1; } });
+  var N = d.N, f = d.f, R = f.map(function(x){ return fx2(x/N); }), ans = f[j]/N;
+  var oth = R.filter(function(x,i){ return i !== j; });
+  R[j] = "x";
+  return numQ({
+    key:"soutai", tag:"相対度数の表の空欄", label:"x にあてはまる数", dec:2, fix:2, lt:1, st:1/N,
+    q: "下の表は、ある中学校の1年生"+N+"人の"+d.c.t+"を調べ、それぞれの階級の相対度数を表に整理したものです。表の "+XV+" にあてはまる数を求めなさい。",
+    plain: "1年生"+N+"人の"+d.c.t+"の相対度数の表（表）。表の x にあてはまる数は？",
+    fig: ftFig(d, [{ h:"相対度数", v:R, total:"1.00" }], { aria:"相対度数の表" }),
+    ans:ans, candv:[ans + 1/N, ans - 1/N, ans + 2/N, 1 - ans],
+    expl: step("相対度数の合計は 1 になる。")
+        + step("x＝1"+MI+"（"+plusT(oth)+"）")
+        + step("＝1"+MI+fx2(1 - ans)+"＝"+fx2(ans))
+        + ansStep(ans, "", 2),
+    kufu:"たしかめ：度数は "+N+"×"+fx2(ans)+"＝"+f[j]+"（人）"
+  });
+}
+function gen_soutai(){ var r = ri(1,10); return r <= 3 ? s1() : r <= 5 ? s2() : r <= 6 ? s3() : r <= 8 ? s4() : s5(); }
+
+/* =====================================================================
+   累積度数と累積相対度数（ruiseki）
+   ===================================================================== */
+function r1(){
+  var j = ri(1,4);
+  var d = getData({ ok:function(d){ return d.f[j] >= 1; } });
+  var f = d.f, cm = cums(f), C2 = cm.map(String), i;
+  for(i=j+1;i<NCL;i++) C2[i] = "";
+  C2[j] = "x";
+  return numQ({
+    key:"ruiseki", tag:"累積度数を求める", label:"x にあてはまる数",
+    q: leadT(d)+"表の "+XV+" にあてはまる累積度数を求めなさい。",
+    plain: plT(d)+"表の x にあてはまる累積度数は？",
+    fig: ftFig(d, [colF(d), { h:"累積度数（人）", v:C2, total:"" }]),
+    ans:cm[j], mustv:[f[j]], candv:[cm[j-1], cm[j+1], d.N - cm[j-1], cm[j]+1],
+    expl: step("累積度数は、最初の階級からその階級までの度数の合計。")
+        + step("1つ上の階級までの累積度数 "+cm[j-1]+" に、この階級の度数 "+f[j]+" をたす。")
+        + step(cm[j-1]+"＋"+f[j]+"＝"+cm[j])
+        + ansStep(cm[j], ""),
+    kufu:"最後の階級の累積度数は、度数の合計（"+d.N+"人）になる"
+  });
+}
+function r2(){
+  var j = ri(1,4);
+  var d = getData({ Ns:[20,25,50], ok:function(d){ var cm = cums(d.f); return d.f[j] >= 1 && cm[j] < d.N; } });
+  var f = d.f, N = d.N, cm = cums(f), ans = cm[j]/N;
+  return numQ({
+    key:"ruiseki", tag:"累積相対度数を求める", dec:2, fix:2, lt:1, st:1/N,
+    q: leadT(d)+"<b>"+cls(d,j)+"</b>の階級の累積相対度数を求めなさい。",
+    plain: plT(d)+cls(d,j)+"の階級の累積相対度数は？",
+    fig: ftFig(d, [colF(d)]),
+    ans:ans, mustv:[f[j]/N], candv:[cm[j-1]/N, cm[j+1]/N, (N - cm[j-1])/N],
+    expl: step("累積度数（最初の階級からその階級まで）："+plusT(f.slice(0, j+1))+"＝"+cm[j])
+        + step("累積相対度数＝累積度数÷度数の合計＝"+cm[j]+"÷"+N+"＝"+fx2(ans))
+        + ansStep(ans, "", 2),
+    kufu:"累積相対度数は、最初の階級からその階級までの相対度数の合計と同じ"
+  });
+}
+function r3(){
+  var j = ri(1,5);
+  var d = getData({ ok:function(d){ return d.f[j] >= 1; } });
+  var f = d.f, cm = cums(f);
+  return numQ({
+    key:"ruiseki", tag:"累積度数から度数", u:"人",
+    q: "下の表は、ある中学校の1年生"+d.N+"人の"+d.c.t+"を調べ、累積度数を表に整理したものです。<b>"+cls(d,j)+"</b>の階級の度数は何人ですか。",
+    plain: "1年生"+d.N+"人の"+d.c.t+"の累積度数の表（表）。"+cls(d,j)+"の階級の度数は何人？",
+    fig: ftFig(d, [{ h:"累積度数（人）", v:cm.map(String) }], { total:false, aria:"累積度数の表" }),
+    ans:f[j], mustv:[cm[j]], candv:[cm[j-1], j < NCL-1 ? cm[j+1] - cm[j] : null, f[j]+1],
+    expl: step("累積度数の差が、その階級の度数。")
+        + step(cm[j]+MI+cm[j-1]+"＝"+f[j])
+        + ansStep(f[j], "人"),
+    kufu:"累積度数は「その階級まで全部で何人か」。1つ上の階級までの人数をひく"
+  });
+}
+function r4(){
+  var k = ri(1,5), ge = ri(0,1) === 1;
+  var d = getData({ Ns:[20,25,50], ok:function(d){
+    var cm = cums(d.f);
+    return d.f[k] >= 1 && cm[k-1] >= 1 && cm[k-1] < d.N;
+  } });
+  var c = d.c, e = d.e, f = d.f, N = d.N, cm = cums(f);
+  var CR = cm.map(function(x){ return fx2(x/N); });
+  var below = cm[k-1]*100/N, ans = ge ? 100 - below : below;
+  var trap = ge ? 100 - cm[k]*100/N : cm[k]*100/N;
+  var cond = nf(e[k])+c.u+(ge ? "以上" : "未満");
+  return numQ({
+    key:"ruiseki", tag:"累積相対度数から割合", u:"%", lt:100,
+    q: "下の表は、ある中学校の1年生"+N+"人の"+c.t+"を調べ、累積相対度数を表に整理したものです。"
+     + c.t+"が<b>"+cond+"</b>の生徒は、全体の何%ですか。",
+    plain: "1年生"+N+"人の"+c.t+"の累積相対度数の表（表）。"+c.t+"が"+cond+"の生徒は全体の何%？",
+    fig: ftFig(d, [{ h:"累積相対度数", v:CR }], { total:false, aria:"累積相対度数の表" }),
+    ans:ans, mustv:[trap], candv:[100 - ans, f[k-1]*100/N],
+    expl: step(nf(e[k])+c.u+"未満の生徒の割合は、"+cls(d,k-1)+"の階級の累積相対度数 "+CR[k-1]+"（＝"+nf(below)+"%）。")
+        + (ge ? step(nf(e[k])+c.u+"以上はその残りなので　100"+MI+nf(below)+"＝"+nf(ans)) : "")
+        + ansStep(ans, "%"),
+    kufu: ge ? "「以上」の割合＝1−（その区切りより前の累積相対度数）"
+             : "「"+cond+"」は "+cls(d,k)+" の階級をふくまない。1つ上の階級の累積相対度数を読む"
+  });
+}
+function gen_ruiseki(){ var r = ri(1,10); return r <= 3 ? r1() : r <= 6 ? r2() : r <= 8 ? r3() : r4(); }
+
+/* =====================================================================
+   代表値と範囲（daihyou）
+   ===================================================================== */
+/* 1つ1つのデータ（整数）。lo〜hi のはんい */
+var RCTX = [
+  { t:"小テストの点数（10点満点）",               u:"点", lo:2,  hi:10 },
+  { t:"1か月に読んだ本の冊数",                    u:"冊", lo:0,  hi:12 },
+  { t:"フリースローを10回投げて入った回数",       u:"回", lo:1,  hi:10 },
+  { t:"ハンドボール投げの記録",                   u:"m",  lo:12, hi:30 },
+  { t:"1週間に運動した日数",                      u:"日", lo:0,  hi:7  }
+];
+function rawLead(n, c, vals){ return "次のデータは、"+n+"人の生徒の"+c.t+"です。"; }
+function rawPl(n, c, vals){ return n+"人の"+c.t+"のデータ　"+vals.join("、")+"（"+c.u+"）。"; }
+function randVals(c, n){ var v = []; for(var i=0;i<n;i++) v.push(ri(c.lo, c.hi)); return v; }
+/* 最頻値（1つに決まらなければ null）と、その個数 */
+function modeOf(a){
+  var cnt = {}, best = null, bc = 0, ties = 0;
+  a.forEach(function(x){ cnt[x] = (cnt[x] || 0) + 1; });
+  Object.keys(cnt).forEach(function(k){
+    if(cnt[k] > bc){ bc = cnt[k]; best = +k; ties = 1; } else if(cnt[k] === bc) ties++;
+  });
+  return { v: ties === 1 ? best : null, n: bc };
+}
+function a1(){
+  var c = pick(RCTX), n = 6, vals = [], S = 0, t;
+  for(t=0;t<300;t++){
+    n = ri(6,10); vals = randVals(c, n); S = sum(vals);
+    if(S > 0 && (S*10) % n === 0) break;           /* 平均値が小数第1位まででわり切れる */
+  }
+  var m = S/n;
+  return numQ({
+    key:"daihyou", tag:"平均値", u:c.u, dec:1,
+    q: rawLead(n,c)+"このデータの<b>平均値</b>を求めなさい。"+dataH(vals, c.u),
+    plain: rawPl(n,c,vals)+"平均値は？",
+    ans:m, candv:[median(vals), S/(n-1), S/(n+1), m+1, m-1],
+    expl: step("合計："+plusT(vals)+"＝"+S)
+        + step("平均値＝合計÷個数＝"+S+"÷"+n+"＝"+nf(m))
+        + ansStep(m, c.u),
+    kufu:"個数（"+n+"人）でわる。データの数をかぞえまちがえないこと"
+  });
+}
+function a2(){
+  var c = pick(RCTX), n = 7, vals = [], md = 0, raw = 0, t;
+  for(t=0;t<300;t++){
+    n = ri(7,10); vals = randVals(c, n); md = median(vals);
+    var h = n >> 1;
+    raw = n % 2 ? vals[h] : (vals[h-1] + vals[h])/2;    /* ならべかえずに真ん中を取ったときの値 */
+    if(md > 0 && raw !== md) break;
+  }
+  var b = sortN(vals), h2 = n >> 1, odd = n % 2 === 1;
+  var mean = sum(vals)/n;
+  return numQ({
+    key:"daihyou", tag:"中央値", u:c.u, dec:1,
+    q: rawLead(n,c)+"このデータの<b>中央値</b>を求めなさい。"+dataH(vals, c.u),
+    plain: rawPl(n,c,vals)+"中央値は？",
+    ans:md, mustv:[raw], candv:[mean, b[h2-1], odd ? b[h2+1] : b[h2]],
+    expl: step("小さい順にならべる："+b.join("、"))
+        + step(odd ? "個数が "+n+"（奇数）なので、まん中の "+(h2+1)+" 番目の値 → "+b[h2]
+                   : "個数が "+n+"（偶数）なので、まん中の "+h2+" 番目と "+(h2+1)+" 番目の平均 → （"+b[h2-1]+"＋"+b[h2]+"）÷2＝"+nf(md))
+        + ansStep(md, c.u),
+    kufu:"中央値は、かならず小さい順（大きい順）にならべてから見つける"
+  });
+}
+function a3(){
+  var c = pick(RCTX), n = 8, vals = [], M = 5, k = 3, t, i;
+  for(t=0;t<300;t++){
+    n = ri(8,11); k = ri(3,4); M = ri(c.lo, c.hi);
+    vals = rep(M, k);
+    for(i=k;i<n;i++){ var x = ri(c.lo, c.hi); vals.push(x); }
+    vals = shuffle(vals);
+    var mo = modeOf(vals);
+    if(mo.v === M && mo.n === k && M > 0 && k !== M) break;
+  }
+  var mo2 = modeOf(vals);
+  return numQ({
+    key:"daihyou", tag:"最頻値", u:c.u,
+    q: rawLead(n,c)+"このデータの<b>最頻値</b>を求めなさい。"+dataH(vals, c.u),
+    plain: rawPl(n,c,vals)+"最頻値は？",
+    ans:mo2.v, mustv:[mo2.n], candv:[median(vals), maxOf(vals), mo2.v+1, mo2.v-1],
+    expl: step("それぞれの値が何個あるかを数える。")
+        + step(mo2.v+c.u+" が "+mo2.n+" 個でいちばん多い。")
+        + ansStep(mo2.v, c.u),
+    kufu:"最頻値は「いちばん多く出てくる値」。その個数（"+mo2.n+"）ではない"
+  });
+}
+function a4(){
+  var c = pick(RCTX), n = ri(7,10), vals = [], t;
+  for(t=0;t<100;t++){ vals = randVals(c, n); if(maxOf(vals) - minOf(vals) >= 3) break; }
+  var mx = maxOf(vals), mn = minOf(vals), ans = mx - mn;
+  return numQ({
+    key:"daihyou", tag:"範囲", u:c.u,
+    q: rawLead(n,c)+"このデータの<b>範囲</b>を求めなさい。"+dataH(vals, c.u),
+    plain: rawPl(n,c,vals)+"範囲は？",
+    ans:ans, mustv:[mx], candv:[mn, mx + mn, ans+1, ans-1],
+    expl: step("最大値は "+mx+"、最小値は "+mn+"。")
+        + step("範囲＝最大値−最小値＝"+mx+MI+mn+"＝"+ans)
+        + ansStep(ans, c.u),
+    kufu:"範囲（レンジ）は、データのちらばりの大きさを表す"
+  });
+}
+function a5(){
+  var d = null, S2 = 0, t, i;
+  for(t=0;t<200;t++){
+    d = getData({ mean:true, Ns:[10,20,25] });
+    S2 = 0;
+    for(i=0;i<NCL;i++) S2 += Math.round(2*midv(d,i))*d.f[i];     /* 階級値×度数の合計の2倍（整数） */
+    if((S2*10) % (2*d.N) === 0) break;                          /* 平均値が小数第1位まで */
+  }
+  var c = d.c, f = d.f, N = d.N, S = S2/2, mean = S/N;
+  var M = f.map(function(x,i){ return midv(d,i); });
+  var terms = [];
+  for(i=0;i<NCL;i++) if(f[i] > 0) terms.push(nf(M[i])+"×"+f[i]);
+  var jm = maxIdx(f);
+  return numQ({
+    key:"daihyou", tag:"度数分布表から平均値", u:c.u, dec:1,
+    q: leadT(d)+"この度数分布表から、"+c.t+"の<b>平均値</b>を求めなさい。",
+    plain: plT(d)+"度数分布表から求めた平均値は？",
+    fig: ftFig(d, [{ h:"階級値（"+c.u+"）", v:M.map(nf) }, colF(d)]),
+    ans:mean, mustv:[mean - c.w/2], candv:[sum(M)/NCL, jm >= 0 ? M[jm] : null, mean + c.w/2],
+    expl: step("（階級値）×（度数）をたす："+plusT(terms)+"＝"+nf(S))
+        + step("平均値＝"+nf(S)+"÷"+N+"＝"+nf(mean))
+        + ansStep(mean, c.u),
+    kufu:"それぞれの階級のデータは、みんな階級値だと考えて計算する（階級の左はしではない）"
+  });
+}
+function a6(){
+  var d = getData({ ok:function(d){ return maxIdx(d.f) >= 0; } });
+  var c = d.c, f = d.f, jm = maxIdx(f), m = midv(d, jm);
+  return numQ({
+    key:"daihyou", tag:"度数分布表から最頻値", u:c.u, dec:1,
+    q: leadT(d)+"この度数分布表から、"+c.t+"の<b>最頻値</b>を求めなさい。",
+    plain: plT(d)+"度数分布表から求めた最頻値は？",
+    fig: ftFig(d, [colF(d)]),
+    ans:m, mustv:[f[jm]], candv:[d.e[jm], d.e[jm+1], jm ? midv(d, jm-1) : null, jm < NCL-1 ? midv(d, jm+1) : null],
+    expl: step("度数がもっとも多い階級は "+cls(d,jm)+"（"+f[jm]+"人）。")
+        + step("度数分布表では、その階級の階級値を最頻値とする：（"+nf(d.e[jm])+"＋"+nf(d.e[jm+1])+"）÷2＝"+nf(m))
+        + ansStep(m, c.u),
+    kufu:"最頻値は度数（"+f[jm]+"人）ではなく、階級値で答える"
+  });
+}
+function a7(){
+  var d = getData({ Ns:[20,25,30,35,40], ok:function(d){
+    var cm = cums(d.f), p1 = Math.floor((d.N+1)/2), p2 = Math.ceil((d.N+1)/2);
+    return clsOfPos(cm, p1) === clsOfPos(cm, p2);
+  } });
+  var f = d.f, N = d.N, cm = cums(f), odd = N % 2 === 1;
+  var jm = clsOfPos(cm, Math.ceil((N+1)/2)), jo = maxIdx(f);
+  /* 選択肢は続いた4つの階級。できれば度数がもっとも多い階級（ひっかけ）も入れる */
+  var ss = [], s;
+  for(s=Math.max(0, jm-3); s<=Math.min(jm, NCL-4); s++) ss.push(s);
+  var withO = ss.filter(function(s){ return jo >= s && jo < s+4; });
+  s = pick(withO.length ? withO : ss);
+  var ch = [];
+  for(var k=s;k<s+4;k++) ch.push(cls(d,k));
+  var cor = cls(d,jm);
+  return txtQ({
+    key:"daihyou", tag:"中央値がふくまれる階級",
+    q: leadT(d)+"この度数分布表で、<b>中央値</b>がふくまれるのはどの階級ですか。",
+    plain: plT(d)+"中央値がふくまれる階級は？",
+    fig: ftFig(d, [colF(d)]),
+    expl: step(odd ? "度数の合計は "+N+" 人（奇数）なので、中央値は小さいほうから "+((N+1)/2)+" 番目の値。"
+                   : "度数の合計は "+N+" 人（偶数）なので、中央値は小さいほうから "+(N/2)+" 番目と "+(N/2+1)+" 番目の値の平均。")
+        + step((jm ? cls(d,jm-1)+"の階級までで "+cm[jm-1]+" 人、" : "")+cls(d,jm)+"の階級までで "+cm[jm]+" 人。")
+        + step("答え　"+cor),
+    kufu:"中央値の階級と、度数がもっとも多い階級は同じとはかぎらない"
+  }, ch, cor, true);
+}
+var A8_CH = ["平均値", "中央値", "最頻値", "3つとも同じ"];
+function a8(){
+  var c = pick(RCTX), big = ri(0,1) === 1, same = ri(1,10) === 1, vals = [], n = 7, t, i;
+  var mean = 0, md = 0, mo = { v:null, n:0 };
+  for(t=0;t<400;t++){
+    if(same){
+      /* 左右対称のデータ：平均値・中央値・最頻値がそろう */
+      var M = ri(c.lo+2, c.hi-2), core = ri(0,1) ? 3 : 4, p = ri(2,3);
+      vals = rep(M, core);
+      for(i=0;i<p;i++){ var a = ri(1,2); vals.push(M-a); vals.push(M+a); }
+      n = vals.length;
+    }else{
+      n = ri(7,10);
+      var M2 = ri(c.lo, c.hi);
+      vals = rep(M2, 3);
+      for(i=3;i<n;i++) vals.push(ri(c.lo, c.hi));
+    }
+    vals = shuffle(vals);
+    mean = sum(vals)/n; md = median(vals); mo = modeOf(vals);
+    if(mo.v === null) continue;
+    if(same){ if(isInt(mean*1e6) && Math.abs(mean - md) < 1e-9 && Math.abs(md - mo.v) < 1e-9) break; }
+    else if(Math.abs(mean - md) > 0.05 && Math.abs(md - mo.v) > 0.05 && Math.abs(mean - mo.v) > 0.05) break;
+  }
+  var vs = [mean, md, mo.v], cor;
+  if(same) cor = A8_CH[3];
+  else{
+    var bi = 0;
+    for(i=1;i<3;i++) if(big ? vs[i] > vs[bi] : vs[i] < vs[bi]) bi = i;
+    cor = A8_CH[bi];
+  }
+  var wd = big ? "大きい" : "小さい";
+  return txtQ({
+    key:"daihyou", tag:"代表値の大小",
+    q: rawLead(n,c)+"このデータの平均値・中央値・最頻値のうち、いちばん<b>"+wd+"</b>ものはどれですか。"+dataH(vals, c.u),
+    plain: rawPl(n,c,vals)+"平均値・中央値・最頻値のうち、いちばん"+wd+"ものは？",
+    expl: step("平均値："+sum(vals)+"÷"+n+"＝"+approx(mean))
+        + step("中央値：小さい順に "+sortN(vals).join("、")+" → "+nf(md))
+        + step("最頻値："+mo.v+"（"+mo.n+"個）")
+        + step("答え　"+cor),
+    kufu:"かたよりのあるデータでは、平均値・中央値・最頻値がちがう値になる"
+  }, A8_CH, cor);
+}
+function gen_daihyou(){
+  var r = ri(1,20);
+  return r <= 3 ? a1() : r <= 6 ? a2() : r <= 8 ? a3() : r <= 10 ? a4() : r <= 13 ? a5() : r <= 15 ? a6() : r <= 18 ? a7() : a8();
+}
+
+/* =====================================================================
+   データにもとづく確率（kakuritsu）
+   p は百分の一で持つ（42 → 0.42）。回数の表は、どの回数でも相対度数が小数第2位でわり切れるように作る
+   ===================================================================== */
+var KCTX = [
+  { obj:"ペットボトルのキャップ", evS:"上向き",     evV:"上向きになる",     p:[15,30] },
+  { obj:"画びょう",               evS:"針が上向き", evV:"針が上向きになる", p:[55,70] },
+  { obj:"紙コップ",               evS:"横向き",     evV:"横向きになる",     p:[60,80] },
+  { obj:"びんの王冠",             evS:"表向き",     evV:"表向きになる",     p:[35,50] }
+];
+var KN = [100, 200, 500, 1000, 2000];
+function kCounts(p){
+  return [
+    p + pick([-9,-7,-6,6,7,9]),          /* 100回：ばらつきが大きい */
+    p*2 + 2*pick([-7,-5,-3,3,5,7]),      /* 200回 */
+    p*5 + 5*ri(-4,4),                    /* 500回 */
+    p*10 + 10*ri(-2,2),                  /* 1000回 */
+    p*20                                 /* 2000回：相対度数がちょうど p */
+  ];
+}
+function kFig(k, cs){
+  return tableFig([["投げた回数（回）"].concat(KN.map(String)), [k.evS+"の回数（回）"].concat(cs.map(String))], "実験の結果の表");
+}
+function k1(){
+  var k = pick(KCTX), p = ri(k.p[0], k.p[1]), cs = kCounts(p), P = p/100;
+  return numQ({
+    key:"kakuritsu", tag:"実験の結果から確率", dec:2, fix:2, lt:1, st:0.05,
+    q: k.obj+"を投げて、"+k.evV+"回数を調べたところ、下の表のようになりました。この"+k.obj+"を投げるとき、"
+     + k.evV+"<b>確率</b>はおよそいくつと考えられますか。",
+    plain: k.obj+"を投げて"+k.evV+"回数を調べた（表）。"+k.evV+"確率はおよそいくつ？",
+    fig: kFig(k, cs),
+    ans:P, mustv:[cs[0]/100], candv:[1 - P, cs[1]/200, cs[3]/1000],
+    expl: step("投げる回数が多くなるほど、相対度数のばらつきは小さくなり、ある値に近づいていく。")
+        + step("いちばん多い 2000回のときの相対度数：　"+cs[4]+"÷2000＝"+fx2(P))
+        + ansStep(P, "", 2),
+    kufu:"回数が少ないとき（100回）の相対度数は、ばらつきが大きいので確率とは考えない"
+  });
+}
+function k2(){
+  var k = pick(KCTX), p = ri(k.p[0], k.p[1]), T = pick([200,300,400,500,600,800,1000,1500]), P = p/100, ans = p*T/100;
+  return numQ({
+    key:"kakuritsu", tag:"確率から回数を予想", u:"回",
+    q: k.obj+"を投げるとき、"+k.evV+"確率は <b>"+fx2(P)+"</b> と考えられます。この"+k.obj+"を <b>"+T+"回</b> 投げると、"
+     + k.evV+"のは、およそ何回と考えられますか。",
+    plain: k.obj+"を投げて"+k.evV+"確率は"+fx2(P)+"。"+T+"回投げると、およそ何回"+k.evV+"？",
+    ans:ans, mustv:[T - ans], candv:[p, ans + T/10, ans - T/10],
+    expl: step("（"+k.evV+"回数）≒（投げる回数）×（確率）")
+        + step(T+"×"+fx2(P)+"＝"+ans)
+        + ansStep(ans, "回"),
+    kufu:"確率は、起こる割合のめやす。必ずその回数になるわけではないので「およそ」"
+  });
+}
+function k3(){
+  var k = pick(KCTX), p = ri(k.p[0], k.p[1]), cs = kCounts(p), i = ri(0,3), r = cs[i]/KN[i];
+  return numQ({
+    key:"kakuritsu", tag:"実験の相対度数", dec:2, fix:2, lt:1, st:0.05,
+    q: k.obj+"を投げて、"+k.evV+"回数を調べたところ、下の表のようになりました。投げた回数が<b>"+KN[i]+"回</b>のときの、"
+     + k.evV+"相対度数を求めなさい。",
+    plain: k.obj+"を投げて"+k.evV+"回数を調べた（表）。"+KN[i]+"回のときの相対度数は？",
+    fig: kFig(k, cs),
+    ans:r, mustv:[1 - r], candv:[p/100, cs[i]/KN[i+1], i ? cs[i]/KN[i-1] : null],
+    expl: step("相対度数＝（"+k.evV+"回数）÷（投げた回数）")
+        + step(cs[i]+"÷"+KN[i]+"＝"+fx2(r))
+        + ansStep(r, "", 2),
+    kufu:"回数がちがっても、相対度数にすると同じものさしで比べられる"
+  });
+}
+function k4(){
+  var k = pick(KCTX), p = ri(k.p[0], k.p[1]), P = fx2(p/100);
+  var cor = "何回も投げると、"+k.evS+"になる割合は"+P+"に近づく";
+  var wr = [
+    "100回投げると、必ず"+p+"回は"+k.evS+"になる",
+    "1回投げて"+k.evS+"にならなかったら、次は必ずそうなる",
+    "何回投げても、"+k.evS+"になる割合は1つの値に近づかない",
+    "1回投げて"+k.evS+"になるかどうかは、確率で確実にわかる"
+  ];
+  var ch = [cor].concat(shuffle(wr).slice(0,3));
+  return txtQ({
+    key:"kakuritsu", tag:"確率の意味",
+    q: k.obj+"を投げるとき、"+k.evV+"確率は "+P+" と考えられます。このことを<b>正しく説明しているもの</b>はどれですか。",
+    plain: k.obj+"を投げて"+k.evV+"確率は"+P+"。このことを正しく説明しているものは？",
+    expl: step("確率 "+P+" は、多数回投げたときに"+k.evV+"割合が "+P+" に近い、という意味。")
+        + step("100回投げても、ちょうど"+p+"回になるとはかぎらない。1回ごとの結果は予想できない。")
+        + step("答え　"+cor),
+    kufu:"確率は、実験の回数を多くしたときに相対度数が近づいていく値"
+  }, ch, cor);
+}
+var K5_CH = ["A", "B", "どちらも同じ", "投げた回数がちがうので比べられない"];
+function k5(){
+  var k = pick(KCTX), r = ri(1,10), sc = r <= 5 ? "trap" : r <= 7 ? "eq" : "plain";
+  var NA = 500, NB = 800, pA = 40, pB = 42, cA = 200, cB = 336, ok = false, t;
+  var NS = [400,500,600,800,1000,1200];
+  for(t=0;t<300 && !ok;t++){
+    NA = pick(NS); NB = pick(NS);
+    if(NA === NB) continue;
+    pA = ri(k.p[0], k.p[1]); pB = sc === "eq" ? pA : ri(k.p[0], k.p[1]);
+    cA = pA*NA/100; cB = pB*NB/100;
+    if(cA === cB) continue;
+    if(sc === "eq") ok = true;
+    else if(pA === pB) continue;
+    else if(sc === "trap") ok = (cA > cB) !== (pA > pB);
+    else ok = (cA > cB) === (pA > pB);
+  }
+  var cor = pA > pB ? K5_CH[0] : pA < pB ? K5_CH[1] : K5_CH[2];
+  return txtQ({
+    key:"kakuritsu", tag:"どちらが起こりやすいか",
+    q: "2種類の"+k.obj+"A、Bを投げて、"+k.evV+"回数を調べました。Aは<b>"+NA+"回</b>投げて<b>"+cA+"回</b>、Bは<b>"+NB
+     + "回</b>投げて<b>"+cB+"回</b>"+k.evS+"になりました。"+k.evS+"になりやすいのは、どちらと考えられますか。",
+    plain: "2種類の"+k.obj+"A、B。Aは"+NA+"回投げて"+cA+"回、Bは"+NB+"回投げて"+cB+"回"+k.evS+"。"+k.evS+"になりやすいのは？",
+    expl: step("投げた回数がちがうので、回数ではなく相対度数で比べる。")
+        + step("A　"+cA+"÷"+NA+"＝"+fx2(pA/100)+"、B　"+cB+"÷"+NB+"＝"+fx2(pB/100))
+        + step("答え　"+cor),
+    kufu:"多数回の実験なら、相対度数を確率と考えて比べられる"
+  }, K5_CH, cor);
+}
+function gen_kakuritsu(){ var r = ri(1,10); return r <= 3 ? k1() : r <= 5 ? k2() : r <= 7 ? k3() : r <= 8 ? k4() : k5(); }
+
+/* =====================================================================
+   出題の台帳
+   ===================================================================== */
+var GENS = {
+  dosuu:     gen_dosuu,
+  hist:      gen_hist,
+  soutai:    gen_soutai,
+  ruiseki:   gen_ruiseki,
+  daihyou:   gen_daihyou,
+  kakuritsu: gen_kakuritsu
+};
+/* モード → 出す question_key。同じキーをならべたぶんだけ出やすくなる */
+var MODE_KEYS = {
+  dosuu:     ["dosuu"],
+  hist:      ["hist"],
+  soutai:    ["soutai"],
+  ruiseki:   ["ruiseki"],
+  daihyou:   ["daihyou"],
+  kakuritsu: ["kakuritsu"],
+  mix:       ["dosuu","dosuu","hist","hist","soutai","ruiseki","daihyou","daihyou","kakuritsu"]
+};
+/* 印刷シート（1枚）に出す種類。6問 */
+var PRINT_KEYS = {
+  dosuu:     rep("dosuu",6),
+  hist:      rep("hist",6),
+  soutai:    rep("soutai",6),
+  ruiseki:   rep("ruiseki",6),
+  daihyou:   rep("daihyou",6),
+  kakuritsu: rep("kakuritsu",6),
+  mix:       ["dosuu","hist","soutai","ruiseki","daihyou","kakuritsu"]
+};
+/* 画面の見出し（印刷の題名にも使う） */
+var MODE_LABEL = {
+  dosuu:"度数分布表", hist:"ヒストグラムと度数折れ線", soutai:"相対度数",
+  ruiseki:"累積度数と累積相対度数", daihyou:"代表値と範囲", kakuritsu:"データにもとづく確率", mix:"ランダム"
+};
+function printInst(m){
+  /* ア〜エで答えるのは文の問題だけ。累積度数は数で答える */
+  if(m === "ruiseki") return "次の問題に答えなさい。";
+  return "次の問題に答えなさい。ア〜エがある問題は、記号で答えなさい。";
+}
+
+/* =====================================================================
+   出題エンジン（正負の数マスターと同じ）
+   ===================================================================== */
+var MODE = "dosuu";
+var cur = null, curKey = "", curSeed = 0;
+var sel = -1, graded = false;
+var score = 0, total = 0, streak = 0, qStart = 0;
+
+/* 解き直し（?retry=1） */
+var retryQ = null, retryTotal = 0, retryDone = 0;
+
+function $(id){ return document.getElementById(id); }
+
+function makeQ(key, seed){
+  rngSeed(seed);                       /* ここから先の乱数は種で決まる */
+  return GENS[key]();
+}
+
+/* 前の問題の「正解」はんこ（divp-correct-jh）が残っていたら消す
+   （カードを作り直さないツールなので、自分で片づける） */
+function clearStamp(){
+  document.querySelectorAll("#qcard .divp-hanko, #qcard .divp-nice").forEach(function(e){ e.remove(); });
+}
+
+function newQuestion(){
+  graded = false; sel = -1;
+  clearStamp();
+  $("feedback").classList.remove("show");
+  $("toast").textContent = "";
+  $("checkBtn").style.display = "block";
+  $("nextBtn").style.display = "none";
+
+  var useKey, seed;
+  if(retryQ){
+    /* 解き直しを1周した。モード選択にもどって、案内帯をそこに出す */
+    if(!retryQ.length){
+      retryQ = null;
+      backHome();
+      showRetryBanner("解き直しおつかれさま！ 同じ問題に2回続けて正解すると、リストから消えます。");
+      return;
+    }
+    var it = retryQ.shift();
+    retryDone++;
+    useKey = it.question_params.m;
+    seed = it.question_params.s>>>0;
+  }else{
+    useKey = pick(MODE_KEYS[MODE] || MODE_KEYS.mix);
+    seed = rngPick();
+  }
+
+  curKey = useKey;
+  curSeed = seed;
+  cur = makeQ(useKey, seed);
+
+  /* 種類バッジ。ランダムは種類名がそのままヒントになるので出さない */
+  var tagText = retryQ ? ("解き直し "+retryDone+" / "+retryTotal+" ・ "+cur.tag)
+                       : (MODE === "mix" ? "" : cur.tag);
+  $("qTag").textContent = tagText;
+  $("qTag").style.display = tagText ? "" : "none";
+  $("qNo").textContent = retryQ ? "" : ("第 "+(total+1)+" 問");
+  $("qText").innerHTML = cur.qHtml;
+  $("figArea").innerHTML = cur.fig || "";
+  renderOptions();
+  qStart = nowMs();
+  try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0,0); }
+}
+
+function renderOptions(){
+  var host = $("partArea");
+  host.innerHTML = "";
+  var wrap = document.createElement("div");
+  wrap.className = "part";
+
+  if(cur.label){                   /* 空なら見出しの行ごと出さない */
+    var lab = document.createElement("div");
+    lab.className = "p-label";
+    lab.textContent = cur.label;
+    wrap.appendChild(lab);
+  }
+
+  var opts = document.createElement("div");
+  opts.className = "opts";
+  cur.options.forEach(function(o, oi){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "optBtn" + (o.cls ? " "+o.cls : "");
+    b.dataset.idx = oi;
+    /* 中身はこの画面で組み立てた数・単位・文だけ（文は esc 済み）。
+       ボタンは flex なので span 1つに包む（包まないと数と単位がばらばらの flex アイテムになる） */
+    b.innerHTML = '<span class="ov">' + o.html + '</span>';
+    b.addEventListener("click", function(){ tapOption(oi); });
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  host.appendChild(wrap);
+}
+
+function tapOption(oi){
+  if(graded) return;
+  sel = oi;
+  $("toast").textContent = "";
+  document.querySelectorAll(".optBtn").forEach(function(b){
+    b.classList.toggle("on", Number(b.dataset.idx) === oi);
+  });
+}
+
+/* ---------- 答え合わせ ---------- */
+function check(){
+  if(graded || !cur) return;
+  if(sel < 0){ $("toast").textContent = "答えを選んでください"; return; }
+
+  graded = true;
+  var ok = (sel === cur.correct);
+  var btns = document.querySelectorAll(".optBtn");
+  safeDivp("markChoices", btns, { correct:cur.correct, selected:sel,
+                                  dimOthers:true, label:"正解" });
+  btns.forEach(function(b){ b.disabled = true; });
+
+  total++;
+  if(ok){ score++; streak++; } else { streak = 0; }
+  renderScore();
+
+  var sec = Math.round((nowMs()-qStart)/1000);
+  /* 学習記録（未ログイン・ローカルでは黙ってスキップされる）。
+     数を読む図（度数分布表・ヒストグラム・度数折れ線・データの表・実験の表）は question_figure、
+     文で答える問題は question_choices も渡す（どちらも誤答のときだけ保存され、teacher.php の解き直しプリントに出る）。
+     答えは100バイトで切られるので、文字の境目で切ってから送る */
+  safeDivp("answer", ok, {
+    question_key: curKey,
+    question_params: { m: curKey, s: curSeed },     /* 種方式：この2つで同じ問題を作り直せる */
+    question_text: cur.plainQ,
+    question_figure: cur.fig || null,
+    question_choices: cur.printOpts
+      ? cur.options.map(function(o){ return { t:"tex", v:capBytes(o.plain, 300) }; }) : null,
+    correct_answer: capBytes(cur.ansText, 100),
+    wrong_answer: ok ? null : capBytes(cur.options[sel].plain, 100),
+    time_taken_sec: (sec > 0 && sec < 600) ? sec : null
+  });
+
+  $("fbMsg").className = "fb-msg " + (ok ? "good" : "bad");
+  $("fbMsg").textContent = ok ? "正解！ よくできました" : "おしい！ 解き方を確認しよう";
+  $("expl").innerHTML = cur.expl;
+  $("feedback").classList.add("show");
+  $("checkBtn").style.display = "none";
+  $("nextBtn").style.display = "block";
+  $("toast").textContent = "";
+
+  /* 正解エフェクト（中学用の「正解」はんこ）。第1引数のカードの中に出る。
+     カードを作り直さないので自動で引っこめる（次の問題でも clearStamp で消す） */
+  if(ok) safeDivp("correct", "#qcard", { fadeMs:1200 });
+}
+
+function renderScore(){
+  $("scoreOk").textContent = score;
+  $("scoreAll").textContent = total;
+  $("scoreStreak").textContent = streak;
+}
+
+/* ---------- モード選択 ---------- */
+function startMode(m){
+  if(!MODE_KEYS[m]) return;
+  MODE = m;
+  retryQ = null;
+  score = 0; total = 0; streak = 0;
+  renderScore();
+  $("modeLabel").textContent = MODE_LABEL[m] || "";
+  document.body.classList.remove("choosing");
+  newQuestion();
+}
+function backHome(){
+  document.body.classList.add("choosing");
+  retryQ = null;
+  cur = null;
+  clearStamp();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ---------- 解き直し（?retry=1） ---------- */
+function showRetryBanner(msg){
+  var slot = $("retryBannerSlot");
+  var e = $("retryBanner");
+  if(!e){
+    e = document.createElement("div");
+    e.id = "retryBanner";
+    slot.appendChild(e);
+  }
+  e.textContent = msg;
+}
+function initRetry(){
+  if(!(window.Divp && typeof Divp.getRetries === "function")) return;
+  Divp.getRetries().then(function(items){
+    var use = (items||[]).filter(function(it){
+      var p = it && it.question_params;
+      return p && GENS[p.m] && typeof p.s === "number";
+    });
+    if(!use.length){
+      showRetryBanner("解き直せる問題はまだありません。まちがえた問題がここにたまっていきます。");
+      return;
+    }
+    retryQ = use.slice();
+    retryTotal = retryQ.length;
+    retryDone = 0;
+    MODE = "retry";
+    score = 0; total = 0; streak = 0;
+    renderScore();
+    $("modeLabel").textContent = "まちがえた問題の解き直し";
+    document.body.classList.remove("choosing");
+    newQuestion();
+  }).catch(function(){});
+}
+
+/* =====================================================================
+   印刷（A4・問題＋答え）。紙は毎回ちがう問題でよいので1問ごとに種を引く。
+   画面の問題と同じ生成関数を使うので、問題の中身・図・答え・解き方は画面と一致する。
+   ⚠ makeQ() は乱数の状態を書きかえるが、画面の問題(cur)は作り終わっているので影響しない。
+   ===================================================================== */
+function printItems(mode){
+  var keys = PRINT_KEYS[mode] || PRINT_KEYS.mix, seen = {}, seenTag = {}, out = [];
+  keys.forEach(function(k){
+    /* 同じ問題は2つ並べない。できれば同じ種類（タグ）もさけて、いろいろな型を出す */
+    var q = null;
+    for(var t=0; t<30; t++){
+      q = makeQ(k, rngPick());
+      if(!seen[q.plainQ] && ((seenTag[q.tag] || 0) < 2 || t >= 12)) break;
+    }
+    seen[q.plainQ] = 1;
+    seenTag[q.tag] = (seenTag[q.tag] || 0) + 1;
+    out.push(q);
+  });
+  return out;
+}
+/* 答えのページに出す「解き方」＝画面の解説の手順だけ（ポイントはのぞく） */
+function printHow(q){
+  var box = document.createElement("div");
+  box.innerHTML = q.expl;
+  var rm = box.querySelectorAll(".ttl, .kufu");
+  for(var i=0;i<rm.length;i++) rm[i].parentNode.removeChild(rm[i]);
+  var steps = box.querySelectorAll(".step"), s = [];
+  for(i=0;i<steps.length;i++){
+    var h = steps[i].innerHTML.replace(/<br>/g, "").replace(/<\/?b>/g, "");
+    if(/^答え/.test(steps[i].textContent)) continue;
+    if(h) s.push(h);
+  }
+  return s.join(" → ");
+}
+function printAns(q){
+  var o = q.options[q.correct];
+  return q.printOpts ? KANA4[q.correct]+"　"+o.html : o.html;
+}
+function buildPrint(mode){
+  var items = printItems(mode);
+  var d = new Date();
+  var dateStr = d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  var label = MODE_LABEL[mode] || MODE_LABEL.mix;
+  function head(sub){
+    return '<div class="p-head"><div><div class="p-school">中京個別指導学院</div>'
+      + '<div class="p-title">データ活用マスター<small>'+esc(label)+'　'+sub+'</small></div></div>'
+      + '<div class="p-name">'+dateStr+'　名前<span></span></div></div>';
+  }
+  var qh = items.map(function(q,i){
+    var opts = q.printOpts
+      ? '<div class="p-opts">'+q.options.map(function(o,k){ return '<span class="sit"><span class="sl">'+KANA4[k]+'</span>'+o.html+'</span>'; }).join("")+'</div>'
+      : '';
+    return '<div class="p-item"><span class="p-no">'+(i+1)+'</span><span class="p-tag">'+esc(q.tag)+'</span>'
+      + '<div class="p-q">'+q.qHtml+'</div>'
+      + (q.fig ? '<div class="p-fig'+(q.printOpts ? " small" : "")+'">'+q.fig+'</div>' : '')
+      + opts
+      + '<div class="p-ans">答え<i></i>'+esc(q.u)+'</div></div>';
+  }).join("");
+  var ah = items.map(function(q,i){
+    return '<div class="a-item"><span class="p-no">'+(i+1)+'</span>'
+      + '<span class="a-v">'+printAns(q)+'</span>'
+      + '<span class="a-how">'+printHow(q)+'</span></div>';
+  }).join("");
+  var wm = window.ChukyoPrint ? ChukyoPrint.img() : "";
+  return wm
+    + '<div class="sheet">'+head("問題")+'<p class="p-inst">'+esc(printInst(mode))+'</p>'
+    + '<div class="p-grid">'+qh+'</div></div>'
+    + '<div class="sheet">'+head("答え")+'<div class="a-grid">'+ah+'</div></div>';
+}
+function printSheet(mode){
+  if(!PRINT_KEYS[mode]) mode = "mix";
+  var area = $("printArea");
+  /* 透かしは position:fixed で1枚だけ置く＝印刷ではどのページにも同じ位置に出る */
+  var wmCss = window.ChukyoPrint ? '<style>'+ChukyoPrint.css({ zIndex:0 })+'.wm{position:fixed;}</style>' : "";
+  area.innerHTML = wmCss + buildPrint(mode);
+  /* 透かし画像のデコードを待ってから印刷する（直後に print() するとロゴが抜けることがある） */
+  if(window.ChukyoPrint && ChukyoPrint.print) ChukyoPrint.print(area);
+  else window.print();
+}
+
+/* ---------- イベント ---------- */
+document.querySelectorAll(".m-print-btns button").forEach(function(b){
+  b.addEventListener("click", function(){ printSheet(b.dataset.mode); });
+});
+$("printBtn").addEventListener("click", function(){ printSheet(MODE === "retry" ? "mix" : MODE); });
+document.querySelectorAll(".m-card[data-mode]").forEach(function(b){
+  b.addEventListener("click", function(){ startMode(b.dataset.mode); });
+});
+$("homeBtn").addEventListener("click", backHome);
+$("checkBtn").addEventListener("click", check);
+$("nextBtn").addEventListener("click", newQuestion);
+
+/* divp-core は defer で読まれるので、DOM構築後に初期化する */
+window.addEventListener("DOMContentLoaded", function(){
+  safeDivp("init", UNIT_KEY);
+  if(/[?&]retry=1/.test(location.search)){
+    try{ initRetry(); }catch(e){}
+  }
+});
+</script>
+</body>
+</html>

@@ -429,6 +429,8 @@ INSERT INTO question_catalog (unit_key, question_key, label, base_xp) VALUES
 ON DUPLICATE KEY UPDATE label = VALUES(label), base_xp = VALUES(base_xp);
 
 -- 絶対値 練習道場（正負の数・中1）のシード
+-- ⚠ 2026-12 にツールは廃止（問題は正負の数マスター math_js1_seihunokazu へ移した）。
+--   これまでの解答記録をカルテに日本語で出すため、ラベルの行は残す
 -- question_key は math_js1_absolutevalue.html 内の問題タイプ(q.tp)と一致させる
 -- （難易度 easy/normal/hard はモードではなく question_params 側に入る）
 INSERT INTO question_catalog (unit_key, question_key, label, base_xp) VALUES

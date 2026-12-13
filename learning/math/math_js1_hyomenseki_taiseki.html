@@ -5,222 +5,516 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>立体マスター〜表面積・体積〜｜中1空間図形｜中京個別指導学院</title>
 <meta name="description" content="中1空間図形の表面積・体積を練習。立体を指で回して、ボタンひとつで展開図に。回転体・組み合わせ立体・転がし軌跡(発展)まで。中京個別指導学院(神丘)の学習ツール。">
+<meta name="color-scheme" content="only light">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --washi:#f5efe2; --paper:#fffdf6; --paper2:#f8f1e2;
-  --ink:#3d372f; --ink2:#6a5f52; --line:#d8c9ac;
-  --sakura:#c9556b; --sakura-soft:#f3d6dc; --sakura-deep:#a83a51;
-  --gold:#b9913f; --matcha:#8a9a6b;
-  --ok:#2f7d4f; --ng:#b23a48;
-  --shadow:0 3px 14px rgba(90,75,50,.12);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
-body{
-  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
-  color:var(--ink);
-  background:
-    radial-gradient(1100px 560px at 88% -8%, #fdf7eb 0%, rgba(253,247,235,0) 60%),
-    radial-gradient(900px 520px at -8% 108%, #f0e3cf 0%, rgba(240,227,207,0) 55%),
-    var(--washi);
-  min-height:calc(100svh + 1px);
-}
-#app{max-width:980px;margin:0 auto;padding:10px 12px 40px}
-/* ---- header ---- */
-#topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:6px 2px 10px;border-bottom:2px solid var(--line);flex-wrap:wrap}
-.ttl{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:clamp(20px,4.6vw,28px);font-weight:700;letter-spacing:.04em;line-height:1.2}
-.ttl .hana{color:var(--sakura);margin-right:6px}
-.ttl small{display:block;font-size:12px;color:var(--ink2);font-family:inherit;letter-spacing:.12em;margin-top:2px}
-/* ---- chips ---- */
-#modenav{margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:var(--shadow);overflow:hidden}
-.modenav-hint{font-size:11.5px;color:var(--ink2);background:var(--paper2);border-bottom:1px solid var(--line);padding:7px 12px;text-align:center;letter-spacing:.02em;line-height:1.4}
-.modenav-hint b{color:var(--sakura-deep);font-weight:800}
-.acc{border-bottom:1px solid var(--line)}
-.acc:last-child{border-bottom:none}
-.acc-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;cursor:pointer;padding:13px 14px;font-family:inherit}
-.acc-title{font-size:14.5px;font-weight:800;letter-spacing:.08em}
-#accLearn .acc-title{color:var(--matcha)}
-#accQuiz .acc-title{color:var(--sakura)}
-.acc-caret{flex:none;font-size:12px;color:var(--ink2);transition:transform .25s;width:26px;height:26px;line-height:24px;text-align:center;border-radius:50%;background:var(--paper2);border:1px solid var(--line)}
-.acc:not(.open) .acc-caret{transform:rotate(-90deg)}
-.acc:not(.open) .acc-head{opacity:.72}
-.acc-body{overflow:hidden;max-height:0;opacity:0;transition:max-height .32s ease,opacity .2s;padding:0 14px}
-.acc.open .acc-body{max-height:1200px;opacity:1;padding-bottom:13px}
-.mlabel{font-size:11.5px;font-weight:800;letter-spacing:.14em}
-.chiprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mhint{font-size:11.5px;color:var(--ink2);opacity:.85;line-height:1.4;margin-bottom:9px}
-#labpick{margin-top:2px}
-.labpick-lead{font-size:12.5px;font-weight:800;color:var(--matcha);margin-bottom:6px;letter-spacing:.06em}
-.labpick-sub{flex-basis:100%;font-size:11.5px;font-weight:800;color:var(--matcha);margin:9px 0 1px;letter-spacing:.04em;opacity:.9}
-#labchips{display:flex;gap:8px;flex-wrap:wrap;padding:0}
-.chip{border:1.5px solid var(--line);background:var(--paper);color:#5a5245;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer;transition:transform .08s}
-.chip:active{transform:scale(.95)}
-.chip.on{background:var(--sakura);border-color:var(--sakura);color:#fff;box-shadow:0 2px 7px rgba(201,85,107,.35)}
-#labchips .chip{padding:7px 12px;font-size:13px}
-#labchips .chip.on{background:var(--matcha);border-color:var(--matcha);color:#fff;box-shadow:0 2px 7px rgba(138,154,107,.4)}
-/* ---- stage ---- */
-#stagecard{margin-top:8px}
-#stage{position:relative;height:clamp(300px,46vh,540px);background:linear-gradient(#fffdf6,#f6eedb);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
-#stage::after{content:"❀";position:absolute;right:-14px;bottom:-30px;font-size:120px;color:rgba(201,85,107,.07);pointer-events:none}
-#c3d,#c2d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#c2d{display:none}
-#stagebtns{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
-.sbtn{border:1.5px solid var(--ink2);background:rgba(255,253,246,.92);color:var(--ink);border-radius:10px;padding:9px 13px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 6px rgba(90,75,50,.15)}
-.sbtn:active{transform:scale(.96)}
-.sbtn.accent{border-color:var(--sakura);color:var(--sakura-deep)}
-.sbtn.ghost{opacity:.85;font-size:13px;padding:7px 11px}
-.sbtn.hidden{display:none}
-#hint3d{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--ink2);opacity:.75;z-index:4;pointer-events:none}
-#stamp-layer{position:absolute;inset:0;pointer-events:none;z-index:9}
-.stamp{position:absolute;left:50%;top:40%;width:130px;height:130px;margin:-65px 0 0 -65px;border:5px solid #c03b4d;border-radius:50%;color:#c03b4d;display:flex;align-items:center;justify-content:center;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:44px;font-weight:800;letter-spacing:3px;transform:rotate(-12deg) scale(2.3);opacity:0;background:rgba(255,252,246,.72);box-shadow:0 0 0 2px rgba(192,59,77,.25) inset;animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) forwards}
-@keyframes stampIn{to{opacity:1;transform:rotate(-12deg) scale(1)}}
-@media (prefers-reduced-motion: reduce){.stamp{animation:none;opacity:1;transform:rotate(-12deg) scale(1)}}
-#labinfo{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--matcha);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.9;box-shadow:var(--shadow)}
-#labinfo b{color:var(--sakura-deep)}
-#labinfo .fname{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:17px;font-weight:700;border-bottom:1px dashed var(--line);display:inline-block;padding-bottom:2px;margin-bottom:4px}
-#labbanner{background:rgba(138,154,107,.14);color:#5a6a3f;font-size:12px;font-weight:700;border-radius:8px;padding:7px 11px;margin-bottom:11px;line-height:1.5}
-#labsliders{margin-bottom:6px}
-.slrow{display:flex;align-items:center;gap:12px;margin:9px 0}
-.slrow .sllabel{font-size:13.5px;font-weight:700;color:var(--ink2);min-width:92px}
-.slrow .sllabel b{color:var(--sakura-deep);font-size:16px;margin:0 2px}
-.slrow input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--matcha),#c8d4ad);outline:none;margin:0}
-.slrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--matcha);cursor:pointer;box-shadow:0 1px 4px rgba(90,75,50,.3)}
-.slrow input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--matcha);cursor:pointer}
-#labvals{border-top:1px dashed var(--line);padding-top:9px;margin-top:4px}
-.labline{font-size:15px;line-height:2}
-.labline b{color:var(--sakura-deep)}
-.labextra{font-size:13px;color:var(--ink2);margin:2px 0 6px}
-.labtag{display:inline-block;font-size:10.5px;font-weight:700;color:#8a6d1f;background:rgba(185,145,63,.16);border-radius:6px;padding:1px 7px;margin-left:3px;letter-spacing:.02em}
-.labnote{font-size:12.5px;color:var(--ink2);margin-top:7px}
-/* ---- question ---- */
-#qcard{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sakura);border-radius:12px;padding:12px 15px;box-shadow:var(--shadow)}
-#qno{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.15em;margin-bottom:3px}
-#qtext{font-size:clamp(15px,2.6vw,17.5px);line-height:1.75}
-#qtext b{color:var(--sakura-deep)}
-/* ---- answer ---- */
-#anscard{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 15px 16px;box-shadow:var(--shadow)}
-.ansrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.anslabel{font-weight:700;color:var(--ink2);font-size:14px}
-#ansbox{flex:1;min-width:170px;display:flex;align-items:baseline;justify-content:flex-end;gap:6px;background:var(--paper2);border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:52px}
-#ansbox.err{animation:shake .3s}
-@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-#ansdisp{font-size:26px;font-weight:700;letter-spacing:.03em;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
-#ansdisp.ph{color:#c9bda4;font-weight:400}
-#unit{font-size:15px;color:var(--ink2);font-weight:700}
-#streak{font-size:13px;color:var(--sakura-deep);font-weight:700;min-width:52px;text-align:right}
-#tenkey{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;max-width:480px}
-.tk{border:1.5px solid var(--line);background:#fff;border-radius:10px;font-size:21px;font-weight:700;color:var(--ink);padding:0;height:52px;cursor:pointer;box-shadow:0 2px 0 rgba(90,75,50,.12)}
-.tk:active{transform:translateY(1px);box-shadow:none}
-.tk.pi{background:var(--sakura-soft);border-color:#e3aab6;color:var(--sakura-deep);grid-column:span 2;font-family:"Hiragino Mincho ProN",serif}
-.tk.op{background:var(--paper2)}
-.tk.del{background:var(--paper2);font-size:17px}
-.actrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-#checkbtn{flex:1;min-width:160px;border:none;background:var(--sakura);color:#fff;font-size:18px;font-weight:800;letter-spacing:.2em;border-radius:12px;padding:14px;cursor:pointer;box-shadow:0 3px 0 var(--sakura-deep)}
-#checkbtn:active{transform:translateY(2px);box-shadow:none}
-#checkbtn:disabled{background:#d9cdb6;box-shadow:none;color:#fffdf6}
-#nextbtn{flex:1;min-width:140px;border:2px solid var(--gold);background:#fff;color:var(--gold);font-size:16px;font-weight:800;border-radius:12px;padding:12px;cursor:pointer}
-#nextbtn:active{transform:scale(.97)}
-.hidden{display:none !important}
-#feedback{margin-top:12px;font-size:16.5px;font-weight:800;min-height:1.2em}
-#feedback.ok{color:var(--ok)}
-#feedback.ng{color:var(--ng)}
-#expl{margin-top:10px;background:var(--paper2);border-left:4px solid var(--gold);border-radius:8px;padding:11px 14px;font-size:15px;line-height:2}
-#expl .ehead{font-weight:800;color:var(--gold);font-size:13px;letter-spacing:.2em;margin-bottom:2px}
-#expl b{color:var(--sakura-deep)}
-footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--ink2);letter-spacing:.1em}
-@media (max-width:560px){
-  #stagebtns{flex-direction:row;left:10px;right:auto;top:8px}
-  .sbtn{font-size:12.5px;padding:8px 10px}
-}
+  /* 画面の組み方・色は 正負の数マスター(math_js1_seihunokazu) にそろえてある */
+  :root{
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    --divp-mark-ok:#3E8E5A;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
+  }
+  .hidden{ display:none !important; }
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
+
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; white-space:nowrap; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
+  .score .qno{ margin-left:auto; color:var(--ai); }
+
+  /* ---- 問題カード ---- */
+  .card{
+    position:relative;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
+  }
+  .card .qtag{
+    display:inline-block;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .card .qtext{
+    font-size:16px; line-height:1.9;
+    letter-spacing:.02em;
+  }
+  .card .qtext b{ color:var(--shu); }
+
+  /* ---- 立体の図（3D／転がしの2D） ----
+     正解の「はんこ」(divp-correct-jh.js) はこの中に出る（直径171px＝高さはそれより大きく保つ） */
+  #stage{
+    position:relative;
+    height:clamp(280px,44vh,460px);
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    overflow:hidden;
+  }
+  #c3d,#c2d{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #c2d{ display:none; }
+  #stagebtns{ position:absolute; top:10px; right:10px; display:flex; flex-direction:column; gap:8px; z-index:5; }
+  .sbtn{
+    font-family:"Zen Maru Gothic", sans-serif;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    background:rgba(255,255,255,.94);
+    color:var(--sumi);
+    border-radius:10px;
+    padding:8px 12px;
+    font-weight:700; font-size:13.5px;
+    cursor:pointer;
+  }
+  .sbtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .sbtn.accent{ border-color:var(--ai); border-bottom-color:var(--ai); color:var(--ai); }
+  .sbtn.ghost{ font-size:12.5px; padding:6px 10px; color:var(--usuzumi); }
+  .sbtn:disabled{ opacity:.55; cursor:default; transform:none; }
+  #hint3d{ position:absolute; left:10px; bottom:8px; font-size:11px; color:var(--usuzumi); z-index:4; pointer-events:none; }
+  #stamp-layer{ position:absolute; inset:0; pointer-events:none; z-index:9; }
+  /* 共通モジュールが読めないときだけ使う「正解」はんこ */
+  .stamp{position:absolute;left:50%;top:40%;width:130px;height:130px;margin:-65px 0 0 -65px;border:5px solid var(--shu);border-radius:50%;color:var(--shu);display:flex;align-items:center;justify-content:center;font-family:"Zen Maru Gothic",sans-serif;font-size:44px;font-weight:700;letter-spacing:3px;transform:rotate(-12deg) scale(2.3);opacity:0;background:rgba(255,255,255,.75);animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) forwards}
+  @keyframes stampIn{to{opacity:1;transform:rotate(-12deg) scale(1)}}
+  @media (prefers-reduced-motion: reduce){.stamp{animation:none;opacity:1;transform:rotate(-12deg) scale(1)}}
+  @media (max-width:560px){
+    #stagebtns{ flex-direction:row; left:10px; right:auto; top:8px; }
+    .sbtn{ font-size:12.5px; padding:7px 9px; }
+  }
+
+  /* ---- 答え（テンキー） ---- */
+  .part{ display:flex; flex-direction:column; gap:8px; }
+  .p-label{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--ai);
+    letter-spacing:.04em;
+  }
+  #ansbox{
+    display:flex; align-items:baseline; justify-content:flex-end; gap:6px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:11px;
+    padding:9px 14px;
+    min-height:56px;
+  }
+  #ansbox.err{ animation:shake .3s; }
+  @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  #ansdisp{ font-family:"Zen Maru Gothic", sans-serif; font-size:26px; font-weight:700; letter-spacing:.03em; }
+  #ansdisp.ph{ color:#CFC9B8; font-weight:500; }
+  #unit{ font-size:15px; color:var(--usuzumi); font-weight:700; }
+  #tenkey{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .tk{
+    position:relative;
+    height:52px; padding:0;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:21px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .tk:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .tk.pi{ grid-column:span 2; background:#FDECE9; border-color:#F0C4BC; border-bottom-color:var(--shu); color:var(--shu); font-family:"Times New Roman", Times, serif; font-style:italic; }
+  .tk.op{ background:#F6F4EE; }
+  .tk.del{ background:#F6F4EE; font-size:17px; color:var(--usuzumi); }
+
+  /* ---- フィードバック ---- */
+  #feedback{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+    min-height:0;
+  }
+  #feedback:empty{ display:none; }
+  #feedback.ok{ color:var(--shu); }
+  #feedback.ng{ color:var(--ai); }
+  #expl{
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:2.05;
+  }
+  #expl b{ color:var(--shu); }
+  #expl .ehead{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    display:block; margin-bottom:4px;
+  }
+
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; }
+  .bigBtn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- 立体ラボ（学ぶモード） ---- */
+  body.lab .score, body.lab #qcard, body.lab #anscard, body.lab .bottom,
+  body.lab #feedback, body.lab #expl{ display:none !important; }
+  body:not(.lab) #labpick, body:not(.lab) #labinfo{ display:none !important; }
+  body.lab .app{ padding-bottom:calc(28px + env(safe-area-inset-bottom)); }
+  #labpick{ display:flex; flex-direction:column; gap:6px; }
+  #labchips{ display:flex; gap:7px; flex-wrap:wrap; }
+  .labpick-sub{
+    flex-basis:100%;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11.5px; font-weight:700; color:var(--usuzumi);
+    margin:6px 0 0; letter-spacing:.04em;
+  }
+  .chip{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:999px;
+    padding:6px 13px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .chip:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .chip.on{ background:#E8F0F7; border-color:var(--ai); border-bottom-color:var(--ai); color:var(--ai); }
+  #labinfo{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:12px 16px 14px;
+    font-size:14.5px; line-height:1.9;
+  }
+  #labinfo b{ color:var(--shu); }
+  #labinfo .fname{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+    border-bottom:1px dashed var(--grid);
+    display:inline-block; padding-bottom:2px; margin-bottom:4px;
+  }
+  #labbanner{
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:7px 11px; margin-bottom:10px;
+    font-size:12px; line-height:1.6; color:#6E5518;
+  }
+  #labsliders{ margin-bottom:6px; }
+  .slrow{ display:flex; align-items:center; gap:12px; margin:9px 0; }
+  .slrow .sllabel{ font-size:13.5px; font-weight:700; color:var(--usuzumi); min-width:92px; }
+  .slrow .sllabel b{ color:var(--shu); font-size:16px; margin:0 2px; }
+  .slrow input[type=range]{ flex:1; -webkit-appearance:none; appearance:none; height:6px; border-radius:99px; background:linear-gradient(90deg,var(--ai),#A9C3DA); outline:none; margin:0; }
+  .slrow input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:24px; height:24px; border-radius:50%; background:#fff; border:3px solid var(--ai); cursor:pointer; box-shadow:0 1px 4px rgba(51,49,43,.25); }
+  .slrow input[type=range]::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--ai); cursor:pointer; }
+  #labvals{ border-top:1px dashed var(--grid); padding-top:9px; margin-top:4px; }
+  .labline{ font-size:15px; line-height:2; }
+  .labline b{ color:var(--shu); }
+  .labextra{ font-size:13px; color:var(--usuzumi); margin:2px 0 6px; }
+  .labtag{ display:inline-block; font-size:10.5px; font-weight:700; color:#8a6d1f; background:rgba(201,162,39,.16); border-radius:6px; padding:1px 7px; margin-left:3px; letter-spacing:.02em; }
+  .labnote{ font-size:12.5px; color:var(--usuzumi); margin-top:7px; }
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.chal{ border-color:#BFD4C6; border-bottom-color:#8FB9A0; background:#F7FBF8; }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* まとめ（開閉） */
+  .m-sum{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:0 14px;
+  }
+  .m-sum summary{
+    cursor:pointer;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    padding:12px 0;
+    list-style-position:inside;
+  }
+  .m-sum summary span{ font-size:11px; font-weight:500; color:var(--usuzumi); margin-left:6px; }
+  .m-sum-body{ font-size:13px; line-height:1.85; padding:0 0 12px; }
+  .m-sum-body p{ margin:0 0 7px; }
+  .m-sum-body b{ color:var(--ai); }
+  .m-sum-body .em{ color:var(--shu); font-weight:700; }
+
+  @media print{
+    .divp-header{ display:none !important; }
+  }
 </style>
 </head>
-<body data-unit-key="math_js1_hyomenseki_taiseki" data-theme="washi" data-effect="jh">
+<body class="choosing" data-unit-key="math_js1_hyomenseki_taiseki" data-theme="jh" data-effect="jh">
 <!-- 共通ヘッダー/正誤エフェクト/学習記録：body直後・同期実行で読む。
      divp-header は document.currentScript の位置にヘッダーを差し込むため defer 不可・最上部に置く -->
 <script src="/assets/divp-header.js"></script>
 <script src="/assets/divp-correct-jh.js"></script>
 <script src="/assets/divp-core.js"></script>
-<div id="app">
-  <header id="topbar">
-    <div class="ttl"><span class="hana">❀</span>立体マスター<small>表面積・体積｜中1 空間図形</small></div>
+
+<div class="mode-screen" id="modeScreen">
+  <div class="m-logo">立体マスター</div>
+  <div class="m-sub">中1 数学 表面積・体積 ／ 練習したいものを選んでください</div>
+
+  <button type="button" class="m-card" data-mode="vol">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M10,14 L24,7 L38,14 L24,21 Z" fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.4" stroke-linejoin="round"/><path d="M10,14 L24,21 L24,36 L10,29 Z" fill="#FFFFFF" stroke="#2C5F8A" stroke-width="1.4" stroke-linejoin="round"/><path d="M24,21 L38,14 L38,29 L24,36 Z" fill="#C3D7EA" stroke="#2C5F8A" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+    <span class="m-body"><span class="m-name">体積</span>
+    <span class="m-desc">立方体・直方体・三角柱・円柱・正四角錐・円錐・球の体積</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="surf">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g fill="#FDECE9" stroke="#C73E2E" stroke-width="1.3"><rect x="17" y="3" width="9" height="9"/><rect x="8" y="12" width="9" height="9"/><rect x="17" y="12" width="9" height="9"/><rect x="26" y="12" width="9" height="9"/><rect x="17" y="21" width="9" height="9"/><rect x="17" y="30" width="9" height="8"/></g></svg></span>
+    <span class="m-body"><span class="m-name">表面積</span>
+    <span class="m-desc">同じ7つの立体の表面積（立体を展開図にして確かめられる）</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="kaiten">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M15,2 L15,38" stroke="#33312B" stroke-width="1.4" stroke-dasharray="3 2"/><rect x="15" y="10" width="13" height="20" fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.4"/><path d="M28,8 A13,4 0 1 1 2,8" fill="none" stroke="#C73E2E" stroke-width="1.6" stroke-linecap="round"/><path d="M5,4 L2,8 L7,9" fill="none" stroke="#C73E2E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="19" y="39" font-size="8" font-weight="700" fill="#33312B">ℓ</text></svg></span>
+    <span class="m-body"><span class="m-name">回転体</span>
+    <span class="m-desc">平面図形を直線ℓを軸に1回転させてできる立体の体積・表面積</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="kumi">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M8,14 L22,7 L38,14 L24,21 Z" fill="#F4F1E8" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><path d="M8,14 L24,21 L24,36 L8,29 Z" fill="#FFFFFF" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><path d="M24,21 L38,14 L38,29 L24,36 Z" fill="#ECE9E0" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><path d="M30,10.5 L38,14 L38,22 Z" fill="#FDECE9" stroke="#C73E2E" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+    <span class="m-body"><span class="m-name">切り抜き</span>
+    <span class="m-desc">直方体から切り取った立体・立方体の角を切り落とす・穴のあいた立体</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="kiseki">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,34 L44,34" stroke="#33312B" stroke-width="1.5"/><circle cx="14" cy="26" r="8" fill="#F4F1E8" stroke="#33312B" stroke-width="1.3"/><path d="M14,26 L36,26" stroke="#C73E2E" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="14" cy="26" r="2" fill="#C73E2E"/><circle cx="36" cy="26" r="2" fill="#C73E2E"/></svg></span>
+    <span class="m-body"><span class="m-name">発展・軌跡</span>
+    <span class="m-desc">正三角形・正方形・円を転がしたときの、点が動いたあとの長さ・面積</span></span>
+  </button>
+
+  <div class="m-sep">問題ではなく、立体を見て確かめたいときは</div>
+  <button type="button" class="m-card chal" data-mode="lab">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><ellipse cx="23" cy="31" rx="13" ry="4" fill="#E3EFE7" stroke="#3E8E5A" stroke-width="1.3"/><path d="M10,31 L23,6 L36,31" fill="none" stroke="#3E8E5A" stroke-width="1.4" stroke-linejoin="round"/><path d="M38,10 A8,8 0 0 1 42,20" fill="none" stroke="#3E8E5A" stroke-width="1.6" stroke-linecap="round"/><path d="M39.5,17 L42,20.5 L44.5,17" fill="none" stroke="#3E8E5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="m-body"><span class="m-name">立体ラボ（学ぶモード）</span>
+    <span class="m-desc">指で回す・展開図にする・寸法を変えて、体積と表面積がどう変わるかを見る</span></span>
+  </button>
+
+  <details class="m-sum">
+    <summary>📘 表面積・体積のまとめ<span>（押すと開きます）</span></summary>
+    <div class="m-sum-body">
+      <p><b>角柱・円柱の体積</b>…底面積 × 高さ。<b>角錐・円錐の体積</b>…<span class="em">1/3 × 底面積 × 高さ</span>。</p>
+      <p><b>球</b>…体積 ＝ 4/3 × π × 半径³、表面積 ＝ 4 × π × 半径²。</p>
+      <p><b>表面積</b>…展開図の面積の合計。角柱・円柱は 底面積 × 2 ＋ 側面積（側面は「縦＝高さ・横＝底面のまわりの長さ」の長方形）。</p>
+      <p><b>円錐の側面</b>…半径が母線のおうぎ形。面積 ＝ <span class="em">π × 底面の半径 × 母線</span>。</p>
+      <p><b>答えの入れ方</b>…π はテンキーの「π」。「12π＋16」のように ＋ でつなげて入れられます。</p>
+    </div>
+  </details>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <h1>立体マスター<span class="sub" id="modeLabel">体積</span></h1>
+    <button type="button" class="mode-back" id="homeBtn">ホームに戻る</button>
   </header>
-  <nav id="modenav">
-    <div class="modenav-hint">右の<b>▼</b>ボタンをタップすると、各メニューを開いたり閉じたりできます</div>
-    <section class="acc open" id="accLearn">
-      <button class="acc-head" data-acc="learn">
-        <span class="acc-title">🔍 学ぶモード（立体ラボ）</span><span class="acc-caret" title="タップで開閉">▼</span>
-      </button>
-      <div class="acc-body">
-        <div class="mhint">問題ではありません。立体を回して・展開して・寸法を変えて観察できます</div>
-        <div id="labpick">
-          <div class="labpick-lead">👇 図形を選んで観察しよう</div>
-          <nav id="labchips">
-            <button class="chip on" data-solid="cube">立方体</button>
-            <button class="chip" data-solid="box">直方体</button>
-            <button class="chip" data-solid="prism">三角柱</button>
-            <button class="chip" data-solid="cyl">円柱</button>
-            <button class="chip" data-solid="pyr">正四角錐</button>
-            <button class="chip" data-solid="cone">円錐</button>
-            <button class="chip" data-solid="sphere">球</button>
-            <span class="labpick-sub">✂️ 切り抜き</span>
-            <button class="chip" data-solid="cut4">立方体→正四面体</button>
-            <span class="labpick-sub">📐 軌跡（円・多角形の転がり）</span>
-            <button class="chip" data-solid="roll_tri">正三角形</button>
-            <button class="chip" data-solid="roll_sq">正方形</button>
-            <button class="chip" data-solid="roll_rect">長方形</button>
-            <button class="chip" data-solid="roll_cline">円→直線</button>
-            <button class="chip" data-solid="roll_cout">円→外側</button>
-            <button class="chip" data-solid="roll_cin">円→内側</button>
-          </nav>
-        </div>
-      </div>
-    </section>
-    <section class="acc" id="accQuiz">
-      <button class="acc-head" data-acc="quiz">
-        <span class="acc-title">✏️ 練習問題</span><span class="acc-caret" title="タップで開閉">▼</span>
-      </button>
-      <div class="acc-body">
-        <div class="chiprow">
-          <button class="chip" data-mode="vol">体積</button>
-          <button class="chip" data-mode="surf">表面積</button>
-          <button class="chip" data-mode="kaiten">回転体</button>
-          <button class="chip" data-mode="kumi">切り抜き</button>
-          <button class="chip" data-mode="kiseki">発展・軌跡</button>
-        </div>
-        <div class="mhint">👆 モードを選ぶと問題が出ます。テンキーで答えて「答え合わせ」。間違えても解説が出るので、繰り返し練習しよう</div>
-      </div>
-    </section>
-  </nav>
-  <main>
-    <section id="stagecard">
-      <div id="stage">
-        <canvas id="c3d"></canvas>
-        <canvas id="c2d"></canvas>
-        <div id="stagebtns">
-          <button id="btnUnfold" class="sbtn accent hidden">▤ 展開する</button>
-          <button id="btnSweep" class="sbtn accent hidden">↻ 回転させる</button>
-          <button id="btnRoll" class="sbtn accent hidden">▶ 転がす</button>
-          <button id="btnView" class="sbtn ghost">⟲ 視点</button>
-        </div>
-        <div id="hint3d">ドラッグで回転／ホイール・ピンチで拡大</div>
-        <div id="stamp-layer"></div>
-      </div>
-      <div id="labinfo" class="hidden">
-        <div id="labbanner">🔍 学ぶモード（立体ラボ）　スライダーで寸法を変えて、体積・表面積がどう変わるか見てみよう</div>
-        <div id="labsliders"></div>
-        <div id="labvals"></div>
-      </div>
-    </section>
-    <section id="qcard" class="hidden"><div id="qno"></div><div id="qtext"></div></section>
-    <section id="anscard" class="hidden">
-      <div class="ansrow"><span class="anslabel">答え</span><div id="ansbox"><span id="ansdisp" class="ph">？</span><span id="unit"></span></div><span id="streak"></span></div>
-      <div id="tenkey"></div>
-      <div class="actrow"><button id="checkbtn">答え合わせ</button><button id="nextbtn" class="hidden">次の問題 ▶</button></div>
-      <div id="feedback"></div>
-      <div id="expl" class="hidden"></div>
-    </section>
-  </main>
-  <footer>中京個別指導学院（神丘）｜divp-suite</footer>
+
+  <div class="score">
+    <span>正解 <b id="scoreOk">0</b> / <span id="scoreAll">0</span></span>
+    <span class="streak">連続 <b id="scoreStreak">0</b></span>
+    <span class="qno" id="qno"></span>
+  </div>
+
+  <div id="labpick">
+    <nav id="labchips">
+      <button class="chip on" data-solid="cube">立方体</button>
+      <button class="chip" data-solid="box">直方体</button>
+      <button class="chip" data-solid="prism">三角柱</button>
+      <button class="chip" data-solid="cyl">円柱</button>
+      <button class="chip" data-solid="pyr">正四角錐</button>
+      <button class="chip" data-solid="cone">円錐</button>
+      <button class="chip" data-solid="sphere">球</button>
+      <span class="labpick-sub">✂️ 切り抜き</span>
+      <button class="chip" data-solid="cut4">立方体→正四面体</button>
+      <span class="labpick-sub">📐 軌跡（円・多角形の転がり）</span>
+      <button class="chip" data-solid="roll_tri">正三角形</button>
+      <button class="chip" data-solid="roll_sq">正方形</button>
+      <button class="chip" data-solid="roll_rect">長方形</button>
+      <button class="chip" data-solid="roll_cline">円→直線</button>
+      <button class="chip" data-solid="roll_cout">円→外側</button>
+      <button class="chip" data-solid="roll_cin">円→内側</button>
+    </nav>
+  </div>
+
+  <div class="card" id="qcard">
+    <span class="qtag" id="qTag">問題</span>
+    <div class="qtext" id="qtext"></div>
+  </div>
+
+  <div id="stage">
+    <canvas id="c3d"></canvas>
+    <canvas id="c2d"></canvas>
+    <div id="stagebtns">
+      <button id="btnUnfold" class="sbtn accent hidden">▤ 展開する</button>
+      <button id="btnSweep" class="sbtn accent hidden">↻ 回転させる</button>
+      <button id="btnRoll" class="sbtn accent hidden">▶ 転がす</button>
+      <button id="btnView" class="sbtn ghost">⟲ 視点</button>
+    </div>
+    <div id="hint3d">ドラッグで回転／ホイール・ピンチで拡大</div>
+    <div id="stamp-layer"></div>
+  </div>
+
+  <div id="labinfo">
+    <div id="labbanner">スライダーで寸法を変えて、体積・表面積がどう変わるか見てみよう</div>
+    <div id="labsliders"></div>
+    <div id="labvals"></div>
+  </div>
+
+  <div class="part" id="anscard">
+    <div class="p-label">答え</div>
+    <div id="ansbox"><span id="ansdisp" class="ph">？</span><span id="unit"></span></div>
+    <div id="tenkey"></div>
+  </div>
+
+  <div id="feedback"></div>
+  <div id="expl" class="hidden"></div>
+</div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="bigBtn" id="checkbtn">答え合わせ</button>
+    <button type="button" class="bigBtn next hidden" id="nextbtn">次の問題 ➜</button>
+  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script id="main">
@@ -1364,8 +1658,8 @@ function draw2D(){
 }
 /* ================= UI / 進行 ================= */
 const $=function(id){return document.getElementById(id);};
-const S={mode:null,q:null,expr:'',answered:false,qcount:0,streak:0,lastKey:'',lab:'cube',lastQuiz:'vol',openPanel:null,retryQueue:[]};
-const MODENAME={vol:'体積',surf:'表面積',kaiten:'回転体',kumi:'切り抜き',kiseki:'発展・軌跡'};
+const S={mode:null,q:null,expr:'',answered:false,qcount:0,ok:0,all:0,streak:0,lastKey:'',lab:'cube',retryQueue:[]};
+const MODENAME={vol:'体積',surf:'表面積',kaiten:'回転体',kumi:'切り抜き',kiseki:'発展・軌跡',lab:'立体ラボ（学ぶモード）'};
 function safeCorrect(){
   /* 共通の正解はんこ（divp-correct-jh）。1.1秒で自動フェード＝#stageに残さない */
   try{if(window.Divp&&window.Divp.correct){window.Divp.correct('#stage',{fadeMs:1100});return;}}catch(e){}
@@ -1406,6 +1700,7 @@ function initThree(){
 function resize3d(){
   if(!threeOK)return;
   const st=$('stage'),w=st.clientWidth,h=st.clientHeight;
+  if(!w||!h)return;   /* モード選択画面の間は #stage が隠れていて 0×0 */
   renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
 }
@@ -1577,13 +1872,15 @@ function playRoll(){
 /* ---- 出題 ---- */
 function renderQ(q,label){
   S.lastKey=q.key;S.q=q;S.expr='';S.answered=false;S.qcount++;
-  $('qno').textContent=(label||('【'+(MODENAME[S.mode]||'練習')+'】'))+'第'+S.qcount+'問';
+  $('qno').textContent='第'+S.qcount+'問';
+  $('qTag').textContent=label||(MODENAME[S.mode]||'問題');
   $('qtext').innerHTML=q.text;
   $('unit').textContent=q.unit;
   renderExpr();
   const f=$('feedback');f.textContent='';f.className='';
   $('expl').classList.add('hidden');$('expl').innerHTML='';
   $('checkbtn').disabled=false;
+  $('checkbtn').classList.remove('hidden');
   $('nextbtn').classList.add('hidden');
   /* 前問の正解/不正解スタンプが残っていれば消す */
   try{$('stage').querySelectorAll('.divp-hanko,.divp-nice').forEach(function(e){e.remove();});}catch(e){}
@@ -1591,7 +1888,7 @@ function renderQ(q,label){
 }
 function newQuestion(){
   /* 解き直しキュー（?retry=1）があれば、pendingを同一問題で消化する */
-  if(S.retryQueue&&S.retryQueue.length){renderQ(S.retryQueue.shift(),'【解き直し】');return;}
+  if(S.retryQueue&&S.retryQueue.length){renderQ(S.retryQueue.shift(),'解き直し');return;}
   const gens=GENS[S.mode];if(!gens)return;
   let q=pick(gens)();
   for(let i=0;i<8&&q.key===S.lastKey;i++)q=pick(gens)();
@@ -1604,9 +1901,10 @@ function initRetry(){
   Divp.getRetries().then(function(items){
     let use=(items||[]).filter(function(it){return it&&it.question_params&&it.question_params.fig&&it.question_params.ans&&it.question_params.key;});
     if(focus)use=use.filter(function(it){return it.params_hash===focus;});
-    if(!use.length)return;              /* 対象なし → 通常の学ぶモード表示のまま */
+    if(!use.length)return;              /* 対象なし → モード選択画面のまま */
     S.retryQueue=use.map(function(it){return it.question_params;});
-    openAcc('quiz');                    /* → setMode → newQuestion がキューを消化 */
+    /* 問題の種類は問題ごとに持っているので、モードは何でもよい（キューが空になったら体積の続き） */
+    startMode('vol');                   /* → setMode → newQuestion がキューを消化 */
   }).catch(function(){});
 }
 function renderExpr(){
@@ -1636,7 +1934,11 @@ function onKey(k){
 }
 function feedbackMsg(t,cls){const f=$('feedback');f.textContent=t;f.className=cls;}
 function shakeAns(){const b=$('ansbox');b.classList.remove('err');void b.offsetWidth;b.classList.add('err');}
-function renderStreak(){$('streak').textContent=S.streak>=2?'🔥×'+S.streak:'';}
+function renderStreak(){
+  $('scoreOk').textContent=S.ok;
+  $('scoreAll').textContent=S.all;
+  $('scoreStreak').textContent=S.streak;
+}
 function onCheck(){
   if(!S.q||S.answered)return;
   if(!S.expr){feedbackMsg('答えを入力してね','');return;}
@@ -1645,9 +1947,12 @@ function onCheck(){
   const ok=Math.abs(ansVal(p)-ansVal(S.q.ans))<1e-6;
   S.answered=true;
   $('checkbtn').disabled=true;
+  $('checkbtn').classList.add('hidden');
   $('nextbtn').classList.remove('hidden');
   const correct=fmtAns(S.q.ans)+' '+S.q.unit;
+  S.all++;
   if(ok){
+    S.ok++;
     S.streak++;
     feedbackMsg('⭕ 正解！','ok');
     safeCorrect();
@@ -1822,32 +2127,25 @@ function showLab(kind){
 }
 function setMode(m){
   S.mode=m;
-  if(m!=='lab')S.lastQuiz=m;
-  document.querySelectorAll('#accQuiz .chip').forEach(function(b){
-    b.classList.toggle('on',b.dataset.mode===m);});
   const lab=(m==='lab');
-  $('labpick').classList.toggle('hidden',!lab);
-  $('labinfo').classList.toggle('hidden',!lab);
-  $('qcard').classList.toggle('hidden',lab);
-  $('anscard').classList.toggle('hidden',lab);
+  document.body.classList.toggle('lab',lab);
+  $('modeLabel').textContent=MODENAME[m]||'';
   if(lab){S.lastKey='';if(threeOK){spinG.rotation.y=DEF_YAW;tiltG.rotation.x=DEF_TILT;}showLab(S.lab);}
   else{S.qcount=0;newQuestion();}
 }
-function openAcc(which){
-  // 同じパネルの矢印をもう一度押したら閉じる（モード・出題は維持したままメニューだけ畳む）
-  if(S.openPanel===which){
-    S.openPanel=null;
-    $('accLearn').classList.remove('open');
-    $('accQuiz').classList.remove('open');
-    return;
-  }
-  S.openPanel=which;
-  const learn=(which==='learn');
-  $('accLearn').classList.toggle('open',learn);
-  $('accQuiz').classList.toggle('open',!learn);
-  // モードが実際に変わるときだけ出題し直す（畳んで開き直しただけなら今の問題を保つ）
-  const wantMode=learn?'lab':(S.lastQuiz||'vol');
-  if(S.mode!==wantMode)setMode(wantMode);
+/* モード選択画面 → 問題画面（正負の数マスターと同じ流れ） */
+function startMode(m){
+  document.body.classList.remove('choosing');
+  window.scrollTo(0,0);
+  S.ok=0;S.all=0;S.streak=0;renderStreak();
+  resize3d();   /* 選択画面の間は #stage が 0×0 なので、見えてから測り直す */
+  setMode(m);
+}
+function goHome(){
+  document.body.classList.add('choosing');
+  document.body.classList.remove('lab');
+  S.mode=null;S.q=null;
+  window.scrollTo(0,0);
 }
 /* ---- メインループ ---- */
 function loop(){
@@ -1870,10 +2168,9 @@ function boot(){
   buildTenkey();
   renderStreak();
   initThree();
-  document.querySelectorAll('.acc-head').forEach(function(b){
-    b.addEventListener('click',function(){openAcc(b.dataset.acc);});});
-  document.querySelectorAll('#accQuiz .chip').forEach(function(b){
-    b.addEventListener('click',function(){setMode(b.dataset.mode);});});
+  document.querySelectorAll('#modeScreen .m-card[data-mode]').forEach(function(b){
+    b.addEventListener('click',function(){startMode(b.dataset.mode);});});
+  $('homeBtn').addEventListener('click',goHome);
   document.querySelectorAll('#labchips .chip').forEach(function(b){
     b.addEventListener('click',function(){showLab(b.dataset.solid);});});
   $('checkbtn').addEventListener('click',onCheck);
@@ -1891,7 +2188,6 @@ function boot(){
     fitCamera(CUR.setSweep?1.45:(unfolded?1.12:1),{center:unfolded});
   });
   window.addEventListener('resize',resize3d);
-  openAcc('learn');
   /* ---- 学習記録システム連携（未ログイン/ローカル起動時は黙ってスキップ） ---- */
   if(window.Divp&&typeof Divp.init==='function'){try{Divp.init(UNIT_KEY);}catch(e){}}
   if(/[?&]retry=1/.test(location.search)&&window.Divp&&typeof Divp.getRetries==='function'){

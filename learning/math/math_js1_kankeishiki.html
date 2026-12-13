@@ -4,348 +4,593 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="description" content="中京個別指導学院（焼山・植田・長久手・神丘・一社・高針・吉根・志段味・有松）の学習ツール。文字を使って数量の関係を等式・不等式で表す練習。">
+<meta name="color-scheme" content="only light">
 <title>関係を表す式マスター｜中京個別指導学院</title>
+<meta name="description" content="中京個別指導学院（焼山・植田・長久手・神丘・一社・高針・吉根・志段味・有松）の学習ツール。文字を使って数量の関係を等式・不等式で表す練習（6択）。個数・金額・重さ、平均、速さ、図形、規則性、割合。">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- 印刷シートのロゴ透かし（ChukyoPrint） -->
+<script src="/assets/print-watermark.js"></script>
 <style>
   :root{
-    --washi:#f6efe1; --washi2:#efe6d3; --paper:#fbf6ec;
-    --ink:#2d271f; --subink:#726352; --faint:#a89madd;
-    --sakura:#c97b8e; --sakura-deep:#b1546c; --sakura-soft:#e8c6cf;
-    --brass:#a67f36; --line:#dccfb3; --line2:#e7dcc4;
-    --ok:#4a7c59; --ng:#b25a4a;
-    --shadow:0 6px 22px rgba(70,55,30,.14);
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    /* 答え合わせの色は共通モジュール(divp-choice-mark.js)の既定にそろえる */
+    --divp-mark-ok:#3E8E5A;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;height:100%;}
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; }
+  html,body{ margin:0; padding:0; }
   body{
-    min-height:calc(100svh + 1px);
-    background:
-      radial-gradient(circle at 18% 12%, #fbf6ec 0%, rgba(251,246,236,0) 42%),
-      radial-gradient(circle at 82% 78%, #f1e8d6 0%, rgba(241,232,214,0) 46%),
-      repeating-linear-gradient(0deg, rgba(120,95,50,.018) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(90deg, rgba(120,95,50,.018) 0 1px, transparent 1px 3px),
-      var(--washi);
-    color:var(--ink);
-    font-family:"游ゴシック体","Yu Gothic","YuGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
-    -webkit-font-smoothing:antialiased;
-    /* ⚠ body を flex にしない。共通ヘッダー(divp-header.js)は .wrap の兄弟として
-       body に挿入されるので、flex にすると横に並んで縦長の帯になる。
-       中央寄せは .wrap 側の margin:0 auto で行う */
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
   }
-  .wrap{width:100%; max-width:860px; margin:0 auto; padding:10px 12px 14px; position:relative;}
-  .mincho{font-family:"游明朝体","Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;}
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
 
-  /* ---- header ---- */
-  header.top{display:flex; align-items:center; gap:10px; margin:2px 2px 8px;}
-  .sakura-mark{width:28px;height:28px;flex:none;}
-  header.top h1{font-size:1.18rem; margin:0; letter-spacing:.04em;}
-  header.top .sub{font-size:.64rem; color:var(--subink); letter-spacing:.06em; margin-top:1px;}
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; white-space:nowrap; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .mode-back.next-to{ margin-left:6px; }
 
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
+  .score .qno{ margin-left:auto; color:var(--ai); }
+
+  /* ---- 問題カード ----
+     正解の「はんこ」(divp-correct-jh.js) はこのカードの中に出る。
+     直径171pxなので overflow:hidden にしない（はんこの上下が切れる） */
   .card{
-    background:linear-gradient(180deg,var(--paper),#f7f1e4);
-    border:1px solid var(--line);
-    border-radius:16px; box-shadow:var(--shadow);
-    padding:14px 14px 14px;
-  }
-  .card + .card{margin-top:14px;}
-
-  /* ---- start screen ---- */
-  .seg-label{font-size:.86rem; color:var(--subink); letter-spacing:.06em; margin:2px 0 8px;}
-  .seg{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
-  .seg button{
-    flex:1 1 0; min-width:92px; padding:12px 6px; font-size:1rem; font-weight:700;
-    border:1.5px solid var(--line); border-radius:12px; background:#fbf6ec; color:var(--subink);
-    cursor:pointer; transition:.15s;
-  }
-  .seg button.on{background:linear-gradient(180deg,#fff,#fbeef1); border-color:var(--sakura); color:var(--sakura-deep); box-shadow:0 3px 10px rgba(177,84,108,.16);}
-  .cat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:6px;}
-  .cat-grid button{
-    padding:15px 6px; font-size:.98rem; font-weight:700; border-radius:13px;
-    border:1.5px solid var(--line); background:#fbf6ec; color:var(--ink); cursor:pointer; transition:.15s; line-height:1.3;
-  }
-  .cat-grid button.on{background:linear-gradient(180deg,#fff,#f6ecd6); border-color:var(--brass); color:#7c5c1c; box-shadow:0 3px 10px rgba(166,127,54,.18);}
-  .cat-grid button small{display:block; font-weight:500; font-size:.64rem; color:var(--subink); margin-top:3px; letter-spacing:.02em;}
-
-  .fugou-help{margin-top:14px; border:1px dashed var(--line); border-radius:12px; padding:11px 14px; background:rgba(255,255,255,.4);}
-  .fugou-help .ttl{font-size:.72rem; color:var(--brass); letter-spacing:.1em; margin-bottom:6px; font-weight:700;}
-  .fugou-help table{width:100%; border-collapse:collapse; font-size:.82rem;}
-  .fugou-help td{padding:3px 4px; color:var(--ink);}
-  .fugou-help td.sym{font-family:"Yu Mincho",serif; font-size:1.05rem; color:var(--sakura-deep); width:2.4em; text-align:center; font-weight:700;}
-
-  .start-btn{
-    margin-top:16px; width:100%; padding:16px; font-size:1.16rem; font-weight:800; letter-spacing:.14em;
-    border:none; border-radius:14px; cursor:pointer; color:#fff;
-    background:linear-gradient(180deg,#cf8496,#b1546c); box-shadow:0 6px 16px rgba(177,84,108,.3);
-  }
-  .start-btn:active{transform:translateY(1px);}
-
-  /* ---- quiz ---- */
-  #quiz{display:none;}
-  .qbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; gap:8px;}
-  .qbar-left{display:flex; align-items:center; gap:10px;}
-  .homebtn{font-family:inherit; font-size:.74rem; font-weight:700; color:var(--subink); letter-spacing:.04em;
-    background:#f1e7d4; border:1.5px solid var(--line); border-radius:999px; padding:5px 11px; cursor:pointer;}
-  .homebtn:active{transform:translateY(1px);}
-  .qbar .prog{font-size:.78rem; color:var(--subink); letter-spacing:.06em;}
-  .badges{display:flex; gap:6px;}
-  .badge{font-size:.68rem; font-weight:700; padding:3px 9px; border-radius:999px; letter-spacing:.04em;}
-  .badge.cat{background:#f2e7cf; color:#7c5c1c; border:1px solid #e2d1a6;}
-  .badge.rel-eq{background:#e6efe6; color:#3d6b4c; border:1px solid #cbe0cd;}
-  .badge.rel-ineq{background:#f6e4e8; color:#a5476a; border:1px solid #ecc7d1;}
-  .badge.rel-rand{background:#ece6f0; color:#6a5a86; border:1px solid #d6cce4;}
-
-  .progbar{height:5px; background:#eaddc4; border-radius:99px; overflow:hidden; margin-bottom:9px;}
-  .progbar > i{display:block; height:100%; width:0; background:linear-gradient(90deg,#d79aa9,#b1546c); transition:width .3s;}
-
-  .qtext{
-    font-size:1.04rem; line-height:1.6; letter-spacing:.01em; color:var(--ink);
-    background:linear-gradient(180deg,#fffdf8,#f8f1e2); border:1px solid var(--line2); border-radius:11px;
-    padding:11px 13px;
-  }
-  .qtext .ask{display:block; margin-top:4px; color:var(--sakura-deep); font-weight:700;}
-
-  .figwrap{margin:9px 0 4px; text-align:center; overflow-x:auto; padding:6px 2px;
-    background:rgba(255,255,255,.5); border:1px solid var(--line2); border-radius:9px;}
-  /* 図の色・線は SVG の属性で直接書いている（CSSクラスにしない）。
-     誤答時に question_figure としてそのまま保存され、teacher.php の解き直し
-     プリントでは このページのCSSが無い状態で描かれるため（＝クラスにすると
-     線が見えない紙になる）。CLAUDE.md 2b */
-  .fig{max-width:100%; height:auto;}
-
-  /* position:relative は共通モジュールの「正解」はんこ／「ナイスチャレンジ！」
-     バッジ（divp-correct-jh.js）の基準。生徒が書いた式の上に判子が落ちる */
-  .inputbox{
     position:relative;
-    margin-top:9px; min-height:50px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
-    font-size:1.5rem; letter-spacing:.02em; padding:8px 14px; border-radius:11px;
-    border:2px solid var(--sakura-soft); background:#fff;
-    font-family:"Yu Mincho","Hiragino Mincho ProN",serif; color:var(--ink); word-break:break-all;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
   }
-  .inputbox.empty{color:#c3b79c; font-family:inherit; font-size:.95rem;}
-  .frac{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 .1em;}
-  .frac .fn{border-bottom:2px solid currentColor; padding:0 .32em .04em; line-height:1.15;}
-  .frac .fd{padding:.04em .32em 0; line-height:1.15;}
-  .inputbox sup, .modelbox sup{font-size:.62em;}
-  .inputbox i, .modelbox i{font-style:italic;}
-  .inputbox .ph{display:inline-block; width:1.05em; height:1.15em; border:1.5px dashed #d8c9ad; border-radius:5px; vertical-align:middle;}
-  .inputbox.shake{animation:shake .4s;}
-  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
-
-  /* keypad */
-  .pad{margin-top:9px;}
-  .padhint{font-size:.72rem; color:var(--subink); text-align:center; margin-bottom:8px; letter-spacing:.02em;
-    background:rgba(255,255,255,.5); border:1px dashed var(--line); border-radius:8px; padding:5px 8px;}
-  .padhint .hk{display:inline-block; font-family:"Yu Mincho",serif; font-weight:700; color:var(--subink);
-    background:linear-gradient(180deg,#fffdf8,#f4ecdb); border:1px solid var(--line); border-radius:5px; padding:0 .35em; margin:0 .1em;}
-  .padhint .hf{display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 .15em; color:var(--sakura-deep);}
-  .padhint .hf .hn{border-bottom:1.5px solid currentColor; line-height:1.1; padding:0 .2em;}
-  .padhint .hf .hd{line-height:1.1; padding:0 .2em;}
-  .row{display:flex; gap:6px; margin-bottom:6px;}
-  .keys-main{display:flex; gap:8px; align-items:flex-start;}
-  .nums{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; flex:1.05;}
-  .side{flex:1.35; display:flex; flex-direction:column; gap:6px;}
-  .krow{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;}
-  .krow:last-child{margin-bottom:0;}
-  .krow.vars{min-height:1px;}
-  key,.key{
-    flex:1 1 0; min-width:34px; padding:10px 4px; text-align:center; cursor:pointer;
-    border:1.5px solid var(--line); border-radius:10px; background:linear-gradient(180deg,#fffdf8,#f4ecdb);
-    font-size:1.12rem; font-family:"Yu Mincho","Hiragino Mincho ProN",serif; color:var(--ink);
-    user-select:none; transition:.08s;
+  .card .qtag{
+    display:inline-block;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
   }
-  .key.num{font-size:1.2rem; font-weight:600;}
-  .key.var{color:#7c5c1c; font-style:italic; background:linear-gradient(180deg,#fff,#f6ecd6); border-color:#e2d1a6; font-weight:700;}
-  .key.rel{color:var(--sakura-deep); background:linear-gradient(180deg,#fff,#fbeef1); border-color:var(--sakura-soft); font-weight:700;}
-  .key.op{color:var(--subink);}
-  .key.ctrl{font-family:inherit; font-size:.9rem; font-weight:700; color:var(--subink);}
-  .key.bs{
-    font-size:1.35rem; font-weight:700; color:#a5544a;
-    background:linear-gradient(180deg,#fbeeea,#f4ddd6); border-color:#e6c3ba;
+  .card .qtag.ineq{ color:var(--shu); border-color:var(--shu); margin-left:4px; }
+  .card .qtext{
+    font-size:16px; line-height:1.9;
+    letter-spacing:.02em;
   }
-  .key.bs .lbl{display:block; font-family:inherit; font-size:.58rem; font-weight:700; letter-spacing:.04em; margin-top:1px;}
-  .key:active{transform:translateY(1px); background:#efe4cf;}
+  .card .ask{
+    display:block; margin-top:6px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:14px; font-weight:700; color:var(--ai);
+  }
 
-  .actions{display:flex; gap:8px; margin-top:9px;}
-  .btn{padding:12px; font-size:1rem; font-weight:800; border-radius:11px; cursor:pointer; border:none; letter-spacing:.08em;}
-  .btn.check{flex:2; color:#fff; background:linear-gradient(180deg,#5f9068,#437a4e); box-shadow:0 5px 14px rgba(67,122,78,.28);}
-  .btn.giveup{flex:1; background:#f1e7d4; color:var(--subink); border:1.5px solid var(--line);}
-  .btn.next{flex:1; color:#fff; background:linear-gradient(180deg,#cf8496,#b1546c); display:none; box-shadow:0 5px 14px rgba(177,84,108,.28);}
-  .btn:active{transform:translateY(1px);}
+  /* ---- 問題の図（規則性） ---- */
+  .figwrap{
+    display:flex; justify-content:center;
+    margin:10px 0 0;
+    overflow-x:auto;
+  }
+  .figwrap:empty{ display:none; }
+  .figwrap svg{
+    width:100%; max-width:420px; height:auto;
+  }
 
-  /* feedback */
-  .feed{margin-top:10px; display:none;}
-  .feed.show{display:block;}
-  .feed .line{font-size:.98rem; font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:8px;}
-  .feed.correct .line{color:var(--ok);}
-  .feed.wrong .line{color:var(--ng);}
-  .modelbox{background:linear-gradient(180deg,#fffdf8,#f6efdf); border:1px solid var(--line2); border-radius:11px; padding:9px 13px;}
-  .modelbox .mlbl{font-size:.7rem; color:var(--brass); letter-spacing:.1em; font-weight:700; margin-bottom:3px;}
-  .modelbox .ans{font-size:1.35rem; font-family:"Yu Mincho","Hiragino Mincho ProN",serif; color:var(--ink); letter-spacing:.02em;}
-  .modelbox .note{font-size:.72rem; color:var(--subink); margin-top:6px; line-height:1.5;}
-  .msg-mini{font-size:.86rem; color:var(--subink); margin-top:6px;}
+  /* ---- 式（選択肢・解説）----
+     文字はななめ（教科書と同じ）、÷ は分数の形で見せる */
+  .ex{ white-space:nowrap; }
+  .ex i{
+    font-family:"Times New Roman", Times, serif;
+    font-style:italic; font-weight:700;
+    font-size:1.1em;
+    padding:0 .03em;
+  }
+  .ex sup{ font-size:.6em; line-height:0; }
+  .frac{
+    display:inline-flex; flex-direction:column;
+    vertical-align:middle;
+    text-align:center;
+    font-size:.82em; line-height:1.2;
+    margin:0 .1em;
+  }
+  .frac .fn{ border-bottom:1.5px solid currentColor; padding:0 .25em .02em; }
+  .frac .fd{ padding:.02em .25em 0; }
+
+  /* ---- 解答パーツ ---- */
+  .part{ display:flex; flex-direction:column; gap:8px; }
+  .p-label{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--ai);
+    letter-spacing:.04em;
+  }
+  .opts{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .optBtn{
+    position:relative;          /* 「正解」バッジの基準（divp-choice-mark.js） */
+    min-width:0;
+    min-height:62px;
+    padding:8px 6px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:19px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1.3;
+    overflow:visible;
+  }
+  .optBtn .ov{ display:inline; }
+  .optBtn.on{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .optBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .optBtn:disabled{ cursor:default; transform:none; }
+  .optBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+  @media (max-width:420px){
+    .optBtn{ font-size:16px; padding:8px 2px; }
+  }
+
+  /* ---- フィードバック ---- */
+  .feedback{ display:none; }
+  .feedback.show{ display:flex; flex-direction:column; gap:10px; }
+  .fb-msg{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .fb-msg.good{ color:var(--shu); }
+  .fb-msg.bad{ color:var(--ai); }
+  .expl{
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:1.9;
+  }
+  .expl b{ color:var(--shu); }
+  .expl .ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    display:block; margin-bottom:4px;
+  }
+  .expl .ansbig{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:22px; font-weight:700; color:var(--shu);
+    text-align:center; margin:2px 0 6px;
+  }
+  .expl .step{ display:block; }
+  .expl .kufu{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--grid);
+    font-size:13px; color:var(--ai);
+  }
+  .toast{
+    text-align:center;
+    font-size:13px; font-weight:700; color:var(--ai);
+    min-height:20px;
+  }
+
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; }
+  .bigBtn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  /* 式の種類（等式・不等式・ランダム） */
+  .m-rel{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:10px 12px 12px;
+  }
+  .m-rel-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12.5px; font-weight:700; color:var(--usuzumi);
+    letter-spacing:.06em; margin-bottom:7px;
+  }
+  .m-rel-btns{ display:flex; gap:7px; }
+  .m-rel-btns button{
+    flex:1 1 0;
+    min-height:42px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    color:var(--usuzumi);
+    cursor:pointer;
+  }
+  .m-rel-btns button.on{
+    color:var(--ai);
+    border-color:var(--ai);
+    border-bottom-color:var(--ai);
+    background:#EEF4FA;
+  }
+  .m-rel-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.mix{ border-color:var(--kin); border-bottom-color:var(--kin); }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* まとめ（開閉） */
+  .m-sum{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:0 14px;
+  }
+  .m-sum summary{
+    cursor:pointer;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    padding:12px 0;
+    list-style-position:inside;
+  }
+  .m-sum summary span{ font-size:11px; font-weight:500; color:var(--usuzumi); margin-left:6px; }
+  .m-sum-body{ font-size:13px; line-height:1.85; padding:0 0 12px; }
+  .m-sum-body p{ margin:0 0 7px; }
+  .m-sum-body b{ color:var(--ai); }
+  .m-sum-body .em{ color:var(--shu); font-weight:700; }
+  .m-sum-body table{ border-collapse:collapse; margin:2px 0 8px; }
+  .m-sum-body td{ padding:2px 8px 2px 0; }
+  .m-sum-body td.sym{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:16px; color:var(--shu); text-align:center; width:2em; }
 
   /* 解き直し(?retry=1)の案内帯 */
   #retryBanner{
-    background:#fbf3e0; border:1.5px solid var(--brass); border-radius:12px;
-    padding:10px 13px; margin-bottom:14px;
-    font-size:.82rem; line-height:1.65; color:#6e5518;
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12.5px; line-height:1.6;
+    color:#6E5518;
   }
 
-  /* result */
-  #result{display:none; text-align:center;}
-  #result .score{font-size:3.4rem; font-weight:800; color:var(--sakura-deep); letter-spacing:.02em; margin:6px 0;}
-  #result .score small{font-size:1.2rem; color:var(--subink); font-weight:600;}
-  #result .rank{font-size:1.5rem; font-weight:800; letter-spacing:.16em; margin:4px 0 6px;}
-  #result .comment{font-size:.98rem; color:var(--subink); line-height:1.7; margin-bottom:18px;}
-  #result .actions{justify-content:center;}
-  #result .btn{flex:none; min-width:150px;}
-  #result .btn.again{color:#fff; background:linear-gradient(180deg,#cf8496,#b1546c);}
-  #result .btn.menu{background:#f1e7d4; color:var(--subink); border:1.5px solid var(--line);}
-
-  footer{margin-top:26px; text-align:center; font-size:.66rem; color:#b3a488; letter-spacing:.08em;}
-
-  @media(max-width:560px){
-    header.top h1{font-size:1.06rem;}
-    .qtext{font-size:.98rem; line-height:1.5; padding:9px 11px;}
-    .inputbox{font-size:1.35rem; min-height:46px;}
-    .key{font-size:1.02rem; padding:9px 3px; min-width:30px;}
-    .key.num{font-size:1.12rem;}
-    .cat-grid button{font-size:.9rem;}
-    .btn{padding:11px; font-size:.96rem;}
+  /* ---- モード画面の「プリントを印刷する」 ---- */
+  .m-print{
+    background:#fff;
+    border:1.5px dashed #CFC9B8;
+    border-radius:16px;
+    padding:12px 14px 14px;
   }
-  @media(max-height:720px){
-    .qtext{font-size:.94rem; line-height:1.45; padding:8px 11px;}
-    .inputbox{min-height:42px; margin-top:7px;}
-    .key{padding:8px 3px;}
-    .actions{margin-top:7px;}
-    .pad{margin-top:7px;}
+  .m-print-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    margin-bottom:9px;
+  }
+  .m-print-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    margin-top:1px;
+  }
+  .m-print-btns{ display:flex; flex-wrap:wrap; gap:7px; }
+  .m-print-btns button{
+    flex:1 1 calc(25% - 7px);
+    min-width:88px; min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-print-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- 印刷シート ---- */
+  .print-area{ display:none; }
+  @media print{
+    @page{ size:A4 portrait; margin:10mm 11mm; }
+    /* 共通ヘッダーは紙に出さない（assets/divp-header.js と同じ方針） */
+    .divp-header{ display:none !important; }
+    .mode-screen, .app, .bottom{ display:none !important; }
+    html, body{ background:#fff !important; min-height:0 !important; }
+    body{ display:block !important; }
+    .print-area{ display:block !important; color:#222; font-family:"Zen Kaku Gothic New", sans-serif; }
+    .sheet{ position:relative; page-break-after:always; break-after:page;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sheet:last-child{ page-break-after:auto; break-after:auto; }
+    .p-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end;
+      border-bottom:2px solid #33312B; padding-bottom:4px; margin-bottom:6px; }
+    .p-school{ font-size:11px; font-weight:700; color:#555; }
+    .p-title{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:19px; margin-top:1px; }
+    .p-title small{ font-size:12.5px; margin-left:8px; color:#555; }
+    .p-name{ font-size:12px; white-space:nowrap; }
+    .p-name span{ display:inline-block; border-bottom:1px solid #000; min-width:160px; margin-left:6px; }
+    .p-inst{ position:relative; z-index:1; font-size:11.5px; margin:0 0 6px; }
+    .p-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:3.5mm 7mm; }
+    .p-item{ break-inside:avoid; page-break-inside:avoid; padding:1mm 1mm 0; }
+    .p-no{ display:inline-block; font-weight:700; font-size:12px; background:#33312B; color:#fff;
+      border-radius:5px; padding:0 7px; margin-right:4px; }
+    .p-tag{ font-size:9.5px; color:#777; }
+    .p-q{ font-size:11px; line-height:1.55; margin:2px 0 0; }
+    .p-fig{ margin:1.2mm 0 0; }
+    .p-fig svg{ display:block; width:100%; height:auto; max-height:24mm; margin:0 auto; }
+    /* ア〜カ（3列×2段）。分数の箱は字下げの影響を受けないよう .sit を使わない */
+    .p-opts{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:.8mm 2mm; font-size:11.5px; line-height:1.5; margin:1.2mm 0 0; }
+    .p-opt{ display:flex; align-items:center; gap:3px; min-width:0; }
+    .p-opt .sl{ flex:none; font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:10.5px; }
+    .p-ans{ display:flex; align-items:flex-end; gap:6px; margin-top:1.5mm; font-size:11px; color:#555; }
+    .p-ans i{ flex:none; width:22mm; border-bottom:1px solid #333; height:6.5mm; font-style:normal; }
+    .a-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:2.5mm 7mm; }
+    .a-item{ break-inside:avoid; font-size:12px; line-height:1.6; border-bottom:1px dashed #ccc; padding:1.5mm 0 2mm; }
+    .a-item .a-v{ font-family:"Zen Maru Gothic", sans-serif; font-size:15px; font-weight:700; color:#C73E2E; margin-left:4px; }
+    .a-item .a-how{ display:block; font-size:10.5px; color:#555; line-height:1.6; margin-top:1px; }
   }
 </style>
 </head>
-<body>
+<body class="choosing" data-theme="jh" data-effect="stamp">
+
+<!-- 共通ヘッダー(ロゴ・ログイン窓)の差し込み先。script は body 直後に置くこと -->
 <div class="divp-header"></div>
-<!-- 共通モジュール（学習記録・共通ヘッダー・正解はんこ）。
-     divp-correct-jh.js は Divp.correct を差し替えるので divp-core.js より後ろに置く。
-     ⚠ script は <body> 開始直後（<head> に置くとヘッダーが画面に出ない） -->
+<!-- 学習記録システム共通モジュール -->
 <script src="/assets/divp-core.js" defer></script>
 <script src="/assets/divp-header.js" defer></script>
+<!-- 中学ツールなので正解演出は「正解」はんこ（divp-core.js より後ろに置くこと） -->
 <script src="/assets/divp-correct-jh.js" defer></script>
+<!-- 選択肢の答え合わせ表示（正解=緑 / 選んだ誤答=朱） -->
+<script src="/assets/divp-choice-mark.js" defer></script>
 
-<div class="wrap">
+<div class="mode-screen" id="modeScreen">
+  <div class="m-logo">関係を表す式マスター</div>
+  <div class="m-sub">中1 数学 ／ 数量の関係を表す式を6つの中から選ぼう</div>
+  <div id="retryBannerSlot"></div>
 
-  <header class="top">
-    <svg class="sakura-mark" viewBox="0 0 100 100" aria-hidden="true">
-      <g fill="#d98fa1">
-        <g id="petal"><path d="M50 20 C58 30 58 44 50 52 C42 44 42 30 50 20 Z" fill="#e29fb0"/><path d="M50 22 C56 30 56 42 50 49 C44 42 44 30 50 22 Z" fill="#f0c0cd"/></g>
-      </g>
-      <use href="#petal" transform="rotate(72 50 55)"/>
-      <use href="#petal" transform="rotate(144 50 55)"/>
-      <use href="#petal" transform="rotate(216 50 55)"/>
-      <use href="#petal" transform="rotate(288 50 55)"/>
-      <circle cx="50" cy="55" r="7" fill="#c76d80"/>
-    </svg>
-    <div>
-      <h1 class="mincho">関係を表す式マスター</h1>
-      <div class="sub">文字を使って、数量の関係を等式・不等式で表そう</div>
+  <div class="m-rel">
+    <div class="m-rel-ttl">① 表す式の種類</div>
+    <div class="m-rel-btns" id="relSeg">
+      <button type="button" data-rel="eq">等式</button>
+      <button type="button" data-rel="ineq">不等式</button>
+      <button type="button" data-rel="random" class="on">ランダム</button>
     </div>
+  </div>
+
+  <div class="m-sep">② 場面を選んでスタート</div>
+
+  <button type="button" class="m-card" data-mode="kin">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="15" cy="21" r="11" fill="#FBF3E0" stroke="#C9A227" stroke-width="1.6"/><text x="15" y="25.5" text-anchor="middle" font-size="12" font-weight="700" fill="#A07F1A">¥</text><rect x="29" y="12" width="12" height="18" rx="2.5" fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.4"/><path d="M31,19 L39,19" stroke="#2C5F8A" stroke-width="1.2"/><text x="35" y="38" text-anchor="middle" font-size="7.5" font-weight="700" fill="#33312B">×a</text></svg></span>
+    <span class="m-body"><span class="m-name">個数・金額・重さ</span>
+    <span class="m-desc">代金とおつり・配ったあまりと不足・長椅子・重さの関係</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="hei">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="5" y="18" width="8" height="16" fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.2"/><rect x="19" y="8" width="8" height="26" fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.2"/><rect x="33" y="14" width="8" height="20" fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.2"/><path d="M2,19 L44,19" stroke="#C73E2E" stroke-width="1.8" stroke-dasharray="3 2"/></svg></span>
+    <span class="m-body"><span class="m-name">平均</span>
+    <span class="m-desc">平均 ＝ 合計 ÷ 個数。男子と女子の平均・4人と3人の平均</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="hay">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M4,30 L42,30" stroke="#33312B" stroke-width="1.6"/><circle cx="6" cy="30" r="2.6" fill="#33312B"/><circle cx="40" cy="30" r="2.6" fill="#33312B"/><path d="M10,20 L30,20" stroke="#C73E2E" stroke-width="2.2" stroke-linecap="round"/><path d="M27,15.5 L33,20 L27,24.5" fill="none" stroke="#C73E2E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="21" y="12" text-anchor="middle" font-size="8" font-weight="700" fill="#2C5F8A">時速</text></svg></span>
+    <span class="m-body"><span class="m-name">速さ</span>
+    <span class="m-desc">道のり ＝ 速さ × 時間。とちゅうで速さがかわる・〜分以内</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="zu">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="4" y="10" width="20" height="20" fill="#FDECE9" stroke="#C73E2E" stroke-width="1.5"/><circle cx="35" cy="20" r="9" fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.5"/><path d="M35,20 L44,20" stroke="#2C5F8A" stroke-width="1.3"/><text x="14" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#33312B">a</text></svg></span>
+    <span class="m-body"><span class="m-name">図形</span>
+    <span class="m-desc">周の長さ・面積・体積・表面積の公式（円周率は π）</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="ki">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g stroke="#B98B3F" stroke-width="2.6" stroke-linecap="round"><path d="M4,12 L16,12"/><path d="M16,12 L28,12"/><path d="M28,12 L40,12"/><path d="M4,26 L16,26"/><path d="M16,26 L28,26"/><path d="M28,26 L40,26"/><path d="M4,12 L4,26"/><path d="M16,12 L16,26"/><path d="M28,12 L28,26"/><path d="M40,12 L40,26"/></g><text x="22" y="37.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#33312B">n個</text></svg></span>
+    <span class="m-body"><span class="m-name">規則性</span>
+    <span class="m-desc">マッチ棒・碁石・数のならび。n 番目の数を n の式で</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="wari">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="20" cy="20" r="15" fill="#F4F1E8" stroke="#33312B" stroke-width="1.4"/><path d="M20,20 L20,5 A15,15 0 0,1 34.3,15.4 Z" fill="#C73E2E"/><text x="40" y="38" text-anchor="middle" font-size="9" font-weight="700" fill="#2C5F8A">%</text></svg></span>
+    <span class="m-body"><span class="m-name">割合</span>
+    <span class="m-desc">〜%・〜割・〜割引き・利益を見込んだ定価</span></span>
+  </button>
+  <button type="button" class="m-card mix" data-mode="all">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="23" cy="20" r="16" fill="#F4F1E8" stroke="#33312B" stroke-width="1.5"/><circle cx="17" cy="15" r="3.2" fill="#33312B"/><circle cx="28" cy="13" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/><circle cx="25" cy="25" r="3.2" fill="#C9A227"/><circle cx="15" cy="26" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">すべて</span>
+    <span class="m-desc">ぜんぶの場面をまぜて出題（テスト前の仕上げに）</span></span>
+  </button>
+
+  <details class="m-sum">
+    <summary>📘 関係を表す式のまとめ<span>（押すと開きます）</span></summary>
+    <div class="m-sum-body">
+      <p><b>等式</b>…等号（＝）を使って、2つの数量が等しい関係を表した式。<br><b>不等式</b>…不等号を使って、2つの数量の大小の関係を表した式。</p>
+      <p>＝や不等号の左側を<b>左辺</b>、右側を<b>右辺</b>、両方あわせて<b>両辺</b>という。</p>
+      <table>
+        <tr><td class="sym">&gt;</td><td>a は b より大きい</td></tr>
+        <tr><td class="sym">&lt;</td><td>a は b より小さい（a は b 未満）</td></tr>
+        <tr><td class="sym">≧</td><td>a は b 以上（b をふくむ）</td></tr>
+        <tr><td class="sym">≦</td><td>a は b 以下（b をふくむ）</td></tr>
+      </table>
+      <p><span class="em">「以上」「以下」はその数をふくむ</span>ので ≧・≦、<span class="em">「未満」「より大きい・小さい」はふくまない</span>ので ＜・＞。</p>
+      <p>両辺を入れかえた式も、同じ関係を表す（a＝b と b＝a、a＜b と b＞a）。</p>
+    </div>
+  </details>
+
+  <div class="m-sep">プリントで練習したいときは</div>
+  <div class="m-print">
+    <div class="m-print-ttl">🖨 プリントを印刷する<span>A4・問題＋答えのページ／①の式の種類にしたがう／押すたびにちがう問題</span></div>
+    <div class="m-print-btns">
+      <button type="button" data-mode="kin">個数・金額</button>
+      <button type="button" data-mode="hei">平均</button>
+      <button type="button" data-mode="hay">速さ</button>
+      <button type="button" data-mode="zu">図形</button>
+      <button type="button" data-mode="ki">規則性</button>
+      <button type="button" data-mode="wari">割合</button>
+      <button type="button" data-mode="all">すべて</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <h1>関係を表す式マスター<span class="sub" id="modeLabel">個数・金額・重さ</span></h1>
+    <button type="button" class="mode-back" id="printBtn" title="このモードのプリントを印刷">🖨 プリント</button>
+    <button type="button" class="mode-back next-to" id="homeBtn">ホームに戻る</button>
   </header>
 
-  <!-- ================= START ================= -->
-  <div id="start">
-    <div id="retryBannerSlot"></div>
-    <div class="card">
-      <div class="seg-label">① 表す式の種類</div>
-      <div class="seg" id="relSeg">
-        <button data-rel="eq">等　式</button>
-        <button data-rel="ineq">不等式</button>
-        <button data-rel="random" class="on">ランダム</button>
-      </div>
-
-      <div class="seg-label">② 場面（カテゴリ）</div>
-      <div class="cat-grid" id="catGrid">
-        <button data-cat="kin" class="on">個数・金額・重さ</button>
-        <button data-cat="hei">平均</button>
-        <button data-cat="hay">速さ</button>
-        <button data-cat="zu">図形</button>
-        <button data-cat="ki">規則性</button>
-        <button data-cat="wari">割合</button>
-        <button data-cat="all">すべて<small>全部まぜて</small></button>
-      </div>
-
-      <div class="fugou-help">
-        <div class="ttl">不等号のつかい分け</div>
-        <table>
-          <tr><td class="sym">&gt;</td><td>a は b より大きい</td><td class="sym">&lt;</td><td>a は b より小さい（未満）</td></tr>
-          <tr><td class="sym">≧</td><td>a は b 以上</td><td class="sym">≦</td><td>a は b 以下</td></tr>
-        </table>
-      </div>
-
-      <button class="start-btn mincho" id="startBtn">はじめる（全10問）</button>
-    </div>
+  <div class="score">
+    <span>正解 <b id="scoreOk">0</b> / <span id="scoreAll">0</span></span>
+    <span class="streak">連続 <b id="scoreStreak">0</b></span>
+    <span class="qno" id="qNo"></span>
   </div>
 
-  <!-- ================= QUIZ ================= -->
-  <div id="quiz">
-    <div class="card">
-      <div class="qbar">
-        <div class="qbar-left">
-          <button class="homebtn" id="homeBtn">← ホーム</button>
-          <span class="prog" id="prog">第 1 問 / 10</span>
-        </div>
-        <div class="badges">
-          <span class="badge cat" id="bCat">場面</span>
-          <span class="badge" id="bRel">式</span>
-        </div>
-      </div>
-      <div class="progbar"><i id="progFill"></i></div>
-
-      <div class="qtext" id="qtext"></div>
-
-      <div class="inputbox empty" id="inputBox">ここに式を入力</div>
-
-      <div class="pad">
-        <div class="padhint"><span class="hk">÷</span> を入力すると <span class="hf"><span class="hn">〇</span><span class="hd">△</span></span> のように分数の形になります</div>
-        <div class="krow vars" id="varKeys"></div>
-        <div class="keys-main">
-          <div class="nums" id="numKeys"></div>
-          <div class="side">
-            <div class="krow" id="opKeys"></div>
-            <div class="krow" id="relKeys"></div>
-            <div class="krow" id="ctrlKeys"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn check" id="checkBtn">答え合わせ</button>
-        <button class="btn giveup" id="giveupBtn">答えを見る</button>
-        <button class="btn next" id="nextBtn">次の問題 →</button>
-      </div>
-
-      <div class="feed" id="feed">
-        <div class="line" id="feedLine"></div>
-        <div class="modelbox">
-          <div class="mlbl">模範解答</div>
-          <div class="ans" id="modelAns"></div>
-          <div class="note" id="modelNote"></div>
-        </div>
-      </div>
-    </div>
+  <div class="card" id="qcard">
+    <span class="qtag" id="qTag">問題</span>
+    <div class="qtext" id="qText"></div>
+    <div class="figwrap" id="figArea"></div>
+    <span class="ask">→ 数量の関係を表す式を選びなさい。</span>
   </div>
 
-  <!-- ================= RESULT ================= -->
-  <div id="result">
-    <div class="card">
-      <div class="mincho" style="font-size:1.1rem;letter-spacing:.1em;color:var(--subink)">結果</div>
-      <div class="score" id="scoreVal">0<small> / 10</small></div>
-      <div class="rank mincho" id="rankVal"></div>
-      <div class="comment" id="commentVal"></div>
-      <div class="msg-mini" id="scoreNote"></div>
-      <div class="actions">
-        <button class="btn again mincho" id="againBtn">もう一度</button>
-        <button class="btn menu mincho" id="menuBtn">メニューへ</button>
-      </div>
-    </div>
+  <div id="partArea" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="feedback" id="feedback">
+    <div class="fb-msg" id="fbMsg"></div>
+    <div class="expl" id="expl"></div>
+  </div>
+</div>
+
+<!-- 印刷用（画面には出さない。印刷ボタンのたびに中身を作りなおす） -->
+<div class="print-area" id="printArea"></div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="bigBtn" id="checkBtn">答え合わせ</button>
+    <button type="button" class="bigBtn next" id="nextBtn" style="display:none">次の問題 ➜</button>
   </div>
 </div>
 
@@ -353,15 +598,17 @@
 "use strict";
 /* =========================================================
    関係を表す式マスター  unit_key = math_js1_kankeishiki
-   採点：数値代入による同値判定（定数倍＋不等号の向き一致）
+   問題文から「数量の関係を表す式」を6つの中から選ぶ。
+   （画面の作り・印刷・解き直しは正負の数マスター math_js1_seihunokazu と同じ）
 
    ■ 4点セット（CLAUDE.md）
-     ①記録   最初の「答え合わせ」で1問=1行を Divp.answer() に流す
-     ②正解エフェクト  divp-correct-jh.js の「正解」はんこ（自前の判子は廃止）
+     ①記録   答え合わせ1回=1行を Divp.answer() に流す
+     ②正解エフェクト  divp-correct-jh.js の「正解」はんこ
      ③解き直し  ?retry=1 で pending を同じ問題として再出題（下の initRetry）
      ④図     規則性の図は question_figure で保存し、解き直しプリントにも出す
+     ＋選択肢の答え合わせ表示は divp-choice-mark.js（正解=緑 / 選んだ誤答=朱）
 
-   ■ question_key = 「カテゴリ_式の種類」の12種類
+   ■ question_key = 「カテゴリ_式の種類」の12種類（6択にする前と同じ）
      kin/hei/hay/zu/ki/wari × eq/ineq（例: kin_eq, wari_ineq）。
      「ランダム」「すべて」でも実際に出た組み合わせを記録する＝カルテが種類別に割れる。
      日本語ラベルは db/seeds/seed_math_js1_kankeishiki.sql で question_catalog へ。
@@ -369,13 +616,19 @@
    ■ 解き直しは「種(seed)方式」＝ CLAUDE.md 2d
      出題に使う乱数は R() と P() の2つだけに集めてあり、出題のたびに種を1つ引いて
      question_params:{g:生成関数のid, s:種} だけを保存する。?retry=1 では同じ id の
-     生成関数を同じ種で回すだけでまったく同じ問題が出るので、replay_json も
-     生成関数ごとの復元経路も要らない。
+     生成関数を同じ種で回すだけでまったく同じ問題（と同じ6つの選択肢）が出る。
      ⚠ 生成関数の id は「カテゴリ＋通し番号」を読み込み時に自動で振っている。
        新しい生成関数は必ず各カテゴリの gens の末尾に足すこと（途中に挿入すると
        id がずれて、既存 pending の種から別の問題が出る）。
-     ⚠ 生成関数の中身を変えた場合も、既存 pending から出る問題が変わる
-       （params_hash は同じままなので解き直し自体は成立する）。
+     ⚠ 6択にする前（式をキーで打ちこむ形）の pending もそのまま使える
+       （生成関数・id・params の形を変えていない。選択肢は問題を作ったあとの乱数で作る）。
+
+   ■ 選択肢（buildChoices）
+     正解の式を木にして、立式でよくあるまちがい（＋と−・×と÷の取りちがえ、ひく順番、
+     かっこのつけ忘れ、2乗と2倍、割合の 0.2 と 0.8・1.2、文字の取りちがえ、
+     移項の符号）を1か所ずつ入れた式を作り、正解と同じ関係になる式は judge() で落とす。
+     不等式は「式の形」と「不等号」の両方をそろえないと正解にならない組み方
+     （正解の形×不等号3つ・まちがいの形×不等号2つ・別のまちがいの形1つ）にしてある。
    ========================================================= */
 
 var UNIT_KEY='math_js1_kankeishiki';
@@ -389,9 +642,14 @@ function safeDivp(fn){
   }catch(e){}
   return null;
 }
+/* 経過時間は端末の時計ではなく performance.now() で測る（CLAUDE.md 5a3） */
+function nowMs(){
+  return (window.performance && typeof performance.now === "function")
+    ? performance.now() : Date.now();
+}
 
 /* ---------- 乱数ヘルパ（xorshift32・種から決まった順に出る） ----------
-   出題の乱数は R()/P() だけを通す（種方式の前提）。
+   出題の乱数は R()/P() だけを通す（種方式の前提）。選択肢づくりも R() を使う。
    TP() は「種の外」で引くもの＝生成関数そのものと等式/不等式の抽選用。
    judge() の代入値は Math.random のままでよい（問題の中身に影響しない）。 */
 let _rngState=1;
@@ -406,6 +664,11 @@ function rngNext(){
 const R=(a,b)=>a+Math.floor(rngNext()*(b-a+1));
 const P=a=>a[Math.floor(rngNext()*a.length)];
 const TP=a=>a[Math.floor(Math.random()*a.length)];
+function shuffleR(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=R(0,i); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
 
 /* ---------- 問題ジェネレータ ----------
    各 gen: {rel:'eq'|'ineq', vars:[表示する文字], make:()=>({text, ans})}
@@ -763,309 +1026,560 @@ function ansMarker(str){
   return _M(rp.l).s+_mrel(rp.rel)+_M(rp.r).s;
 }
 
+/* =========================================================
+   式の木 → 文字（選択肢の式を、正解と同じ書き方にそろえて書き出す）
+   ・× は数どうしのときだけ書く。かけ算は「数 → π → 文字」の順にならべる
+   ・÷ は残す（画面では prettyMath が分数の形で見せる）
+   正解も一度この形に書き直してから出す＝書き方のちがいで正解が分からないように。
+   ========================================================= */
+function rnum(v){ return Math.round(v*1e6)/1e6; }
+function factorsOf(n,out){
+  if(n.t==='bin' && n.op==='*'){ factorsOf(n.l,out); factorsOf(n.r,out); }
+  else out.push(n);
+  return out;
+}
+function _S(n){
+  switch(n.t){
+    case 'num': return {s:String(rnum(n.v)), p:5};
+    case 'pi':  return {s:'π', p:5};
+    case 'var': return {s:_vname(n.n), p:5};
+    case 'neg':{ const c=_S(n.e); return {s:'-'+(c.p<5?'('+c.s+')':c.s), p:2}; }
+    case 'pow':{
+      const b=_S(n.b), e=_S(n.e);
+      const sup = e.s==='2' ? '²' : e.s==='3' ? '³' : '^'+(e.p<5?'('+e.s+')':e.s);
+      return {s:(b.p<5?'('+b.s+')':b.s)+sup, p:4};
+    }
+    case 'bin':{
+      if(n.op==='*'){
+        let k=1; const pis=[], rest=[];
+        factorsOf(n,[]).forEach(f=>{
+          if(f.t==='num') k*=f.v; else if(f.t==='pi') pis.push(f); else rest.push(f);
+        });
+        const items=pis.concat(rest).map(f=>{ const c=_S(f); return (f.t==='bin'||f.t==='neg') ? '('+c.s+')' : c.s; });
+        k=rnum(k);
+        const head = (k!==1 || !items.length) ? String(k) : '';
+        return {s:head+items.join(''), p:2};
+      }
+      if(n.op==='/'){
+        const l=_S(n.l), r=_S(n.r);
+        return {s:(l.p<2?'('+l.s+')':l.s)+'÷'+(r.p<4?'('+r.s+')':r.s), p:2};
+      }
+      const l=_S(n.l), r=_S(n.r);
+      const rs = (r.p<2 && n.op==='-') || n.r.t==='neg' ? '('+r.s+')' : r.s;
+      return {s:l.s+(n.op==='+'?'+':'-')+rs, p:1};
+    }
+  }
+  return {s:'', p:5};
+}
+const REL_SYM={'=':'=','<':'<','>':'>','<=':'≦','>=':'≧'};
+function serRel(rp){ return _S(rp.l).s+REL_SYM[rp.rel]+_S(rp.r).s; }
 
-const TOTAL=10;
-let mode={rel:'random',cat:'kin'};
-let qList=[], qTotal=TOTAL, qi=0, correctCount=0, cur=null, answered=false, wrongTries=0, input='';
-/* 1問=1行の記録は「最初の答え合わせ」だけ。logged で二重送信を防ぐ */
-let logged=false, qStart=0;
-/* 解き直し（?retry=1） */
-let retryMode=false;
+/* ---------- まちがいの式をつくる ---------- */
+const nNum=v=>({t:'num',v:rnum(v)});
+const nBin=(op,l,r)=>({t:'bin',op,l,r});
+const nPow=(b,e)=>({t:'pow',b,e:nNum(e)});
+const isAtom=n=>n.t==='num'||n.t==='var'||n.t==='pi';
+const isSum=n=>n.t==='bin'&&(n.op==='+'||n.op==='-');
 
-const $=id=>document.getElementById(id);
+/* 木の1か所だけを変えた式をぜんぶ返す（立式でよくあるまちがい） */
+function nodeVariants(n,top){
+  const out=[];
+  const isConst=x=>x.t==='num'||x.t==='pi';
+  if(n.t==='bin' && isConst(n.l) && isConst(n.r)) return out;   // 2π のような定数どうしはさわらない
+  if(n.t==='bin'){
+    const l=n.l, r=n.r;
+    if(n.op==='+'){
+      out.push(nBin('-',l,r));
+      if(isAtom(l)&&isAtom(r)) out.push(nBin('*',l,r));          // x+y → xy
+    }
+    if(n.op==='-'){
+      out.push(nBin('+',l,r));
+      out.push(nBin('-',r,l));                                  // ひく順番
+    }
+    if(n.op==='*'){
+      out.push(nBin('/',l,r));
+      out.push(nBin('/',r,l));                                  // ×と÷の取りちがえ
+      if(top&&isAtom(l)&&isAtom(r)) out.push(nBin('+',l,r));     // ℓ=4a → ℓ=4+a（辺の全体のときだけ）
+      if(isSum(r)) out.push(nBin(r.op,nBin('*',l,r.l),r.r));     // 2(a+b) → 2a+b
+      if(isSum(l)) out.push(nBin(l.op,l.l,nBin('*',l.r,r)));     // (a+b)h → a+bh
+    }
+    if(n.op==='/'){
+      out.push(nBin('*',l,r));
+      out.push(nBin('/',r,l));                                  // わる順番
+      out.push(l);                                              // ÷n を忘れる
+      if(isSum(l)) out.push(nBin(l.op,l.l,nBin('/',l.r,r)));     // (a+b+c)÷3 → a+b+c÷3
+    }
+    nodeVariants(l).forEach(v=>out.push(nBin(n.op,v,r)));
+    nodeVariants(r).forEach(v=>out.push(nBin(n.op,l,v)));
+  }else if(n.t==='pow'){
+    const e = n.e.t==='num' ? n.e.v : null;
+    if(e===2){ out.push(nBin('*',nNum(2),n.b)); out.push(nPow(n.b,3)); }   // a² → 2a, a³
+    if(e===3){ out.push(nBin('*',nNum(3),n.b)); out.push(nPow(n.b,2)); }
+  }else if(n.t==='num'){
+    const v=n.v;
+    if(v>0 && v<1){
+      out.push(nNum(1-v)); out.push(nNum(1+v)); out.push(nNum(v*100));     // 0.2 → 0.8, 1.2, 20
+    }else if(v>1 && v<2){
+      out.push(nNum(v-1)); out.push(nNum(2-v)); out.push(nNum((v-1)*100));  // 1.3 → 0.3, 0.7, 30
+    }
+  }
+  return out;
+}
+function varsOf(n,set){ collect(n,set); return set; }
+function swapVars(n,a,b){
+  if(n.t==='var') return n.n===a ? {t:'var',n:b} : n.n===b ? {t:'var',n:a} : n;
+  if(n.t==='bin') return nBin(n.op,swapVars(n.l,a,b),swapVars(n.r,a,b));
+  if(n.t==='pow') return {t:'pow',b:swapVars(n.b,a,b),e:n.e};
+  if(n.t==='neg') return {t:'neg',e:swapVars(n.e,a,b)};
+  return n;
+}
+/* 関係（左辺・右辺）ぜんたいのまちがい */
+function relVariants(rp){
+  const out=[], rel=rp.rel;
+  nodeVariants(rp.l,true).forEach(v=>out.push({l:v,r:rp.r,rel}));
+  nodeVariants(rp.r,true).forEach(v=>out.push({l:rp.l,r:v,rel}));
+  /* 文字の取りちがえ（a と b を入れかえる） */
+  const vs=[...varsOf(rp.r,varsOf(rp.l,new Set()))];
+  for(let i=0;i<vs.length;i++) for(let j=i+1;j<vs.length;j++){
+    out.push({l:swapVars(rp.l,vs[i],vs[j]), r:swapVars(rp.r,vs[i],vs[j]), rel});
+  }
+  /* 移項の符号のまちがい：a＝b−3 → a−3＝b（正しくは a＋3＝b） */
+  if(isSum(rp.r)) out.push({l:nBin(rp.r.op,rp.l,rp.r.r), r:rp.r.l, rel});
+  if(isSum(rp.l)) out.push({l:rp.l.l, r:nBin(rp.l.op,rp.r,rp.l.r), rel});
+  return out;
+}
+/* 1か所・2か所のまちがいで足りないときの予備（短い式 a＝b−3 などは、まちがいどうしが
+   同じ関係になって数が足りなくなる）。① 演算記号をほかの記号にかえる ② 数をかえる */
+function opVariants(n){
+  const out=[];
+  if(n.t==='bin' && [n.l,n.r].every(x=>x.t==='num'||x.t==='pi')) return out;
+  if(n.t==='bin'){
+    ['+','-','*','/'].forEach(op=>{ if(op!==n.op){ out.push(nBin(op,n.l,n.r)); out.push(nBin(op,n.r,n.l)); } });
+    opVariants(n.l).forEach(v=>out.push(nBin(n.op,v,n.r)));
+    opVariants(n.r).forEach(v=>out.push(nBin(n.op,n.l,v)));
+  }
+  return out;
+}
+function numVariants(n){
+  const out=[];
+  if(n.t==='num' && Number.isInteger(n.v) && n.v>=2){
+    out.push(nNum(n.v*2)); out.push(nNum(n.v+1)); out.push(nNum(n.v-1)); out.push(nNum(n.v*10));
+  }else if(n.t==='bin'){
+    numVariants(n.l).forEach(v=>out.push(nBin(n.op,v,n.r)));
+    numVariants(n.r).forEach(v=>out.push(nBin(n.op,n.l,v)));
+  }
+  return out;
+}
+function sideVariants(rp,fn){
+  const out=[];
+  fn(rp.l).forEach(v=>out.push({l:v,r:rp.r,rel:rp.rel}));
+  fn(rp.r).forEach(v=>out.push({l:rp.l,r:v,rel:rp.rel}));
+  return out;
+}
+/* 選択肢に出してよい式か（負の数・0 を作らない） */
+function cleanTree(n){
+  if(n.t==='num') return n.v>0 && isFinite(n.v);
+  if(n.t==='neg') return false;
+  if(n.t==='bin') return cleanTree(n.l)&&cleanTree(n.r);
+  if(n.t==='pow') return cleanTree(n.b)&&cleanTree(n.e);
+  return true;
+}
+/* 不等号のかえ方：まぎらわしい順（ふくむ／ふくまない → 向き） */
+const REL_ALT={
+  '<':['<=','>','>='], '<=':['<','>=','>'],
+  '>':['>=','<','<='], '>=':['>','<=','<']
+};
+const KANA6=['ア','イ','ウ','エ','オ','カ'];
+const N_OPT=6;
 
-/* --- start screen bindings --- */
-$('relSeg').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; [...$('relSeg').children].forEach(x=>x.classList.remove('on')); b.classList.add('on'); mode.rel=b.dataset.rel;});
-$('catGrid').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; [...$('catGrid').children].forEach(x=>x.classList.remove('on')); b.classList.add('on'); mode.cat=b.dataset.cat;});
-$('startBtn').addEventListener('click',startQuiz);
-$('againBtn').addEventListener('click',startQuiz);
-$('menuBtn').addEventListener('click',backHome);
-$('homeBtn').addEventListener('click',backHome);
-
-function backHome(){
-  retryMode=false;
-  $('quiz').style.display='none'; $('result').style.display='none'; $('start').style.display='block';
-  try{ window.scrollTo(0,0); }catch(e){}
+/* 正解の式 ans から、6つの選択肢 {s:式, kind} を作る。
+   kind: 'ok' 正解 / 'sign' 式の形は正しく記号だけちがう / 'form' 記号は正しく形がちがう / 'both' */
+function buildChoices(ans){
+  const rp=parseRelation(tokenize(ans));
+  const corS=serRel(rp);
+  const used=[corS];           // 出すと決めた式（互いに同じ関係にならないように）
+  const notSame=s=>used.every(u=>{ const j=judge(u,s); return !j.ok; });
+  const corVars=[...varsOf(rp.r,varsOf(rp.l,new Set()))].sort().join(',');
+  const okStr=s=>{
+    if(used.indexOf(s)>=0) return false;
+    const sp=parseRelation(tokenize(s)); if(!sp) return false;
+    if([...varsOf(sp.r,varsOf(sp.l,new Set()))].sort().join(',')!==corVars) return false;   // 文字が消えた式（4＝y）は出さない
+    if(s.length>corS.length+9) return false;
+    const self=judge(s,s); if(self.err==='internal') return false;   // a=a のような式
+    return notSame(s);
+  };
+  /* 形のまちがい：1か所 → 足りなければ2か所 */
+  const seen={}; const one=[], two=[];
+  relVariants(rp).forEach(v=>{
+    if(!cleanTree(v.l)||!cleanTree(v.r)) return;
+    const s=serRel(v); if(seen[s]) return; seen[s]=1; one.push(v);
+  });
+  const oneS=shuffleR(one);
+  const takeForm=(list,need,out)=>{
+    for(const v of list){ if(out.length>=need) break; const s=serRel(v); if(okStr(s)){ used.push(s); out.push(v); } }
+  };
+  const forms=[];
+  const needForm = rp.rel==='=' ? N_OPT-1 : 2;
+  takeForm(oneS,needForm,forms);
+  const addPool=(list)=>{
+    const pool=[];
+    list.forEach(w=>{
+      if(!cleanTree(w.l)||!cleanTree(w.r)) return;
+      const s=serRel(w); if(seen[s]) return; seen[s]=1; pool.push(w);
+    });
+    takeForm(shuffleR(pool),needForm,forms);
+  };
+  if(forms.length<needForm){
+    oneS.slice(0,12).forEach(v=>relVariants(v).forEach(w=>two.push(w)));
+    addPool(two);
+  }
+  if(forms.length<needForm) addPool(sideVariants(rp,opVariants));
+  if(forms.length<needForm) addPool(sideVariants(rp,numVariants));
+  const opts=[{s:corS,kind:'ok'}];
+  if(rp.rel==='='){
+    forms.forEach(v=>opts.push({s:serRel(v),kind:'form'}));
+  }else{
+    /* 不等式：正解の形 × 記号3つ、まちがいの形1 × 記号2つ、まちがいの形2 × 正しい記号 */
+    const alt=REL_ALT[rp.rel];
+    const tryAdd=(v,rel,kind)=>{
+      if(opts.length>=N_OPT||!v) return;
+      const s=serRel({l:v.l,r:v.r,rel});
+      if(!okStr(s)) return;
+      used.push(s); opts.push({s,kind});
+    };
+    tryAdd(rp, alt[0], 'sign');
+    tryAdd(rp, P([alt[1],alt[2]]), 'sign');
+    if(forms[0]) opts.push({s:serRel(forms[0]),kind:'form'});
+    tryAdd(forms[0], P(alt), 'both');
+    if(forms[1]) opts.push({s:serRel(forms[1]),kind:'form'});
+    /* 足りないとき：のこりの記号・のこりの形で埋める */
+    alt.forEach(r=>tryAdd(rp,r,'sign'));
+    forms.forEach(f=>alt.forEach(r=>tryAdd(f,r,'both')));
+  }
+  /* それでも足りないとき（ほぼ無い）：2か所のまちがいから */
+  if(opts.length<N_OPT){
+    const more=[];
+    oneS.forEach(v=>relVariants(v).forEach(w=>{ if(cleanTree(w.l)&&cleanTree(w.r)) more.push(w); }));
+    for(const w of shuffleR(more)){
+      if(opts.length>=N_OPT) break;
+      const s=serRel(w); if(okStr(s)){ used.push(s); opts.push({s, kind: w.rel===rp.rel?'form':'both'}); }
+    }
+  }
+  const arr=shuffleR(opts.slice(0,N_OPT));
+  return {options:arr, correct:arr.findIndex(o=>o.kind==='ok')};
 }
 
-/* 生成関数の id と種から問題を作る。?retry=1 はここに保存済みの2値を渡すだけ */
+/* =========================================================
+   解説（ことばと不等号の対応・えらんだ式のどこがちがうか）
+   ========================================================= */
+const KW=[
+  ['以上','≧','「以上」はその数をふくむので ≧'],
+  ['以下','≦','「以下」はその数をふくむので ≦'],
+  ['以内','≦','「以内」はその数をふくむので ≦'],
+  ['未満','<','「未満」はその数をふくまないので ＜'],
+  ['より小さい','<','「より小さい」は ＜'],
+  ['より大きい','>','「より大きい」は ＞'],
+  ['より重く','>','「より重い」は ＞'],
+  ['より高い','>','「より高い」は ＞'],
+  ['座れなかった','<','座れない＝席の数 ＜ 人数（等しければ全員座れる）'],
+  ['全員座る','≧','全員座れる＝席の数 ≧ 人数（ちょうどでも座れる）']
+];
+function makeExpl(q){
+  const steps=[];
+  steps.push('<div class="ansbig ex">'+prettyMath(q.ans)+'</div>');
+  if(q.rel==='ineq'){
+    KW.forEach(k=>{ if(q.text.indexOf(k[0])>=0) steps.push('<span class="step">・'+k[2]+'</span>'); });
+  }
+  steps.push('<span class="step">・'+(q.rel==='ineq'
+    ? 'どちらの数量が大きいかを考えてから、不等号の向きと「＝」をふくむかどうかを決めよう。'
+    : '左辺と右辺が同じ数量（合計・道のり・面積など）を表すように式を立てよう。')+'</span>');
+  return '<span class="ttl">こう表します</span>'+steps.join('')
+    + '<div class="kufu">💡 両辺を入れかえた式（a＝b と b＝a、a＜b と b＞a）も同じ関係を表します。</div>';
+}
+function wrongHint(kind){
+  if(kind==='sign') return '式の形は合っています。不等号（＝）の向き・種類を見直そう。';
+  if(kind==='form') return (cur.rel==='ineq' ? '不等号は合っています。' : '')+'数量の表し方（＋と−、×と÷、かっこ）を見直そう。';
+  return '式の形も、不等号の向き・種類も、もう一度考えてみよう。';
+}
+
+/* =========================================================
+   出題
+   ========================================================= */
+const MODE_LABEL={kin:'個数・金額・重さ', hei:'平均', hay:'速さ', zu:'図形', ki:'規則性', wari:'割合', all:'すべて'};
+const REL_LABEL={eq:'等式', ineq:'不等式', random:''};
+let MODE='kin', REL='random';
+let cur=null, sel=-1, graded=false;
+let score=0, total=0, streak=0, qStart=0;
+let retryQ=null, retryTotal=0, retryDone=0;
+const $=id=>document.getElementById(id);
+
+/* 記録用の文字列をバイト数で切る（question_text は 255バイト。文字の途中で切らない） */
+function capBytes(s,max){
+  let out='', b=0;
+  for(let i=0;i<s.length;i++){
+    const c=s.charCodeAt(i), n=c<0x80?1:c<0x800?2:3;
+    if(b+n>max) break;
+    out+=s.charAt(i); b+=n;
+  }
+  return out;
+}
+const ASK_REC=' → 数量の関係を式で表しなさい。';   // 解き直しプリントは選択肢なしで出るので「式で表す」
+
+/* 生成関数の id と種から問題を作る。?retry=1 はここに保存済みの2値を渡すだけ。
+   選択肢も同じ種の続きの乱数で作る＝解き直しでも同じ6つが同じ順に出る */
 function makeQuestion(genId,seed){
   const g=GEN_BY_ID[genId];
   if(!g) return null;
   rngSeed(seed);
   const q=g.make();
-  return {genId, seed, qkey:genKey(g), catName:CATS[g.cat].name,
-          rel:g.rel, vars:g.vars, text:q.text, ans:q.ans, fig:q.fig||null};
+  const ch=buildChoices(q.ans);
+  return {genId, seed, qkey:genKey(g), cat:g.cat, catName:CATS[g.cat].name,
+          rel:g.rel, text:q.text, ans:q.ans, fig:q.fig||null,
+          options:ch.options, correct:ch.correct,
+          plainQ:capBytes(q.text+ASK_REC,255)};
 }
-
-function pickQuestion(){
-  const cats = mode.cat==='all' ? Object.keys(CATS) : [mode.cat];
-  const want = mode.rel==='random' ? TP(['eq','ineq']) : mode.rel;
-  let pool=[];
+function pickQuestion(cat,rel){
+  const cats = cat==='all' ? Object.keys(CATS) : [cat];
+  const want = rel==='random' ? TP(['eq','ineq']) : rel;
+  const pool=[];
   for(const c of cats){ for(const g of CATS[c].gens){ if(g.rel===want) pool.push(g); } }
   // 生成関数と種は「種の外」で引く（種は問題の中身だけを決める）
   return makeQuestion(TP(pool).id, rngPick());
 }
 
-function startQuiz(){
-  retryMode=false;
-  qTotal=TOTAL;
-  qList=[]; for(let i=0;i<TOTAL;i++) qList.push(pickQuestion());
-  qi=0; correctCount=0;
-  $('start').style.display='none'; $('result').style.display='none'; $('quiz').style.display='block';
-  loadQuestion();
+/* 前の問題の「正解」はんこ（divp-correct-jh）が残っていたら消す */
+function clearStamp(){
+  document.querySelectorAll('#qcard .divp-hanko, #qcard .divp-nice').forEach(e=>e.remove());
 }
 
-/* --- keypad definitions --- */
-const OP_KEYS=[['(','('],[')',')'],['²','²'],['³','³'],['π','π'],['+','+'],['−','-'],['×','×'],['÷','÷']];
-const NUM_KEYS=['7','8','9','4','5','6','1','2','3','0','.'];
+function newQuestion(){
+  graded=false; sel=-1;
+  clearStamp();
+  $('feedback').classList.remove('show');
+  $('toast').textContent='';
+  $('checkBtn').style.display='block';
+  $('nextBtn').style.display='none';
 
-function buildKeys(){
-  // numbers（7 8 9 / 4 5 6 / 1 2 3 / 0 . ⌫）
-  const nk=$('numKeys'); nk.innerHTML='';
-  NUM_KEYS.forEach(d=>{ const b=el('key','num',d); b.dataset.ins=d; nk.appendChild(b); });
-  // backspace（大きく・分かりやすく：数字パッド右下）
-  const bs=document.createElement('div');
-  bs.className='key bs'; bs.dataset.act='bs';
-  bs.innerHTML='⌫<span class="lbl">1字消す</span>';
-  nk.appendChild(bs);
-
-  // operators
-  const ok=$('opKeys'); ok.innerHTML='';
-  OP_KEYS.forEach(([g,ins])=>{ const b=el('key','op',g); b.dataset.ins=ins; ok.appendChild(b); });
-
-  // control keys row（クリア）
-  const ck=$('ctrlKeys'); ck.innerHTML='';
-  const clr=el('key','ctrl','ぜんぶ消す'); clr.dataset.act='clr'; clr.style.flex='1'; ck.appendChild(clr);
-}
-function el(cls,sub,txt){ const b=document.createElement('div'); b.className='key '+sub; b.textContent=txt; b.classList.add(cls); return b; }
-
-function buildContextKeys(){
-  // variable keys (問題に出てくる文字のみ。π は op 側に常設なので除外)
-  const vk=$('varKeys'); vk.innerHTML='';
-  cur.vars.filter(v=>v!=='π').forEach(v=>{ const b=el('key','var',v); b.dataset.ins=v; vk.appendChild(b); });
-  // relation keys (モードに応じて)
-  const rk=$('relKeys'); rk.innerHTML='';
-  let rels;
-  if(mode.rel==='eq') rels=['='];
-  else if(mode.rel==='ineq') rels=['<','>','≦','≧'];
-  else rels=['=','<','>','≦','≧'];
-  rels.forEach(r=>{ const b=el('key','rel',r); b.dataset.ins=r; rk.appendChild(b); });
-}
-
-// keypad delegation
-document.querySelector('.pad').addEventListener('click',e=>{
-  const b=e.target.closest('.key'); if(!b||answered)return;
-  if(b.dataset.act==='bs'){ input=input.slice(0,-1); }
-  else if(b.dataset.act==='clr'){ input=''; }
-  else if(b.dataset.ins!=null){ input+=b.dataset.ins; }
-  renderInput();
-});
-
-// physical keyboard (PC)
-document.addEventListener('keydown',e=>{
-  if($('quiz').style.display!=='block'||answered) {
-    if(e.key==='Enter'){ if($('nextBtn').style.display!=='none') $('nextBtn').click(); }
-    return;
+  if(retryQ){
+    /* 解き直しを1周した。モード選択にもどって、案内帯をそこに出す */
+    if(!retryQ.length){
+      retryQ=null;
+      backHome();
+      showRetryBanner('解き直しおつかれさま！ 同じ問題に2回続けて正解すると、リストから消えます。');
+      return;
+    }
+    const it=retryQ.shift();
+    retryDone++;
+    cur=makeQuestion(it.question_params.g, it.question_params.s>>>0);
+  }else{
+    cur=pickQuestion(MODE,REL);
   }
-  const k=e.key;
-  if(k==='Enter'){ e.preventDefault(); $('checkBtn').click(); return; }
-  if(k==='Backspace'){ e.preventDefault(); input=input.slice(0,-1); renderInput(); return; }
-  let ins=null;
-  if(/^[0-9.]$/.test(k)) ins=k;
-  else if(/^[a-zA-Z]$/.test(k)) ins=k;
-  else if(k==='+'||k==='-'||k==='('||k===')'||k==='='||k==='<'||k==='>'||k==='^') ins=k;
-  else if(k==='*') ins='×';
-  else if(k==='/') ins='÷';
-  else if(k==='p') ins='π';
-  if(ins!=null){ e.preventDefault(); input+=ins; renderInput(); }
-});
 
-function renderInput(){
-  const box=$('inputBox');
-  if(input===''){ box.textContent='ここに式を入力'; box.classList.add('empty'); }
-  else{ box.innerHTML=prettyMath(input); box.classList.remove('empty'); }
+  const tag = retryQ ? ('解き直し '+retryDone+' / '+retryTotal+' ・ '+cur.catName) : cur.catName;
+  $('qTag').textContent=tag;
+  $('qNo').textContent = retryQ ? '' : ('第 '+(total+1)+' 問');
+  $('qText').innerHTML=cur.text;
+  $('figArea').innerHTML=cur.fig||'';
+  renderOptions();
+  qStart=nowMs();
+  try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
 }
 
-function loadQuestion(){
-  cur=qList[qi]; answered=false; wrongTries=0; input='';
-  logged=false; qStart=Date.now();
-  // 前の問題の「正解」はんこ（divp-correct-jh）が残っていたら消す
-  document.querySelectorAll('.divp-hanko,.divp-nice').forEach(e=>e.remove());
-  $('prog').textContent = retryMode ? `解き直し ${qi+1} / ${qTotal}` : `第 ${qi+1} 問 / ${qTotal}`;
-  $('progFill').style.width=`${(qi/qTotal)*100}%`;
-  $('bCat').textContent=cur.catName;
-  const br=$('bRel');
-  const ml = retryMode ? {t:'解き直し',c:'rel-rand'}
-           : mode.rel==='eq' ? {t:'等式',c:'rel-eq'}
-           : mode.rel==='ineq' ? {t:'不等式',c:'rel-ineq'} : {t:'ランダム',c:'rel-rand'};
-  br.textContent=ml.t; br.className='badge '+ml.c;
-  const qt=$('qtext');
-  const figHtml = cur.fig ? `<div class="figwrap">${cur.fig}</div>` : '';
-  qt.innerHTML = cur.text + figHtml + `<span class="ask">→ 数量の関係を式で表しなさい。</span>`;
-  buildKeys(); buildContextKeys(); renderInput();
-  $('feed').className='feed'; $('feed').classList.remove('show');
-  $('checkBtn').style.display='block'; $('giveupBtn').style.display='block'; $('nextBtn').style.display='none';
+function renderOptions(){
+  const host=$('partArea');
+  host.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='part';
+  const lab=document.createElement('div');
+  lab.className='p-label';
+  lab.textContent='式を選ぼう';
+  wrap.appendChild(lab);
+  const opts=document.createElement('div');
+  opts.className='opts';
+  cur.options.forEach((o,oi)=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='optBtn';
+    b.dataset.idx=oi;
+    /* 中身はこの画面で組み立てた式だけ。ボタンは flex なので span 1つに包む
+       （包まないと分数・指数がばらばらの flex アイテムになる） */
+    b.innerHTML='<span class="ov ex">'+prettyMath(o.s)+'</span>';
+    b.addEventListener('click',()=>tapOption(oi));
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  host.appendChild(wrap);
+}
+function tapOption(oi){
+  if(graded) return;
+  sel=oi;
+  $('toast').textContent='';
+  document.querySelectorAll('.optBtn').forEach(b=>b.classList.toggle('on', Number(b.dataset.idx)===oi));
 }
 
-/* ---------- 学習記録（1問=1行） ----------
-   このツールは正解するまで何度でも答え合わせできるので、記録するのは
-   「最初の答え合わせ」の結果だけ（何度も送ると1問で複数行になり、
-   解答数も正答率も水増しになる）。1回も答え合わせせずに「答えを見る」を
-   押した場合も、その時点で誤答として1行記録する。
-   ⚠ 2回目以降に正解しても記録は誤答のまま＝retry_queue に入る。
-     ブルートフォースで正解にできてしまうと解き直しリストが永久に減らないため。 */
-function recordAnswer(ok,studentInput){
-  if(logged) return;
-  logged=true;
-  const sec=Math.round((Date.now()-qStart)/1000);
+/* ---------- 答え合わせ ---------- */
+function check(){
+  if(graded||!cur) return;
+  if(sel<0){ $('toast').textContent='式を選んでください'; return; }
+  graded=true;
+  const ok=(sel===cur.correct);
+  const btns=document.querySelectorAll('.optBtn');
+  safeDivp('markChoices', btns, {correct:cur.correct, selected:sel, dimOthers:true, label:'正解'});
+  btns.forEach(b=>{ b.disabled=true; });
+
+  total++;
+  if(ok){ score++; streak++; } else { streak=0; }
+  renderScore();
+
+  const sec=Math.round((nowMs()-qStart)/1000);
+  /* 学習記録（未ログイン・ローカルでは黙ってスキップされる）。
+     解き直しプリントでは式を自分で書けば解けるので、選択肢（question_choices）は送らない */
   safeDivp('answer', ok, {
     question_key: cur.qkey,
     question_params: {g:cur.genId, s:cur.seed},   // 種方式：この2つで同じ問題を作り直せる
-    question_text: cur.text+' → 数量の関係を式で表しなさい。',
+    question_text: cur.plainQ,
     question_figure: cur.fig || null,             // 規則性の図（誤答のときだけ保存される）
-    correct_answer: ansMarker(cur.ans),
-    wrong_answer: ok ? null : ((studentInput||'').trim() || '（無記入で答えを見た）'),
+    correct_answer: ansMarker(cur.options[cur.correct].s),
+    wrong_answer: ok ? null : ansMarker(cur.options[sel].s),
     time_taken_sec: (sec>0 && sec<600) ? sec : null
   });
+
+  $('fbMsg').className='fb-msg '+(ok?'good':'bad');
+  $('fbMsg').textContent = ok ? '正解！ よくできました' : 'おしい！ '+wrongHint(cur.options[sel].kind);
+  $('expl').innerHTML=makeExpl(cur);
+  $('feedback').classList.add('show');
+  $('checkBtn').style.display='none';
+  $('nextBtn').style.display='block';
+  $('toast').textContent='';
+
+  /* 正解エフェクト（中学用の「正解」はんこ）。第1引数のカードの中に出る。
+     カードを作り直さないので自動で引っこめる（次の問題でも clearStamp で消す） */
+  if(ok) safeDivp('correct','#qcard',{fadeMs:1200});
+}
+function renderScore(){
+  $('scoreOk').textContent=score;
+  $('scoreAll').textContent=total;
+  $('scoreStreak').textContent=streak;
 }
 
-$('checkBtn').addEventListener('click',()=>{
-  if(answered)return;
-  if(input.trim()===''){ shakeInput(); mini('式を入力してね。'); return; }
-  const res=judge(cur.ans,input);
-  /* 式として読めない入力は「答え」として扱わない＝記録も得点も動かさない。
-     キーパッドの打ちかけ（「3x+15=」など）で答え合わせを押しただけで
-     誤答が1行残り、知っている問題が解き直しリストに入るのを防ぐ。
-     未入力（上のガード）と同じあつかいで、やり直しをうながすだけにする。 */
-  if(!res.ok && (res.err==='parse'||res.err==='internal')){
-    shakeInput();
-    mini('式が読み取れないよ。数字・文字・記号を確かめてね。');
-    return;
-  }
-  recordAnswer(res.ok, input);
-  if(res.ok){ markCorrect(); }
-  else{
-    wrongTries++;
-    shakeInput();
-    safeDivp('incorrect','#inputBox');
-    if(res.err==='op'){ mini('関係（＝や不等号）の向き・種類をもう一度考えよう。'); }
-    else{ mini(wrongTries>=2 ? 'おしい！左辺と右辺が表す数量をもう一度整理してみよう。' : 'ちがうみたい。もう一度考えてみよう。'); }
-  }
-});
-$('giveupBtn').addEventListener('click',()=>{
-  if(answered)return;
-  recordAnswer(false, input);
-  revealAnswer(false);
-});
-$('nextBtn').addEventListener('click',()=>{
-  qi++;
-  if(qi>=qTotal) showResult();
-  else loadQuestion();
-});
-
-let miniTimer=null;
-function mini(t){
-  let m=$('feed').querySelector('.msg-mini-live');
-  if(!m){ m=document.createElement('div'); m.className='msg-mini msg-mini-live'; }
-  m.textContent=t; m.style.color='var(--ng)';
-  const box=$('inputBox'); box.after(m);
-  clearTimeout(miniTimer); miniTimer=setTimeout(()=>{ if(m.parentNode) m.remove(); },2600);
+/* ---------- モード選択 ---------- */
+function startMode(m){
+  if(!MODE_LABEL[m]) return;
+  MODE=m;
+  retryQ=null;
+  score=0; total=0; streak=0;
+  renderScore();
+  $('modeLabel').textContent = MODE_LABEL[m] + (REL_LABEL[REL] ? '・'+REL_LABEL[REL] : '');
+  document.body.classList.remove('choosing');
+  newQuestion();
 }
-function shakeInput(){ const b=$('inputBox'); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),400); }
-
-function markCorrect(){
-  answered=true;
-  // 得点は「一発正解」だけを数える＝記録(answer_logs)と画面の点が食い違わないように
-  if(wrongTries===0) correctCount++;
-  playStamp();
-  revealAnswer(true);
-}
-function revealAnswer(ok){
-  answered=true;
-  const f=$('feed');
-  f.classList.add('show');
-  f.className='feed show '+(ok?'correct':'wrong');
-  $('feedLine').innerHTML = ok ? '正解！　よくできました' : 'こう表します';
-  $('modelAns').innerHTML=prettyMath(cur.ans);
-  const isIneq=cur.rel==='ineq';
-  $('modelNote').textContent = isIneq
-    ? '※「以上→≧」「以下→≦」「より大きい→＞」「より小さい・未満→＜」。同じ関係を表す式（両辺を入れかえた形など）ならすべて正解です。'
-    : '※ 左辺と右辺が表す数量が等しくなるように立式します。両辺を入れかえた形など、同じ関係を表す式ならすべて正解です。';
-  const live=f.querySelector('.msg-mini-live'); if(live) live.remove();
-  $('checkBtn').style.display='none'; $('giveupBtn').style.display='none'; $('nextBtn').style.display='block';
-  $('nextBtn').textContent = (qi+1>=qTotal) ? '結果を見る →' : '次の問題 →';
-  $('progFill').style.width=`${((qi+1)/qTotal)*100}%`;
+function backHome(){
+  document.body.classList.add('choosing');
+  retryQ=null;
+  cur=null;
+  clearStamp();
+  try{ window.scrollTo(0,0); }catch(e){}
 }
 
-/* 正解エフェクトは共通モジュール（divp-correct-jh.js の「正解」はんこ）。
-   生徒が書いた式（#inputBox）の上に落として「丸つけ」に見せる。
-   カードごと作り直すわけではないので自動フェードで消す
-   （renderInput() が #inputBox を書き替えたときにも一緒に消える） */
-function playStamp(){
-  safeDivp('correct','#inputBox',{fadeMs:1300});
-}
-
-function showResult(){
-  $('quiz').style.display='none'; $('result').style.display='block';
-  $('scoreVal').innerHTML=`${correctCount}<small> / ${qTotal}</small>`;
-  $('scoreNote').textContent='※ 1回目の答え合わせで正解した問題を数えています。';
-  $('againBtn').style.display = retryMode ? 'none' : '';
-  if(retryMode){
-    $('rankVal').textContent='';
-    $('commentVal').textContent='解き直しおつかれさま。同じ問題に2回続けて正解すると、解き直しリストから消えます。';
-    return;
-  }
-  const r=correctCount;
-  let rank,comment;
-  if(r===10){ rank='皆伝'; comment='全問正解！文字を使った立式が完ぺきに身についています。'; }
-  else if(r>=8){ rank='免許'; comment='とてもよくできました。あと少しで満点です。'; }
-  else if(r>=6){ rank='目録'; comment='合格ライン。まちがえた場面をもう一度見直そう。'; }
-  else if(r>=4){ rank='切紙'; comment='立式のコツをつかみかけています。くり返し練習しよう。'; }
-  else{ rank='入門'; comment='まずは「何と何が等しい／どちらが大きい」を言葉で整理してから式にしよう。'; }
-  $('rankVal').textContent='段位　'+rank;
-  $('commentVal').textContent=comment;
-}
-
-/* =========================================================
-   解き直し（?retry=1）
-   マイページの「解き直し」から開かれたときだけ動く。pending の
-   question_params {g:生成関数のid, s:種} で同じ問題を作り直して並べる。
+/* ---------- 解き直し（?retry=1） ----------
+   pending の question_params {g:生成関数のid, s:種} で同じ問題を作り直して並べる。
    判定後は通常どおり Divp.answer が飛び、params_hash も同じなので
-   2連続正解で save_answer.php が mastered にする。
-   ========================================================= */
-const RETRY_MAX=10;   // 1回で出す上限（多すぎると終わらないので区切る）
-
+   2連続正解で save_answer.php が mastered にする。 */
 function showRetryBanner(msg){
   let e=$('retryBanner');
   if(!e){ e=document.createElement('div'); e.id='retryBanner'; $('retryBannerSlot').appendChild(e); }
   e.textContent=msg;
 }
-
-function startRetry(items){
-  qList=items.map(it=>makeQuestion(it.question_params.g, it.question_params.s>>>0)).filter(Boolean);
-  if(!qList.length){ showRetryBanner('解き直せる問題はまだありません。まちがえた問題がここにたまっていきます。'); return; }
-  retryMode=true;
-  mode.rel='random';          // どの記号を使うかは伏せる＝キーは5つ全部出す
-  qTotal=qList.length; qi=0; correctCount=0;
-  $('start').style.display='none'; $('result').style.display='none'; $('quiz').style.display='block';
-  loadQuestion();
-}
-
 function initRetry(){
   if(!(window.Divp && typeof Divp.getRetries==='function')) return;
   Divp.getRetries().then(items=>{
     const use=(items||[]).filter(it=>{
       const p=it&&it.question_params;
       return p && GEN_BY_ID[p.g] && typeof p.s==='number';
-    }).slice(0,RETRY_MAX);
+    });
     if(!use.length){
       showRetryBanner('解き直せる問題はまだありません。まちがえた問題がここにたまっていきます。');
       return;
     }
-    startRetry(use);
+    retryQ=use.slice();
+    retryTotal=retryQ.length;
+    retryDone=0;
+    score=0; total=0; streak=0;
+    renderScore();
+    $('modeLabel').textContent='まちがえた問題の解き直し';
+    document.body.classList.remove('choosing');
+    newQuestion();
   }).catch(()=>{});
 }
+
+/* =========================================================
+   印刷（A4・問題＋答え）。紙は毎回ちがう問題でよいので1問ごとに種を引く。
+   画面の問題と同じ生成関数・同じ選択肢づくりを使う。
+   ⚠ makeQuestion() は乱数の状態を書きかえるが、画面の問題(cur)は作り終わっているので影響しない。
+   ========================================================= */
+const PRINT_N=6;
+function printItems(cat){
+  const out=[], seenG={};
+  for(let i=0;i<PRINT_N;i++){
+    let q=null;
+    for(let t=0;t<30;t++){
+      q=pickQuestion(cat,REL);
+      if(!seenG[q.genId]) break;
+    }
+    seenG[q.genId]=1;
+    out.push(q);
+  }
+  return out;
+}
+function buildPrint(cat){
+  if(!MODE_LABEL[cat]) cat='all';
+  const items=printItems(cat);
+  const d=new Date();
+  const dateStr=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+  const label=MODE_LABEL[cat]+(REL_LABEL[REL]?'・'+REL_LABEL[REL]:'');
+  const head=sub=>'<div class="p-head"><div><div class="p-school">中京個別指導学院</div>'
+    + '<div class="p-title">関係を表す式マスター<small>'+label+'　'+sub+'</small></div></div>'
+    + '<div class="p-name">'+dateStr+'　名前<span></span></div></div>';
+  const qh=items.map((q,i)=>'<div class="p-item"><span class="p-no">'+(i+1)+'</span><span class="p-tag">'+q.catName+'</span>'
+      + '<div class="p-q">'+q.text+'</div>'
+      + (q.fig ? '<div class="p-fig">'+q.fig+'</div>' : '')
+      + '<div class="p-opts">'+q.options.map((o,k)=>'<span class="p-opt"><span class="sl">'+KANA6[k]+'</span><span class="ex">'+prettyMath(o.s)+'</span></span>').join('')+'</div>'
+      + '<div class="p-ans">答え<i></i></div></div>').join('');
+  const ah=items.map((q,i)=>'<div class="a-item"><span class="p-no">'+(i+1)+'</span>'
+      + '<span class="a-v">'+KANA6[q.correct]+'　<span class="ex">'+prettyMath(q.options[q.correct].s)+'</span></span>'
+      + '<span class="a-how">'+q.catName+'（'+(q.rel==='ineq'?'不等式':'等式')+'）</span></div>').join('');
+  const wm=window.ChukyoPrint ? ChukyoPrint.img() : '';
+  return wm
+    + '<div class="sheet">'+head('問題')+'<p class="p-inst">次の数量の関係を表す式を、ア〜カから1つ選び、記号で答えなさい。</p>'
+    + '<div class="p-grid">'+qh+'</div></div>'
+    + '<div class="sheet">'+head('答え')+'<div class="a-grid">'+ah+'</div></div>';
+}
+function printSheet(cat){
+  const area=$('printArea');
+  /* 透かしは position:fixed で1枚だけ置く＝印刷ではどのページにも同じ位置に出る */
+  const wmCss=window.ChukyoPrint ? '<style>'+ChukyoPrint.css({zIndex:0})+'.wm{position:fixed;}</style>' : '';
+  area.innerHTML=wmCss+buildPrint(cat);
+  /* 透かし画像のデコードを待ってから印刷する（直後に print() するとロゴが抜けることがある） */
+  if(window.ChukyoPrint && ChukyoPrint.print) ChukyoPrint.print(area);
+  else window.print();
+}
+
+/* ---------- イベント ---------- */
+$('relSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  [...$('relSeg').children].forEach(x=>x.classList.toggle('on', x===b));
+  REL=b.dataset.rel;
+});
+document.querySelectorAll('.m-print-btns button').forEach(b=>{
+  b.addEventListener('click',()=>printSheet(b.dataset.mode));
+});
+$('printBtn').addEventListener('click',()=>printSheet(retryQ ? 'all' : MODE));
+document.querySelectorAll('.m-card[data-mode]').forEach(b=>{
+  b.addEventListener('click',()=>startMode(b.dataset.mode));
+});
+$('homeBtn').addEventListener('click',backHome);
+$('checkBtn').addEventListener('click',check);
+$('nextBtn').addEventListener('click',newQuestion);
 
 /* 共通モジュールは defer で読まれるので、DOM構築後に初期化する */
 window.addEventListener('DOMContentLoaded',()=>{
