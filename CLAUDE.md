@@ -77,7 +77,7 @@ assets/                共通モジュール（全ツールがscriptタグで読
                          この :where() は詳細度0なので**セレクタから漏れた要素は
                          ツール側CSSで前面に出すこと**（`.app > *` のようにまとめて
                          上げておくのが安全。DivpKirakira.clearPile() で消せる）
-                         組み込み済み9本: math_es6_rittai_taiseki / math_es5_menseki / math_es6_hi / math_es5_heikin / math_es6_kakudai_shukuzu / math_es6_hirei_hanpirei / math_es5_tanniryou / math_es5_hayasa / math_es6_taisho_zukei
+                         組み込み済み10本: math_es6_rittai_taiseki / math_es5_menseki / math_es6_hi / math_es5_heikin / math_es6_kakudai_shukuzu / math_es6_hirei_hanpirei / math_es5_tanniryou / math_es5_hayasa / math_es6_taisho_zukei / math_es5_wariai
   divp-correct-jh.js     中学・高校用 正解スタンプエフェクト（es用Divp.correctとは別物）
   divp-choice-mark.js    選択肢の「答え合わせ表示」。正解=緑 / 選んだ誤答=朱 /
                          選ばなかった正解=緑＋「正解」バッジ / 残り=薄く。
@@ -98,13 +98,13 @@ assets/                共通モジュール（全ツールがscriptタグで読
                          --divp-mark-ok-text は「正解」の文字色だけを分けたいとき用
                          (既定は枠と同色。イオンのしくみラボのような暗い背景の
                          ツールで、枠は明るい緑・文字は読める薄い色にするために使う)。
-                         組み込み済み47本: 一次関数・愛知県大問1・方程式の利用・
+                         組み込み済み50本: 一次関数・愛知県大問1・方程式の利用・
                          連立方程式の利用・一次関数の利用・計算特集(中2)・二次方程式・
                          二次方程式の利用・イオンのしくみラボ・光と音と力・
                          立体の体積マスター・図形の面積マスター・倍数約数マスター・数列完全マスター・
                          漸化式マスター・円と方程式マスター・2次関数マスター・
                          2次不等式マスター・世界の諸地域マスター・気象マスター・
-                         現代文 文法四択問題・歴史一問一答マスター・英単語練習・日本の主要都市マスター・比マスター・平均マスター・拡大図と縮図マスター・比例と反比例マスター・「座標・比例・反比例マスター」・単位量あたりマスター・速さマスター・円周角マスター・線対称・点対称マスター・相似マスター・三平方の定理マスター・「電流・磁界マスター」・標本調査マスター・関数y=ax²マスター・角度マスター・正負の数マスター・文字式マスター（中1）・関係を表す式マスター・平面図形マスター・データ活用マスター・証明マスター・展開と因数分解マスター・確率マスター
+                         現代文 文法四択問題・歴史一問一答マスター・英単語練習・日本の主要都市マスター・比マスター・平均マスター・拡大図と縮図マスター・比例と反比例マスター・「座標・比例・反比例マスター」・単位量あたりマスター・速さマスター・円周角マスター・線対称・点対称マスター・相似マスター・三平方の定理マスター・「電流・磁界マスター」・標本調査マスター・関数y=ax²マスター・角度マスター・正負の数マスター・文字式マスター（中1）・関係を表す式マスター・平面図形マスター・データ活用マスター・証明マスター・展開と因数分解マスター・確率マスター・天体マスター・箱ひげ図マスター・割合マスター
                          （ほかに一般常識バトルも読むが、学習記録の外のツール）
                          （`grep -rln markChoice learning/` が正。数え直したら増えていた）。
                          回帰テスト tests/choice-mark.spec.js(仕様) と
@@ -312,7 +312,7 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
    プリントに出る（正解分は保存しない＝容量の無駄）。question_text と同じ「人間用の
    表現」で、**question_params から図を復元する実装をPHPに持たせない**という
    2. の原則をそのまま守る形。組み込み済み: math_js3_aichi_daimon1（`q.tableHtml`）/
-   理科4本（`q.tbl`）/ science_js2_denryu_jikai（回路図・電流計と電圧計の目盛り・導線とコイルの磁界・磁界の中の導線・電磁誘導・電圧と電流のグラフ `q.tbl`。回路図は circuitSVG() が「直列の区間と並列の枝」の組から描く）/ math_es6_rittai_taiseki（`q.fig`）/ math_es5_menseki（`q.fig`）/ math_es6_kakudai_shukuzu（`q.fig`。縮尺の文章題だけ図なし）/ math_es6_hirei_hanpirei（表・グラフ・てこの `q.fig`。表もSVGで描く）/ math_es6_taisho_zukei（`q.fig`。多角形の名前を選ぶ問題だけ図なし）/ math_js1_hirei_hanpirei（座標平面・表・グラフ・動く点・てこの `q.fig`。座標平面は目もり22px＝19pxだと原点そばの「−1」どうしが重なる）/
+   理科4本（`q.tbl`）/ science_js2_denryu_jikai（回路図・電流計と電圧計の目盛り・導線とコイルの磁界・磁界の中の導線・電磁誘導・電圧と電流のグラフ `q.tbl`。回路図は circuitSVG() が「直列の区間と並列の枝」の組から描く）/ science_js3_tentai（天体マスター。北極側から見た月・金星・地球の公転と四季の星座・自転と時刻・透明半球（1本／季節ごとの3本）・紙テープ・北と南の空の星・東西南北の星の動き・棒の影の先端の図 `q.tbl`。形を選ぶ問題は候補ア〜カも図に入れる。月・金星・季節は「北極側から見て反時計回り」を保ったまま図の向きと記号の振り方を毎回変えるので、tests/tentai.spec.js が南中時刻・方位・よいの明星・季節の星座・影の形を値で照合する。⚠ 図の前置き文が長いので問題文は255バイトに収めてある＝前置きを足すとテストが落ちる）/ math_es6_rittai_taiseki（`q.fig`）/ math_es5_menseki（`q.fig`）/ math_es6_kakudai_shukuzu（`q.fig`。縮尺の文章題だけ図なし）/ math_es6_hirei_hanpirei（表・グラフ・てこの `q.fig`。表もSVGで描く）/ math_es6_taisho_zukei（`q.fig`。多角形の名前を選ぶ問題だけ図なし）/ math_es5_wariai（割合マスター。帯グラフ・円グラフの種類（graph）だけ `q.fig`・`class="divp-graph"`。5%きざみで大きい順・「その他」は最後。tests/wariai.spec.js が**図の長方形のはば・扇形の角度だけから割合を読んで**解き直し、図がホワイトリストのタグ・属性だけでできていることも見る。⚠ 扇形は `M150 124 L… A90 90 …` の path・帯は rect のはば 320 が全体＝**中心・半径・はばを変えるとテストが読めなくなる**）/ math_js1_hirei_hanpirei（座標平面・表・グラフ・動く点・てこの `q.fig`。座標平面は目もり22px＝19pxだと原点そばの「−1」どうしが重なる）/
    math_js1_kankeishiki（規則性の図 `q.fig`）/
    math_js3_enshuukaku（全種類の円の図 `q.fig`。点を円周上の角度で置いて描くので図の角は正確で、
    tests/enshuukaku.spec.js が「図に書いた角＝図の上の実際の角」まで見張る）/
@@ -392,6 +392,16 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
    正六角形の頂点と矢印の向き）の2種類だけ `q.fig`。ほかは問題文だけで解ける。解き方に出す2つのさいころの表（diceTbl）は
    記録に送らない。tests/kakuritsu.spec.js が**図の数字を読んで数えなおす・図の矢印の向きから頂点の順を読む**ところまで照合する。
    ルーレットの扇形は `path`（d の A コマンド）、矢印は fill="#2C5F8A" の polygon＝**この色を変えるとテストが矢印を読めなくなる**）/
+   math_js2_hakohige（箱ひげ図マスター。箱ひげ図・ドットプロット・ヒストグラムの `q.fig`。ア〜エの箱ひげ図から
+   選ぶ問題は候補の箱ひげ図も図に入れ、ボタンは記号だけ。図が無いのはデータの数を問題文に書く種類
+   （四分位数を求める・ならべかえて求める・範囲と四分位範囲・四分位数の組・応用の3種）。四分位数は中学の決め方
+   （データの数が奇数なら中央値を除いて前半・後半に分ける）。tests/hakohige.spec.js が**図の SVG だけを読んで**
+   （目もりの文字から縮尺→箱・ひげ・中央値の位置）値・名前・正しい箱ひげ図・比べる文の正誤を解き直して照合する。
+   「正しいといえるもの」の箱ひげ図はデータの数を 4で割って3余る数（31・35・39人）に限っている＝第1四分位数・
+   中央値・第3四分位数がちょうど1人の値になり、「半数以上」「4分の1以上」が箱ひげ図から言い切れる
+   （ほかの人数だと2人の平均になり、言い切れない文が混ざる）。文で答える問題（各部分の名前・正しいといえるもの・
+   四分位数の組・階級）は 2f の question_choices も送る。印刷は箱ひげ図が4本ならぶ図だけ `tall`（42mm。
+   50mm だと「かく」「比べる」「ヒストグラム」の印刷が A4 をこえた）、番号と種類名は問題文の1行目に入れてある）/
    math_js3_heihokon の利用モード（かざりの図 `prob.fig`）/
    math_js2_ichijikansu_riyou（`表`・動く点の`長方形`・`座標平面`・`ダイヤグラム`
    すべて `q.fig`。グラフは目もりの数字を読んで解く図なので、紙で小さいと解けない＝
@@ -442,7 +452,7 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
    `Math.random()` を各所で直接呼んでいると種で再現できない）。
    組み込み済み: math_js2_ichijikansu（生成関数50個以上・モード13種）/
    math_es5_keisan_kufuu（`{m:しゅるい, v:枠(a/b), s:種}`。タイムアタックの1問も同じ形で記録する）/
-   math_es5_baisu_yakusu / math_es5_tsuubun_kagen / math_es6_rittai_taiseki / math_es5_menseki / math_es6_hi / math_es5_heikin / math_es5_tanniryou / math_es5_hayasa / math_es6_kakudai_shukuzu / math_es6_hirei_hanpirei / math_es6_taisho_zukei / math_js1_hirei_hanpirei /
+   math_es5_baisu_yakusu / math_es5_tsuubun_kagen / math_es6_rittai_taiseki / math_es5_menseki / math_es6_hi / math_es5_heikin / math_es5_tanniryou / math_es5_hayasa / math_es5_wariai / math_es6_kakudai_shukuzu / math_es6_hirei_hanpirei / math_es6_taisho_zukei / math_js1_hirei_hanpirei /
    math_js1_kankeishiki（`{g:生成関数のid, s:種}`。モードではなく**生成関数そのもの**を
    保存する形＝「カテゴリ×等式/不等式」で選ぶツールでも、実際に出た1本を復元できる。
    id は「カテゴリ＋通し番号」を読み込み時に自動で振るので、**新しい生成関数は
@@ -523,6 +533,9 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
    （「確率の正しい説明」の文だけは照合できない）。文で答える種類（確率の正しい説明・同様に確からしい・確率のとりうる値の範囲・
    くじの先と後・どちらが有利か・あたりやすい箱）は 2f の question_choices も送る。
    多数回の実験による確率（相対度数）は中1のデータ活用マスターの受け持ちで、ここでは出さない）/
+   math_js2_hakohige（`{m:モード, s:種}`。6モード（shibun/yomu/kaku/hikaku/hist/oyou）。KaTeX は使わない。
+   メニューの「体験：箱ひげ図を動かしてみよう」（数直線をタップしてデータを足す・消すと箱ひげ図と四分位数が動く）は
+   **学習記録に一切書かない**＝種方式の対象外）/
    math_hs_zenkashiki・math_hs_en_houteishiki・math_hs_nijikansu・
    math_hs_niji_futoushiki（どれも
    `{m:タイプ, lv:レベル, s:種}`。レベルは question_key を増やさず params に持つ

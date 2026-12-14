@@ -59,7 +59,7 @@ $unitOrder = [
     'math_es4_all', 'math_es4_warizan_hissan', 'math_es4_bundoki-master',
     // 小5: 整数の性質 → 分数（約分・通分）→ 平均 → 単位量あたり → 速さ → 図形の面積 →（小5・小6の計算の工夫）
     'math_es5_baisu_yakusu', 'math_es5_koubai_kouyaku_visual', 'math_es5_yakubun', 'math_es5_tsuubun_kagen',
-    'math_es5_heikin', 'math_es5_heikinvisual', 'math_es5_tanniryou', 'math_es5_hayasa', 'math_es5_menseki',
+    'math_es5_heikin', 'math_es5_heikinvisual', 'math_es5_tanniryou', 'math_es5_hayasa', 'math_es5_menseki', 'math_es5_wariai',
     'math_es5_keisan_kufuu',
     // 小6: 対称な図形 → 文字と式 → 円の面積 → 立体の体積 → 比 → 拡大図と縮図 → 比例と反比例 →（計算のまとめ）
     'math_es6_taisho_zukei', 'math_es6_mojishiki', 'math_es6_en_menseki', 'math_es6_en_menseki_nenrin',

@@ -208,7 +208,9 @@ input::placeholder{color:#A9A392}
 .ta-l{min-height:150px}
 .ta-m{min-height:110px}
 .ta-s{min-height:64px}
-.ta-s2{min-height:128px}
+.ta-s2{min-height:192px}
+/* 印刷のときだけ textarea の代わりに出す写し（prepPrint が作り、clearPrint が消す） */
+.print-copy{display:none}
 
 /* ---------- decisions ---------- */
 .decide{background:var(--card);border:1px solid var(--rule);padding:12px 14px}
@@ -280,7 +282,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* ---------- print ---------- */
 @media print{
   body{background:#fff;font-size:11px}
-  .wrap{max-width:none;padding:0}
+  /* 右に2pxだけ逃がす。0だと表・カードの右の枠線が紙の印刷範囲の端で切れて出ない */
+  .wrap{max-width:none;padding:0 2px 0 0}
   .toolbar,.overlay,details.memo,details.numtable,.sec-note,.filebar,.tip,button,.print-hide{display:none !important}
   .legend button{display:inline-flex !important;color:#333 !important}
   .tablewrap,.card,.decide,.chartcard{border:1px solid #999;break-inside:avoid}
@@ -297,9 +300,21 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .chartbox svg{min-width:0}
   table{min-width:0}
   textarea{border-top:1px solid #ccc;resize:none;min-height:0;height:auto}
+  /* 文章欄は textarea ではなく写し（ふつうの文字）で刷る。
+     textarea は高さを画面の幅で測るしかなく、ページをまたげない＝長い所感が来ると
+     後ろのカードが次のページに送られ、内部・外部が「出ない」ように見えた（2026-12） */
+  textarea.has-print-copy{display:none !important}
+  .print-copy{
+    display:block;white-space:pre-wrap;overflow-wrap:anywhere;
+    font-family:var(--gothic);font-size:14px;line-height:1.8;color:var(--ink);
+    padding:8px;border-top:1px solid #ccc;
+  }
   input.num,.rec input,.field input{color:#000}
   input,textarea,select{background:#fff !important;box-shadow:none !important}
-  section{margin-bottom:14px;break-inside:avoid}
+  /* 章ごと1ページに収めようとしない（所感が長いと章が1ページを超え、後ろが丸ごと送られる）。
+     見出しだけが前のページの下に取り残されないようにする */
+  section{margin-bottom:14px}
+  .sec-head{break-after:avoid}
   @page{size:A4;margin:12mm}
 }
 </style>
@@ -724,18 +739,23 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     });
   }
 
+  // ファイル選択の画面を「前回のファイルがあるフォルダ」で開く。
+  // 何も渡さないと OneDrive の一番上が開くことがあり、そこにある「個人用 Vault」が
+  // 「致命的なエラーです」を出して選べなくなる（2026-12 に発生）。
+  // startIn＝つないでいる（前回の）ファイルのフォルダ、id＝最後に選んだフォルダをブラウザが覚える。
+  function pickerOpts(o){
+    o.id = "houkoku-getsuji";
+    o.types = [{description:"月次報告データ", accept:{"application/json":[".json"]}}];
+    var h = fileHandle || pendingHandle;
+    if(h) o.startIn = h;
+    return o;
+  }
   function pickNewFile(){
     var name = "月次報告_" + (state.school || "校舎").replace(/[\\\/:*?"<>|]/g,"") + ".json";
-    return window.showSaveFilePicker({
-      suggestedName: name,
-      types: [{description:"月次報告データ", accept:{"application/json":[".json"]}}]
-    }).then(connectFile);
+    return window.showSaveFilePicker(pickerOpts({suggestedName: name})).then(connectFile);
   }
   function pickExistingFile(){
-    return window.showOpenFilePicker({
-      multiple: false,
-      types: [{description:"月次報告データ", accept:{"application/json":[".json"]}}]
-    }).then(function(list){
+    return window.showOpenFilePicker(pickerOpts({multiple: false})).then(function(list){
       var h = list && list[0];
       if(!h) return;
       return perm(h, true).then(function(ok){
@@ -1176,7 +1196,18 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   });
 
   /* ---------- 印刷：空欄は出さない ---------- */
-  function autosize(ta){ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 6) + "px"; }
+  // 文章欄の写しを textarea の直後に置く（印刷CSSが textarea を隠して写しを出す）。
+  // 高さを測らないので、画面の幅と紙の幅がちがっても文字が切れず、ページもまたげる
+  function printCopy(ta){
+    var d = ta.nextElementSibling;
+    if(!d || !d.classList.contains("print-copy")){
+      d = document.createElement("div");
+      d.className = "print-copy";
+      ta.parentNode.insertBefore(d, ta.nextSibling);
+    }
+    d.textContent = ta.value.replace(/\s+$/, "");
+    ta.classList.add("has-print-copy");
+  }
   function hide(el){ if(el) el.classList.add("print-hide"); }
 
   function prepPrint(){
@@ -1207,7 +1238,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     ["t-naibu","t-hasshin","t-shokan","t-mokuhyo"].forEach(function(id){
       var ta = $(id), card = ta.closest(".card");
       if(!ta.value.trim()) hide(card);
-      else { any2 = true; autosize(ta); }
+      else { any2 = true; printCopy(ta); }
     });
     if(!any2) hide($("sec2"));
 
@@ -1222,15 +1253,19 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
     // ④
     var ta4 = $("t-sonota");
-    if(!ta4.value.trim()) hide($("sec4")); else autosize(ta4);
+    if(!ta4.value.trim()) hide($("sec4")); else printCopy(ta4);
   }
 
   function clearPrint(){
     Array.prototype.forEach.call(document.querySelectorAll(".print-hide"), function(el){
       el.classList.remove("print-hide");
     });
-    Array.prototype.forEach.call(document.querySelectorAll("textarea"), function(ta){
-      ta.style.height = "";
+    // 写しを片づける（textarea の高さには触らない＝ドラッグで変えた高さは印刷後も残る）
+    Array.prototype.forEach.call(document.querySelectorAll(".print-copy"), function(d){
+      d.parentNode.removeChild(d);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("textarea.has-print-copy"), function(ta){
+      ta.classList.remove("has-print-copy");
     });
   }
 

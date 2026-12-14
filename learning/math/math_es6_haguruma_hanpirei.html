@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="divp-grade" content="小6,中1">
+<meta name="divp-note" content="体験ツール（学習記録はつきません）">
+<title>歯車で見る反比例</title>
+<style>
+:root{--paper:#FBFAF6;--grid:#ECE9E0;--ink:#33312B;--sub:#8B877C;--red:#C73E2E;--ai:#2C5F8A;--gold:#C9A227}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 40px}
+h1{font-family:"Zen Maru Gothic",sans-serif;font-size:1.5rem;margin:8px 0 4px;color:var(--ai)}
+.lead{color:var(--sub);margin:0 0 12px;font-size:.95rem}
+.card{background:#fff;border:1px solid var(--grid);border-radius:12px;padding:12px;margin-bottom:12px}
+.stage{width:100%;height:auto;display:block;background:
+ linear-gradient(var(--grid) 1px,transparent 1px) 0 0/20px 20px,
+ linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/20px 20px,#fff;border-radius:8px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ctl{flex:1 1 260px}
+.ctl label{display:block;font-weight:bold;margin-bottom:4px}
+.ctl input[type=range]{width:100%}
+.big{font-size:1.6rem;font-weight:bold;font-family:"Zen Maru Gothic",sans-serif}
+.a{color:var(--ai)}.b{color:var(--red)}
+button{font:inherit;font-weight:bold;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--ai);color:#fff}
+button.sub{background:#fff;color:var(--ai);border:2px solid var(--ai)}
+button:disabled{opacity:.5;cursor:default}
+.eq{font-size:1.15rem;background:#FFF8E6;border-left:5px solid var(--gold);padding:10px 12px;border-radius:6px;line-height:1.8}
+table{border-collapse:collapse;width:100%;text-align:center}
+th,td{border:1px solid var(--grid);padding:6px 4px}
+th{background:#F3F1EA;white-space:nowrap}
+td.cur{background:#FDECEA;font-weight:bold}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.hint{color:var(--sub);font-size:.88rem;margin:6px 0 0}
+.quiz p{margin:6px 0}
+.quiz input{width:5em;font:inherit;padding:4px;text-align:center}
+.ok{color:#3E8E5A;font-weight:bold}.ng{color:var(--red);font-weight:bold}
+</style>
+</head>
+<body>
+<script src="/assets/divp-header.js"></script>
+<div class="wrap">
+<h1>⚙️ 歯車で見る反比例</h1>
+<p class="lead">かみ合った2つの歯車。<b class="b">右の歯車の歯の数</b>を変えると、回る回数はどう変わるかな？</p>
+
+<div class="card">
+  <svg id="stage" class="stage" viewBox="0 0 600 300"></svg>
+  <div class="row" style="margin-top:10px">
+    <div class="ctl">
+      <label><span class="a">左の歯車 A</span>の歯の数：<span class="big a" id="zAv">24</span> 個（固定）</label>
+      <label style="margin-top:8px"><span class="b">右の歯車 B</span>の歯の数 <span class="b">x</span>：<span class="big b" id="zBv">12</span> 個</label>
+      <input type="range" id="zB" min="6" max="48" step="1" value="12">
+    </div>
+    <div class="ctl">
+      <div>A の回転数：<span class="big a" id="rA">0</span> 回</div>
+      <div>B の回転数 <span class="b">y</span>：<span class="big b" id="rB">0</span> 回</div>
+      <div class="row" style="margin-top:8px">
+        <button id="go">A を1回転させる ▶</button>
+        <button id="reset" class="sub">もどす</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint">赤い印が1周すると「1回転」。Aが1回転すると、Aの歯24個ぶんがBを押して進みます。</p>
+</div>
+
+<div class="card">
+  <div class="eq" id="eq"></div>
+</div>
+
+<div class="cols">
+  <div class="card">
+    <b>表：Aを1回転させたとき</b>
+    <table id="tbl" style="margin-top:6px"></table>
+    <p class="hint">x が 2倍・3倍になると、y は ½倍・⅓倍。x×y はいつも 24。</p>
+  </div>
+  <div class="card">
+    <b>グラフ：y = 24 ÷ x</b>
+    <svg id="graph" viewBox="0 0 320 260" style="width:100%;height:auto"></svg>
+    <p class="hint">点をつなぐと、なめらかな曲線（双曲線）になります。</p>
+  </div>
+</div>
+
+<div class="card quiz">
+  <b>やってみよう（Aは24個の歯で1回転）</b>
+  <div id="quiz"></div>
+  <button id="newq" class="sub" style="margin-top:6px">べつの問題</button>
+</div>
+</div>
+
+<script>
+(function(){
+var NS="http://www.w3.org/2000/svg", ZA=24, M=4.2;
+var stage=document.getElementById("stage"), zBin=document.getElementById("zB");
+var zB=+zBin.value, theta=0, anim=null;
+
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function gearPath(z){
+  var r=M*z/2, ro=r+M, ri=r-1.25*M, p=2*Math.PI/z, d="";
+  for(var i=0;i<z;i++){
+    var c=i*p, pts=[[ri,c-p*0.30],[ro,c-p*0.16],[ro,c+p*0.16],[ri,c+p*0.30],[ri,c+p*0.70]];
+    pts.forEach(function(q,j){d+=(i==0&&j==0?"M":"L")+(q[0]*Math.cos(q[1])).toFixed(2)+","+(q[0]*Math.sin(q[1])).toFixed(2);});
+  }
+  return d+"Z";
+}
+var gA,gB,cx,cy=150,cxA,cxB;
+function build(){
+  stage.innerHTML="";
+  var rA=M*ZA/2, rB=M*zB/2, total=rA+rB;
+  cxA=300-total/2; cxB=cxA+total; // 2つの中心の真ん中を画面中央に
+  gA=mkGear(ZA,"#2C5F8A","#DCE8F2",cxA);
+  gB=mkGear(zB,"#C73E2E","#F8DEDA",cxB);
+  el("text",{x:cxA,y:285,"text-anchor":"middle","font-size":16,fill:"#2C5F8A","font-weight":"bold"},stage).textContent="A（歯24個）";
+  el("text",{x:cxB,y:285,"text-anchor":"middle","font-size":16,fill:"#C73E2E","font-weight":"bold"},stage).textContent="B（歯"+zB+"個）";
+  draw();
+}
+function mkGear(z,stroke,fill,x){
+  var g=el("g",{},stage), r=M*z/2;
+  el("path",{d:gearPath(z),fill:fill,stroke:stroke,"stroke-width":2},g);
+  el("circle",{r:Math.max(5,r*0.18),fill:"#fff",stroke:stroke,"stroke-width":2},g);
+  el("line",{x1:0,y1:0,x2:0,y2:-(r-M*1.6),stroke:stroke,"stroke-width":3},g);
+  el("circle",{cx:0,cy:-(r-M*1.6),r:6,fill:"#C73E2E",stroke:"#fff","stroke-width":2},g);
+  g._x=x; return g;
+}
+function draw(){
+  var degA=theta*180/Math.PI;
+  var phB=Math.PI+Math.PI/zB - theta*ZA/zB; // Bの歯のすきまにAの歯が入る向き
+  gA.setAttribute("transform","translate("+gA._x+","+cy+") rotate("+degA+")");
+  gB.setAttribute("transform","translate("+gB._x+","+cy+") rotate("+(phB*180/Math.PI)+")");
+  var ra=theta/(2*Math.PI), rb=ra*ZA/zB;
+  document.getElementById("rA").textContent=fmt(ra);
+  document.getElementById("rB").textContent=fmt(rb);
+}
+function fmt(v){var s=(Math.round(v*100)/100).toString();return s;}
+function frac(n,d){ // 24/x を帯分数・小数でわかりやすく
+  var g=gcd(n,d), a=n/g, b=d/g;
+  if(b==1) return ""+a;
+  return a+"/"+b+"（約"+(Math.round(n/d*100)/100)+"）";
+}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+
+function info(){
+  document.getElementById("zBv").textContent=zB;
+  document.getElementById("eq").innerHTML=
+   "Aを1回転 → Aの歯 <b class='a'>24</b> 個ぶん、Bの歯も <b>24</b> 個ぶん進む<br>"+
+   "Bは1回転で歯 <b class='b'>"+zB+"</b> 個ぶん進むので、<br>"+
+   "y = 24 ÷ <b class='b'>"+zB+"</b> = <b class='b big' style='font-size:1.3rem'>"+frac(24,zB)+"</b> 回転"+
+   "　　<span style='color:#8B877C'>（ x × y = "+zB+" × "+frac(24,zB).split("（")[0]+" = 24 ）</span>";
+  var xs=[6,8,12,16,24,48];
+  var h="<tr><th>Bの歯の数 x（個）</th>", r="<tr><th>Bの回転数 y（回）</th>", p="<tr><th>x × y</th>";
+  xs.forEach(function(x){var c=x==zB?" class='cur'":"";h+="<td"+c+">"+x+"</td>";r+="<td"+c+">"+fmt(24/x)+"</td>";p+="<td"+c+">24</td>";});
+  if(xs.indexOf(zB)<0){h+="<td class='cur'>"+zB+"</td>";r+="<td class='cur'>"+fmt(24/zB)+"</td>";p+="<td class='cur'>24</td>";}
+  document.getElementById("tbl").innerHTML=h+"</tr>"+r+"</tr>"+p+"</tr>";
+  graph();
+}
+function graph(){
+  var g=document.getElementById("graph");g.innerHTML="";
+  var L=36,B=225,W=270,H=205,X=function(x){return L+x/50*W;},Y=function(y){return B-y/4.2*H;};
+  for(var x=0;x<=50;x+=10){el("line",{x1:X(x),y1:B,x2:X(x),y2:B-H,stroke:"#ECE9E0"},g);el("text",{x:X(x),y:B+15,"text-anchor":"middle","font-size":11,fill:"#8B877C"},g).textContent=x;}
+  for(var y=0;y<=4;y++){el("line",{x1:L,y1:Y(y),x2:L+W,y2:Y(y),stroke:"#ECE9E0"},g);el("text",{x:L-6,y:Y(y)+4,"text-anchor":"end","font-size":11,fill:"#8B877C"},g).textContent=y;}
+  el("line",{x1:L,y1:B,x2:L+W+6,y2:B,stroke:"#33312B"},g);el("line",{x1:L,y1:B,x2:L,y2:B-H-6,stroke:"#33312B"},g);
+  el("text",{x:L+W+4,y:B-6,"font-size":12,fill:"#C73E2E"},g).textContent="x";
+  el("text",{x:L+6,y:B-H-2,"font-size":12,fill:"#C73E2E"},g).textContent="y";
+  var d="";for(var x=6;x<=50;x+=0.5){d+=(x==6?"M":"L")+X(x).toFixed(1)+","+Y(24/x).toFixed(1);}
+  el("path",{d:d,fill:"none",stroke:"#C73E2E","stroke-width":2,opacity:.5},g);
+  [6,8,12,16,24,48].forEach(function(x){el("circle",{cx:X(x),cy:Y(24/x),r:3.5,fill:"#2C5F8A"},g);});
+  el("line",{x1:X(zB),y1:B,x2:X(zB),y2:Y(24/zB),stroke:"#C73E2E","stroke-dasharray":"3 3"},g);
+  el("line",{x1:L,y1:Y(24/zB),x2:X(zB),y2:Y(24/zB),stroke:"#C73E2E","stroke-dasharray":"3 3"},g);
+  el("circle",{cx:X(zB),cy:Y(24/zB),r:7,fill:"#C73E2E",stroke:"#fff","stroke-width":2},g);
+}
+function stop(){if(anim){cancelAnimationFrame(anim);anim=null;}document.getElementById("go").disabled=false;}
+document.getElementById("go").onclick=function(){
+  if(anim)return; this.disabled=true;
+  var start=theta, goal=theta+2*Math.PI, t0=performance.now(), dur=3200;
+  (function step(now){
+    var k=Math.min(1,(now-t0)/dur), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    theta=start+(goal-start)*e; draw();
+    if(k<1) anim=requestAnimationFrame(step); else stop();
+  })(t0);
+};
+document.getElementById("reset").onclick=function(){stop();theta=0;draw();};
+zBin.oninput=function(){stop();zB=+this.value;theta=0;build();info();};
+
+// ── 練習問題 ──
+var qbox=document.getElementById("quiz");
+function newQ(){
+  var cand=[3,4,6,8,12,16,24,48], x=cand[Math.floor(Math.random()*cand.length)], ask=Math.random()<.5;
+  var html, ans;
+  if(ask){html="<p>Bの歯が <b>"+x+"</b> 個のとき、Bは何回転する？ <input id='qa' inputmode='decimal'> 回転</p>";ans=24/x;}
+  else{html="<p>Bを <b>"+fmt(24/x)+"</b> 回転させたい。Bの歯は何個にする？ <input id='qa' inputmode='decimal'> 個</p>";ans=x;}
+  qbox.innerHTML=html+"<button id='qc'>こたえあわせ</button> <span id='qr'></span>";
+  document.getElementById("qc").onclick=function(){
+    var v=parseFloat(document.getElementById("qa").value), ok=Math.abs(v-ans)<1e-6;
+    document.getElementById("qr").innerHTML=ok?"<span class='ok'>正解！ "+(ask?x+" × "+fmt(ans):fmt(24/x)+" × "+x)+" = 24</span>"
+      :"<span class='ng'>ざんねん。x × y = 24 を使おう（答え "+fmt(ans)+"）</span>";
+  };
+}
+document.getElementById("newq").onclick=newQ;
+build();info();newQ();
+})();
+</script>
+</body>
+</html>

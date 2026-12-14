@@ -161,6 +161,16 @@ const TOOLS = [
     next: '#nextBtn',
   },
   {
+    name: '割合マスター',
+    url: '/learning/math/math_es5_wariai.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
     name: '拡大図と縮図マスター',
     url: '/learning/math/math_es6_kakudai_shukuzu.html',
     start: async (page) => {
@@ -223,6 +233,16 @@ const TOOLS = [
   {
     name: '標本調査マスター',
     url: '/learning/math/math_js3_hyouhon_chousa.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
+    name: '箱ひげ図マスター',
+    url: '/learning/math/math_js2_hakohige.html',
     start: async (page) => {
       await page.locator('.m-card[data-mode="mix"]').click();
     },
@@ -381,6 +401,14 @@ const TOOLS = [
   {
     name: '電流・磁界マスター',
     url: '/learning/science/science_js2_denryu_jikai.html',
+    start: async (page) => { await page.locator('#startMix').click(); },
+    choices: '#choices .ch',
+    grade: '#grade',
+    next: '#next',
+  },
+  {
+    name: '天体マスター',
+    url: '/learning/science/science_js3_tentai.html',
     start: async (page) => { await page.locator('#startMix').click(); },
     choices: '#choices .ch',
     grade: '#grade',

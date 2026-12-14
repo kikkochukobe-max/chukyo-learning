@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="only light">
+<title>箱ひげ図マスター｜中2数学 データの分布｜中京個別指導学院</title>
+<meta name="description" content="中2数学「データの分布」の箱ひげ図を練習。四分位数・範囲・四分位範囲の求め方、箱ひげ図の読み方とかき方、ドットプロットやヒストグラムとの対応、いくつかの箱ひげ図を比べて言えること、少なくとも何人いるか・わからない値を求める応用まで。点を動かして箱ひげ図の変わり方を見る体験つき。中京個別指導学院(神丘)の学習ツール。">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- 印刷シートのロゴ透かし（ChukyoPrint） -->
+<script src="/assets/print-watermark.js"></script>
+<style>
+  :root{
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    /* 答え合わせの色は共通モジュール(divp-choice-mark.js)の既定にそろえる */
+    --divp-mark-ok:#3E8E5A;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
+
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; white-space:nowrap; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .mode-back.next-to{ margin-left:6px; }
+
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
+  .score .qno{ margin-left:auto; color:var(--ai); }
+
+  /* ---- 問題カード ----
+     正解の「はんこ」(divp-correct-jh.js) はこのカードの中に出る。
+     直径171pxなので overflow:hidden にしない（はんこの上下が切れる） */
+  .card{
+    position:relative;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
+  }
+  .card .qtag{
+    display:inline-block;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .card .qtext{
+    font-size:16px; line-height:1.9;
+    letter-spacing:.02em;
+  }
+  .card .qtext b{ color:var(--shu); }
+
+  /* x の文字（教科書と同じくななめの文字） */
+  .v{
+    font-family:"Times New Roman", Times, serif;
+    font-style:italic; font-weight:700;
+    font-size:1.12em;
+    padding:0 .05em;
+  }
+  /* 問題のデータ（数をます目のようにならべる） */
+  .dl{ display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 6px; }
+  .dl > span{
+    min-width:36px;
+    padding:2px 6px;
+    text-align:center;
+    background:#F7F5EE;
+    border:1.2px solid #D8D4C8;
+    border-radius:7px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700;
+    line-height:1.6;
+  }
+  .dl > span.x{
+    color:var(--shu); border-color:var(--shu); background:#FDECE9;
+    font-family:"Times New Roman", Times, serif; font-style:italic;
+  }
+  /* ア〜エのならび（印刷） */
+  .sit{ display:block; padding-left:1.6em; text-indent:-1.6em; }
+  .sit .sl{
+    display:inline-block; width:1.6em; text-indent:0;
+    font-family:"Zen Maru Gothic", sans-serif; font-weight:700; color:var(--ai);
+  }
+
+  /* ---- 問題の図 ---- */
+  .figwrap{
+    display:flex; justify-content:center;
+    margin:10px 0 0;
+  }
+  .figwrap:empty{ display:none; }
+  .figwrap svg{
+    width:100%; max-width:380px; height:auto;
+    border-radius:10px;
+  }
+
+  /* ---- 解答パーツ ---- */
+  .part{ display:flex; flex-direction:column; gap:8px; }
+  .p-label{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--ai);
+    letter-spacing:.04em;
+  }
+  .opts{ display:flex; flex-wrap:wrap; gap:8px; }
+  .optBtn{
+    position:relative;          /* 「正解」バッジの基準（divp-choice-mark.js） */
+    flex:1 1 calc(50% - 4px);
+    min-width:120px;
+    min-height:58px;
+    padding:8px 10px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:21px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1.4;
+  }
+  /* 文で答える選択肢は1列で、文字を小さく */
+  .optBtn.txt{
+    flex-basis:100%;
+    min-height:50px;
+    font-size:15px;
+    justify-content:flex-start;
+    text-align:left;
+    padding:8px 14px;
+  }
+  /* 数の組（第1四分位数／中央値／第3四分位数）は2列で少し小さく */
+  .optBtn.set{ font-size:17px; }
+  /* 図の中のア〜エを選ぶ・組の名前を選ぶ選択肢は4つ横にならべる */
+  .optBtn.kana{ flex:1 1 calc(25% - 6px); min-width:64px; }
+  .optBtn .u{ font-size:.68em; margin-left:3px; color:var(--usuzumi); }
+  .optBtn.on{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .optBtn.on .u{ color:var(--shu); }
+  .optBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .optBtn:disabled{ cursor:default; transform:none; }
+  .optBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- フィードバック ---- */
+  .feedback{ display:none; }
+  .feedback.show{ display:flex; flex-direction:column; gap:10px; }
+  .fb-msg{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .fb-msg.good{ color:var(--shu); }
+  .fb-msg.bad{ color:var(--ai); }
+  .expl{
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:2.05;
+  }
+  .expl b{ color:var(--shu); }
+  .expl .ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    display:block; margin-bottom:4px;
+  }
+  .expl .step{ display:block; }
+  .expl .kufu{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--grid);
+    font-size:13px; color:var(--ai);
+  }
+  .toast{
+    text-align:center;
+    font-size:13px; font-weight:700; color:var(--ai);
+    min-height:20px;
+  }
+
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; }
+  .bigBtn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.chal{ border-color:#BFD4C6; border-bottom-color:#8FB9A0; background:#F7FBF8; }
+  .m-card.mix{ border-color:var(--kin); border-bottom-color:var(--kin); }
+  .m-card.sim{ border-color:#C9D9E8; border-bottom-color:#9DB8D2; background:#F5F9FC; }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* まとめ（開閉） */
+  .m-sum{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:0 14px;
+  }
+  .m-sum summary{
+    cursor:pointer;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    padding:12px 0;
+    list-style-position:inside;
+  }
+  .m-sum summary span{ font-size:11px; font-weight:500; color:var(--usuzumi); margin-left:6px; }
+  .m-sum-body{ font-size:13px; line-height:1.85; padding:0 0 12px; }
+  .m-sum-body p{ margin:0 0 7px; }
+  .m-sum-body b{ color:var(--ai); }
+  .m-sum-body .em{ color:var(--shu); font-weight:700; }
+  .m-sum-body svg{ display:block; width:100%; max-width:340px; height:auto; margin:4px auto 8px; }
+
+  /* 解き直し(?retry=1)の案内帯 */
+  #retryBanner{
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12.5px; line-height:1.6;
+    color:#6E5518;
+  }
+
+  /* ---- モード画面の「プリントを印刷する」 ---- */
+  .m-print{
+    background:#fff;
+    border:1.5px dashed #CFC9B8;
+    border-radius:16px;
+    padding:12px 14px 14px;
+  }
+  .m-print-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    margin-bottom:9px;
+  }
+  .m-print-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    margin-top:1px;
+  }
+  .m-print-btns{ display:flex; flex-wrap:wrap; gap:7px; }
+  .m-print-btns button{
+    flex:1 1 calc(25% - 7px);
+    min-width:88px; min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-print-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- 体験：箱ひげ図を動かしてみよう（記録しない） ---- */
+  .sim-screen{ display:none; }
+  body.simming .app,
+  body.simming .bottom,
+  body.simming .mode-screen{ display:none; }
+  body.simming .sim-screen{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px 40px;
+  }
+  .sim-lead{ font-size:14.5px; line-height:1.9; }
+  .sim-lead b{ color:var(--shu); }
+  .sim-plot{ margin:10px 0 0; touch-action:manipulation; }
+  .sim-plot svg{ width:100%; height:auto; display:block; border-radius:10px; cursor:crosshair; }
+  .sim-tools{ display:flex; gap:7px; margin:10px 0 0; flex-wrap:wrap; }
+  .sim-tools button{
+    flex:1 1 calc(25% - 7px);
+    min-width:70px;
+    min-height:44px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .sim-tools button.on{ background:#FDECE9; border-color:var(--shu); border-bottom-color:var(--shu); color:var(--shu); }
+  .sim-tools button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .sim-sorted{ font-size:14px; line-height:2; margin-top:10px; }
+  .sim-sorted .lo{ color:var(--ai); font-weight:700; }
+  .sim-sorted .hi{ color:#3E8E5A; font-weight:700; }
+  .sim-sorted .md{ color:var(--shu); font-weight:700; text-decoration:underline; }
+  .sim-stats{ width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
+  .sim-stats th, .sim-stats td{ border:1px solid #E4E0D4; padding:5px 8px; text-align:center; }
+  .sim-stats th{ background:#F2EFE6; font-weight:700; font-size:12.5px; }
+  .sim-stats td{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:16px; }
+  .sim-stats td.chg{ color:var(--shu); }
+  .sim-note{ font-size:12.5px; line-height:1.8; color:var(--usuzumi); margin-top:8px; }
+  .sim-note b{ color:var(--sumi); }
+
+  /* ---- 印刷シート ---- */
+  .print-area{ display:none; }
+  @media print{
+    @page{ size:A4 portrait; margin:10mm 11mm; }
+    /* 共通ヘッダーは紙に出さない（assets/divp-header.js と同じ方針） */
+    .divp-header{ display:none !important; }
+    .mode-screen, .app, .bottom, .sim-screen{ display:none !important; }
+    html, body{ background:#fff !important; min-height:0 !important; }
+    body{ display:block !important; }
+    .print-area{ display:block !important; color:#222; font-family:"Zen Kaku Gothic New", sans-serif; }
+    .sheet{ position:relative; page-break-after:always; break-after:page;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sheet:last-child{ page-break-after:auto; break-after:auto; }
+    .p-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end;
+      border-bottom:2px solid #33312B; padding-bottom:4px; margin-bottom:6px; }
+    .p-school{ font-size:11px; font-weight:700; color:#555; }
+    .p-title{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:19px; margin-top:1px; }
+    .p-title small{ font-size:12.5px; margin-left:8px; color:#555; }
+    .p-name{ font-size:12px; white-space:nowrap; }
+    .p-name span{ display:inline-block; border-bottom:1px solid #000; min-width:160px; margin-left:6px; }
+    .p-inst{ position:relative; z-index:1; font-size:11.5px; margin:0 0 6px; }
+    .p-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:3mm 7mm; }
+    .p-item{ break-inside:avoid; page-break-inside:avoid; padding:1mm 1mm 0; }
+    .p-no{ display:inline-block; font-weight:700; font-size:12px; background:#33312B; color:#fff;
+      border-radius:5px; padding:0 7px; margin-right:4px; }
+    .p-tag{ font-size:9.5px; color:#777; margin-right:6px; }
+    .p-q{ font-size:11px; line-height:1.55; margin:2px 0 0; }
+    .p-q b{ color:#222; }
+    .p-q .dl{ gap:2px; margin:1mm 0; }
+    .p-q .dl > span{ min-width:0; padding:0 4px; font-size:11px; line-height:1.5; border-radius:4px; }
+    .p-opts{ font-size:10.5px; line-height:1.5; margin:1mm 0 0; }
+    .p-opts .sit .sl{ color:#222; }
+    /* 図は目もりを読むので大きめ（viewBox があるので縦横比はくずれない）。
+       ア〜エの箱ひげ図がならぶ図は縦に長いので、上限を上げる */
+    .p-fig{ margin:1.2mm 0 0; }
+    .p-fig svg{ display:block; width:100%; height:auto; max-height:40mm; margin:0 auto; }
+    .p-fig.tall svg{ max-height:42mm; }
+    .p-ans{ display:flex; align-items:flex-end; gap:6px; margin-top:1mm; font-size:11px; color:#555; }
+    .p-ans i{ flex:1; border-bottom:1px solid #333; height:6mm; font-style:normal; }
+    .a-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:2.5mm 7mm; }
+    .a-item{ break-inside:avoid; font-size:12px; line-height:1.6; border-bottom:1px dashed #ccc; padding:1.5mm 0 2mm; }
+    .a-item .a-v{ font-family:"Zen Maru Gothic", sans-serif; font-size:15px; font-weight:700; color:#C73E2E; margin-left:4px; }
+    .a-item .a-v .u{ font-size:.7em; margin-left:2px; }
+    .a-item .a-how{ display:block; font-size:10.5px; color:#555; line-height:1.6; margin-top:1px; }
+  }
+</style>
+</head>
+<body class="choosing" data-theme="jh" data-effect="stamp">
+
+<!-- 共通ヘッダー(ロゴ・ログイン窓)の差し込み先。script は body 直後に置くこと -->
+<div class="divp-header"></div>
+<!-- 学習記録システム共通モジュール -->
+<script src="/assets/divp-core.js" defer></script>
+<script src="/assets/divp-header.js" defer></script>
+<!-- 中学ツールなので正解演出は「正解」はんこ（divp-core.js より後ろに置くこと） -->
+<script src="/assets/divp-correct-jh.js" defer></script>
+<!-- 選択肢の答え合わせ表示（正解=緑 / 選んだ誤答=朱） -->
+<script src="/assets/divp-choice-mark.js" defer></script>
+
+<div class="mode-screen" id="modeScreen">
+  <div class="m-logo">箱ひげ図マスター</div>
+  <div class="m-sub">中2 数学 データの分布 ／ 練習したいものを選んでください</div>
+  <div id="retryBannerSlot"></div>
+
+  <button type="button" class="m-card" data-mode="shibun">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g font-family="Zen Maru Gothic,sans-serif" font-size="9" font-weight="700" text-anchor="middle"><rect x="1" y="13" width="9" height="13" rx="2" fill="#DCE8F3" stroke="#2C5F8A"/><rect x="10" y="13" width="9" height="13" rx="2" fill="#DCE8F3" stroke="#2C5F8A"/><rect x="19" y="13" width="9" height="13" rx="2" fill="#FDECE9" stroke="#C73E2E"/><rect x="28" y="13" width="9" height="13" rx="2" fill="#E3F0E7" stroke="#3E8E5A"/><rect x="37" y="13" width="8" height="13" rx="2" fill="#E3F0E7" stroke="#3E8E5A"/></g><path d="M10,31 L10,35 M37,31 L37,35 M23.5,8 L23.5,4" stroke="#33312B" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+    <span class="m-body"><span class="m-name">四分位数を求める</span>
+    <span class="m-desc">データを小さい順にならべて、中央値・第1四分位数・第3四分位数・範囲・四分位範囲を求める</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="yomu">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M4,20 L13,20 M31,20 L42,20 M4,13 L4,27 M42,13 L42,27" stroke="#33312B" stroke-width="1.6" stroke-linecap="round"/><rect x="13" y="12" width="18" height="16" fill="#EAF1F8" stroke="#33312B" stroke-width="1.6"/><path d="M20,12 L20,28" stroke="#C73E2E" stroke-width="2.2"/><path d="M4,35 L42,35" stroke="#8B877C" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">箱ひげ図を読む</span>
+    <span class="m-desc">各部分の名前・最小値〜最大値・範囲と四分位範囲を図から読みとる</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="kaku">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g fill="#2C5F8A"><circle cx="8" cy="12" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="15" cy="6" r="2.4"/><circle cx="22" cy="12" r="2.4"/><circle cx="29" cy="12" r="2.4"/><circle cx="29" cy="6" r="2.4"/><circle cx="38" cy="12" r="2.4"/></g><path d="M8,28 L15,28 M29,28 L38,28 M8,22 L8,34 M38,22 L38,34" stroke="#33312B" stroke-width="1.6" stroke-linecap="round"/><rect x="15" y="22" width="14" height="12" fill="#EAF1F8" stroke="#33312B" stroke-width="1.6"/><path d="M22,22 L22,34" stroke="#33312B" stroke-width="2.2"/></svg></span>
+    <span class="m-body"><span class="m-name">箱ひげ図をかく</span>
+    <span class="m-desc">データやドットプロットから、正しい箱ひげ図を選ぶ</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="hikaku">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g stroke="#33312B" stroke-width="1.5" stroke-linecap="round"><path d="M3,9 L10,9 M26,9 L36,9 M3,4 L3,14 M36,4 L36,14"/><path d="M9,22 L18,22 M32,22 L43,22 M9,17 L9,27 M43,17 L43,27"/><path d="M6,35 L12,35 M22,35 L30,35 M6,31 L6,39 M30,31 L30,39"/></g><g stroke="#33312B" stroke-width="1.5"><rect x="10" y="4" width="16" height="10" fill="#EAF1F8"/><rect x="18" y="17" width="14" height="10" fill="#FDECE9"/><rect x="12" y="31" width="10" height="8" fill="#E3F0E7"/></g></svg></span>
+    <span class="m-body"><span class="m-name">箱ひげ図を比べる</span>
+    <span class="m-desc">いくつかの箱ひげ図から、いちばん大きいもの・正しいといえること・いえないこと</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="hist">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g fill="#DCE8F3" stroke="#2C5F8A" stroke-width="1.2"><rect x="4" y="18" width="7" height="8"/><rect x="11" y="9" width="7" height="17"/><rect x="18" y="4" width="7" height="22"/><rect x="25" y="11" width="7" height="15"/><rect x="32" y="19" width="7" height="7"/></g><path d="M5,34 L13,34 M27,34 L38,34 M5,30 L5,38 M38,30 L38,38" stroke="#33312B" stroke-width="1.5" stroke-linecap="round"/><rect x="13" y="30" width="14" height="8" fill="#FFFFFF" stroke="#33312B" stroke-width="1.5"/><path d="M21,30 L21,38" stroke="#C73E2E" stroke-width="2"/></svg></span>
+    <span class="m-body"><span class="m-name">ヒストグラムと箱ひげ図</span>
+    <span class="m-desc">ヒストグラムに合う箱ひげ図を選ぶ・四分位数が入る階級を答える</span></span>
+  </button>
+  <button type="button" class="m-card chal" data-mode="oyou">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M4,22 L13,22 M31,22 L42,22 M4,15 L4,29 M42,15 L42,29" stroke="#33312B" stroke-width="1.6" stroke-linecap="round"/><rect x="13" y="15" width="18" height="14" fill="#F7FBF8" stroke="#33312B" stroke-width="1.6"/><path d="M22,15 L22,29" stroke="#33312B" stroke-width="2.2"/><text x="22" y="10" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-weight="700" font-size="11" fill="#C73E2E">x</text></svg></span>
+    <span class="m-body"><span class="m-name">応用（チャレンジ）</span>
+    <span class="m-desc">少なくとも何人いるといえるか・わからない値を求める・データを直したとき</span></span>
+  </button>
+  <button type="button" class="m-card mix" data-mode="mix">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="23" cy="20" r="16" fill="#F4F1E8" stroke="#33312B" stroke-width="1.5"/><path d="M12,20 L17,20 M29,20 L34,20" stroke="#33312B" stroke-width="1.5"/><rect x="17" y="15" width="12" height="10" fill="#C9A227" stroke="#33312B" stroke-width="1.5"/></svg></span>
+    <span class="m-body"><span class="m-name">ランダム</span>
+    <span class="m-desc">ぜんぶの種類をまぜて出題（テスト前の仕上げに）</span></span>
+  </button>
+
+  <div class="m-sep">しくみを体験・確認したいときは</div>
+  <button type="button" class="m-card sim" data-sim="1">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g fill="#2C5F8A"><circle cx="7" cy="12" r="2.6"/><circle cx="15" cy="12" r="2.6"/><circle cx="21" cy="12" r="2.6"/><circle cx="21" cy="6" r="2.6"/><circle cx="28" cy="12" r="2.6"/></g><circle cx="41" cy="12" r="2.6" fill="#C73E2E"/><path d="M36,5 L40,9" stroke="#C73E2E" stroke-width="1.4"/><path d="M7,29 L15,29 M28,29 L41,29 M7,23 L7,35 M41,23 L41,35" stroke="#33312B" stroke-width="1.6" stroke-linecap="round"/><rect x="15" y="23" width="13" height="12" fill="#EAF1F8" stroke="#33312B" stroke-width="1.6"/><path d="M21,23 L21,35" stroke="#33312B" stroke-width="2.2"/></svg></span>
+    <span class="m-body"><span class="m-name">体験：箱ひげ図を動かしてみよう</span>
+    <span class="m-desc">点（データ）をおいたりとったりして、箱ひげ図や四分位範囲がどう変わるかを見る（記録はされません）</span></span>
+  </button>
+  <details class="m-sum">
+    <summary>📘 箱ひげ図のまとめ<span>（押すと開きます）</span></summary>
+    <div class="m-sum-body" id="sumBody">
+      <p><b>四分位数</b>…データを小さい順にならべて4等分する位置の値。小さい方から<b>第1四分位数</b>・<b>第2四分位数（＝中央値）</b>・<b>第3四分位数</b>。</p>
+      <p><b>求め方</b>…まず中央値を求め、データを<b>前半</b>と<b>後半</b>に分ける（<span class="em">データが奇数個のときは、中央値をのぞいて分ける</span>）。前半の中央値が第1四分位数、後半の中央値が第3四分位数。</p>
+      <p><b>範囲</b>＝最大値−最小値。<b>四分位範囲</b>＝第3四分位数−第1四分位数（箱の長さ）。四分位範囲は、極端にはなれた値の影響を受けにくい。</p>
+      <p><b>箱ひげ図</b>…最小値・第1四分位数・中央値・第3四分位数・最大値の5つの値を、下のように表した図。箱の中にはデータのおよそ半分がふくまれる。</p>
+      <div id="sumFig"></div>
+      <p><span class="em">箱ひげ図からは平均値は読みとれない</span>（平均値は箱ひげ図にかかれていない）。</p>
+    </div>
+  </details>
+
+  <div class="m-sep">プリントで練習したいときは</div>
+  <div class="m-print">
+    <div class="m-print-ttl">🖨 プリントを印刷する<span>A4・問題＋答えのページ／押すたびにちがう問題</span></div>
+    <div class="m-print-btns">
+      <button type="button" data-mode="shibun">四分位数</button>
+      <button type="button" data-mode="yomu">読む</button>
+      <button type="button" data-mode="kaku">かく</button>
+      <button type="button" data-mode="hikaku">比べる</button>
+      <button type="button" data-mode="hist">ヒストグラム</button>
+      <button type="button" data-mode="oyou">応用</button>
+      <button type="button" data-mode="mix">ランダム</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <h1>箱ひげ図マスター<span class="sub" id="modeLabel">四分位数を求める</span></h1>
+    <button type="button" class="mode-back" id="printBtn" title="このモードのプリントを印刷">🖨 プリント</button>
+    <button type="button" class="mode-back next-to" id="homeBtn">ホームに戻る</button>
+  </header>
+
+  <div class="score">
+    <span>正解 <b id="scoreOk">0</b> / <span id="scoreAll">0</span></span>
+    <span class="streak">連続 <b id="scoreStreak">0</b></span>
+    <span class="qno" id="qNo"></span>
+  </div>
+
+  <div class="card" id="qcard">
+    <span class="qtag" id="qTag">問題</span>
+    <div class="qtext" id="qText"></div>
+    <div class="figwrap" id="figArea"></div>
+  </div>
+
+  <div id="partArea" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="feedback" id="feedback">
+    <div class="fb-msg" id="fbMsg"></div>
+    <div class="expl" id="expl"></div>
+  </div>
+</div>
+
+<div class="sim-screen" id="simScreen">
+  <header>
+    <h1>箱ひげ図を動かしてみよう<span class="sub">体験（記録はされません）</span></h1>
+    <button type="button" class="mode-back" id="simHome">ホームに戻る</button>
+  </header>
+  <div class="card">
+    <div class="sim-lead">上の数直線を<b>タップ</b>すると、そこに点（データ）がおかれます。「とる」にすると、タップした所の点がとれます。<br>点を動かして、下の箱ひげ図がどう変わるかを見てみよう。</div>
+    <div class="sim-tools" id="simTools">
+      <button type="button" data-act="add" class="on">＋ おく</button>
+      <button type="button" data-act="del">− とる</button>
+      <button type="button" data-act="rand">ランダム</button>
+      <button type="button" data-act="far">はなれた値</button>
+    </div>
+    <div class="sim-plot" id="simPlot"></div>
+    <div class="sim-sorted" id="simSorted"></div>
+    <table class="sim-stats" id="simStats"></table>
+    <div class="sim-note" id="simNote"></div>
+  </div>
+</div>
+
+<!-- 印刷用（画面には出さない。印刷ボタンのたびに中身を作りなおす） -->
+<div class="print-area" id="printArea"></div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="bigBtn" id="checkBtn">答え合わせ</button>
+    <button type="button" class="bigBtn next" id="nextBtn" style="display:none">次の問題 ➜</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   箱ひげ図マスター（数学・中2 データの分布）
+   unit_key = math_js2_hakohige
+   （出題エンジン・印刷・解き直しは標本調査マスター math_js3_hyouhon_chousa と同じ作り）
+
+   ■ モードと question_key（モード名＝question_key）
+     shibun … 四分位数を求める（並べたデータ／並べかえて求める／範囲と四分位範囲／四分位数の組）
+     yomu   … 箱ひげ図を読む（各部分の名前／値を読みとる／範囲と四分位範囲を読む）
+     kaku   … 箱ひげ図をかく（データから／ドットプロットから ＝ ア〜エの箱ひげ図から選ぶ）
+     hikaku … 箱ひげ図を比べる（いちばん大きいもの／正しいといえるもの／正しいとはいえないもの）
+     hist   … ヒストグラムと箱ひげ図（合う箱ひげ図を選ぶ／四分位数が入る階級）
+     oyou   … 応用・チャレンジ（少なくとも何人／わからない値を求める／データを直したとき）
+     ランダム（モード mix）→ 上のぜんぶ（question_key は実際に出た種類）
+     日本語ラベルは db/seeds/seed_math_js2_hakohige.sql で question_catalog へ。
+     「体験：箱ひげ図を動かしてみよう」は記録しない（Divp.answer を呼ばない）。
+
+   ■ 四分位数の求め方は中学の教科書どおり：データを小さい順にならべて中央値で前半・後半に分け、
+     データが奇数個のときは中央値をのぞいて分ける。前半の中央値＝第1四分位数、後半の中央値＝第3四分位数
+     （five()）。高校・表計算ソフトの別の求め方（線形補間）は使わない。
+
+   ■ 「少なくとも何人」「半数以上いる」「4分の1以上いる」が正しいかどうかは、図だけで決まる形にしてある：
+     比べる問題（hikaku）の人数は 31・35・39人（4で割って3あまる数）だけを使う。このとき
+     第1四分位数・中央値・第3四分位数がどれも1つのデータそのもの（小さい方から (n+1)/4・(n+1)/2・
+     3(n+1)/4 番目）になり、「V以上が半数以上」は「中央値≧V」とちょうど同じになる
+     （偶数人だと、中央値＜V でも半数ちょうどいることがあり、正しいかどうかが図から決まらない）。
+
+   ■ 解き直し（?retry=1）は「種(seed)方式」＝ CLAUDE.md 2d
+     乱数は ri()/pick()/shuffle() に一本化してあり、出題のたびに種を1つ引いて
+     question_params:{m:question_key, s:種} だけを保存する。
+     ⚠ 生成関数の中身を変えると、既存 pending の種から出る問題が変わる
+       （params_hash は同じままなので解き直し自体は成立する）。
+     ⚠ 生成関数の中で Math.random() を直接呼ばないこと（種で再現できなくなる）。
+       体験（sim*）だけは記録しないので Math.random() を使う。
+     ⚠ sort() に乱数の比較関数を渡さない（並べかえは shuffle() だけ）。
+
+   ■ 図（question_figure）＝ CLAUDE.md 2b
+     箱ひげ図・ドットプロット・ヒストグラムの問題は、画面に出した SVG を Divp.answer に渡す
+     （誤答のときだけ保存され、解き直しプリントに出る）。ア〜エの箱ひげ図から選ぶ問題は、
+     候補の箱ひげ図も図の中に入れてある（選択肢のボタンは記号だけ）。
+     データの数が問題文に書いてある種類（四分位数を求める・応用）は図なし。
+     色・線はぜんぶ SVG の属性で書く（解き直しプリントにはツールの CSS が無い）。
+     使うタグは svg / rect / g / line / circle / text だけ（save_answer.php の FIG_TAGS の範囲）。
+
+   ■ 文で答える問題（各部分の名前・正しいといえるもの・四分位数の組・階級）は選択肢が問題の中身なので、
+     question_choices（{t:'tex', v:選択肢の文}）も送る＝講師の解き直しプリントで解ける（CLAUDE.md 2f）。
+
+   ■ question_text は講師画面でプレーンテキストとして出る（CLAUDE.md 2a）。
+     { } \ ^ _ と生の「<」を入れない。画面の問題文(q)とは別に、短くした記録用の文(plain)を持つ
+     （255バイト＝日本語で約85字におさめる。答えは100バイト以内）。
+   ===================================================================== */
+
+var UNIT_KEY = "math_js2_hakohige";
+
+/* ---------- 共通モジュールの安全呼び出し（未読込でも壊れない） ---------- */
+function safeDivp(fn){
+  try{
+    if(window.Divp && typeof window.Divp[fn] === "function"){
+      return window.Divp[fn].apply(window.Divp, [].slice.call(arguments,1));
+    }
+  }catch(e){}
+  return null;
+}
+/* 経過時間は端末の時計ではなく performance.now() で測る（CLAUDE.md 5a3） */
+function nowMs(){
+  return (window.performance && typeof performance.now === "function")
+    ? performance.now() : Date.now();
+}
+
+/* ---------- RNG（xorshift32・種から決まった順に出る） ---------- */
+var _rngState = 1;
+function rngSeed(s){ _rngState = (s>>>0) || 1; }
+function rngPick(){ return (Math.floor(Math.random()*4294967296)>>>0) || 1; }  /* 種そのものだけ真の乱数 */
+function rngNext(){
+  var x = _rngState;
+  x ^= x<<13; x >>>= 0; x ^= x>>>17; x ^= x<<5; x >>>= 0;
+  _rngState = x;
+  return x/4294967296;
+}
+function ri(min,max){ return Math.floor(rngNext()*(max-min+1))+min; }
+function pick(arr){ return arr[ri(0,arr.length-1)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=ri(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function rep(k, n){ var a = []; for(var i=0;i<n;i++) a.push(k); return a; }
+
+/* ---------- 数・文字 ---------- */
+function isInt(v){ return Math.abs(v-Math.round(v)) < 1e-9; }
+function rnd(x,d){ var m = Math.pow(10, d == null ? 3 : d); return Math.round(x*m)/m; }
+function nf(x){ var v = rnd(x,3); return String(v === 0 ? 0 : v); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function sum(a){ var s = 0; for(var i=0;i<a.length;i++) s += a[i]; return s; }
+function sortN(a){ var b = a.slice(); for(var i=1;i<b.length;i++) for(var j=i;j>0 && b[j-1]>b[j];j--){ var t=b[j]; b[j]=b[j-1]; b[j-1]=t; } return b; }
+function median(a){ var b = sortN(a), m = b.length>>1; return b.length % 2 ? b[m] : (b[m-1]+b[m])/2; }
+/* ならべかえないで「まん中」を取る（ならべかえ忘れのひっかけ用） */
+function midRaw(a){ var m = a.length>>1; return a.length % 2 ? a[m] : (a[m-1]+a[m])/2; }
+function maxOf(a){ return Math.max.apply(null, a); }
+function minOf(a){ return Math.min.apply(null, a); }
+function isSorted(a){ for(var i=1;i<a.length;i++) if(a[i-1] > a[i]) return false; return true; }
+/* 「@n人」の @n（1文字）を数におきかえる */
+function fillT(s, map){
+  return String(s).replace(/@([A-Za-z])/g, function(all, k){ return map[k] != null ? String(map[k]) : all; });
+}
+/* 記録用の文字列をバイト数で切る（question_text は 255バイト。文字の途中で切らない） */
+function utf8Len(s){
+  var b = 0;
+  for(var i=0;i<s.length;i++){ var c = s.charCodeAt(i); b += c < 0x80 ? 1 : c < 0x800 ? 2 : 3; }
+  return b;
+}
+function capBytes(s,max){
+  var out = "", b = 0;
+  for(var i=0;i<s.length;i++){
+    var c = s.charCodeAt(i), n = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+    if(b+n > max) break;
+    out += s.charAt(i); b += n;
+  }
+  return out;
+}
+var KANA4 = ["ア","イ","ウ","エ"], KANA5 = ["ア","イ","ウ","エ","オ"];
+function step(s){ return '<span class="step">'+s+'</span>'; }
+
+/* ---------- 四分位数（中学の教科書の求め方） ----------
+   5つの値 [最小値, 第1四分位数, 中央値, 第3四分位数, 最大値] を返す */
+function five(a){
+  var b = sortN(a), n = b.length, h = n>>1;
+  return [b[0], median(b.slice(0,h)), median(b), median(b.slice(n-h)), b[n-1]];
+}
+/* まちがえやすい求め方①：奇数個のとき中央値をふくめて前半・後半に分けた */
+function fiveIncl(a){
+  var b = sortN(a), n = b.length, h = (n+1)>>1;
+  return [b[0], median(b.slice(0,h)), median(b), median(b.slice(n-h)), b[n-1]];
+}
+/* まちがえやすい求め方②：「全体の4分の1の位置」の1つの値をそのまま四分位数にした */
+function fivePos(a){
+  var b = sortN(a), n = b.length, k = Math.ceil(n/4);
+  return [b[0], b[k-1], median(b), b[n-k], b[n-1]];
+}
+/* まちがえやすい求め方③：ならべかえずに前半・後半のまん中を取った */
+function fiveRaw(a){
+  var n = a.length, h = n>>1;
+  return [a[0], midRaw(a.slice(0,h)), midRaw(a), midRaw(a.slice(n-h)), a[n-1]];
+}
+/* 第1四分位数・中央値・第3四分位数が「小さい方から何番目（の平均）」か（1から数える） */
+function qPos(n){
+  var h = n>>1;
+  function mid(s,len){ return len % 2 ? [s+(len+1)/2] : [s+len/2, s+len/2+1]; }
+  return [mid(0,h), mid(0,n), mid(n-h,h)];
+}
+function posText(p){ return p.length === 1 ? p[0]+"番目" : p[0]+"番目と"+p[1]+"番目の平均"; }
+var STAT = ["最小値","第1四分位数","中央値","第3四分位数","最大値"];
+
+/* データを小さい順にならべて、中央値・前半・後半を書く解き方（四分位数の問題で共通） */
+function splitSteps(b){
+  var n = b.length, h = n>>1, lo = b.slice(0,h), hi = b.slice(n-h);
+  var s = step("小さい順："+b.join(", ")+"（"+n+"個）");
+  if(n % 2) s += step("中央値は真ん中の"+((n+1)/2)+"番目 → "+nf(median(b))+"。中央値をのぞいて前半と後半に分ける。");
+  else s += step("中央値は"+(n/2)+"番目と"+(n/2+1)+"番目の平均 →（"+b[n/2-1]+"＋"+b[n/2]+"）÷ 2 ＝ "+nf(median(b)));
+  s += step("前半 "+lo.join(", ")+" の中央値 → 第1四分位数 "+nf(median(lo)));
+  s += step("後半 "+hi.join(", ")+" の中央値 → 第3四分位数 "+nf(median(hi)));
+  return s;
+}
+/* 問題のデータ（数をます目のようにならべる）。xi の位置は x にする */
+function dataHtml(a, xi){
+  return '<span class="dl">'+a.map(function(v,i){
+    return i === xi ? '<span class="x">x</span>' : '<span>'+v+'</span>';
+  }).join("")+'</span>';
+}
+
+/* ---------- 選択肢 ----------
+   選択肢は {html, plain, key, ok}。key が同じものは同じ選択肢とみなして重ねない。
+   plain は記録用（wrong_answer / correct_answer）。
+   四分位数は2つの整数の平均なので 0.5 きざみ。int のときは整数だけ（人数・x の値）。 */
+function optN(v, u, intOnly){
+  var ok = isFinite(v) && v >= 0 && v < 1e6 && (intOnly ? isInt(v) : isInt(v*2));
+  var s = ok ? nf(v) : "bad";
+  return { html: s+(u ? '<span class="u">'+esc(u)+'</span>' : ''), plain: s+u, key: "n"+s, ok: ok };
+}
+function optTxt(s, cls){ return { html: esc(s), plain: s, key: "T"+s, ok: true, cls: cls || "" }; }
+
+/* 正解1つ＋まちがい3つ。must（かならず入れるひっかけ）→ cands（ねらったまちがい。
+   この中からランダム）→ 足りなければ fb でうめる */
+function buildChoices(cor, cands, fb, must){
+  var out = [cor], seen = {}, i;
+  seen[cor.key] = 1;
+  function add(c){
+    if(out.length >= 4 || !c || !c.ok || seen[c.key]) return;
+    seen[c.key] = 1; out.push(c);
+  }
+  (must || []).forEach(add);
+  var cs = shuffle(cands);
+  for(i=0;i<cs.length;i++) add(cs[i]);
+  for(i=0;i<fb.length;i++) add(fb[i]);
+  var arr = shuffle(out);
+  return { options: arr, correct: arr.indexOf(cor) };
+}
+/* 足りないときのまちがい（答えの近くの数。st は目もり1つぶん） */
+function fbNum(v, st){
+  st = st || 1;
+  return [v+st, v-st, v+2*st, v-2*st, v+st/2, v-st/2, v+3*st, v-3*st, v+4*st, v+5*st, v+6*st];
+}
+
+/* 問題をくみたてる（全種類共通）。o.fig はできあがりの SVG */
+function mk(o){
+  var ch = o.options ? { options:o.options, correct:o.correct }
+                     : buildChoices(o.cor, o.cands || [], o.fb || [], o.must);
+  var chk = o.chk || {};
+  chk.plainBytes = utf8Len(o.plain);     /* 切る前のバイト数（テストが見る） */
+  return {
+    key:o.key, tag:o.tag,
+    qHtml:o.q, plainQ:capBytes(o.plain, 255),
+    fig:o.fig || "",
+    tall:!!o.tall,                  /* 印刷で図を大きめに出す（ア〜エの箱ひげ図がならぶ図） */
+    printOpts:!!o.printOpts,        /* 印刷で選択肢をア〜エで書き出す（文で答える問題） */
+    label:o.label || "",
+    u:o.u || "",
+    options:ch.options, correct:ch.correct,
+    ansText:ch.options[ch.correct].plain,
+    chk:chk,                       /* 回帰テスト用の中身（画面では使わない） */
+    expl:'<span class="ttl">解き方</span>' + o.expl
+        + (o.kufu ? '<div class="kufu">💡 ' + o.kufu + '</div>' : "")
+  };
+}
+/* 数の答えの問題（ans：答え、candv：ねらったまちがい、mustv：かならず入れるひっかけ、u：単位、
+   st：目もり1つぶん（足りないときのまちがいのきざみ）、int：整数だけ） */
+function numQ(o){
+  var u = o.u || "";
+  function f(v){ return optN(v, u, o.int); }
+  o.cor = f(o.ans);
+  o.must = (o.mustv || []).map(f);
+  o.cands = (o.candv || []).map(f);
+  o.fb = fbNum(o.ans, o.st).map(f);
+  o.chk = { ans:nf(o.ans), corOk:o.cor.ok,
+            must:o.must.filter(function(c){ return c.ok && c.key !== o.cor.key; }).map(function(c){ return c.key; }) };
+  if(o.label == null) o.label = "答え";
+  return mk(o);
+}
+/* 文で答える問題（choices：選択肢の文字列、fixed：並べかえない、cls：ボタンの形） */
+function txtQ(o, choices, corText, fixed, cls){
+  var arr = fixed ? choices.slice() : shuffle(choices);
+  o.options = arr.map(function(s){ return optTxt(s, cls || "txt"); });
+  o.correct = arr.indexOf(corText);
+  o.chk = { key:"T"+corText };
+  if(o.printOpts == null) o.printOpts = true;
+  return mk(o);
+}
+/* 図の中のア〜エ（または組の名前）から選ぶ問題。選択肢そのものは図・問題文にあるので送らない */
+function kanaQ(o, names, ci){
+  o.options = names.map(function(s){ return optTxt(s, "kana"); });
+  o.correct = ci;
+  o.chk = { key:"T"+names[ci] };
+  o.printOpts = false;
+  return mk(o);
+}
+/* 文の選択肢を4つにそろえる（cor が先頭。cands からランダム → 足りなければ fb） */
+function pick4(cor, cands, fb){
+  var out = [cor], i, cs = shuffle(cands);
+  function add(s){ if(out.length < 4 && s && out.indexOf(s) < 0) out.push(s); }
+  for(i=0;i<cs.length;i++) add(cs[i]);
+  for(i=0;i<(fb || []).length;i++) add(fb[i]);
+  return out;
+}
+
+/* =====================================================================
+   SVG の部品（標本調査マスターと同じ）。図の外わくは中身（文字のはばのめやすも入れる）から決める
+   ＝文字が viewBox の外にはみ出さない。色・線はぜんぶ属性で書く。
+   ===================================================================== */
+var SVGFONT = "Zen Maru Gothic,Hiragino Maru Gothic ProN,HGMaruGothicMPRO,"
+            + "M PLUS Rounded 1c,Yu Gothic,sans-serif";
+var C = {
+  paper:"#FFFDF7", ink:"#33312B", sub:"#8B877C",
+  shu:"#C73E2E", ai:"#2C5F8A", fillA:"#DCE8F3", box:"#EAF1F8", head:"#F2EFE6",
+  gridL:"#ECE8DD", gridM:"#D6D0C0"
+};
+function n2(x){ return Math.round(x*100)/100; }
+/* 文字のはばのめやす */
+function twEst(s,size){
+  var w = 0;
+  for(var i=0;i<s.length;i++) w += (s.charCodeAt(i) < 128 ? 0.6 : 1.0)*size;
+  return w;
+}
+function Cv(){ return { s:"", x0:1e9, y0:1e9, x1:-1e9, y1:-1e9 }; }
+function cvBox(cv,xa,ya,xb,yb){
+  cv.x0 = Math.min(cv.x0, xa, xb); cv.x1 = Math.max(cv.x1, xa, xb);
+  cv.y0 = Math.min(cv.y0, ya, yb); cv.y1 = Math.max(cv.y1, ya, yb);
+}
+function cvLine(cv,a,b,color,sw,dash){
+  cvBox(cv,a[0],a[1],b[0],b[1]);
+  cv.s += '<line x1="'+n2(a[0])+'" y1="'+n2(a[1])+'" x2="'+n2(b[0])+'" y2="'+n2(b[1])+'" stroke="'+color
+        + '" stroke-width="'+(sw||1.5)+'" stroke-linecap="round"'+(dash ? ' stroke-dasharray="'+dash+'"' : '')+'/>';
+}
+function cvRect(cv,x,y,w,h,fill,stroke,sw){
+  cvBox(cv,x,y,x+w,y+h);
+  cv.s += '<rect x="'+n2(x)+'" y="'+n2(y)+'" width="'+n2(w)+'" height="'+n2(h)+'" fill="'+fill+'"'
+        + (stroke ? ' stroke="'+stroke+'" stroke-width="'+(sw||1)+'"' : '')+'/>';
+}
+function cvCirc(cv,p,r,fill,stroke,sw){
+  cvBox(cv,p[0]-r,p[1]-r,p[0]+r,p[1]+r);
+  cv.s += '<circle cx="'+n2(p[0])+'" cy="'+n2(p[1])+'" r="'+n2(r)+'" fill="'+fill+'"'
+        + (stroke ? ' stroke="'+stroke+'" stroke-width="'+(sw||1)+'"' : '')+'/>';
+}
+/* 文字。halo：まわりに紙色のふちをつけて、線の上でも読めるようにする */
+function cvTx(cv,x,y,s,color,anchor,size,halo){
+  size = size || 13; anchor = anchor || "middle";
+  var w = twEst(s,size), xl = anchor === "start" ? x : anchor === "end" ? x-w : x-w/2;
+  cvBox(cv, xl-2, y-size*0.68, xl+w+2, y+size*0.68);
+  cv.s += '<text x="'+n2(x)+'" y="'+n2(y)+'" text-anchor="'+anchor+'" dominant-baseline="middle"'
+        + ' font-size="'+size+'" font-weight="700" font-family="'+SVGFONT+'" fill="'+color+'"'
+        + (halo === false ? '' : ' paint-order="stroke" stroke="'+C.paper+'" stroke-width="4" stroke-linejoin="round"')
+        + '>'+esc(s)+'</text>';
+}
+/* できあがり。minW よりせまい図は左右に余白を足して中央におく */
+function cvFin(cv,minW,pad,aria){
+  pad = (pad == null) ? 8 : pad;
+  var bw = cv.x1-cv.x0, bh = cv.y1-cv.y0;
+  var W = Math.max(minW || 0, bw+pad*2), H = bh+pad*2;
+  var dx = (W-bw)/2 - cv.x0, dy = pad - cv.y0;
+  return '<svg viewBox="0 0 '+n2(W)+' '+n2(H)+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(aria || "問題の図")+'">'
+       + '<rect x="0" y="0" width="'+n2(W)+'" height="'+n2(H)+'" fill="'+C.paper+'"/>'
+       + '<g transform="translate('+n2(dx)+' '+n2(dy)+')">'+cv.s+'</g></svg>';
+}
+
+/* ---------- 数直線と箱ひげ図 ----------
+   A = {lo, hi, mi, ma}：じくの左はし・右はし・細い目もりのきざみ・数字を書くきざみ
+   （hi と lo は ma の倍数にする＝はしに数字が来る）。図の横はばは PW。 */
+var PW = 280;
+function scaleOf(A){ return function(v){ return (v-A.lo)/(A.hi-A.lo)*PW; }; }
+/* 横じく。y：じくの高さ、top：たての補助線の上のはし（補助線を引かないときは top>=y） */
+function axisX(cv, A, sx, y, top, unit){
+  var T = Math.round((A.hi-A.lo)/A.mi);
+  for(var i=0;i<=T;i++){
+    var v = A.lo + i*A.mi, x = sx(v), maj = isInt(v/A.ma);
+    if(top < y) cvLine(cv, [x,top], [x,y], maj ? C.gridM : C.gridL, maj ? 1 : 0.8);
+    cvLine(cv, [x,y], [x,y+(maj ? 5 : 3)], C.ink, 1);
+    if(maj) cvTx(cv, x, y+15, nf(v), C.ink, "middle", 11);
+  }
+  cvLine(cv, [sx(A.lo),y], [sx(A.hi),y], C.ink, 1.3);
+  if(unit) cvTx(cv, sx(A.hi)+16, y+15, "（"+unit+"）", C.sub, "start", 10.5);
+}
+/* 箱ひげ図1つ。y：まん中の高さ、h：箱の高さ */
+function boxAt(cv, sx, y, f, h){
+  var x = f.map(sx), y0 = y-h/2, y1 = y+h/2;
+  cvLine(cv, [x[0],y], [x[1],y], C.ink, 1.6);
+  cvLine(cv, [x[3],y], [x[4],y], C.ink, 1.6);
+  cvLine(cv, [x[0],y0], [x[0],y1], C.ink, 1.6);
+  cvLine(cv, [x[4],y0], [x[4],y1], C.ink, 1.6);
+  cvRect(cv, x[1], y0, Math.max(0.01, x[3]-x[1]), h, C.box, C.ink, 1.6);
+  cvLine(cv, [x[2],y0], [x[2],y1], C.ink, 2.4);
+}
+/* 箱ひげ図をならべた図。rows = [{label, f}]。
+   opt.head：上に空ける高さ（ドットプロット・記号を書く場所）、opt.extra(cv, sx)：そこに描く */
+function plotFig(A, rows, unit, opt){
+  opt = opt || {};
+  var cv = Cv(), sx = scaleOf(A), head = opt.head || 0, rh = opt.rh || 36;
+  var yAxis = head + rows.length*rh + 4;
+  axisX(cv, A, sx, yAxis, 0, unit);
+  if(opt.extra) opt.extra(cv, sx);
+  rows.forEach(function(r, i){
+    var y = head + i*rh + rh/2;
+    if(r.label) cvTx(cv, -12, y, r.label, C.ink, "end", 13);
+    boxAt(cv, sx, y, r.f, opt.bh || 18);
+  });
+  return cvFin(cv, 0, 8, opt.aria || "箱ひげ図");
+}
+/* ドットプロット（data を数直線の上に点で積む）。plotFig の extra として使う */
+function dotsExtra(data, base){
+  return function(cv, sx){
+    var cnt = {};
+    data.forEach(function(v){
+      cnt[v] = (cnt[v] || 0) + 1;
+      cvCirc(cv, [sx(v), base - 5 - (cnt[v]-1)*9], 3.6, C.ai, null);
+    });
+    cvLine(cv, [sx(minOf(data))-6, base], [sx(maxOf(data))+6, base], C.sub, 1);
+  };
+}
+/* ヒストグラム（x0 から w きざみの階級、fs：度数）。rows を渡すと、同じ目もりで下に箱ひげ図をならべる */
+function histFig(x0, w, fs, unit, rows){
+  var cv = Cv(), nb = fs.length, A = { lo:x0, hi:x0+nb*w, mi:w, ma:w }, sx = scaleOf(A), bw = PW/nb, i, y;
+  var yMax = maxOf(fs) + 1; if(yMax % 2) yMax++;
+  var HH = 120, sy = HH/yMax, stepL = yMax > 12 ? 4 : 2;
+  for(y=0;y<=yMax;y++){
+    cvLine(cv, [0,HH-y*sy], [PW,HH-y*sy], y ? C.gridL : C.ink, y ? 0.8 : 1.3);
+    if(y % stepL === 0) cvTx(cv, -7, HH-y*sy, String(y), C.sub, "end", 10.5);
+  }
+  for(i=0;i<nb;i++){
+    if(fs[i] > 0){
+      cvRect(cv, i*bw, HH-fs[i]*sy, bw, fs[i]*sy, C.fillA, C.ai, 1.3);
+      cvTx(cv, i*bw+bw/2, HH-fs[i]*sy-8, String(fs[i]), C.ai, "middle", 11);
+    }
+  }
+  cvLine(cv, [0,HH], [0,0], C.ink, 1.3);
+  cvTx(cv, 0, -18, "（人）", C.sub, "middle", 10.5);
+  for(i=0;i<=nb;i++) cvTx(cv, sx(x0+i*w), HH+13, String(x0+i*w), C.ink, "middle", 11);
+  if(!rows){
+    cvTx(cv, PW+16, HH+13, "（"+unit+"）", C.sub, "start", 10.5);
+    return cvFin(cv, 0, 10, "ヒストグラム");
+  }
+  /* 下の箱ひげ図。階級の区切りの補助線でヒストグラムとそろえる */
+  var top = HH+30, rh = 34, yAxis = top + rows.length*rh + 4;
+  axisX(cv, A, sx, yAxis, top-6, unit);
+  rows.forEach(function(r, k){
+    var yy = top + k*rh + rh/2;
+    cvTx(cv, -12, yy, r.label, C.ink, "end", 13);
+    boxAt(cv, sx, yy, r.f, 17);
+  });
+  return cvFin(cv, 0, 10, "ヒストグラムと箱ひげ図");
+}
+/* 5つの値を目もりの上に（となりどうし gap 目もり以上はなして）とる */
+function fiveTicks(A, gap){
+  var T = Math.round((A.hi-A.lo)/A.mi), t, k;
+  for(t=0;t<400;t++){
+    var idx = [];
+    for(k=0;k<5;k++) idx.push(ri(1, T-1));
+    idx = sortN(idx);
+    var ok = true;
+    for(k=0;k<4;k++) if(idx[k+1]-idx[k] < gap) ok = false;
+    if(ok) return idx.map(function(i){ return A.lo + i*A.mi; });
+  }
+  return [1, Math.round(T*0.3), Math.round(T*0.5), Math.round(T*0.7), T-1].map(function(i){ return A.lo + i*A.mi; });
+}
+/* 2つの5数要約のいちばん大きいずれ */
+function fdist(p, q){ var d = 0; for(var i=0;i<5;i++) d = Math.max(d, Math.abs(p[i]-q[i])); return d; }
+function fvalid(p, A){
+  for(var i=0;i<4;i++) if(p[i] > p[i+1]) return false;
+  return p[1] < p[3] && p[0] >= A.lo && p[4] <= A.hi;
+}
+/* 正しい f と、まちがいの候補 cands（{f, must}）から、まちがい3つを選ぶ。
+   どれも正しいものと（たがいにも）1目もり以上ちがう所がある。足りなければ null */
+function pickWrongPlots(f, cands, A, minD){
+  minD = minD || 1;
+  var chosen = [f], out = [];
+  var list = cands.filter(function(c){ return c.must; }).concat(shuffle(cands.filter(function(c){ return !c.must; })));
+  for(var i=0;i<list.length && out.length<3;i++){
+    var p = list[i].f;
+    if(!fvalid(p, A)) continue;
+    if(chosen.some(function(q){ return fdist(p,q) < minD; })) continue;
+    chosen.push(p); out.push(p);
+  }
+  return out.length === 3 ? out : null;
+}
+
+/* =====================================================================
+   四分位数を求める（shibun）
+   ===================================================================== */
+/* データの場面（lo〜hi の整数。A は箱ひげ図をかくときの横じく） */
+var D_CTX = [
+  { who:"@n人の生徒の数学の小テスト（20点満点）の得点", pl:"@n人の小テストの得点", u:"点", lo:2, hi:20, A:{ lo:0, hi:20, mi:1, ma:5 } },
+  { who:"@n人の生徒が1か月に読んだ本の冊数", pl:"@n人が1か月に読んだ本の冊数", u:"冊", lo:0, hi:14, A:{ lo:0, hi:15, mi:1, ma:5 } },
+  { who:"@n人の生徒の握力の記録", pl:"@n人の握力", u:"kg", lo:18, hi:42, A:{ lo:15, hi:45, mi:1, ma:5 } },
+  { who:"ある町の@n日間の最高気温", pl:"@n日間の最高気温", u:"℃", lo:14, hi:30, A:{ lo:10, hi:30, mi:1, ma:5 } },
+  { who:"@n人の生徒のハンドボール投げの記録", pl:"@n人のハンドボール投げ", u:"m", lo:10, hi:32, A:{ lo:10, hi:35, mi:1, ma:5 } },
+  { who:"ある店の@n日間の1日の来客数", pl:"@n日間の来客数", u:"人", lo:22, hi:48, A:{ lo:20, hi:50, mi:1, ma:5 } }
+];
+/* n 個の整数のデータ。同じ値は少なめ、ちらばりは場面のはばの半分以上 */
+function genData(c, n){
+  var a = [], t, i;
+  for(t=0;t<60;t++){
+    a = [];
+    for(i=0;i<n;i++) a.push(ri(c.lo, c.hi));
+    var d = {};
+    a.forEach(function(v){ d[v] = 1; });
+    if(Object.keys(d).length >= n-2 && maxOf(a)-minOf(a) >= (c.hi-c.lo)*0.55) return a;
+  }
+  return a;
+}
+/* ならべかえないと解けないように、小さい順になっていないならびにする */
+function unsort(a){
+  var b = a.slice();
+  for(var t=0;t<20 && isSorted(b);t++) b = shuffle(b);
+  return b;
+}
+function sA(){
+  var c = pick(D_CTX), n = ri(7,12), b = sortN(genData(c,n)), V = { n:n };
+  var w = pick([1,1,2,3,3]), name = STAT[w];
+  var f = five(b), fi = fiveIncl(b), fp = fivePos(b), ans = f[w];
+  var must = [], cand = [];
+  if(w === 2){
+    if(n % 2 === 0) must.push(pick([b[n/2-1], b[n/2]]));
+    else cand.push(b[(n-3)/2], b[(n+1)/2]);
+    cand.push((b[0]+b[n-1])/2, f[1], f[3]);
+  }else{
+    if(n % 2) must.push(fi[w]);
+    var half = w === 1 ? b.slice(0, n>>1) : b.slice(n-(n>>1));
+    if(half.length % 2 === 0) cand.push(half[half.length/2-1], half[half.length/2]);
+    cand.push(fp[w], f[2], f[4-w]);
+  }
+  return numQ({
+    key:"shibun", tag:"四分位数を求める", u:c.u, label:name,
+    q:"次のデータは、"+fillT(c.who,V)+"を小さい順にならべたものです。"+dataHtml(b)
+     +"このデータの<b>"+name+"</b>を求めなさい。",
+    plain:fillT(c.pl,V)+"（"+c.u+"）を小さい順に："+b.join(",")+"。"+name+"は？",
+    ans:ans, mustv:must, candv:cand, st:1,
+    expl: splitSteps(b) + step("答え　<b>"+nf(ans)+"</b> "+c.u),
+    kufu:"データが奇数個のときは、中央値をのぞいて前半・後半に分ける。前半（後半）が偶数個なら、まん中の2つの平均が四分位数"
+  });
+}
+function sB(){
+  var c = pick(D_CTX), n = ri(8,12), a = unsort(genData(c,n)), V = { n:n };
+  var b = sortN(a), w = pick([1,1,2,3,3]), name = STAT[w];
+  var f = five(b), ans = f[w];
+  var cand = [fiveIncl(b)[w], fivePos(b)[w], f[4-w], w === 2 ? (b[0]+b[n-1])/2 : f[2]];
+  return numQ({
+    key:"shibun", tag:"ならべかえて求める", u:c.u, label:name,
+    q:"次のデータは、"+fillT(c.who,V)+"です。"+dataHtml(a)+"このデータの<b>"+name+"</b>を求めなさい。",
+    plain:fillT(c.pl,V)+"（"+c.u+"）："+a.join(",")+"。"+name+"は？",
+    ans:ans, mustv:[fiveRaw(a)[w]], candv:cand, st:1,
+    expl: step("まず、データを小さい順にならべる。") + splitSteps(b) + step("答え　<b>"+nf(ans)+"</b> "+c.u),
+    kufu:"四分位数・中央値は、データを小さい順にならべてから求める（ならべかえずにまん中を取るのはまちがい）"
+  });
+}
+function sC(){
+  var c = pick(D_CTX), n = ri(8,12), a = genData(c,n), V = { n:n };
+  var sorted = ri(0,1) === 0, b = sortN(a), show = sorted ? b : unsort(a);
+  var f = five(b), R = f[4]-f[0], I = f[3]-f[1], fi = fiveIncl(b);
+  var askR = ri(0,2) === 0, ans = askR ? R : I, name = askR ? "範囲" : "四分位範囲";
+  var how = askR
+    ? step("最大値は "+f[4]+"、最小値は "+f[0]) + step("範囲 ＝ 最大値 − 最小値 ＝ "+f[4]+" − "+f[0]+" ＝ "+R)
+    : splitSteps(b) + step("四分位範囲 ＝ 第3四分位数 − 第1四分位数 ＝ "+nf(f[3])+" − "+nf(f[1])+" ＝ "+nf(I));
+  return numQ({
+    key:"shibun", tag:"範囲と四分位範囲", u:c.u, label:name,
+    q:"次のデータは、"+fillT(c.who,V)+(sorted ? "を小さい順にならべたもの" : "")+"です。"+dataHtml(show)
+     +"このデータの<b>"+name+"</b>を求めなさい。",
+    plain:fillT(c.pl,V)+"（"+c.u+"）："+show.join(",")+"。"+name+"は？",
+    ans:ans, mustv:[askR ? I : R], candv:[f[3]-f[2], f[2]-f[1], f[4]-f[1], f[3]-f[0], fi[3]-fi[1], I/2], st:1,
+    expl: (sorted ? "" : step("まず、データを小さい順にならべる。")) + how + step("答え　<b>"+nf(ans)+"</b> "+c.u),
+    kufu:"範囲＝最大値−最小値、四分位範囲＝第3四分位数−第1四分位数（箱ひげ図の箱の長さ）"
+  });
+}
+function sD(){
+  var c = pick(D_CTX), n = ri(1,10) <= 7 ? pick([7,9,11]) : pick([8,10,12]), b = sortN(genData(c,n)), V = { n:n };
+  var f = five(b), fi = fiveIncl(b), fp = fivePos(b);
+  function S(p){
+    if(!(p[1] <= p[2] && p[2] <= p[3] && p[1] >= 0)) return "";
+    return nf(p[1])+" ／ "+nf(p[2])+" ／ "+nf(p[3]);
+  }
+  var cor = S(f);
+  var cands = [S(fi), S(fp), S([0,fi[1],f[2],f[3],0]), S([0,f[1],f[2],fi[3],0]),
+               S([0,f[1],(b[0]+b[n-1])/2,f[3],0]), S([0,fp[1],f[2],fi[3],0])];
+  var fb = [S([0,f[1]-1,f[2],f[3]+1,0]), S([0,f[1]+1,f[2],f[3]-1,0]), S([0,f[1],f[2]+1,f[3],0]),
+            S([0,f[1]-0.5,f[2],f[3]+0.5,0]), S([0,f[1]-1,f[2]-1,f[3]-1,0])];
+  return txtQ({
+    key:"shibun", tag:"四分位数の組",
+    q:"次のデータは、"+fillT(c.who,V)+"を小さい順にならべたものです。"+dataHtml(b)
+     +"このデータの<b>第1四分位数 ／ 中央値 ／ 第3四分位数</b>を順にならべたものとして、正しいものはどれですか。",
+    plain:fillT(c.pl,V)+"："+b.join(",")+"。第1四分位数／中央値／第3四分位数の組は？",
+    expl: splitSteps(b) + step("順にならべると「"+cor+"」。"),
+    kufu:"奇数個のデータは、中央値をのぞいて前半・後半に分ける（中央値を前半・後半の両方に入れない）"
+  }, pick4(cor, cands, fb), cor, false, "set");
+}
+function gen_shibun(){ var r = ri(1,10); return r <= 3 ? sA() : r <= 5 ? sB() : r <= 8 ? sC() : sD(); }
+
+/* =====================================================================
+   箱ひげ図を読む（yomu）
+   ===================================================================== */
+var Y_CTX = [
+  { lead:"ある中学校の2年生@n人の数学のテストの得点", pl:"2年生@n人の数学のテストの得点", u:"点", A:{ lo:0, hi:100, mi:5, ma:10 } },
+  { lead:"中学生@n人の握力の記録", pl:"中学生@n人の握力", u:"kg", A:{ lo:10, hi:45, mi:1, ma:5 } },
+  { lead:"中学生@n人のハンドボール投げの記録", pl:"中学生@n人のハンドボール投げ", u:"m", A:{ lo:5, hi:35, mi:1, ma:5 } },
+  { lead:"ある町の@n日間の最高気温", pl:"@n日間の最高気温", u:"℃", A:{ lo:10, hi:35, mi:1, ma:5 } },
+  { lead:"中学生@n人の通学時間", pl:"中学生@n人の通学時間", u:"分", A:{ lo:0, hi:60, mi:2, ma:10 } }
+];
+function yCtx(){
+  var c = pick(Y_CTX), n = /日間/.test(c.lead) ? pick([30,31]) : pick([30,32,35,40]);
+  var A = c.A, T = Math.round((A.hi-A.lo)/A.mi);
+  return { c:c, A:A, V:{ n:n }, f:fiveTicks(A, T >= 30 ? 3 : 2),
+           lead:"下の図は、"+fillT(c.lead,{ n:n })+"を箱ひげ図に表したものです。" };
+}
+var NAMES5 = ["最小値","第1四分位数","中央値（第2四分位数）","第3四分位数","最大値"];
+var WHERE5 = ["左のひげのはし","箱の左のはし","箱の中の線","箱の右のはし","右のひげのはし"];
+function yA(){
+  var o = yCtx(), c = o.c, A = o.A, f = o.f;
+  var parts = step("箱ひげ図は、左から 最小値・第1四分位数・中央値・第3四分位数・最大値 の5つの値を表す。");
+  if(ri(0,2) < 2){
+    var lab = shuffle(KANA5), w = ri(0,4), cor = NAMES5[w];
+    var fig = plotFig(A, [{ f:f }], c.u, { head:26, extra:function(cv, sx){
+      f.forEach(function(v, i){
+        cvLine(cv, [sx(v),12], [sx(v),24], C.shu, 1.3);
+        cvTx(cv, sx(v), 3, lab[i], C.shu, "middle", 13);
+      });
+    } });
+    var cands = NAMES5.filter(function(s, i){ return i !== w; }).concat(["平均値"]);
+    return txtQ({
+      key:"yomu", tag:"各部分の名前",
+      q:o.lead+"図の<b>"+lab[w]+"</b>が表す値を何といいますか。",
+      plain:fillT(c.pl,o.V)+"の箱ひげ図（図）。図の"+lab[w]+"が表す値の名前は？",
+      fig:fig,
+      expl: parts
+          + step(WHERE5.map(function(s, i){ return s+"＝"+NAMES5[i]; }).join("、")+"。")
+          + step("図の"+lab[w]+"は"+WHERE5[w]+"なので「"+cor+"」。"),
+      kufu:"平均値は箱ひげ図にはかかれていない"
+    }, pick4(cor, cands, []), cor);
+  }
+  var isI = ri(0,1) === 0, a = isI ? f[1] : f[0], b = isI ? f[3] : f[4];
+  var cor2 = isI ? "四分位範囲" : "範囲";
+  var fig2 = plotFig(A, [{ f:f }], c.u, { head:26, extra:function(cv, sx){
+    cvLine(cv, [sx(a),15], [sx(b),15], C.shu, 2);
+    cvLine(cv, [sx(a),9], [sx(a),21], C.shu, 2);
+    cvLine(cv, [sx(b),9], [sx(b),21], C.shu, 2);
+    cvTx(cv, (sx(a)+sx(b))/2, 2, "？", C.shu, "middle", 13);
+  } });
+  return txtQ({
+    key:"yomu", tag:"各部分の名前",
+    q:o.lead+"図の<b>赤い線の長さ</b>は、何を表していますか。",
+    plain:fillT(c.pl,o.V)+"の箱ひげ図（図）。図の赤い線の長さは何を表すか。",
+    fig:fig2,
+    expl: parts
+        + (isI ? step("赤い線は、箱の左のはし（第1四分位数）から右のはし（第3四分位数）まで。")
+               + step("第3四分位数 − 第1四分位数 ＝ 四分位範囲（箱の長さ）。")
+               : step("赤い線は、左のひげのはし（最小値）から右のひげのはし（最大値）まで。")
+               + step("最大値 − 最小値 ＝ 範囲。")),
+    kufu:"範囲はひげのはしからはしまで、四分位範囲は箱の長さ"
+  }, ["四分位範囲","範囲","中央値","平均値"], cor2);
+}
+function yB(){
+  var o = yCtx(), c = o.c, A = o.A, f = o.f;
+  var w = pick([0,1,1,2,2,3,3,4]), name = STAT[w], ans = f[w];
+  var cand = [ans+A.mi, ans-A.mi, ans+2*A.mi, ans-2*A.mi];
+  if(w > 0) cand.push(f[w-1]);
+  if(w < 4) cand.push(f[w+1]);
+  return numQ({
+    key:"yomu", tag:"値を読みとる", u:c.u, label:name,
+    q:o.lead+"このデータの<b>"+name+"</b>を答えなさい。",
+    plain:fillT(c.pl,o.V)+"の箱ひげ図（図）。"+name+"は？",
+    fig:plotFig(A, [{ f:f }], c.u), ans:ans, candv:cand, st:A.mi,
+    expl: step(name+"は、箱ひげ図の"+WHERE5[w]+"。")
+        + step("目もりは1つ "+A.mi+c.u+"。読みとると "+ans+c.u+"。")
+        + step("答え　<b>"+ans+"</b> "+c.u),
+    kufu:"左から 最小値・第1四分位数・中央値・第3四分位数・最大値。目もり1つ分の大きさを先に確かめる"
+  });
+}
+function yC(){
+  var o = yCtx(), c = o.c, A = o.A, f = o.f;
+  var R = f[4]-f[0], I = f[3]-f[1], askR = ri(0,2) === 0, ans = askR ? R : I, name = askR ? "範囲" : "四分位範囲";
+  return numQ({
+    key:"yomu", tag:"範囲と四分位範囲を読む", u:c.u, label:name,
+    q:o.lead+"このデータの<b>"+name+"</b>を求めなさい。",
+    plain:fillT(c.pl,o.V)+"の箱ひげ図（図）。"+name+"は？",
+    fig:plotFig(A, [{ f:f }], c.u), ans:ans, mustv:[askR ? I : R],
+    candv:[f[3]-f[2], f[2]-f[1], f[4]-f[1], f[3]-f[0], askR ? f[4] : f[3]], st:A.mi,
+    expl: step("図から 最小値 "+f[0]+"、第1四分位数 "+f[1]+"、第3四分位数 "+f[3]+"、最大値 "+f[4]+"（"+c.u+"）。")
+        + (askR ? step("範囲 ＝ 最大値 − 最小値 ＝ "+f[4]+" − "+f[0]+" ＝ "+R)
+                : step("四分位範囲 ＝ 第3四分位数 − 第1四分位数 ＝ "+f[3]+" − "+f[1]+" ＝ "+I))
+        + step("答え　<b>"+ans+"</b> "+c.u),
+    kufu:"範囲はひげのはしからはしまでの長さ、四分位範囲は箱の長さ"
+  });
+}
+function gen_yomu(){ var r = ri(1,10); return r <= 3 ? yA() : r <= 7 ? yB() : yC(); }
+
+/* =====================================================================
+   箱ひげ図をかく（kaku）：ア〜エの箱ひげ図から正しいものを選ぶ
+   ===================================================================== */
+/* まちがいの箱ひげ図の候補。must は「求め方のまちがい」（中央値を入れて分けた・4分の1の位置の値） */
+function plotCands(b, f){
+  var n = b.length, out = [{ f:fiveIncl(b), must:1 }, { f:fivePos(b), must:1 }];
+  out.push({ f:[f[0], f[1], (b[0]+b[n-1])/2, f[3], f[4]] });          /* 中央値を最大・最小のまん中に */
+  [-2,-1.5,-1,1,1.5,2].forEach(function(d){
+    out.push({ f:[f[0], f[1], f[2]+d, f[3], f[4]] });
+    out.push({ f:[f[0], f[1]+d, f[2], f[3], f[4]] });
+    out.push({ f:[f[0], f[1], f[2], f[3]+d, f[4]] });
+  });
+  out.push({ f:[b[1], f[1], f[2], f[3], f[4]] }, { f:[f[0], f[1], f[2], f[3], b[n-2]] });
+  out.push({ f:[f[0]-2, f[1], f[2], f[3], f[4]] }, { f:[f[0], f[1], f[2], f[3], f[4]+2] });
+  out.push({ f:[f[0], f[1]-1, f[2], f[3]+1, f[4]] }, { f:[f[0], f[1]+1, f[2], f[3]-1, f[4]] });
+  return out;
+}
+/* まちがいの図が、どの値でずれているか */
+function wrongSteps(plots, f){
+  return plots.map(function(p, j){
+    if(p === f) return "";
+    var k = 0, d = 0;
+    for(var i=0;i<5;i++) if(Math.abs(p[i]-f[i]) > d){ d = Math.abs(p[i]-f[i]); k = i; }
+    return step(KANA4[j]+"は"+STAT[k]+"が "+nf(p[k])+"（正しくは "+nf(f[k])+"）。");
+  }).join("");
+}
+function kA(){
+  var c = pick(D_CTX), A = c.A, n = 9, b = [], f = [], wr = null, t;
+  for(t=0;t<40;t++){
+    n = ri(9,12); b = sortN(genData(c,n)); f = five(b);
+    if(!(f[1] < f[2] && f[2] < f[3])) continue;
+    wr = pickWrongPlots(f, plotCands(b, f), A, 1);
+    if(wr) break;
+  }
+  var V = { n:n }, showSorted = ri(0,1) === 0, a = showSorted ? b : unsort(b);
+  var plots = shuffle([f].concat(wr)), ci = plots.indexOf(f);
+  return kanaQ({
+    key:"kaku", tag:"データから箱ひげ図", tall:true,
+    q:"次のデータは、"+fillT(c.who,V)+(showSorted ? "を小さい順にならべたもの" : "")+"です。"+dataHtml(a)
+     +"このデータを表す箱ひげ図として正しいものを、下のア〜エから選びなさい。",
+    plain:fillT(c.pl,V)+"（"+c.u+"）："+a.join(",")+"。このデータの箱ひげ図はア〜エ（図）のどれか。",
+    fig:plotFig(A, plots.map(function(p, i){ return { label:KANA4[i], f:p }; }), c.u, { aria:"ア〜エの箱ひげ図" }),
+    expl: (showSorted ? "" : step("まず、データを小さい順にならべる。")) + splitSteps(b)
+        + step("最小値 "+f[0]+"、最大値 "+f[4]+"。5つの値を表しているのは "+KANA4[ci]+"。")
+        + wrongSteps(plots, f),
+    kufu:"先に5つの値（最小値・第1四分位数・中央値・第3四分位数・最大値）を求めてから、図とくらべる"
+  }, KANA4, ci);
+}
+var DOT_CTX = [
+  { who:"@n人の生徒の小テスト（20点満点）の得点", pl:"@n人の小テストの得点", u:"点", lo:3, hi:19, A:{ lo:0, hi:20, mi:1, ma:5 } },
+  { who:"@n人の生徒がシュートを10本ずつうって入った本数", pl:"@n人のシュートが入った本数", u:"本", lo:0, hi:10, A:{ lo:0, hi:10, mi:1, ma:2 } },
+  { who:"@n人の生徒の1週間の家庭学習の時間", pl:"@n人の1週間の家庭学習の時間", u:"時間", lo:1, hi:14, A:{ lo:0, hi:15, mi:1, ma:5 } }
+];
+function kB(){
+  var c = pick(DOT_CTX), A = c.A, n = 12, b = [], f = [], wr = null, t, i;
+  for(t=0;t<60;t++){
+    n = ri(12,18); b = [];
+    for(i=0;i<n;i++) b.push(Math.round((ri(c.lo, c.hi)+ri(c.lo, c.hi))/2 + (ri(0,2)-1)));
+    b = sortN(b.map(function(v){ return Math.max(c.lo, Math.min(c.hi, v)); }));
+    var cnt = {}, many = 0;
+    b.forEach(function(v){ cnt[v] = (cnt[v] || 0) + 1; many = Math.max(many, cnt[v]); });
+    if(many > 4 || b[n-1]-b[0] < (c.hi-c.lo)*0.6) continue;
+    f = five(b);
+    if(!(f[1] < f[2] && f[2] < f[3])) continue;
+    wr = pickWrongPlots(f, plotCands(b, f), A, 1);
+    if(wr) break;
+  }
+  var V = { n:n }, plots = shuffle([f].concat(wr)), ci = plots.indexOf(f);
+  return kanaQ({
+    key:"kaku", tag:"ドットプロットから箱ひげ図", tall:true,
+    q:"下の図のいちばん上は、"+fillT(c.who,V)+"を<b>ドットプロット</b>に表したものです。"
+     +"このデータを表す箱ひげ図として正しいものを、ア〜エから選びなさい。",
+    plain:fillT(c.pl,V)+"のドットプロット（図の上）。このデータの箱ひげ図はア〜エのどれか。",
+    fig:plotFig(A, plots.map(function(p, i){ return { label:KANA4[i], f:p }; }), c.u,
+                { head:52, extra:dotsExtra(b, 44), aria:"ドットプロットとア〜エの箱ひげ図" }),
+    expl: step("ドットプロットの点を左から数えて、小さい順にならべる。") + splitSteps(b)
+        + step("最小値 "+f[0]+"、最大値 "+f[4]+"。5つの値を表しているのは "+KANA4[ci]+"。")
+        + wrongSteps(plots, f),
+    kufu:"同じ値に点が2つ以上あるときは、その数だけデータがある。数え落としに注意"
+  }, KANA4, ci);
+}
+function gen_kaku(){ return ri(1,10) <= 6 ? kA() : kB(); }
+
+/* =====================================================================
+   箱ひげ図を比べる（hikaku）
+   ===================================================================== */
+/* @k は組の数（3 か 4）、@n は1つの組の人数 */
+var H_CTX = [
+  { lead:"ある中学校の2年生の@kつの組（各@n人）の数学のテストの得点", pl:"2年生の@kつの組（各@n人）の数学の得点",
+    names:["A組","B組","C組","D組"], who:"生徒", u:"点", A:{ lo:0, hi:100, mi:5, ma:10 } },
+  { lead:"あるクラスの@n人が、同じ形式の漢字テスト（50点満点）を@k回受けたときの得点", pl:"@n人の漢字テスト@k回分の得点",
+    names:["1回目","2回目","3回目","4回目"], who:"生徒", u:"点", A:{ lo:0, hi:50, mi:2, ma:10 } },
+  { lead:"@kつの中学校の2年生（各@n人）のハンドボール投げの記録", pl:"@kつの中学校（各@n人）のハンドボール投げ",
+    names:["A中","B中","C中","D中"], who:"生徒", u:"m", A:{ lo:5, hi:35, mi:1, ma:5 } },
+  { lead:"@kつの中学校の2年生（各@n人）の握力の記録", pl:"@kつの中学校（各@n人）の握力",
+    names:["A中","B中","C中","D中"], who:"生徒", u:"kg", A:{ lo:15, hi:45, mi:1, ma:5 } }
+];
+function gapOf(A){ return Math.round((A.hi-A.lo)/A.mi) >= 30 ? 3 : 2; }
+/* いちばん大きい（小さい）ものが1つだけなら、その番号。2つ以上なら -1 */
+function argExt(vals, big){
+  var e = big ? maxOf(vals) : minOf(vals), at = [];
+  vals.forEach(function(v, i){ if(v === e) at.push(i); });
+  return at.length === 1 ? at[0] : -1;
+}
+/* rel：まぎらわしい値（そちらでいちばんになる組は、答えとちがう組にする） */
+var HSTAT = [
+  { nm:"範囲",       v:function(p){ return p[4]-p[0]; }, rel:1, how:function(p){ return p[4]+" − "+p[0]+" ＝ "; } },
+  { nm:"四分位範囲", v:function(p){ return p[3]-p[1]; }, rel:0, how:function(p){ return p[3]+" − "+p[1]+" ＝ "; } },
+  { nm:"中央値",     v:function(p){ return p[2]; }, rel:3 },
+  { nm:"最大値",     v:function(p){ return p[4]; }, rel:2 },
+  { nm:"第1四分位数", v:function(p){ return p[1]; }, rel:2 }
+];
+function hA(){
+  var c = pick(H_CTX), A = c.A, n = pick([30,32,35,40]), si = pick([0,0,1,1,1,2,2,3,4]), st = HSTAT[si];
+  var big = si === 0 || si === 1 ? ri(0,2) > 0 : true, gs = [], ans = -1, t, k;
+  for(t=0;t<300;t++){
+    gs = [];
+    for(k=0;k<4;k++) gs.push(fiveTicks(A, gapOf(A)));
+    ans = argExt(gs.map(st.v), big);
+    if(ans < 0) continue;
+    if(argExt(gs.map(HSTAT[st.rel].v), big) === ans) continue;
+    break;
+  }
+  var names = c.names, V = { n:n, k:4 }, ext = big ? "大きい" : "小さい";
+  return kanaQ({
+    key:"hikaku", tag:"いちばん大きい・小さいもの", tall:true,
+    q:"下の図は、"+fillT(c.lead,V)+"を箱ひげ図に表したものです。<b>"+st.nm+"</b>がいちばん"+ext+"のはどれですか。",
+    plain:fillT(c.pl,V)+"の箱ひげ図（図）。"+st.nm+"がいちばん"+ext+"のはどれか。",
+    fig:plotFig(A, gs.map(function(p, i){ return { label:names[i], f:p }; }), c.u, { aria:"4つの箱ひげ図" }),
+    expl: (st.how ? step(st.nm+" ＝ "+(si === 0 ? "最大値 − 最小値" : "第3四分位数 − 第1四分位数")+"（"+c.u+"）") : "")
+        + step(gs.map(function(p, i){ return names[i]+"："+(st.how ? st.how(p) : "")+st.v(p); }).join("、"))
+        + step(st.nm+"がいちばん"+ext+"のは "+names[ans]+"。"),
+    kufu:"範囲はひげのはしからはしまで、四分位範囲は箱の長さ。範囲が大きくても箱が大きいとはかぎらない"
+  }, names.slice(0,4), ans);
+}
+/* 図から決まる文の候補。n は 4で割って3あまる数（31・35・39）なので、
+   第1四分位数・中央値・第3四分位数は小さい方から k・2k・3k 番目のデータそのもの（k=(n+1)/4）。
+   t：true＝正しい、false＝正しくない、null＝図からはいえない（平均値） */
+function stmtPool(c, names, gs, n){
+  var P = [], u = c.u, who = c.who, k = (n+1)/4, G = names.length, i, j;
+  var SN = [["中央値",2],["最大値",4],["最小値",0],["第1四分位数",1],["第3四分位数",3]];
+  var DN = [["範囲",function(f){ return f[4]-f[0]; }],["四分位範囲",function(f){ return f[3]-f[1]; }]];
+  for(i=0;i<G;i++) for(j=0;j<G;j++){
+    if(i === j) continue;
+    SN.forEach(function(s){
+      var a = gs[i][s[1]], b = gs[j][s[1]];
+      if(a === b) return;
+      P.push({ ty:"cmp", grp:s[0]+Math.min(i,j)+Math.max(i,j), t:a > b,
+               s:names[i]+"の"+s[0]+"は、"+names[j]+"の"+s[0]+"より大きい",
+               why:names[i]+"の"+s[0]+"は "+a+u+"、"+names[j]+"は "+b+u+"。" });
+    });
+    DN.forEach(function(s){
+      var a = s[1](gs[i]), b = s[1](gs[j]);
+      if(a === b) return;
+      P.push({ ty:"cmpd", grp:s[0]+Math.min(i,j)+Math.max(i,j), t:a > b,
+               s:names[i]+"の"+s[0]+"は、"+names[j]+"の"+s[0]+"より大きい",
+               why:names[i]+"の"+s[0]+"は "+a+u+"、"+names[j]+"は "+b+u+"。" });
+    });
+  }
+  var q4 = nf(n/4);
+  for(i=0;i<G;i++){
+    var f = gs[i], Vs = [];
+    for(var v=c.A.lo; v<=c.A.hi; v+=c.A.ma) if(v > f[0] && v < f[4] && f.indexOf(v) < 0) Vs.push(v);
+    shuffle(Vs).slice(0,3).forEach(function(V){
+      var t1 = f[2] > V, t2 = f[1] < V, t3 = f[3] > V;
+      P.push({ ty:"half", grp:"half"+i, t:t1,
+        s:names[i]+"では、"+V+u+"以上の"+who+"が半数以上いる",
+        why:"中央値（小さい方から"+(2*k)+"番目）は "+f[2]+u+"。"
+          + (t1 ? (2*k)+"番目から"+n+"番目までの"+(n-2*k+1)+"人が "+V+u+" 以上なので、半数以上いる。"
+                : (2*k)+"番目までが "+V+u+" 未満なので、"+V+u+" 以上は多くても"+(n-2*k)+"人で、半数より少ない。") });
+      P.push({ ty:"low", grp:"low"+i, t:t2,
+        s:names[i]+"では、"+V+u+"以下の"+who+"が全体の4分の1以上いる",
+        why:"第1四分位数（小さい方から"+k+"番目）は "+f[1]+u+"。"
+          + (t2 ? "1番目から"+k+"番目までの"+k+"人が "+V+u+" 以下なので、4分の1（"+q4+"人）以上いる。"
+                : k+"番目から上は "+V+u+" より大きいので、"+V+u+" 以下は多くても"+(k-1)+"人で、4分の1（"+q4+"人）より少ない。") });
+      P.push({ ty:"high", grp:"high"+i, t:t3,
+        s:names[i]+"では、"+V+u+"以上の"+who+"が全体の4分の1以上いる",
+        why:"第3四分位数（小さい方から"+(3*k)+"番目）は "+f[3]+u+"。"
+          + (t3 ? (3*k)+"番目から"+n+"番目までの"+(n-3*k+1)+"人が "+V+u+" 以上なので、4分の1（"+q4+"人）以上いる。"
+                : (3*k)+"番目までが "+V+u+" 未満なので、"+V+u+" 以上は多くても"+(n-3*k)+"人で、4分の1（"+q4+"人）より少ない。") });
+    });
+    P.push({ ty:"mean", grp:"mean", t:null, s:"平均値がいちばん大きいのは"+names[i],
+             why:"箱ひげ図には平均値がかかれていないので、正しいとはいえない。" });
+  }
+  return P;
+}
+/* list から k 個。chosen と同じ grp（同じ2組の同じ値・同じ組の同じ種類）はさけ、種類(ty)もなるべくばらす */
+function pickDiverse(list, k, chosen){
+  var out = [], i, pass, L = shuffle(list);
+  function has(x){ return chosen.concat(out).some(function(y){ return y.grp === x.grp || y.s === x.s; }); }
+  function tyUsed(x){ return chosen.concat(out).some(function(y){ return y.ty === x.ty; }); }
+  for(pass=0; pass<2 && out.length<k; pass++){
+    for(i=0;i<L.length && out.length<k;i++){
+      if(has(L[i])) continue;
+      if(pass === 0 && tyUsed(L[i])) continue;
+      out.push(L[i]);
+    }
+  }
+  return out;
+}
+function hBC(neg){
+  var c = pick(H_CTX), A = c.A, n = pick([31,35,39]), names = c.names.slice(0,3), V = { n:n, k:3 }, t, k;
+  var gs = [], P = [], cor = null, others = [];
+  for(t=0;t<50;t++){
+    gs = [];
+    for(k=0;k<3;k++) gs.push(fiveTicks(A, gapOf(A)));
+    P = stmtPool(c, names, gs, n);
+    var Tr = P.filter(function(p){ return p.t === true; }),
+        Fa = P.filter(function(p){ return p.t === false; }),
+        Un = P.filter(function(p){ return p.t === null; });
+    if(!neg){
+      /* 正しいといえるもの：人数の文を答えにすることを多めに */
+      var TrN = Tr.filter(function(p){ return p.ty === "half" || p.ty === "low" || p.ty === "high"; });
+      cor = (TrN.length && ri(0,1) === 0) ? pick(TrN) : pick(Tr);
+      others = ri(0,2) === 0 ? [pick(Un)] : [];
+      others = others.concat(pickDiverse(Fa, 3-others.length, [cor].concat(others)));
+    }else{
+      cor = ri(0,3) === 0 ? pick(Un) : pickDiverse(Fa, 1, [])[0];
+      others = cor ? pickDiverse(Tr, 3, [cor]) : [];
+    }
+    if(cor && others.length === 3) break;
+  }
+  var w = neg ? "正しいとはいえないもの" : "正しいといえるもの";
+  var all = [cor].concat(others);
+  return txtQ({
+    key:"hikaku", tag:w, tall:true,
+    q:"下の図は、"+fillT(c.lead,V)+"を箱ひげ図に表したものです。この図から読みとれることとして、<b>"+w+"</b>はどれですか。",
+    plain:fillT(c.pl,V)+"の箱ひげ図（図）。"+w+"はどれか。",
+    fig:plotFig(A, gs.map(function(p, i){ return { label:names[i], f:p }; }), c.u, { aria:"3つの箱ひげ図" }),
+    expl: step(n+"人のデータでは、第1四分位数・中央値・第3四分位数は小さい方から "+((n+1)/4)+"番目・"+((n+1)/2)+"番目・"+(3*(n+1)/4)+"番目の値。")
+        + all.map(function(x){
+            return step("「"+x.s+"」→ "+x.why+(x.t === true ? "（正しい）" : x.t === false ? "（正しくない）" : ""));
+          }).join("")
+        + step(w.replace("もの","")+"のは「"+cor.s+"」。"),
+    kufu:"「半数以上いる」は中央値、「4分の1以上いる」は第1・第3四分位数で考える。平均値は箱ひげ図からは読みとれない"
+  }, all.map(function(x){ return x.s; }), cor.s);
+}
+function gen_hikaku(){ var r = ri(1,10); return r <= 4 ? hA() : r <= 7 ? hBC(false) : hBC(true); }
+
+/* =====================================================================
+   ヒストグラムと箱ひげ図（hist）
+   ===================================================================== */
+var HS_CTX = [
+  { lead:"中学生@n人のハンドボール投げの記録", pl:"中学生@n人のハンドボール投げ", u:"m", x0:5 },
+  { lead:"中学生@n人の握力の記録", pl:"中学生@n人の握力", u:"kg", x0:15 },
+  { lead:"中学生@n人の通学時間", pl:"中学生@n人の通学時間", u:"分", x0:0 },
+  { lead:"中学生@n人の上体起こしの回数", pl:"中学生@n人の上体起こしの回数", u:"回", x0:5 }
+];
+var HW = 5, HNB = 8;
+function clsOf(v, x0){ return Math.floor((v-x0)/HW); }
+function clsLabel(i, x0, u){ return (x0+i*HW)+u+"以上"+(x0+(i+1)*HW)+u+"未満"; }
+/* 度数とデータ。データは階級の中の整数（区切りちょうどの値は作らない）。
+   四分位数・中央値が2つの値の平均になるときは、その2つが同じ階級に入るものだけ使う
+   （ちがう階級にまたがると、どの階級に入るかがヒストグラムから決まらない） */
+function genHist(){
+  var c = pick(HS_CTX), n = pick([20,30,40]), t, i, j, fs = [], b = [], f = [];
+  for(t=0;t<500;t++){
+    var peak = ri(2,5);
+    fs = [];
+    for(i=0;i<HNB;i++) fs.push(Math.max(0, ri(4,8) - Math.abs(i-peak)*ri(1,3)));
+    var s = sum(fs);
+    if(!s) continue;
+    fs = fs.map(function(v){ return Math.round(v*n/s); });
+    s = sum(fs);
+    for(var g=0; s !== n && g<400; g++){
+      i = ri(0,HNB-1);
+      if(s < n && fs[i] > 0){ fs[i]++; s++; }
+      else if(s > n && fs[i] > 1){ fs[i]--; s--; }
+    }
+    if(s !== n || maxOf(fs) > 14) continue;
+    if(fs.filter(function(v){ return v > 0; }).length < 5) continue;
+    b = [];
+    for(i=0;i<HNB;i++) for(j=0;j<fs[i];j++) b.push(c.x0 + i*HW + 1 + Math.floor((HW-1)*(j+0.5)/fs[i]));
+    f = five(b);
+    var ok = qPos(n).every(function(p){ return clsOf(b[p[0]-1], c.x0) === clsOf(b[p[p.length-1]-1], c.x0); });
+    if(ok) break;
+  }
+  return { c:c, n:n, fs:fs, b:b, f:f, V:{ n:n } };
+}
+/* 度数を小さい方からたした数と、5つの値の位置 */
+function histSteps(g){
+  var c = g.c, cum = 0, parts = [], P = qPos(g.n);
+  for(var i=0;i<HNB;i++){
+    if(!g.fs[i]) continue;
+    cum += g.fs[i];
+    parts.push((c.x0+(i+1)*HW)+c.u+"未満："+cum+"人");
+  }
+  return step("度数を小さい方からたしていくと、"+parts.join("、")+"。")
+       + step(g.n+"人なので、第1四分位数は小さい方から"+posText(P[0])+"、中央値は"+posText(P[1])
+              +"、第3四分位数は"+posText(P[2])+"。");
+}
+function tA(){
+  var g = genHist(), c = g.c, f = g.f, x0 = c.x0, A = { lo:x0, hi:x0+HNB*HW, mi:HW, ma:HW };
+  function key(p){ return p.map(function(v){ return clsOf(v, x0); }).join(","); }
+  var cands = [], i;
+  [1,2,3].forEach(function(k){ [-HW, HW].forEach(function(d){ var p = f.slice(); p[k] += d; cands.push(p); }); });
+  cands = shuffle(cands);
+  var more = [];
+  [0,4].forEach(function(k){ [-HW, HW].forEach(function(d){ var p = f.slice(); p[k] += d; more.push(p); }); });
+  more.push([f[0], f[1]-HW, f[2], f[3]+HW, f[4]], [f[0], f[1]+HW, f[2], f[3]-HW, f[4]],
+            [f[0], f[1], f[2]+HW, f[3]+HW, f[4]], [f[0], f[1]-HW, f[2]-HW, f[3], f[4]]);
+  cands = cands.concat(shuffle(more));
+  var seen = {}, wr = [];
+  seen[key(f)] = 1;
+  for(i=0;i<cands.length && wr.length<3;i++){
+    var p = cands[i];
+    if(!fvalid(p, A) || seen[key(p)]) continue;
+    seen[key(p)] = 1; wr.push(p);
+  }
+  var plots = shuffle([f].concat(wr)), ci = plots.indexOf(f);
+  var lab = function(v){ return clsLabel(clsOf(v, x0), x0, c.u); };
+  return kanaQ({
+    key:"hist", tag:"ヒストグラムから箱ひげ図", tall:true,
+    q:"下の図のいちばん上は、"+fillT(c.lead,g.V)+"をヒストグラムに表したものです。この記録を箱ひげ図に表したものとして、"
+     +"<b>もっとも適切なもの</b>を、ア〜エから選びなさい。",
+    plain:fillT(c.pl,g.V)+"のヒストグラム（図の上）。この記録の箱ひげ図として適切なものはア〜エのどれか。",
+    fig:histFig(x0, HW, g.fs, c.u, plots.map(function(p, k){ return { label:KANA4[k], f:p }; })),
+    expl: histSteps(g)
+        + step("5つの値の入る階級：最小値 "+lab(f[0])+"、第1四分位数 "+lab(f[1])+"、中央値 "+lab(f[2])
+               +"、第3四分位数 "+lab(f[3])+"、最大値 "+lab(f[4])+"。")
+        + step("5つともその階級に入っているのは "+KANA4[ci]+"。")
+        + plots.map(function(p, k){
+            if(p === f) return "";
+            for(var m=0;m<5;m++) if(clsOf(p[m], x0) !== clsOf(f[m], x0)) return step(KANA4[k]+"は"+STAT[m]+"が "+lab(p[m])+" に入っている。");
+            return "";
+          }).join(""),
+    kufu:"ヒストグラムでは1つ1つの値はわからないので、5つの値が「どの階級に入るか」でくらべる"
+  }, KANA4, ci);
+}
+function tB(){
+  var g = genHist(), c = g.c, f = g.f, x0 = c.x0, w = pick([1,2,3]), name = STAT[w];
+  var ci = clsOf(f[w], x0), st = Math.max(0, Math.min(HNB-4, ci - ri(0,3)));
+  var labels = [0,1,2,3].map(function(k){ return clsLabel(st+k, x0, c.u); }), cor = clsLabel(ci, x0, c.u);
+  return txtQ({
+    key:"hist", tag:"四分位数が入る階級",
+    q:"下の図は、"+fillT(c.lead,g.V)+"をヒストグラムに表したものです。<b>"+name+"</b>が入っている階級はどれですか。",
+    plain:fillT(c.pl,g.V)+"のヒストグラム（図）。"+name+"が入っている階級は？",
+    fig:histFig(x0, HW, g.fs, c.u),
+    expl: histSteps(g) + step(name+"は "+cor+" の階級に入っている。"),
+    kufu:"度数を小さい方から順にたしていき、何番目のデータがどの階級に入るかを確かめる"
+  }, labels, cor, true);
+}
+function gen_hist(){ return ri(1,10) <= 6 ? tA() : tB(); }
+
+/* =====================================================================
+   応用・チャレンジ（oyou）
+   ===================================================================== */
+var OA_CTX = [
+  { lead:"ある中学校の2年生@n人の数学のテストの得点を調べたところ、", pl:"2年生@n人の数学の得点", who:"生徒", u:"点", cnt:"人",
+    vr:[[38,52],[55,68],[70,84]] },
+  { lead:"中学生@n人のハンドボール投げの記録を調べたところ、", pl:"中学生@n人のハンドボール投げ", who:"生徒", u:"m", cnt:"人",
+    vr:[[12,17],[18,22],[23,28]] },
+  { lead:"ある町で@n日間の最高気温を調べたところ、", pl:"@n日間の最高気温", who:"日", u:"℃", cnt:"日",
+    vr:[[14,18],[19,23],[24,28]], aru:1 }
+];
+function oA(){
+  var c = pick(OA_CTX), n = ri(20,40), V = { n:n }, idx = pick([0,1,2]), name = ["第1四分位数","中央値","第3四分位数"][idx];
+  var val = ri(c.vr[idx][0], c.vr[idx][1]), pos = qPos(n)[idx], le = idx === 0 || (idx === 1 && ri(0,1) === 0);
+  var first = pos[0], last = pos[pos.length-1];
+  var ans = le ? first : n-last+1, h = n>>1;
+  var cond = val+c.u+(le ? "以下" : "以上");
+  var why = le
+    ? (pos.length === 1 ? step(first+"番目が "+val+c.u+" なので、1番目から"+first+"番目までの"+first+c.cnt+"は "+cond+"。")
+                        : step(name+"は "+first+"番目の値以上なので、1番目から"+first+"番目までの"+first+c.cnt+"は "+cond+"。"
+                               +"（"+(first+1)+"番目は "+val+c.u+" より大きいかもしれない）"))
+    : (pos.length === 1 ? step(last+"番目が "+val+c.u+" なので、"+last+"番目から"+n+"番目までの"+ans+c.cnt+"は "+cond+"。")
+                        : step(name+"は "+last+"番目の値以下なので、"+last+"番目から"+n+"番目までの"+ans+c.cnt+"は "+cond+"。"
+                               +"（"+first+"番目は "+val+c.u+" より小さいかもしれない）"));
+  return numQ({
+    key:"oyou", tag:"少なくとも何人", u:c.cnt, int:true, label:"少なくとも",
+    q:fillT(c.lead,V)+"<b>"+name+"</b>は "+val+c.u+" でした。<b>"+cond+"</b>の"+c.who+"は、少なくとも何"+c.cnt+(c.aru ? "ある" : "いる")+"といえますか。",
+    plain:fillT(c.pl,V)+"の"+name+"は"+val+c.u+"。"+cond+"は少なくとも何"+c.cnt+"？",
+    ans:ans, candv:[Math.floor(n/4), Math.ceil(n/4), h, Math.floor(n/2), Math.ceil(n/2), ans-1, ans+1, n-ans], st:1,
+    expl: step(n+"個のデータを小さい順にならべると、"+name+"は小さい方から"+posText(pos)+"。")
+        + why + step("答え　<b>"+ans+"</b> "+c.cnt),
+    kufu:"四分位数が何番目のデータ（何番目と何番目の平均）かを考える。平均のときは、確かにいえるのは片方の値だけ"
+  });
+}
+/* x の位置が「小さい順」から1つに決まるように、データはぜんぶちがう値にする。
+   n は 11 を使わない（11個だと中央値も四分位数も1つの値そのもので、2つの平均にならない） */
+function oB(){
+  var c = pick(D_CTX), n = pick([8,9,10,12]), h = n>>1, all = [], v, t;
+  for(v=c.lo; v<=c.hi; v++) all.push(v);
+  var b = sortN(shuffle(all).slice(0, n));
+  for(t=0;t<20 && b[n-1]-b[0] < (c.hi-c.lo)*0.55;t++) b = sortN(shuffle(all).slice(0, n));
+  var cands = [];
+  if(n % 2 === 0) cands.push({ w:2, p:[n/2-1, n/2] });
+  if(h % 2 === 0){ cands.push({ w:1, p:[h/2-1, h/2] }); cands.push({ w:3, p:[n-h+h/2-1, n-h+h/2] }); }
+  var cs = pick(cands), xi = pick(cs.p), oi = cs.p[0] === xi ? cs.p[1] : cs.p[0];
+  var s = five(b)[cs.w], ans = b[xi], other = b[oi], V = { n:n }, name = STAT[cs.w];
+  var shown = b.map(function(v, i){ return i === xi ? "x" : String(v); });
+  var X = '<i class="v">x</i>';
+  return numQ({
+    key:"oyou", tag:"わからない値を求める", u:c.u, int:true, label:"x の値",
+    q:"次のデータは、"+fillT(c.who,V)+"を小さい順にならべたもので、1つだけわからない値を "+X+" で表しています。"
+     +dataHtml(b, xi)+"このデータの<b>"+name+"が "+nf(s)+c.u+"</b> のとき、"+X+" の値を求めなさい。",
+    plain:fillT(c.pl,V)+"（"+c.u+"）を小さい順に："+shown.join(",")+"。"+name+"が"+nf(s)+"のときxは？",
+    ans:ans, mustv:[s], candv:[other, 2*s, Math.abs(other-s), s+(s-other), ans+1, ans-1], st:1,
+    expl: step(n+"個のデータなので、"+name+"は小さい方から"+(cs.p[0]+1)+"番目と"+(cs.p[1]+1)+"番目の平均。")
+        + step("（"+(xi < oi ? "x ＋ "+other : other+" ＋ x")+"）÷ 2 ＝ "+nf(s))
+        + step("x ＝ "+nf(s)+" × 2 − "+other+" ＝ "+ans)
+        + step("答え　<b>"+ans+"</b> "+c.u),
+    kufu:"四分位数・中央値が「2つの値の平均」になっているとき、平均×2 − もう一方 で、わからない値が求められる"
+  });
+}
+function oC(){
+  var c = pick(D_CTX), n = ri(8,11), b = sortN(genData(c,n)), V = { n:n }, up = ri(0,2) > 0, d = ri(4,9);
+  if(!up && b[0]-d < 0) up = true;
+  var nb = b.slice();
+  if(up) nb[n-1] += d; else nb[0] -= d;
+  var f = five(b), g = five(nb), ask = pick(["R","I","I","M"]);
+  var name = ask === "R" ? "範囲" : ask === "I" ? "四分位範囲" : "中央値";
+  var ans = ask === "R" ? g[4]-g[0] : ask === "I" ? g[3]-g[1] : g[2];
+  var must = ask === "R" ? [f[4]-f[0]] : [ans+d];
+  var cand = ask === "R" ? [ans+d, ans-d, f[3]-f[1]] : ask === "I" ? [g[4]-g[0], f[4]-f[0], ans-d] : [ans+d/2, ans-d, ans+1];
+  var wv = up ? b[n-1] : b[0], rv = up ? nb[n-1] : nb[0], side = up ? "いちばん大きい値" : "いちばん小さい値";
+  return numQ({
+    key:"oyou", tag:"データを直したとき", u:c.u, label:"正しい"+name,
+    q:"次のデータは、"+fillT(c.who,V)+"を小さい順にならべたものです。"+dataHtml(b)
+     +"ところが、"+side+"の "+wv+c.u+" はまちがいで、正しくは "+rv+c.u+" でした。正しいデータの<b>"+name+"</b>を求めなさい。",
+    plain:fillT(c.pl,V)+"（"+c.u+"）："+b.join(",")+"。"+side+wv+"は誤りで正しくは"+rv+"。正しい"+name+"は？",
+    ans:ans, mustv:must, candv:cand, st:1,
+    expl: step("直しても、"+rv+" は"+side+"のまま（小さい順のならびは変わらない）。")
+        + step("第1四分位数・中央値・第3四分位数は"+(up ? "最大値" : "最小値")+"を使わずに決まるので、変わらない："
+               +"第1四分位数 "+nf(g[1])+"、中央値 "+nf(g[2])+"、第3四分位数 "+nf(g[3])+"。")
+        + (ask === "R" ? step("範囲 ＝ "+g[4]+" − "+g[0]+" ＝ "+ans+"（直す前は "+(f[4]-f[0])+"）")
+           : ask === "I" ? step("四分位範囲 ＝ "+nf(g[3])+" − "+nf(g[1])+" ＝ "+nf(ans)+"（直す前と同じ）")
+           : step("中央値は "+nf(ans)+"（直す前と同じ）"))
+        + step("答え　<b>"+nf(ans)+"</b> "+c.u),
+    kufu:"範囲はいちばん大きい値・小さい値の影響を受けやすいが、四分位範囲や中央値は受けにくい"
+  });
+}
+function gen_oyou(){ var r = ri(1,10); return r <= 4 ? oA() : r <= 7 ? oB() : oC(); }
+
+/* =====================================================================
+   出題の台帳
+   ===================================================================== */
+var GENS = {
+  shibun: gen_shibun,
+  yomu:   gen_yomu,
+  kaku:   gen_kaku,
+  hikaku: gen_hikaku,
+  hist:   gen_hist,
+  oyou:   gen_oyou
+};
+/* モード → 出す question_key。同じキーをならべたぶんだけ出やすくなる */
+var MODE_KEYS = {
+  shibun: ["shibun"],
+  yomu:   ["yomu"],
+  kaku:   ["kaku"],
+  hikaku: ["hikaku"],
+  hist:   ["hist"],
+  oyou:   ["oyou"],
+  mix:    ["shibun","shibun","yomu","yomu","kaku","hikaku","hikaku","hist","oyou"]
+};
+/* 印刷シート（1枚）に出す種類。6問 */
+var PRINT_KEYS = {
+  shibun: rep("shibun",6),
+  yomu:   rep("yomu",6),
+  kaku:   rep("kaku",6),
+  hikaku: rep("hikaku",6),
+  hist:   rep("hist",6),
+  oyou:   rep("oyou",6),
+  mix:    ["shibun","yomu","kaku","hikaku","hist","oyou"]
+};
+/* 画面の見出し（印刷の題名にも使う） */
+var MODE_LABEL = {
+  shibun:"四分位数を求める", yomu:"箱ひげ図を読む", kaku:"箱ひげ図をかく", hikaku:"箱ひげ図を比べる",
+  hist:"ヒストグラムと箱ひげ図", oyou:"応用（チャレンジ）", mix:"ランダム"
+};
+function printInst(m){
+  if(m === "oyou") return "次の問題に答えなさい。";
+  if(m === "kaku") return "次の問題に答えなさい。答えは図のア〜エから選び、記号で答えなさい。";
+  return "次の問題に答えなさい。ア〜エがある問題は、記号で答えなさい。";
+}
+
+/* =====================================================================
+   出題エンジン（標本調査マスターと同じ）
+   ===================================================================== */
+var MODE = "shibun";
+var cur = null, curKey = "", curSeed = 0;
+var sel = -1, graded = false;
+var score = 0, total = 0, streak = 0, qStart = 0;
+
+/* 解き直し（?retry=1） */
+var retryQ = null, retryTotal = 0, retryDone = 0;
+
+function $(id){ return document.getElementById(id); }
+
+function makeQ(key, seed){
+  rngSeed(seed);                       /* ここから先の乱数は種で決まる */
+  return GENS[key]();
+}
+
+/* 前の問題の「正解」はんこ（divp-correct-jh）が残っていたら消す
+   （カードを作り直さないツールなので、自分で片づける） */
+function clearStamp(){
+  document.querySelectorAll("#qcard .divp-hanko, #qcard .divp-nice").forEach(function(e){ e.remove(); });
+}
+
+function newQuestion(){
+  graded = false; sel = -1;
+  clearStamp();
+  $("feedback").classList.remove("show");
+  $("toast").textContent = "";
+  $("checkBtn").style.display = "block";
+  $("nextBtn").style.display = "none";
+
+  var useKey, seed;
+  if(retryQ){
+    /* 解き直しを1周した。モード選択にもどって、案内帯をそこに出す */
+    if(!retryQ.length){
+      retryQ = null;
+      backHome();
+      showRetryBanner("解き直しおつかれさま！ 同じ問題に2回続けて正解すると、リストから消えます。");
+      return;
+    }
+    var it = retryQ.shift();
+    retryDone++;
+    useKey = it.question_params.m;
+    seed = it.question_params.s>>>0;
+  }else{
+    useKey = pick(MODE_KEYS[MODE] || MODE_KEYS.mix);
+    seed = rngPick();
+  }
+
+  curKey = useKey;
+  curSeed = seed;
+  cur = makeQ(useKey, seed);
+
+  /* 種類バッジ。ランダムは種類名がそのままヒントになるので出さない */
+  var tagText = retryQ ? ("解き直し "+retryDone+" / "+retryTotal+" ・ "+cur.tag)
+                       : (MODE === "mix" ? "" : cur.tag);
+  $("qTag").textContent = tagText;
+  $("qTag").style.display = tagText ? "" : "none";
+  $("qNo").textContent = retryQ ? "" : ("第 "+(total+1)+" 問");
+  $("qText").innerHTML = cur.qHtml;
+  $("figArea").innerHTML = cur.fig || "";
+  renderOptions();
+  qStart = nowMs();
+  try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0,0); }
+}
+
+function renderOptions(){
+  var host = $("partArea");
+  host.innerHTML = "";
+  var wrap = document.createElement("div");
+  wrap.className = "part";
+
+  if(cur.label){                   /* 空なら見出しの行ごと出さない */
+    var lab = document.createElement("div");
+    lab.className = "p-label";
+    lab.textContent = cur.label;
+    wrap.appendChild(lab);
+  }
+
+  var opts = document.createElement("div");
+  opts.className = "opts";
+  cur.options.forEach(function(o, oi){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "optBtn" + (o.cls ? " "+o.cls : "");
+    b.dataset.idx = oi;
+    b.innerHTML = o.html;          /* 中身はこの画面で組み立てた数・単位・文だけ（文は esc 済み） */
+    b.addEventListener("click", function(){ tapOption(oi); });
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  host.appendChild(wrap);
+}
+
+function tapOption(oi){
+  if(graded) return;
+  sel = oi;
+  $("toast").textContent = "";
+  document.querySelectorAll(".optBtn").forEach(function(b){
+    b.classList.toggle("on", Number(b.dataset.idx) === oi);
+  });
+}
+
+/* ---------- 答え合わせ ---------- */
+function check(){
+  if(graded || !cur) return;
+  if(sel < 0){ $("toast").textContent = "答えを選んでください"; return; }
+
+  graded = true;
+  var ok = (sel === cur.correct);
+  var btns = document.querySelectorAll(".optBtn");
+  safeDivp("markChoices", btns, { correct:cur.correct, selected:sel,
+                                  dimOthers:true, label:"正解" });
+  btns.forEach(function(b){ b.disabled = true; });
+
+  total++;
+  if(ok){ score++; streak++; } else { streak = 0; }
+  renderScore();
+
+  var sec = Math.round((nowMs()-qStart)/1000);
+  /* 学習記録（未ログイン・ローカルでは黙ってスキップされる）。
+     図（箱ひげ図・ドットプロット・ヒストグラム）は question_figure、文で答える問題は
+     question_choices も渡す（どちらも誤答のときだけ保存され、teacher.php の解き直しプリントに出る） */
+  safeDivp("answer", ok, {
+    question_key: curKey,
+    question_params: { m: curKey, s: curSeed },     /* 種方式：この2つで同じ問題を作り直せる */
+    question_text: cur.plainQ,
+    question_figure: cur.fig || null,
+    question_choices: cur.printOpts
+      ? cur.options.map(function(o){ return { t:"tex", v:capBytes(o.plain, 300) }; }) : null,
+    correct_answer: cur.ansText,
+    wrong_answer: ok ? null : cur.options[sel].plain,
+    time_taken_sec: (sec > 0 && sec < 600) ? sec : null
+  });
+
+  $("fbMsg").className = "fb-msg " + (ok ? "good" : "bad");
+  $("fbMsg").textContent = ok ? "正解！ よくできました" : "おしい！ 解き方を確認しよう";
+  $("expl").innerHTML = cur.expl;
+  $("feedback").classList.add("show");
+  $("checkBtn").style.display = "none";
+  $("nextBtn").style.display = "block";
+  $("toast").textContent = "";
+
+  /* 正解エフェクト（中学用の「正解」はんこ）。第1引数のカードの中に出る。
+     カードを作り直さないので自動で引っこめる（次の問題でも clearStamp で消す） */
+  if(ok) safeDivp("correct", "#qcard", { fadeMs:1200 });
+}
+
+function renderScore(){
+  $("scoreOk").textContent = score;
+  $("scoreAll").textContent = total;
+  $("scoreStreak").textContent = streak;
+}
+
+/* ---------- モード選択 ---------- */
+function startMode(m){
+  if(!MODE_KEYS[m]) return;
+  MODE = m;
+  retryQ = null;
+  score = 0; total = 0; streak = 0;
+  renderScore();
+  $("modeLabel").textContent = MODE_LABEL[m] || "";
+  document.body.classList.remove("choosing", "simming");
+  newQuestion();
+}
+function backHome(){
+  document.body.classList.remove("simming");
+  document.body.classList.add("choosing");
+  retryQ = null;
+  cur = null;
+  clearStamp();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ---------- 解き直し（?retry=1） ---------- */
+function showRetryBanner(msg){
+  var slot = $("retryBannerSlot");
+  var e = $("retryBanner");
+  if(!e){
+    e = document.createElement("div");
+    e.id = "retryBanner";
+    slot.appendChild(e);
+  }
+  e.textContent = msg;
+}
+function initRetry(){
+  if(!(window.Divp && typeof Divp.getRetries === "function")) return;
+  Divp.getRetries().then(function(items){
+    var use = (items||[]).filter(function(it){
+      var p = it && it.question_params;
+      return p && GENS[p.m] && typeof p.s === "number";
+    });
+    if(!use.length){
+      showRetryBanner("解き直せる問題はまだありません。まちがえた問題がここにたまっていきます。");
+      return;
+    }
+    retryQ = use.slice();
+    retryTotal = retryQ.length;
+    retryDone = 0;
+    MODE = "retry";
+    score = 0; total = 0; streak = 0;
+    renderScore();
+    $("modeLabel").textContent = "まちがえた問題の解き直し";
+    document.body.classList.remove("choosing", "simming");
+    newQuestion();
+  }).catch(function(){});
+}
+
+/* =====================================================================
+   印刷（A4・問題＋答え）。紙は毎回ちがう問題でよいので1問ごとに種を引く。
+   画面の問題と同じ生成関数を使うので、問題の中身・図・答え・解き方は画面と一致する。
+   ⚠ makeQ() は乱数の状態を書きかえるが、画面の問題(cur)は作り終わっているので影響しない。
+   ===================================================================== */
+function printItems(mode){
+  var keys = PRINT_KEYS[mode] || PRINT_KEYS.mix, seen = {}, seenTag = {}, out = [];
+  keys.forEach(function(k){
+    /* 同じ問題は2つ並べない。できれば同じ種類（タグ）もさけて、いろいろな型を出す */
+    var q = null;
+    for(var t=0; t<30; t++){
+      q = makeQ(k, rngPick());
+      if(!seen[q.plainQ] && ((seenTag[q.tag] || 0) < 2 || t >= 12)) break;
+    }
+    seen[q.plainQ] = 1;
+    seenTag[q.tag] = (seenTag[q.tag] || 0) + 1;
+    out.push(q);
+  });
+  return out;
+}
+/* 答えのページに出す「解き方」＝画面の解説の手順だけ（ポイントはのぞく） */
+function printHow(q){
+  var box = document.createElement("div");
+  box.innerHTML = q.expl;
+  var rm = box.querySelectorAll(".ttl, .kufu");
+  for(var i=0;i<rm.length;i++) rm[i].parentNode.removeChild(rm[i]);
+  var steps = box.querySelectorAll(".step"), s = [];
+  for(i=0;i<steps.length;i++){
+    var h = steps[i].innerHTML.replace(/<br>/g, "").replace(/<\/?b>/g, "");
+    if(/^答え/.test(steps[i].textContent)) continue;
+    if(h) s.push(h);
+  }
+  return s.join(" → ");
+}
+function printAns(q){
+  var o = q.options[q.correct];
+  return q.printOpts ? KANA4[q.correct]+"　"+o.html : o.html;
+}
+function buildPrint(mode){
+  var items = printItems(mode);
+  var d = new Date();
+  var dateStr = d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  var label = MODE_LABEL[mode] || MODE_LABEL.mix;
+  function head(sub){
+    return '<div class="p-head"><div><div class="p-school">中京個別指導学院</div>'
+      + '<div class="p-title">箱ひげ図マスター<small>'+esc(label)+'　'+sub+'</small></div></div>'
+      + '<div class="p-name">'+dateStr+'　名前<span></span></div></div>';
+  }
+  var qh = items.map(function(q,i){
+    var opts = q.printOpts
+      ? '<div class="p-opts">'+q.options.map(function(o,k){ return '<span class="sit"><span class="sl">'+KANA4[k]+'</span>'+o.html+'</span>'; }).join("")+'</div>'
+      : '';
+    /* 番号と種類は問題文の1行目に入れる（別の行にすると、図が大きい種類で A4 からはみ出す） */
+    return '<div class="p-item"><div class="p-q"><span class="p-no">'+(i+1)+'</span><span class="p-tag">'+esc(q.tag)+'</span>'
+      + q.qHtml+'</div>'
+      + (q.fig ? '<div class="p-fig'+(q.tall ? " tall" : "")+'">'+q.fig+'</div>' : '')
+      + opts
+      + '<div class="p-ans">答え<i></i>'+esc(q.u)+'</div></div>';
+  }).join("");
+  var ah = items.map(function(q,i){
+    return '<div class="a-item"><span class="p-no">'+(i+1)+'</span>'
+      + '<span class="a-v">'+printAns(q)+'</span>'
+      + '<span class="a-how">'+printHow(q)+'</span></div>';
+  }).join("");
+  var wm = window.ChukyoPrint ? ChukyoPrint.img() : "";
+  return wm
+    + '<div class="sheet">'+head("問題")+'<p class="p-inst">'+esc(printInst(mode))+'</p>'
+    + '<div class="p-grid">'+qh+'</div></div>'
+    + '<div class="sheet">'+head("答え")+'<div class="a-grid">'+ah+'</div></div>';
+}
+function printSheet(mode){
+  if(!PRINT_KEYS[mode]) mode = "mix";
+  var area = $("printArea");
+  /* 透かしは position:fixed で1枚だけ置く＝印刷ではどのページにも同じ位置に出る */
+  var wmCss = window.ChukyoPrint ? '<style>'+ChukyoPrint.css({ zIndex:0 })+'.wm{position:fixed;}</style>' : "";
+  area.innerHTML = wmCss + buildPrint(mode);
+  /* 透かし画像のデコードを待ってから印刷する（直後に print() するとロゴが抜けることがある） */
+  if(window.ChukyoPrint && ChukyoPrint.print) ChukyoPrint.print(area);
+  else window.print();
+}
+
+/* =====================================================================
+   まとめの図（各部分の名前）
+   ===================================================================== */
+function summaryFig(){
+  var cv = Cv(), A = { lo:0, hi:100, mi:5, ma:10 }, sx = scaleOf(A), f = [10, 30, 45, 65, 90], x = f.map(sx);
+  boxAt(cv, sx, 40, f, 24);
+  [[0,"最小値"],[2,"中央値"],[4,"最大値"]].forEach(function(a){
+    cvLine(cv, [x[a[0]],22], [x[a[0]],26], C.shu, 1.2);
+    cvTx(cv, x[a[0]], 14, a[1], C.shu, "middle", 11.5);
+  });
+  [[1,"第1四分位数"],[3,"第3四分位数"]].forEach(function(a){
+    cvLine(cv, [x[a[0]],54], [x[a[0]],58], C.shu, 1.2);
+    cvTx(cv, x[a[0]], 66, a[1], C.shu, "middle", 11.5);
+  });
+  function bracket(a, b, y, s){
+    cvLine(cv, [a,y], [b,y], C.ai, 1.4);
+    cvLine(cv, [a,y-4], [a,y+4], C.ai, 1.4);
+    cvLine(cv, [b,y-4], [b,y+4], C.ai, 1.4);
+    cvTx(cv, (a+b)/2, y+12, s, C.ai, "middle", 11);
+  }
+  bracket(x[1], x[3], 82, "四分位範囲（箱の長さ）");
+  bracket(x[0], x[4], 106, "範囲");
+  return cvFin(cv, 0, 8, "箱ひげ図の各部分の名前");
+}
+
+/* =====================================================================
+   体験：箱ひげ図を動かしてみよう（記録しない。Math.random を使う）
+   0〜20 の数直線に点（データ）をおいたりとったりして、5つの値・範囲・四分位範囲の変わり方を見る。
+   ===================================================================== */
+var SIM = { data:[], act:"add", prev:null, last:"" };
+var SIM_W = 320, SIM_L = 20, SIM_MAX = 30, SIM_STACK = 7;
+function simRand(n){ return Math.floor(Math.random()*n); }
+function simX(v){ return SIM_L + v/20*PW; }
+function simStats(a){
+  if(a.length < 4) return null;
+  var f = five(a);
+  return { f:f, R:f[4]-f[0], I:f[3]-f[1] };
+}
+function simRandom(){
+  var n = 9 + simRand(6), a = [];
+  for(var i=0;i<n;i++) a.push(3 + simRand(8) + simRand(8));
+  SIM.data = a; SIM.prev = null; SIM.last = "rand";
+  simDraw();
+}
+function simEdit(v){
+  var a = SIM.data, cnt = a.filter(function(x){ return x === v; }).length;
+  SIM.prev = simStats(a);
+  if(SIM.act === "del"){
+    var i = a.indexOf(v);
+    if(i < 0) return;
+    a.splice(i, 1);
+  }else{
+    if(a.length >= SIM_MAX || cnt >= SIM_STACK) return;
+    a.push(v);
+  }
+  SIM.last = SIM.act;
+  simDraw();
+}
+function simFar(){
+  var a = SIM.data;
+  SIM.prev = simStats(a);
+  var v = 20;
+  while(v > 0 && a.filter(function(x){ return x === v; }).length >= SIM_STACK) v--;
+  if(a.length < SIM_MAX) a.push(v);
+  SIM.last = "far";
+  simDraw();
+}
+function simDraw(){
+  var a = SIM.data, st = simStats(a), s = "", i, cnt = {};
+  var BASE = 76, BOXY = 104, AX = 128, H = 152;
+  for(i=0;i<=20;i++){
+    var x = simX(i), maj = i % 5 === 0;
+    s += '<line x1="'+n2(x)+'" y1="8" x2="'+n2(x)+'" y2="'+AX+'" stroke="'+(maj ? C.gridM : C.gridL)+'" stroke-width="'+(maj ? 1 : 0.8)+'"/>'
+       + '<line x1="'+n2(x)+'" y1="'+AX+'" x2="'+n2(x)+'" y2="'+(AX+(maj ? 5 : 3))+'" stroke="'+C.ink+'" stroke-width="1"/>';
+    if(maj) s += '<text x="'+n2(x)+'" y="'+(AX+16)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+C.ink+'" font-family="'+SVGFONT+'">'+i+'</text>';
+  }
+  s += '<line x1="'+SIM_L+'" y1="'+AX+'" x2="'+(SIM_L+PW)+'" y2="'+AX+'" stroke="'+C.ink+'" stroke-width="1.3"/>'
+     + '<line x1="'+SIM_L+'" y1="'+BASE+'" x2="'+(SIM_L+PW)+'" y2="'+BASE+'" stroke="'+C.sub+'" stroke-width="1"/>';
+  sortN(a).forEach(function(v){
+    cnt[v] = (cnt[v] || 0) + 1;
+    s += '<circle cx="'+n2(simX(v))+'" cy="'+(BASE-5-(cnt[v]-1)*9)+'" r="3.8" fill="'+C.ai+'"/>';
+  });
+  if(st){
+    var cv = Cv();
+    boxAt(cv, simX, BOXY, st.f, 22);
+    s += cv.s;
+  }else{
+    s += '<text x="'+(SIM_L+PW/2)+'" y="'+BOXY+'" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="'+C.sub+'" font-family="'+SVGFONT+'">点を4個以上おくと、ここに箱ひげ図が出ます</text>';
+  }
+  $("simPlot").innerHTML = '<svg viewBox="0 0 '+SIM_W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ドットプロットと箱ひげ図">'
+    + '<rect x="0" y="0" width="'+SIM_W+'" height="'+H+'" fill="#FFFFFF"/>'+s+'</svg>';
+
+  /* 小さい順のならび（前半・中央値・後半を色分け） */
+  var b = sortN(a), n = b.length, h = n>>1, html = "";
+  if(n){
+    html = "小さい順（"+n+"個）：";
+    html += b.map(function(v, k){
+      var cls = k < h ? "lo" : k >= n-h ? "hi" : "md";
+      var sep = (k === h && n % 2 === 0) ? '<span class="md">｜</span> ' : "";
+      return sep+'<span class="'+cls+'">'+v+'</span>';
+    }).join(" ");
+    html += '<br><span class="lo">前半</span>の中央値が第1四分位数、<span class="hi">後半</span>の中央値が第3四分位数'
+          + (n % 2 ? '（<span class="md">まん中</span>は中央値なので、どちらにも入れない）' : '');
+  }
+  $("simSorted").innerHTML = html;
+
+  var p = SIM.prev;
+  function td(v, pv){ return '<td'+(p && pv !== v ? ' class="chg"' : '')+'>'+(st ? nf(v) : "−")+'</td>'; }
+  var cur5 = st ? st.f : [0,0,0,0,0], pre5 = p ? p.f : cur5;
+  $("simStats").innerHTML =
+      '<tr><th>最小値</th><th>第1<br>四分位数</th><th>中央値</th><th>第3<br>四分位数</th><th>最大値</th></tr>'
+    + '<tr>'+cur5.map(function(v, k){ return td(v, pre5[k]); }).join("")+'</tr>'
+    + '<tr><th colspan="2">範囲</th><th></th><th colspan="2">四分位範囲</th></tr>'
+    + '<tr><td colspan="2"'+(p && st && p.R !== st.R ? ' class="chg"' : '')+'>'+(st ? nf(st.R) : "−")+'</td><td></td>'
+    + '<td colspan="2"'+(p && st && p.I !== st.I ? ' class="chg"' : '')+'>'+(st ? nf(st.I) : "−")+'</td></tr>';
+
+  var note = "赤い数字は、さっきの操作で変わった値です。";
+  if(SIM.last === "far" && p && st){
+    note = "はなれた値を1つ足すと、<b>範囲は "+nf(p.R)+" → "+nf(st.R)+"</b>、<b>四分位範囲は "+nf(p.I)+" → "+nf(st.I)+"</b>。"
+         + "範囲は極端な値の影響を大きく受けるけれど、四分位範囲はあまり変わりません。";
+  }else if(!st){
+    note = "点（データ）を4個以上おいてみよう。";
+  }
+  $("simNote").innerHTML = note;
+}
+function startSim(){
+  document.body.classList.remove("choosing");
+  document.body.classList.add("simming");
+  if(!SIM.data.length) simRandom(); else simDraw();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ---------- イベント ---------- */
+document.querySelectorAll(".m-print-btns button").forEach(function(b){
+  b.addEventListener("click", function(){ printSheet(b.dataset.mode); });
+});
+$("printBtn").addEventListener("click", function(){ printSheet(MODE === "retry" ? "mix" : MODE); });
+document.querySelectorAll(".m-card").forEach(function(b){
+  b.addEventListener("click", function(){
+    if(b.dataset.sim) startSim(); else startMode(b.dataset.mode);
+  });
+});
+$("homeBtn").addEventListener("click", backHome);
+$("checkBtn").addEventListener("click", check);
+$("nextBtn").addEventListener("click", newQuestion);
+$("simHome").addEventListener("click", backHome);
+document.querySelectorAll("#simTools button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var act = b.dataset.act;
+    if(act === "rand") return simRandom();
+    if(act === "far") return simFar();
+    SIM.act = act;
+    document.querySelectorAll('#simTools button[data-act="add"], #simTools button[data-act="del"]').forEach(function(x){
+      x.classList.toggle("on", x === b);
+    });
+  });
+});
+$("simPlot").addEventListener("click", function(e){
+  var svg = $("simPlot").querySelector("svg");
+  if(!svg) return;
+  var r = svg.getBoundingClientRect();
+  if(!r.width) return;
+  var vx = (e.clientX - r.left) * SIM_W / r.width;
+  var v = Math.round((vx - SIM_L) / PW * 20);
+  if(v < 0 || v > 20) return;
+  simEdit(v);
+});
+$("sumFig").innerHTML = summaryFig();
+
+/* divp-core は defer で読まれるので、DOM構築後に初期化する */
+window.addEventListener("DOMContentLoaded", function(){
+  safeDivp("init", UNIT_KEY);
+  if(/[?&]retry=1/.test(location.search)){
+    try{ initRetry(); }catch(e){}
+  }
+});
+</script>
+</body>
+</html>

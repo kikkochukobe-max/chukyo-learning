@@ -136,6 +136,13 @@ return [
         'sub'   => '算数・小5',
         'url'   => '/learning/math/math_es5_hayasa.html',
     ],
+    // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）。
+    // 帯グラフ・円グラフ(graph)だけ誤答時に図を question_figure へ保存する（CLAUDE.md 2b）
+    'math_es5_wariai' => [
+        'title' => '割合マスター',
+        'sub'   => '算数・小5',
+        'url'   => '/learning/math/math_es5_wariai.html',
+    ],
     // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
     'math_es6_rittai_taiseki' => [
         'title' => '立体の体積マスター',
@@ -379,6 +386,13 @@ return [
         'sub'   => '数学・中2',
         'url'   => '/learning/math/math_js2_kakuritsu.html',
     ],
+    // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    // 箱ひげ図・ドットプロット・ヒストグラムは question_figure で保存する（図が無いと解けない種類があるため）
+    'math_js2_hakohige' => [
+        'title' => '箱ひげ図マスター',
+        'sub'   => '数学・中2',
+        'url'   => '/learning/math/math_js2_hakohige.html',
+    ],
     'allgrade_romaji' => [
         'title' => 'ローマ字マスター',
         'sub'   => 'ローマ字・五十音・英単語(おまけ)',
@@ -469,5 +483,12 @@ return [
         'title' => '電流・磁界マスター',
         'sub'   => '理科・中2',
         'url'   => '/learning/science/science_js2_denryu_jikai.html',
+    ],
+    // 中3「地球と宇宙（宇宙を観る）」。question_key はモード（uchuu/nisshu/nenshu/kisetsu/tsuki/kinsei/keisan）。
+    // 解き直しは静的問題が {id}、生成問題が {gen,…} で、どちらもツール側で同じ問題を作り直す（電流・磁界マスターと同じ作り）
+    'science_js3_tentai' => [
+        'title' => '天体マスター',
+        'sub'   => '理科・中3',
+        'url'   => '/learning/science/science_js3_tentai.html',
     ],
 ];
