@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アニメーション解説｜中2数学 証明の穴埋めテキスト｜中京個別指導学院</title>
+<!--
+  中2数学 証明の穴埋めテキスト（print_math_js2_shoumei_anaume.html）のアニメーション解説ページ。テキストの問題ごとの QR コードから開く。
+  URL: handouts/shoumei2m.html?3-4 ＝ 問題 3-4／?3-M ＝ 第3章のお手本。章・問題は画面の中でも切りかえられる。
+  「次へ」を押すたびに証明が1行ずつ出て、その行に出てくる辺・角・三角形が図の上に色つきで描かれる。
+  「≡」の行では、片方の三角形が動いて（向きがちがうときは裏返って）もう片方にぴったり重なる。
+  色: 青＝はじめの行の1つめの三角形の辺・角／赤＝2つめの三角形の辺・角／緑＝共通な部分（足す・引く部分、「は共通」）／橙＝そのほか。
+      注目する三角形がない証明（面積など）は、出てきた順に青・赤・橙…。文の中の文字も図と同じ色にする。
+  色をつける辺・角・三角形は、証明の行の文字（AB・∠ABC・∠A・△ABC・四角形 ABCD）から自動で読む＝解説を1問ずつ書いていない。
+  問題を足し・直すと解説も自動で変わる（データは handouts/shoumei2m_data.js。印刷テキストと共用）。
+  ⚠ QR コードの URL（このファイル名と ?問題番号 の形）は印刷済みのテキストに焼きこまれる。ファイル名・番号の形を変えないこと。
+  学習記録には何も書かない（divp-core は読まない）。tests/shoumei-anaume.spec.js が全問を開いて確かめる。
+-->
+<script src="shoumei2m_data.js"></script>
+<style>
+:root{--paper:#FBFAF6;--grid:#ECE9E0;--ink:#33312B;--sub:#8B877C;--shu:#C73E2E;--ai:#2C5F8A;--line:#DAD6CB;
+  --cb:#2C5F8A;--cr:#C73E2E;--cg:#3E8E5A;--co:#D9822B;
+  --font:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  --round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px 130px}
+header{display:flex;align-items:center;gap:10px;padding:10px 0 8px;border-bottom:2px solid var(--ink)}
+header img{height:30px}
+header .t{font-family:var(--round);font-weight:bold;font-size:15px;line-height:1.3}
+header .t small{display:block;font-size:12px;font-weight:normal;color:var(--sub)}
+.crumb{margin:12px 0 4px;font-family:var(--round);font-weight:bold;font-size:18px;line-height:1.4}
+.crumb .k{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:1px 9px;font-size:14px;margin-right:6px;vertical-align:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button{font:inherit;font-size:14px;font-weight:bold;border:2px solid var(--ai);background:#fff;color:var(--ai);border-radius:999px;padding:3px 11px;cursor:pointer;min-width:44px}
+.tabs button.on{background:var(--ai);color:#fff}
+.tabs.pr button{border-color:var(--ink);color:var(--ink);border-radius:8px}
+.tabs.pr button.on{background:var(--ink);color:#fff}
+.tabs .lb{font-size:12px;color:var(--sub);align-self:center;margin-right:2px}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.qh{display:flex;gap:8px;align-items:flex-start}
+.pno{flex:none;font-family:var(--round);font-weight:bold;font-size:14px;color:#fff;background:var(--ink);border-radius:5px;padding:1px 8px;margin-top:2px}
+.pno.m{background:#fff;color:var(--ink);border:2px solid var(--ink);padding:0 7px}
+.lv{flex:none;font-size:13px;margin-top:4px;letter-spacing:-.05em}
+.q{flex:1;font-weight:bold;line-height:1.6}
+.hint{font-size:14px;color:var(--sub);margin-top:6px}
+.hint b{color:var(--ink);font-family:var(--round);margin-right:4px}
+/* 図：解説の行を読んでいる間も見えるように、画面の上にはりつける */
+.figbox{position:sticky;top:0;z-index:3;background:#fff;margin:8px -14px 0;padding:6px 14px 4px;border-bottom:1.5px dashed var(--line)}
+.figbox svg{display:block;width:100%;max-width:460px;height:auto;max-height:42vh;margin:0 auto}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12.5px;color:var(--sub);margin-top:2px;min-height:1.2em}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.steps{margin:6px 0 0;padding:0;list-style:none}
+.st{display:none;padding:7px 8px;border-radius:8px;border-bottom:1px dashed var(--line);font-size:17px;line-height:1.9;cursor:pointer}
+.st.on{display:block;animation:up .45s ease-out}
+.st,.fin{scroll-margin-top:calc(42vh + 60px);scroll-margin-bottom:96px}
+.hd{font-weight:bold;font-size:15px;padding:6px 8px 0}
+.st.cur{background:#FFF7DB;box-shadow:inset 4px 0 0 #E2B93B}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.st .nt{display:block;font-size:13px;color:var(--ai);line-height:1.5;margin-top:1px}
+.st .nt::before{content:"◀ ";color:var(--sub)}
+.st.tip{border:2px solid var(--shu);background:#FFF6F3;cursor:default;font-size:15px;line-height:1.7;margin-bottom:4px}
+.st.tip b.h{color:var(--shu);font-family:var(--round);margin-right:6px}
+.st.cur.tip{box-shadow:none}
+.tm{font-weight:bold;color:var(--c)}
+.bk{display:inline-block;border:1.5px solid var(--ink);border-radius:5px;padding:0 .35em 0 1.1em;position:relative;line-height:1.45;margin:0 .1em;background:#fff}
+.bk .bl{position:absolute;left:.15em;top:.05em;font-size:.6em;line-height:1;color:#777}
+.bk .ba{color:var(--shu);font-weight:bold}
+.st.on .bk .ba{animation:pop .5s .35s both}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 .12em}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .3em}
+.fin{display:none;margin-top:10px;border:2.5px solid var(--shu);border-radius:10px;padding:8px 12px;font-size:17px;font-weight:bold;color:var(--shu);text-align:center;background:#fff}
+.fin.on{display:block;animation:up .45s ease-out}
+.prog{font-size:13px;color:var(--sub);text-align:right;margin-top:6px}
+/* 図の色づけ（shoumei2m_data.js の figSVG が opt.hl で描く。--d が描きはじめる秒） */
+.hl-s{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw .75s ease-out forwards;animation-delay:var(--d,0s)}
+.hl-a,.hl-p{opacity:0;animation:pop .6s forwards;animation-delay:var(--d,0s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{0%{opacity:0}55%{opacity:1}75%{opacity:.45}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .hl-s,.hl-a,.hl-p,.st.on,.st.on .bk .ba,.fin.on{animation:none;opacity:1;stroke-dashoffset:0}
+}
+/* 下に固定した操作ボタン（片手で押せるように） */
+.ctl{position:fixed;left:0;right:0;bottom:0;background:rgba(251,250,246,.96);border-top:2px solid var(--ink);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.ctl .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.ctl button{font:inherit;font-weight:bold;border-radius:10px;padding:10px 0;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.ctl #bNext{flex:2;background:var(--shu);border-color:var(--shu);color:#fff;font-size:18px}
+.ctl #bNext.done{background:var(--ai);border-color:var(--ai)}
+.ctl #bBack,.ctl #bAll{flex:1;font-size:14px}
+button:disabled{opacity:.4;cursor:default}
+.msg{margin:24px 0;padding:14px;border:2px dashed var(--sub);border-radius:10px;background:#fff}
+footer{margin-top:24px;font-size:13px;color:var(--sub);text-align:center}
+footer a{color:var(--ai)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="https://chukyokobetsu.com/manage/wp-content/themes/chukyo/images/common/logo_chukyo.png" alt="" onerror="this.style.display='none'">
+    <div class="t">中京個別指導学院<small>中2 数学　証明の穴埋めテキスト　アニメーション解説</small></div>
+  </header>
+  <div id="main"></div>
+  <footer>図の色は、文の中の文字の色と同じです。行をタップすると、その行の図をもう一度見られます。<br><a href="/learning/">中京個別 AI 学習ツール（証明マスター）で練習する</a></footer>
+</div>
+<div class="ctl"><div class="in">
+  <button id="bBack" type="button">◀ もどる</button>
+  <button id="bNext" type="button">解説スタート ▶</button>
+  <button id="bAll" type="button">全部見る</button>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+var CH=window.CH, SF=window.SFIG;
+var C_B='#2C5F8A', C_R='#C73E2E', C_G='#3E8E5A', C_O='#D9822B';
+var ORDER=[C_B,C_R,C_O,'#7A4E9C','#2E8A8A'];
+var KANA='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワ'.split('');
+
+/* ===== 問題の一覧（キー: 3-4 ＝ 問題、3-M ＝ お手本） ===== */
+var LIST=[], BYKEY={};
+(CH||[]).forEach(function(C){
+  if(C.model) LIST.push({key:C.no+'-M',C:C,m:C.model});
+  C.probs.forEach(function(p){ LIST.push({key:p.no,C:C,p:p}); });
+});
+LIST.forEach(function(e,i){ e.i=i; BYKEY[e.key]=e; });
+
+/* ===== 証明の行から、辺・角・三角形を読む ===== */
+function clean(s){ return String(s).replace(/\{\{(.+?)\}\}/g,'$1'); }
+function srt(s){ return s.split('').sort().join(''); }
+function keyOf(k,p){ return k==='s'?'s:'+srt(p):k==='a'?'a:'+p.charAt(1)+srt(p.charAt(0)+p.charAt(2)):'p:'+srt(p); }
+// 文字列 s の中の項を順に返す。{raw, k:'s'|'a'|'p', p:点の並び（決まらなければ null）, i:位置, n:長さ}
+var TOK=/(平行四辺形 ?|四角形 ?|長方形 ?|ひし形 ?|正方形 ?|□)([A-Z]{4})|△([A-Z]{3})|∠([A-Z]{3})|∠([A-Za-z])(?![A-Za-z])|(^|[^A-Z∠△□])([A-Z]{2})(?![A-Z])/g;
+function tokens(s,ctx){
+  var r=[], m; TOK.lastIndex=0;
+  while((m=TOK.exec(s))){
+    if(m[2]) r.push({raw:m[0],k:'p',p:m[2],i:m.index,n:m[0].length});
+    else if(m[3]) r.push({raw:m[0],k:'p',p:m[3],i:m.index,n:m[0].length});
+    else if(m[4]) r.push({raw:m[0],k:'a',p:m[4],i:m.index,n:m[0].length});
+    else if(m[5]) r.push({raw:m[0],k:'a',p:oneAngle(m[5],ctx),i:m.index,n:m[0].length,one:true});
+    else { var off=m[6].length; r.push({raw:m[7],k:'s',p:m[7],i:m.index+off,n:2}); }
+  }
+  return r;
+}
+// ∠A のような1文字の角を3点にする：注目する三角形 → 図の角の文字（∠a） → chk の角 の順にさがす
+function oneAngle(c,ctx){
+  if(/[a-z]/.test(c)){ var al=(ctx.fig&&ctx.fig.al)||[]; for(var i=0;i<al.length;i++) if(al[i][1]===c) return al[i][0]; return null; }
+  var tr=ctx.tris||[];
+  for(var j=0;j<tr.length;j++){ var t=tr[j], k=t.indexOf(c); if(k>=0) return t.charAt((k+1)%3)+c+t.charAt((k+2)%3); }
+  var ch=(ctx.chk||[]).join(' '), re=new RegExp('∠([A-Z])'+c+'([A-Z])'), m=re.exec(ch);
+  return m?m[1]+c+m[2]:null;
+}
+function havePts(P,p){ if(!P||!p) return false; for(var i=0;i<p.length;i++) if(!P[p.charAt(i)]) return false; return true; }
+
+/* 1問ぶんの解説の段取りをつくる（ページの描画とテストが使う） */
+function plan(e){
+  var src=e.p||e.m, fig=src.fig||null, P=null;
+  if(fig){ try{ P=SF.resolvePts(fig.P); }catch(err){ P=null; } }
+  var isModel=!!e.m, raw=[], notes=[];
+  if(isModel) src.pf.forEach(function(l){ raw.push(l[0]); notes.push(l[1]||''); });
+  else (src.pf||src.items).forEach(function(l){ raw.push(l); notes.push(''); });
+  var plain=raw.map(clean);
+  // 注目する2つの三角形（「△ABC と △DEF で、」の行）
+  var tris=[], decl=-1;
+  plain.some(function(l,i){ var m=/^△([A-Z]{3}) と △([A-Z]{3}) で、/.exec(l); if(m){ tris=[m[1],m[2]]; decl=i; return true; } return false; });
+  var ctx={fig:fig,tris:tris,chk:src.chk};
+  // 共通な部分：＋・− でつながって、2つ以上の式に出てくる項と、「は共通」「が共通」の項
+  var COMMON={}, cnt={};
+  plain.forEach(function(l){
+    l.split(/[、　]/).forEach(function(ck){
+      if(ck.indexOf('=')<0||!/[+−]/.test(ck)) return;
+      var seen={}; tokens(ck,ctx).forEach(function(t){
+        if(!t.p||!/[+−]/.test(ck.charAt(t.i-1)+ck.charAt(t.i+t.n))) return; // 「＋」「−」でつながっている項だけ数える
+        var k=keyOf(t.k,t.p); if(!seen[k]){ seen[k]=1; cnt[k]=(cnt[k]||0)+1; } });
+    });
+    var m, re=/(∠[A-Za-z]{1,3}|△[A-Z]{3}|[A-Z]{2}) ?[はが]共通/g;
+    while((m=re.exec(l))){ var t=tokens(m[1],ctx)[0]; if(t&&t.p) COMMON[keyOf(t.k,t.p)]=1; }
+  });
+  Object.keys(cnt).forEach(function(k){ if(cnt[k]>=2) COMMON[k]=1; });
+  // 色：共通＝緑、1つめの三角形＝青、2つめ＝赤、そのほか＝橙。注目する三角形がなければ出てきた順
+  var orderCol={}, oi=0;
+  function colorOf(t){
+    var k=keyOf(t.k,t.p);
+    if(COMMON[k]) return C_G;
+    if(tris.length){
+      var inT=function(tr){ for(var i=0;i<t.p.length;i++) if(tr.indexOf(t.p.charAt(i))<0) return false; return true; };
+      if(t.k==='p'){ if(srt(t.p)===srt(tris[0])) return C_B; if(srt(t.p)===srt(tris[1])) return C_R; return C_O; }
+      var a=inT(tris[0]), b=inT(tris[1]);
+      if(a&&b) return C_G; if(a) return C_B; if(b) return C_R; return C_O;
+    }
+    if(!orderCol[k]) orderCol[k]=ORDER[oi++%ORDER.length];
+    return orderCol[k];
+  }
+  var unresolved=[];
+  function lineInfo(l,i){
+    var toks=tokens(l,ctx), hl=[], seen={}, segs=[], angAt={}, move=null, note='';
+    var cg=/△([A-Z]{3})≡△([A-Z]{3})/.exec(l);
+    if(cg&&havePts(P,cg[1])&&havePts(P,cg[2])) move={from:cg[2],to:cg[1],c:C_R};
+    toks.forEach(function(t){
+      if(!t.p||(fig&&!havePts(P,t.p))){ if(fig&&!(t.k==='s'&&!t.p)) unresolved.push(e.key+' '+(i+1)+'行め '+t.raw); return; }
+      t.c=colorOf(t);
+      if(!fig) return;
+      var k=keyOf(t.k,t.p); if(seen[k]) return; seen[k]=1;
+      if(move&&t.k==='p') return;
+      var h={k:t.k,p:t.p,c:t.c,d:+(0.15+hl.length*0.45).toFixed(2)};
+      if(t.k==='s'){ // 同じ直線の上で重なる辺は、少しずらして並べる
+        var A=P[t.p.charAt(0)],B=P[t.p.charAt(1)],n=0;
+        segs.forEach(function(s){ if(overlap(A,B,s[0],s[1])) n++; });
+        if(n) h.off=(n%2?1:-1)*6*Math.ceil(n/2);
+        segs.push([A,B]);
+      }else if(t.k==='a'){ var v=t.p.charAt(1); angAt[v]=(angAt[v]||0)+1; h.r=17+7*(angAt[v]-1); }
+      hl.push(h);
+    });
+    // ひとこと（お手本は書いてあるものを使う）
+    if(notes[i]) note=notes[i];
+    else if(move) note='△'+move.from+' を動かすと、△'+move.to+' にぴったり重なる'+(flipped(P,move.from,move.to)?'（裏返して重なる）':'');
+    else {
+      var cm=commonIn(l); if(cm) note=cm;
+      else { var mc=/(∠[A-Za-z]{1,3}|[A-Z]{2}) ?は共通/.exec(l); if(mc&&tris.length) note='△'+tris[0]+' にも △'+tris[1]+' にもある'+(mc[1].charAt(0)==='∠'?'角':'辺'); }
+    }
+    return {toks:toks,hl:hl,move:move,note:note};
+  }
+  // その行で足す・引く共通な部分。前に「−」「＋」がついている所を優先し、なければ後ろの「＋」で足すとみる
+  function commonIn(l){
+    var exp=null, weak=null;
+    l.split(/[、　]/).forEach(function(ck){
+      if(ck.indexOf('=')<0||!/[+−]/.test(ck)) return;
+      tokens(ck,ctx).forEach(function(t){
+        if(!t.p||!COMMON[keyOf(t.k,t.p)]) return;
+        var b=ck.charAt(t.i-1), a=ck.charAt(t.i+t.n);
+        if(!exp&&(b==='−'||b==='+')) exp=[t.raw,b==='−'?'引く':'足す'];
+        else if(!weak&&a==='+') weak=[t.raw,'足す'];
+      });
+    });
+    var w=exp||weak;
+    return w?'共通な '+w[0]+' を'+w[1]:'';
+  }
+  var lines=plain.map(lineInfo);
+  // 方針（最初に出す）
+  var tip='';
+  if(src.kai) tip=src.kai;
+  else if(src.hint) tip=src.hint;
+  else if(tris.length&&!isModel){
+    var last=plain[plain.length-1];
+    tip=/^[A-Z∠=]+$/.test(last.replace(/\s/g,''))?'結論の「'+last+'」をいうために、△'+tris[0]+' と △'+tris[1]+' が合同であることを示す':'△'+tris[0]+' と △'+tris[1]+' が合同であることを示して、結論を導く';
+  }
+  return {e:e,src:src,fig:fig,P:P,raw:raw,plain:plain,lines:lines,tris:tris,decl:decl,tip:tip,colorOf:colorOf,ctx:ctx,unresolved:unresolved,isModel:isModel,items:!src.pf};
+}
+function overlap(A,B,C,D){ // AB と CD が同じ直線の上で重なっているか
+  var d=[B[0]-A[0],B[1]-A[1]], L=Math.hypot(d[0],d[1])||1;
+  function cr(p){ return Math.abs(d[0]*(p[1]-A[1])-d[1]*(p[0]-A[0]))/L; }
+  if(cr(C)>1e-6||cr(D)>1e-6) return false;
+  function t(p){ return ((p[0]-A[0])*d[0]+(p[1]-A[1])*d[1])/(L*L); }
+  var a=Math.min(t(C),t(D)), b=Math.max(t(C),t(D));
+  return Math.min(1,b)-Math.max(0,a)>1e-6;
+}
+function area2(P,s){ var a=P[s.charAt(0)],b=P[s.charAt(1)],c=P[s.charAt(2)]; return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]); }
+function flipped(P,f,t){ return area2(P,f)*area2(P,t)<0; }
+
+/* ===== 文：穴は答えを入れた箱に、項は図と同じ色に ===== */
+function frac(s){ return s.replace(/\[(\d+)\/(\d+)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>'); }
+function colorText(s,pl){
+  if(!pl.fig) return frac(s); // 図のない問題は色をつけない（図と結びつかない色はまぎらわしい）
+  var toks=tokens(s,pl.ctx), o='', at=0;
+  toks.forEach(function(t){ if(!t.p) return; o+=frac(s.slice(at,t.i))+'<span class="tm" style="--c:'+pl.colorOf(t)+'">'+t.raw+'</span>'; at=t.i+t.n; });
+  return o+frac(s.slice(at));
+}
+function lineHTML(l,pl,kc){
+  return l.split(/(\{\{.+?\}\})/).map(function(part){
+    var m=/^\{\{(.+)\}\}$/.exec(part);
+    if(m) return '<span class="bk"><span class="bl">'+KANA[kc.n++]+'</span><span class="ba">'+colorText(m[1],pl)+'</span></span>';
+    return colorText(part,pl);
+  }).join('');
+}
+
+/* ===== 画面 ===== */
+var st={pl:null,shown:0,cur:-1,raf:0};
+var main=document.getElementById('main'), bNext=document.getElementById('bNext'), bBack=document.getElementById('bBack'), bAll=document.getElementById('bAll');
+function stars(n){ return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n); }
+
+function render(){
+  var pl=st.pl, e=pl.e, C=e.C, src=pl.src;
+  var h='<div class="crumb"><span class="k">第'+C.no+'章</span>'+C.title+'</div>';
+  h+='<div class="tabs"><span class="lb">章</span>'+CH.map(function(c){ return '<button type="button" data-ch="'+c.no+'" class="'+(c.no===C.no?'on':'')+'">'+c.no+'</button>'; }).join('')+'</div>';
+  h+='<div class="tabs pr"><span class="lb">問題</span>'+LIST.filter(function(x){return x.C===C;}).map(function(x){
+      return '<button type="button" data-key="'+x.key+'" class="'+(x===e?'on':'')+'">'+(x.m?'お手本':x.key)+'</button>'; }).join('')+'</div>';
+  h+='<div class="card"><div class="qh">'+(e.m?'<span class="pno m">お手本</span>':'<span class="pno">'+e.key+'</span><span class="lv">'+stars(src.lv)+'</span>')+'<div class="q">'+src.q+'</div></div>';
+  if(pl.fig) h+='<div class="figbox"><div id="fig"></div><div class="legend" id="legend"></div></div>';
+  var steps=[], kc={n:0};
+  if(pl.tip) steps.push('<li class="st tip" data-i="-1"><b class="h">'+(src.hint&&!src.kai?'ヒント':'方針')+'</b>'+colorText(pl.tip,pl)+'</li>');
+  if(!pl.items) steps.push('<li class="hd">【証明】</li>');
+  pl.raw.forEach(function(l,i){
+    var nt=pl.lines[i].note;
+    steps.push('<li class="st ln" data-i="'+i+'">'+lineHTML(l,pl,kc)+(nt?'<span class="nt">'+colorText(nt,pl)+'</span>':'')+'</li>');
+  });
+  h+='<ol class="steps">'+steps.join('')+'</ol>';
+  h+='<div class="fin" id="fin">'+(pl.items?'これで全部！':'これで証明できた！')+'</div><div class="prog" id="prog"></div></div>';
+  main.innerHTML=h;
+  st.lis=[].slice.call(main.querySelectorAll('.st'));
+  st.total=st.lis.length;
+  main.querySelectorAll('[data-ch]').forEach(function(b){ b.onclick=function(){ var no=+b.getAttribute('data-ch'); go(LIST.filter(function(x){return x.C.no===no;})[0].key); }; });
+  main.querySelectorAll('[data-key]').forEach(function(b){ b.onclick=function(){ go(b.getAttribute('data-key')); }; });
+  st.lis.forEach(function(li,j){ li.onclick=function(){ if(j<st.shown){ st.cur=j; paint(false); } }; });
+  paint(false);
+}
+// 図を描きなおす（いま見ている行の色づけ）
+function drawFig(){
+  var pl=st.pl; if(!pl.fig) return;
+  var li=st.cur>=0?st.lis[st.cur]:null, i=li?+li.getAttribute('data-i'):-3, opt={tint:[],hl:[]}, leg=[];
+  var tintOn=pl.tris.length&&i>=pl.decl;
+  if(pl.tris.length&&i===-1){ // 方針：2つの三角形を出す
+    opt.hl=[{k:'p',p:pl.tris[0],c:C_B,d:.15},{k:'p',p:pl.tris[1],c:C_R,d:.6}];
+  }else{
+    if(tintOn) opt.tint=[{p:pl.tris[0],c:C_B},{p:pl.tris[1],c:C_R}];
+    if(i>=0){ var L=pl.lines[i]; opt.hl=L.hl; opt.move=L.move; }
+  }
+  if(pl.tris.length&&i!==-3) leg=['<span style="--c:'+C_B+'">△'+pl.tris[0]+'</span>','<span style="--c:'+C_R+'">△'+pl.tris[1]+'</span>','<span style="--c:'+C_G+'">共通な部分</span>'];
+  if(i>=0&&opt.hl.some(function(h){return h.c===C_O;})&&pl.tris.length) leg.push('<span style="--c:'+C_O+'">そのほか</span>');
+  document.getElementById('fig').innerHTML=SF.figSVG(pl.fig,opt);
+  document.getElementById('legend').innerHTML=leg.join('');
+  cancelAnimationFrame(st.raf);
+  var mv=document.querySelector('#fig .hl-mv'); if(mv) runMove(mv);
+}
+function pts(s){ return s.split(' ').map(function(p){ var a=p.split(','); return [+a[0],+a[1]]; }); }
+function cen(a){ return [(a[0][0]+a[1][0]+a[2][0])/3,(a[0][1]+a[1][1]+a[2][1])/3]; }
+function ease(x){ x=Math.max(0,Math.min(1,x)); return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2; }
+function setPts(el,a){ el.setAttribute('points',a.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2);}).join(' ')); }
+// 三角形を重ねる：向きがちがうときは、はじめに裏返す（左右に縮めてひっくり返す）。そのあと回しながら動かす
+function runMove(el){
+  var F=pts(el.getAttribute('data-from')), T=pts(el.getAttribute('data-to'));
+  var cr=function(a){ return (a[1][0]-a[0][0])*(a[2][1]-a[0][1])-(a[1][1]-a[0][1])*(a[2][0]-a[0][0]); };
+  var flip=cr(F)*cr(T)<0, cF=cen(F), cT=cen(T);
+  var Fp=flip?F.map(function(p){return [2*cF[0]-p[0],p[1]];}):F;
+  var th=Math.atan2(T[1][1]-T[0][1],T[1][0]-T[0][0])-Math.atan2(Fp[1][1]-Fp[0][1],Fp[1][0]-Fp[0][0]);
+  while(th>Math.PI) th-=2*Math.PI; while(th<=-Math.PI) th+=2*Math.PI;
+  var D0=600, D1=flip?800:0, D2=1500, t0=null;
+  function at(u){ var c=Math.cos(th*u), s=Math.sin(th*u); return Fp.map(function(p){ var x=p[0]-cF[0], y=p[1]-cF[1]; return [cF[0]+(cT[0]-cF[0])*u+x*c-y*s, cF[1]+(cT[1]-cF[1])*u+x*s+y*c]; }); }
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){ setPts(el,T); return; }
+  function step(now){
+    if(t0==null) t0=now; var t=now-t0;
+    if(t<D0) setPts(el,F);
+    else if(t<D0+D1){ var k=1-2*ease((t-D0)/D1); setPts(el,F.map(function(p){return [cF[0]+(p[0]-cF[0])*k,p[1]];})); }
+    else setPts(el,at(ease((t-D0-D1)/D2)));
+    if(t<D0+D1+D2) st.raf=requestAnimationFrame(step); else setPts(el,T);
+  }
+  st.raf=requestAnimationFrame(step);
+}
+/* shown = 出ている行の数。total まで出たら「これで証明できた！」 */
+function paint(scroll){
+  st.lis.forEach(function(li,i){ li.classList.toggle('on',i<st.shown); li.classList.toggle('cur',i===st.cur); });
+  var last=st.shown>=st.total;
+  document.getElementById('fin').classList.toggle('on',last);
+  bNext.classList.toggle('done',last);
+  bNext.textContent=st.shown===0?'解説スタート ▶':(!last?'次へ ▶':(st.pl.e.i+1<LIST.length?'次の問題へ ▶':'最初の問題へ ▶'));
+  bBack.disabled=st.shown===0;
+  bAll.disabled=last;
+  document.getElementById('prog').textContent=st.shown+' ／ '+st.total;
+  drawFig();
+  if(scroll){ var el=last?document.getElementById('fin'):st.lis[st.cur]; if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function go(key){
+  var e=BYKEY[key]; if(!e) return;
+  st.pl=plan(e); st.shown=0; st.cur=-1;
+  history.replaceState(null,'','?'+key);
+  document.title='解説 '+(e.m?'第'+e.C.no+'章 お手本':e.key)+'｜中2数学 証明の穴埋めテキスト';
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function onNext(){
+  if(!st.pl){ go(LIST[0].key); return; }
+  if(st.shown>=st.total){ var n=LIST[st.pl.e.i+1]||LIST[0]; go(n.key); return; }
+  st.shown++; st.cur=st.shown-1; paint(true);
+}
+bNext.onclick=onNext;
+bBack.onclick=function(){ if(st.pl&&st.shown>0){ st.shown--; st.cur=st.shown-1; paint(true); } };
+bAll.onclick=function(){ if(!st.pl) return; st.shown=st.total; st.cur=st.total-1; paint(true); };
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); bNext.click(); }
+  else if(e.key==='ArrowLeft'){ bBack.click(); }
+});
+window.SHOUMEI2M={LIST:LIST,plan:plan,go:go,state:st};
+
+/* ===== 起動：?3-4 / ?3-M ===== */
+var key=decodeURIComponent(location.search.replace(/^\?/,'').split('&')[0]||'');
+if(!CH||!LIST.length){
+  main.innerHTML='<div class="msg">データが読めませんでした。ページを開き直してください。</div>';
+  document.querySelector('.ctl').style.display='none';
+}else if(!BYKEY[key]){
+  main.innerHTML='<div class="msg">テキストの QR コードから開いてください。<br>（URL の最後が「?3-4」のように、問題の番号になっています）<br><br>下の「解説スタート」で、第1章から見ることもできます。</div>';
+  bBack.disabled=true; bAll.disabled=true;
+}else go(key);
+})();
+</script>
+</body>
+</html>
