@@ -107,7 +107,7 @@ test('①④ 判定直後に飛ぶ内容（モード名・種・プレーンな�
   // 図は出題直後のSVG。CSS変数は実際の色に解決してから保存する
   expect(info.question_figure.startsWith('<svg')).toBe(true);
   expect(info.question_figure).not.toContain('var(--');
-  expect(info.question_figure).toContain('#2E5077');    // --indigo
+  expect(info.question_figure).toContain('#2C5F8A');    // --indigo（＝藍 --ai）
   // 採点後に重ねる「正解の緑」は写っていない（答えが見えてしまう）
   expect(info.question_figure).not.toContain('#3E8E5A');
 
@@ -266,10 +266,13 @@ test('③ ?retry=1 は保存した種で同じ問題を出し直す', async ({ p
   expect(page.errors).toEqual([]);
 });
 
-test('③ pending が無ければ案内だけ出して通常出題を続ける', async ({ page }) => {
+test('③ pending が無ければ案内だけ出してモード選択画面のまま', async ({ page }) => {
   await stubDivp(page, []);
   await page.goto(TOOL + '?retry=1');
   await expect(page.locator('#retryBanner')).toContainText('まだありません');
+  await expect(page.locator('#modeNav')).toBeVisible();
+  // ふつうに種類を選べば練習できる
+  await page.click('.chip[data-mode="koten"]');
   await expect(page.locator('#checkBtn')).toBeVisible();
   expect(page.errors).toEqual([]);
 });

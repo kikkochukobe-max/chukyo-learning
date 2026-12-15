@@ -110,6 +110,7 @@ test('選択は端末に保存され、開き直しても復元される', async
 test('ふつうのモードに戻すとパネルは隠れ、札から種類名が消える', async ({ page }) => {
   await page.click('.chip.mix');
   await expect(page.locator('#qTag')).toContainText('・');       // ミックス中は種類名つき
+  await page.click('#homeBtn');                                   // モード選択画面にもどってえらび直す
   await page.click('.chip[data-mode="hantei"]');
   await expect(page.locator('#mixBox')).toBeHidden();
   // 札は残るが中身は「何問目か」だけ（1種類なので種類名を出す意味がない）

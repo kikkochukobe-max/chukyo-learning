@@ -83,8 +83,8 @@ $unitOrder = [
     'math_js3_nijihoteishiki', 'math_js3_nijihoteishiki_riyou', '二次方程式対策',
     'math_js3_nijikansu', 'math_js3_souji', 'math_js3_enshuukaku', 'math_js3_sanheihou', 'math_js3_hyouhon_chousa',
     'math_js3_aichi_daimon1',
-    // 高校: 数I（2次関数・2次不等式）→ 数II（円と方程式）→ 数B（数列・漸化式）
-    'math_hs_nijikansu', 'math_hs_niji_futoushiki', 'math_hs_en_houteishiki', 'math_hs_suuretsu', 'math_hs_zenkashiki',
+    // 高校: 数I（展開と因数分解・2次関数・2次不等式）→ 数II（円と方程式）→ 数B（数列・漸化式）
+    'math_hs_tenkai_inbunkai', 'math_hs_nijikansu', 'math_hs_niji_futoushiki', 'math_hs_en_houteishiki', 'math_hs_suuretsu', 'math_hs_zenkashiki',
 
     // ---- 理科 ----
     // 中1: 生物 → 物質 → 光・音・力 → 大地

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アニメーション解説｜計算の工夫deタイムアタック 練習テキスト｜中京個別指導学院</title>
+<!--
+  計算の工夫deタイムアタック 練習テキスト（print_math_es5_keisan_kufuu_text.html）のアニメーション解説ページ。テキストの大問ごとの QR コードから開く。
+  URL: handouts/kufuu5m.html?1A ＝ 第1章 練習A（(1) から）／?1A3 ＝ 練習A の (3)／?1M ＝ 第1章のお手本／?T2 ＝ まとめのタイムアタック 2回目。
+  章・大問・問題は画面の中でも切りかえられる＝テストの全問の解説が見られる。
+  「次へ」を押すたびに途中式が1行ずつ出て、上の図もその行の段階まで動く:
+    たし算＝組になる2枚のカードが下へおりて和を出す／数をわける・まとめる・×100 など＝数の箱を段ごとに線でつなぐ（消す 0 には朱の線）／
+    分配＝面積の図（100 の長方形と細い長方形にわけ、ひくときは細い長方形がはなれていく）
+  途中式と図は handouts/kufuu5m_data.js の KF.solve が問題の式から組み立てる（印刷テキストと共用）。
+  ⚠ QR コードの URL（このファイル名と ?大問の記号）は印刷済みのテキストに焼きこまれる。ファイル名・記号の形を変えないこと。
+  学習記録には何も書かない（divp-core は読まない）。tests/kufuu-text.spec.js が全問を開いて確かめる。
+-->
+<script src="kufuu5m_data.js"></script>
+<style>
+:root{--paper:#FBFAF6;--grid:#ECE9E0;--ink:#33312B;--sub:#8B877C;--shu:#C73E2E;--ai:#2C5F8A;--line:#DAD6CB;
+  --font:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  --round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+  --num:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px 130px}
+header{display:flex;align-items:center;gap:10px;padding:10px 0 8px;border-bottom:2px solid var(--ink)}
+header img{height:30px}
+header .t{font-family:var(--round);font-weight:bold;font-size:15px;line-height:1.3}
+header .t small{display:block;font-size:12px;font-weight:normal;color:var(--sub)}
+.crumb{margin:12px 0 4px;font-family:var(--round);font-weight:bold;font-size:18px;line-height:1.4}
+.crumb .k{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:1px 9px;font-size:14px;margin-right:6px;vertical-align:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button{font:inherit;font-size:14px;font-weight:bold;border:2px solid var(--ai);background:#fff;color:var(--ai);border-radius:999px;padding:3px 11px;cursor:pointer;min-width:44px}
+.tabs button.on{background:var(--ai);color:#fff}
+.tabs.st2 button{border-color:var(--ink);color:var(--ink);border-radius:8px}
+.tabs.st2 button.on{background:var(--ink);color:#fff}
+.tabs.it button{border-color:#B9B4A7;color:var(--ink);border-radius:8px;min-width:46px;padding:3px 8px}
+.tabs.it button.on{background:var(--shu);border-color:var(--shu);color:#fff}
+.tabs .lb{font-size:12px;color:var(--sub);align-self:center;margin-right:2px}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pno{flex:none;font-family:var(--round);font-weight:bold;font-size:15px;color:#fff;background:var(--ink);border-radius:5px;padding:1px 8px}
+.pno.m{background:#fff;color:var(--ink);border:2px solid var(--ink);padding:0 7px}
+.q{font-family:var(--num);font-weight:bold;font-size:26px;line-height:1.4;letter-spacing:.01em}
+.q.long{font-size:21px}
+.q .qm{color:var(--shu)}
+/* 図：途中式を読んでいる間も見えるように、画面の上にはりつける */
+.figbox{position:sticky;top:0;z-index:3;background:#fff;margin:10px -14px 0;padding:8px 14px 6px;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line)}
+.figbox svg{display:block;width:100%;max-width:460px;height:auto;max-height:40vh;margin:0 auto}
+.steps{margin:6px 0 0;padding:0;list-style:none}
+.st{display:none;padding:7px 8px;border-radius:8px;border-bottom:1px dashed var(--line);font-family:var(--num);font-size:19px;line-height:1.75;cursor:pointer}
+.st.on{display:block;animation:up .45s ease-out}
+.st,.ans{scroll-margin-top:calc(40vh + 70px);scroll-margin-bottom:96px}
+.st.cur{background:#FFF7DB;box-shadow:inset 4px 0 0 #E2B93B}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.st .nt{display:block;font-family:var(--font);font-size:13.5px;color:var(--ai);line-height:1.5;margin-top:1px}
+.st .nt::before{content:"◀ ";color:var(--sub)}
+.st .sd{display:inline-block;font-family:var(--font);font-size:11px;color:#fff;background:var(--sub);border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:3px}
+.st.ln-n{font-size:17px;color:#555}
+.st.tip{border:2px solid var(--shu);background:#FFF6F3;cursor:default;font-family:var(--font);font-size:15.5px;line-height:1.7;margin-bottom:4px}
+.st.tip b.h{color:var(--shu);font-family:var(--round);margin-right:6px}
+.st.tip .kd{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background:var(--shu);border-radius:5px;padding:0 7px;margin-right:6px;vertical-align:1px}
+.st.cur.tip{box-shadow:none}
+.kc{font-weight:bold}
+.kc-g{color:#2E7A48}.kc-b{color:#2C5F8A}.kc-o{color:#C0661A}.kc-r{color:#C73E2E}
+.kc-a{color:#C73E2E;font-size:1.15em}
+.ans{display:none;margin-top:10px;border:2.5px solid var(--shu);border-radius:10px;padding:8px 12px;font-size:17px;font-weight:bold;color:var(--shu);background:#fff;align-items:center;gap:12px}
+.ans.on{display:flex;animation:up .45s ease-out}
+.ans b{font-family:var(--num);font-size:26px}
+.prog{font-size:13px;color:var(--sub);text-align:right;margin-top:6px}
+.hint0{font-size:13.5px;color:var(--sub);margin-top:8px}
+/* 図のアニメーション（kufuu5m_data.js の図が class で指定する。--dx/--dy は動きはじめの位置） */
+.kf-a{opacity:0;transform-box:fill-box;transform-origin:center;animation:kfIn .5s ease-out forwards}
+.kf-l{stroke-dasharray:1 1;stroke-dashoffset:1;animation:kfDraw .6s ease-out forwards}
+.kf-m{animation:kfMove .9s ease-in-out both}
+@keyframes kfIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes kfDraw{to{stroke-dashoffset:0}}
+@keyframes kfMove{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .kf-a,.kf-l,.kf-m,.st.on,.ans.on{animation:none;opacity:1;stroke-dashoffset:0;transform:none}
+}
+/* 下に固定した操作ボタン（片手で押せるように） */
+.ctl{position:fixed;left:0;right:0;bottom:0;background:rgba(251,250,246,.96);border-top:2px solid var(--ink);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.ctl .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.ctl button{font:inherit;font-weight:bold;border-radius:10px;padding:10px 0;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.ctl #bNext{flex:2;background:var(--shu);border-color:var(--shu);color:#fff;font-size:18px}
+.ctl #bNext.done{background:var(--ai);border-color:var(--ai)}
+.ctl #bBack,.ctl #bAll{flex:1;font-size:14px}
+button:disabled{opacity:.4;cursor:default}
+.msg{margin:24px 0;padding:14px;border:2px dashed var(--sub);border-radius:10px;background:#fff}
+footer{margin-top:24px;font-size:13px;color:var(--sub);text-align:center}
+footer a{color:var(--ai)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="https://chukyokobetsu.com/manage/wp-content/themes/chukyo/images/common/logo_chukyo.png" alt="" onerror="this.style.display='none'">
+    <div class="t">中京個別指導学院<small>計算の工夫deタイムアタック 練習テキスト　アニメーション解説</small></div>
+  </header>
+  <div id="main"></div>
+  <footer>まず自分で解いてから「次へ」を押そう。行をタップすると、その行の図をもう一度見られます。<br><a href="/learning/math/math_es5_keisan_kufuu.html">中京個別 AI 学習ツール（計算の工夫deタイムアタック）で練習する</a></footer>
+</div>
+<div class="ctl"><div class="in">
+  <button id="bBack" type="button">◀ もどる</button>
+  <button id="bNext" type="button">解説スタート ▶</button>
+  <button id="bAll" type="button">全部見る</button>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+var KF=window.KF;
+var LIST=KF?KF.entries():[], BYKEY={};
+LIST.forEach(function(E,i){ E.i=i; BYKEY[E.key]=E; });
+
+var st={E:null,idx:0,r:null,shown:0,cur:-1,lastPh:-1};
+var main=document.getElementById('main'), bNext=document.getElementById('bNext'), bBack=document.getElementById('bBack'), bAll=document.getElementById('bAll');
+
+function chapOf(E){ return E.kind==='T'?'T':E.C.no; }
+function render(){
+  var E=st.E, r=st.r, ch=chapOf(E);
+  var h='<div class="crumb"><span class="k">'+(ch==='T'?'まとめ':'第'+ch+'章')+'</span>'+E.C.title+'</div>';
+  h+='<div class="tabs"><span class="lb">章</span>'+KF.CH.map(function(C){ return '<button type="button" data-ch="'+C.no+'" class="'+(C.no===ch?'on':'')+'">'+C.no+'</button>'; }).join('')
+    +'<button type="button" data-ch="T" class="'+(ch==='T'?'on':'')+'">まとめ</button></div>';
+  h+='<div class="tabs st2"><span class="lb">大問</span>'+LIST.filter(function(x){return chapOf(x)===ch;}).map(function(x){
+      return '<button type="button" data-key="'+x.key+'" class="'+(x===E?'on':'')+'">'+x.title+'</button>'; }).join('')+'</div>';
+  if(E.probs.length>1) h+='<div class="tabs it"><span class="lb">問題</span>'+E.probs.map(function(p,i){
+      return '<button type="button" data-it="'+i+'" class="'+(i===st.idx?'on':'')+'">('+(i+1)+')</button>'; }).join('')+'</div>';
+  h+='<div class="card"><div class="qh">'+(E.kind==='M'?'<span class="pno m">お手本</span>':'<span class="pno">('+(st.idx+1)+')</span>')
+    +'<div class="q'+(r.ex.length>22?' long':'')+'">'+r.ex+' ＝ <span class="qm">？</span></div></div>';
+  if(r.fig.length) h+='<div class="figbox"><div id="fig"></div></div>';
+  var steps=['<li class="st tip" data-i="-1"><b class="h">くふう</b>'+(E.kind==='T'?'<span class="kd">'+r.kind+'</span>':'')+KF.html(r.tip)+'</li>'];
+  r.steps.forEach(function(s,i){
+    steps.push('<li class="st ln-'+s.m+'" data-i="'+i+'">'+(s.m==='s'?'<span class="sd">わきの計算</span>':'')+KF.html(s.x)+(s.t?'<span class="nt">'+s.t+'</span>':'')+'</li>');
+  });
+  h+='<div class="hint0" id="hint0">まず自分で解いてみよう。できたら「解説スタート」</div>';
+  h+='<ol class="steps">'+steps.join('')+'</ol>';
+  h+='<div class="ans" id="ans">答え <b>'+r.ans+'</b></div><div class="prog" id="prog"></div></div>';
+  main.innerHTML=h;
+  st.lis=[].slice.call(main.querySelectorAll('.st'));
+  st.total=st.lis.length;
+  main.querySelectorAll('[data-ch]').forEach(function(b){ b.onclick=function(){ var c=b.getAttribute('data-ch');
+    go(LIST.filter(function(x){ return String(chapOf(x))===c; })[0].key,0); }; });
+  main.querySelectorAll('[data-key]').forEach(function(b){ b.onclick=function(){ go(b.getAttribute('data-key'),0); }; });
+  main.querySelectorAll('[data-it]').forEach(function(b){ b.onclick=function(){ go(E.key,+b.getAttribute('data-it')); }; });
+  st.lis.forEach(function(li,j){ li.onclick=function(){ if(j<st.shown){ st.cur=j; paint(false,true); } }; });
+  st.lastPh=-1;
+  paint(false,false);
+}
+function phOf(j){ if(j<0) return 0; var i=+st.lis[j].getAttribute('data-i'); return i<0?0:st.r.steps[i].ph; }
+// 図を描く。replay＝その行の段階をもう一度動かす（行をタップしたとき）
+function drawFig(replay){
+  var el=document.getElementById('fig'); if(!el) return;
+  var last=st.shown>=st.total, ph=last?st.r.maxPh:phOf(st.cur);
+  var prev=replay?ph-1:(ph>st.lastPh?st.lastPh:ph);
+  el.innerHTML=KF.figSVG(st.r.fig,ph,prev);
+  st.lastPh=ph;
+}
+/* shown = 出ている行の数。total まで出たら答え */
+function paint(scroll,replay){
+  st.lis.forEach(function(li,i){ li.classList.toggle('on',i<st.shown); li.classList.toggle('cur',i===st.cur); });
+  var last=st.shown>=st.total;
+  document.getElementById('ans').classList.toggle('on',last);
+  document.getElementById('hint0').style.display=st.shown?'none':'';
+  bNext.classList.toggle('done',last);
+  var hasNext=st.idx+1<st.E.probs.length||st.E.i+1<LIST.length;
+  bNext.textContent=st.shown===0?'解説スタート ▶':(!last?'次へ ▶':(hasNext?'次の問題へ ▶':'最初の問題へ ▶'));
+  bBack.disabled=st.shown===0;
+  bAll.disabled=last;
+  document.getElementById('prog').textContent=st.shown+' ／ '+st.total;
+  drawFig(replay);
+  if(scroll){ var el=last?document.getElementById('ans'):st.lis[st.cur]; if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function go(key,idx){
+  var E=BYKEY[key]; if(!E) return;
+  idx=Math.max(0,Math.min(E.probs.length-1,idx||0));
+  var p=E.probs[idx];
+  st.E=E; st.idx=idx; st.r=KF.solve(p.k,p.e); st.shown=0; st.cur=-1;
+  history.replaceState(null,'','?'+key+(E.probs.length>1?(idx+1):''));
+  document.title='解説 '+(E.kind==='M'?'第'+E.C.no+'章 お手本':E.kind==='T'?'まとめ '+E.title+' ('+(idx+1)+')':'第'+E.C.no+'章 '+E.title+' ('+(idx+1)+')')+'｜計算の工夫deタイムアタック 練習テキスト';
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function goNextProblem(){
+  if(st.idx+1<st.E.probs.length) go(st.E.key,st.idx+1);
+  else go((LIST[st.E.i+1]||LIST[0]).key,0);
+}
+function onNext(){
+  if(!st.E){ go(LIST[0].key,0); return; }
+  if(st.shown>=st.total){ goNextProblem(); return; }
+  st.shown++; st.cur=st.shown-1; paint(true,false);
+}
+bNext.onclick=onNext;
+bBack.onclick=function(){ if(st.E&&st.shown>0){ st.shown--; st.cur=st.shown-1; paint(true,false); } };
+bAll.onclick=function(){ if(!st.E) return; st.shown=st.total; st.cur=st.total-1; paint(true,false); };
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '){ e.preventDefault(); bNext.click(); }
+  else if(e.key==='ArrowLeft'){ bBack.click(); }
+});
+window.KUFUU5M={LIST:LIST,go:go,state:st};
+
+/* ===== 起動：?1A ／ ?1A3 ／ ?1M ／ ?T2 ===== */
+var q=decodeURIComponent(location.search.replace(/^\?/,'').split('&')[0]||''), m=/^(\d[MABC]|T\d)(\d{1,2})?$/.exec(q);
+if(!KF||!LIST.length){
+  main.innerHTML='<div class="msg">データが読めませんでした。ページを開き直してください。</div>';
+  document.querySelector('.ctl').style.display='none';
+}else if(!m||!BYKEY[m[1]]){
+  main.innerHTML='<div class="msg">テキストの QR コードから開いてください。<br>（URL の最後が「?1A」のように、大問の記号になっています）<br><br>下の「解説スタート」で、第1章から見ることもできます。</div>';
+  bBack.disabled=true; bAll.disabled=true;
+}else go(m[1],m[2]?(+m[2]-1):0);
+})();
+</script>
+</body>
+</html>

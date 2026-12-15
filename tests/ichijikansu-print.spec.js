@@ -75,6 +75,7 @@ test('作図問題は解答欄に正解の直線を引いた方眼が付く', as
   await page.goto('/learning/math/math_js2_ichijikansu.html');
   const cases = [];
   for (const mode of ['graph', 'graphadv', 'hendomain']) {
+    if (cases.length) await page.click('#homeBtn');     // モード選択画面にもどってから次の種類へ
     await page.click(`.chip[data-mode="${mode}"]`);
     cases.push(await page.evaluate(() => ({
       mode: curMode,

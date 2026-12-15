@@ -96,7 +96,10 @@ test('種類をえらび直すとラウンドは数え直し', async ({ page }) 
   await page.click('#nextBtn');
   await expect(page.locator('#qTag')).toHaveText('4 / 10 問目');
 
+  // 種類のえらび直しは「ホームに戻る」→ モード選択画面のカード（正負の数マスターと同じ作り）
+  await page.click('#homeBtn');
   await page.click('.chip[data-mode="tokucho"]');
   await expect(page.locator('#qTag')).toHaveText('1 / 10 問目');
+  await expect(page.locator('#scoreAll')).toHaveText('0');            // 正解数も数え直し
   expect(page.errors).toEqual([]);
 });

@@ -3,277 +3,555 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="only light">
 <title>一次関数マスター | 中京個別指導学院</title>
 <meta name="description" content="中学2年生向け 一次関数の練習ツール。式をつくる(一次関数の判定)・増加量・グラフをかく(応用は切片が分数・ax+by=cの変形)・グラフを読む・通る座標・変域(応用は変域から逆算)・式の特徴・式を求める(応用は一直線・変域・傾きの範囲)・交点(グラフなし・答えが分数の交点も)・三角形の面積(グラフなし・3直線の三角形の面積を2等分する直線も)の13モードと、えらんだ種類だけをランダムに出すミックス出題。中京個別指導学院。">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<!-- 印刷シートのロゴ透かし（ChukyoPrint） -->
+<script src="/assets/print-watermark.js"></script>
 <!-- ⚠ 共通モジュールは <head> ではなく <body> 開始直後に置く。
      divp-header.js は document.currentScript の位置に自分を挿し込むので、
      head に置くと header 要素が head の中に入って画面に出ない。 -->
 <style>
-:root{
-  --washi:#F6F1E7;
-  --washi-deep:#EFE7D8;
-  --ink:#2E2A26;
-  --ink-soft:#6B6258;
-  --sakura:#C9556F;
-  --sakura-deep:#A83A55;
-  --sakura-mist:#F3DEE3;
-  --indigo:#2E5077;
-  --moss:#3E8E5A;      /* 正解の緑。共通モジュール divp-choice-mark.js の既定色にそろえてある */
-  --line:#D8CDBA;
-  --gold:#B08D3E;
-  /* 10問ごとの評価(divp-result.js)を和紙・桜のパレットに合わせる。
-     ランクの色(--divp-result-grade-*)は既定の派手な配色のままにする(ランクは目立ってよい) */
-  --divp-result-bg:#FFFDF8;
-  --divp-result-ink:#2E2A26;
-  --divp-result-sub:#6B6258;
-  --divp-result-accent:#C9556F;
-  --divp-result-accent-ink:#fff;
-  --divp-result-sub-btn:#EFE7D8;
-  --divp-result-wrong-btn:#2E5077;
-  --divp-result-ok:#3E8E5A;
-  --divp-result-ok-bg:#E8F1E4;
-  --divp-result-ng:#A83A55;
-  --divp-result-ng-bg:#F9E8EC;
-}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{min-height:calc(100svh + 1px);}
-body{
-  background:
-    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(201,85,111,.05), transparent),
-    repeating-linear-gradient(-45deg, rgba(0,0,0,.012) 0 2px, transparent 2px 6px),
-    var(--washi);
-  color:var(--ink);
-  font-family:'Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP',sans-serif;
-  touch-action:manipulation;
-}
-/* 余白は body ではなく中身側に持たせる。共通ヘッダー(divp-header)は
-   画面幅いっぱい・上端に貼り付く(position:sticky)バーなので、body に padding が
-   あると左右と上に和紙色のすき間ができて「ずれている」見え方になる。 */
-.wrap{padding:12px 12px 90px;}
-header.dv-head{
-  max-width:860px;margin:0 auto 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  border-bottom:3px double var(--line);padding-bottom:8px;
-}
-h1{
-  font-family:'Hiragino Mincho ProN','Yu Mincho',serif;
-  font-size:1.5rem;letter-spacing:.08em;font-weight:700;
-}
-h1 .sub{font-size:.72rem;color:var(--ink-soft);letter-spacing:.2em;display:block;font-weight:500;}
-.stats{display:flex;gap:8px;align-items:center;font-size:.8rem;}
-.stat{
-  background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px;text-align:center;min-width:62px;
-  box-shadow:0 1px 0 rgba(0,0,0,.04);
-}
-.stat b{display:block;font-size:1.05rem;color:var(--sakura-deep);font-family:'Hiragino Mincho ProN',serif;}
-.stat span{font-size:.62rem;color:var(--ink-soft);letter-spacing:.1em;}
-#rankBadge b{color:var(--gold);}
-/* mode chips */
-.modes{max-width:860px;margin:0 auto 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-@media(min-width:700px){.modes{grid-template-columns:repeat(4,1fr);}}
-@media(min-width:880px){.modes{grid-template-columns:repeat(6,1fr);}}
-.chip{
-  border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;cursor:pointer;
-  font-size:.8rem;line-height:1.25;text-align:center;color:var(--ink);
-  font-family:inherit;transition:transform .1s;
-}
-.chip small{display:block;font-size:.6rem;color:var(--ink-soft);}
-.chip.on{
-  background:var(--sakura);border-color:var(--sakura-deep);color:#fff;
-  box-shadow:0 2px 6px rgba(168,58,85,.3);
-}
-.chip.on small{color:#fbe9ee;}
-.chip:active{transform:scale(.96);}
-/* ミックス出題(えらんだ種類だけをランダムに出す)。ふつうのモードと区別できるよう金色 */
-.chip.mix{border-color:var(--gold);border-style:dashed;}
-.chip.mix.on{background:var(--gold);border-color:#8B6C25;border-style:solid;color:#fff;}
-.chip.mix.on small{color:#FBF0D8;}
-.mixbox{
-  max-width:860px;margin:-4px auto 12px;background:#fff;border:1.5px solid var(--gold);
-  border-radius:12px;padding:10px 12px;box-shadow:0 2px 8px rgba(176,141,62,.14);
-}
-.mixhead{display:flex;align-items:center;gap:7px;font-size:.82rem;font-weight:bold;margin-bottom:8px;}
-.mixhead .cnt{font-weight:normal;font-size:.72rem;color:var(--ink-soft);}
-.mixhead .sp{margin-left:auto;}
-.mixbtn{
-  border:1px solid var(--line);background:var(--washi-deep);border-radius:8px;
-  padding:4px 8px;font-size:.7rem;font-family:inherit;color:var(--ink);cursor:pointer;
-}
-.mixbtn:active{transform:scale(.95);}
-.mixfold{border-color:var(--gold);color:#6E5518;}
-/* とじた状態: 中身と「ぜんぶ/基本だけ/ぜんぶ外す」を隠し、見出しと種類数だけ残す
-   （見えていない選択を変えるボタンは出さない） */
-.mixbox.folded{padding:8px 12px;}
-.mixbox.folded #mixBody{display:none;}
-.mixbox.folded .mixbtn:not(.mixfold){display:none;}
-.mixbox.folded .mixhead{margin-bottom:0;}
-.mixlist{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 10px;}
-@media(min-width:700px){.mixlist{grid-template-columns:repeat(3,1fr);}}
-.mixlist label{display:flex;align-items:center;gap:6px;font-size:.78rem;padding:4px 2px;cursor:pointer;}
-.mixlist input{width:17px;height:17px;accent-color:var(--sakura-deep);flex:0 0 auto;}
-.mixnote{font-size:.66rem;color:var(--ink-soft);margin-top:7px;line-height:1.5;}
-/* ミックス出題中だけ「いま何の種類か」を出す札 */
-#qTag{
-  display:none;font-size:.68rem;color:#8B6C25;background:#FBF3E0;border:1px solid var(--gold);
-  border-radius:999px;padding:2px 11px;margin:0 auto 4px;width:fit-content;letter-spacing:.05em;
-}
-/* card */
-.card{
-  max-width:860px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;
-  box-shadow:0 3px 14px rgba(60,45,30,.07);padding:16px;position:relative;
-  /* overflow:hidden にしないこと。正解はんこ(divp-correct-jh)は直径171pxで、
-     はみ出す分が切られて欠けた丸になる */
-  overflow:visible;
-}
-.card::before{
-  content:"";position:absolute;top:0;left:0;right:0;height:4px;
-  background:linear-gradient(90deg,var(--sakura),var(--sakura-mist));
-  border-radius:14px 14px 0 0;      /* overflow:visible なので角丸を自分で持つ */
-}
-#qWrap{min-height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px 0;}
-#qText{font-size:1.12rem;line-height:1.9;white-space:normal;text-align:left;}
-#qText .katex{font-size:1.08em;}
-/* 分数は KaTeX の既定(textstyle)だと分子・分母が小さくて読みにくいので少し大きくする。
-   \frac / \dfrac のどちらも .mfrac なので，問題文・選択肢・解説すべてに効く。
-   ⚠ そのため **選択肢の分数は \dfrac ではなく \frac で書くこと**。
-   \dfrac(displaystyle)は分子・分母がもともと本文と同じ大きさなので、この 1.3em が
-   上乗せされて選択肢だけ極端に大きくなる（比例・反比例の判定モードで実際に起きた）。
-   ふつうの選択肢は lineTex()→rTexInline() が \frac を出すので、そちらにそろえる。
-   解説(exLines)は1行が独立しているので \dfrac のままでよい。 */
-.katex .mfrac{font-size:1.3em;}
-.qtable{
-  border-collapse:collapse;margin:10px auto 2px;font-size:1.05rem;
-  font-family:'Hiragino Mincho ProN',serif;
-}
-.qtable th,.qtable td{
-  border:1.5px solid var(--ink-soft);padding:6px 16px;text-align:center;min-width:52px;
-}
-.qtable th{background:var(--washi-deep);font-style:italic;font-weight:600;}
-.qtable td{background:#fff;}
-#figWrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 4px;}
-#figWrap svg{max-width:100%;height:auto;touch-action:none;}
-.fig-hint{font-size:.72rem;color:var(--ink-soft);text-align:center;margin-top:2px;}
-/* answers */
-#ansArea{margin-top:10px;}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-@media(max-width:480px){.choices{grid-template-columns:1fr;}}
-/* 数値だけの短い選択肢は3列(6択でも縦に伸びすぎないように) */
-.choices.short{grid-template-columns:repeat(3,1fr);}
-@media(max-width:480px){.choices.short{grid-template-columns:1fr 1fr;}}
-.choiceBtn{
-  border:1.5px solid var(--line);background:var(--washi);border-radius:10px;padding:12px 8px;
-  font-size:1rem;cursor:pointer;font-family:inherit;color:var(--ink);overflow:hidden;position:relative;
-}
-.choiceBtn .inner{display:inline-block;white-space:nowrap;transform-origin:center;}
-.choiceBtn.sel{background:var(--sakura-mist);border-color:var(--sakura);box-shadow:inset 0 0 0 1.5px var(--sakura);}
-/* 採点後の色づけ(正解=緑 / 選んだ誤答=朱 / 選ばなかった正解=緑＋「正解」バッジ)は
-   共通モジュール divp-choice-mark.js が data-divp-mark 属性を見て描く。
-   緑はモジュールの既定色(#3E8E5A)をそのまま使い、朱だけパレットに合わせて差し替える。 */
-:root{--divp-mark-ng:var(--sakura-deep);}
-/* 2段解答(式を選ぶ → ○×) */
-.eqStep+.eqStep{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;}
-.stepLab{
-  display:flex;align-items:center;gap:7px;margin:0 0 8px;
-  font-size:.82rem;font-weight:700;letter-spacing:.06em;color:var(--ink-soft);
-}
-.stepLab i{
-  font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;
-  background:var(--indigo);color:#fff;font-size:.72rem;
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.oxRow{display:flex;gap:16px;justify-content:center;}
-.oxBtn{
-  width:96px;height:66px;border:2px solid var(--line);background:var(--washi);border-radius:12px;
-  cursor:pointer;font-family:'Hiragino Mincho ProN',serif;color:var(--ink);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  font-size:1.9rem;line-height:1;
-}
-.oxBtn small{font-size:.62rem;letter-spacing:.08em;color:var(--ink-soft);font-family:inherit;}
-.oxBtn.sel{background:var(--sakura-mist);border-color:var(--sakura);box-shadow:inset 0 0 0 1.5px var(--sakura);}
-/* ○×ボタンの採点色も divp-choice-mark.js が描く(data-divp-mark) */
-.oxBtn:active{transform:scale(.96);}
-/* ①→②→③ の順にタップする解答 */
-.ordLab b{margin-left:auto;font-size:.8rem;color:var(--sakura-deep);font-family:'Hiragino Mincho ProN',serif;}
-.choiceBtn.ordable{padding-left:42px;}
-.ordNum{
-  position:absolute;left:9px;top:50%;transform:translateY(-50%);
-  width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);background:#fff;
-  align-items:center;justify-content:center;font-size:.82rem;font-weight:700;line-height:1;
-  color:var(--ink-soft);display:none;
-}
-.choiceBtn.ord .ordNum{display:flex;background:var(--sakura);border-color:var(--sakura-deep);color:#fff;}
-/* 丸番号の色も採点結果に合わせる(共通モジュールのdata属性を見る) */
-.choiceBtn[data-divp-mark="correct"] .ordNum,.choiceBtn[data-divp-mark="answer"] .ordNum{display:flex;background:var(--moss);border-color:var(--moss);color:#fff;}
-.choiceBtn[data-divp-mark="wrong"] .ordNum{display:flex;background:var(--sakura-deep);border-color:var(--sakura-deep);color:#fff;}
-.choiceBtn.ordable[data-divp-mark] .ordNum:empty{display:none;}
-/* input fields */
-.fields{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center;}
-.field{display:flex;align-items:center;gap:6px;font-size:1.1rem;}
-.field .flab .katex{font-size:1.1em;}
-.fbox{
-  min-width:96px;height:48px;border:2px solid var(--line);border-radius:9px;background:var(--washi);
-  display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;padding:0 8px;
-  font-family:'Hiragino Mincho ProN',serif;letter-spacing:.03em;
-}
-.fbox.act{border-color:var(--sakura);background:#fff;box-shadow:0 0 0 3px var(--sakura-mist);}
-.fbox:empty::before{content:"?";color:#C9BFAE;}
-/* tenkey */
-.tenkey{margin:12px auto 0;max-width:420px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
-.tenkey button{
-  height:50px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:1.25rem;cursor:pointer;
-  font-family:'Hiragino Mincho ProN',serif;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.06);
-}
-.tenkey button:active{transform:translateY(2px);box-shadow:none;}
-.tenkey button.op{background:var(--washi-deep);color:var(--sakura-deep);font-weight:700;}
-/* actions */
-.actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
-.btn{
-  min-width:150px;padding:12px 20px;border-radius:999px;border:none;font-size:1.02rem;cursor:pointer;
-  font-family:inherit;font-weight:700;letter-spacing:.12em;
-}
-.btn:active{transform:scale(.97);}
-#checkBtn{background:var(--sakura);color:#fff;box-shadow:0 3px 10px rgba(168,58,85,.35);}
-#nextBtn{background:var(--indigo);color:#fff;box-shadow:0 3px 10px rgba(46,80,119,.3);display:none;}
-#clearPtsBtn{background:#fff;border:1.5px solid var(--line);color:var(--ink-soft);display:none;font-weight:500;}
-.btn:disabled{opacity:.4;box-shadow:none;}
-/* feedback */
-#toast{
-  text-align:center;font-size:.85rem;color:var(--sakura-deep);min-height:1.3em;margin-top:8px;font-weight:600;
-}
-#explain{
-  display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;
-  font-size:.95rem;line-height:2.05;
-}
-#explain .exTitle{
-  font-family:'Hiragino Mincho ProN',serif;color:var(--sakura-deep);font-weight:700;letter-spacing:.15em;
-  font-size:.85rem;margin-bottom:4px;
-}
-#explain .exLine{overflow-x:auto;}
-/* hanko effect */
-#hanko{
-  position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(3) rotate(-18deg);
-  width:130px;height:130px;border:5px solid var(--sakura-deep);border-radius:50%;
-  color:var(--sakura-deep);display:none;align-items:center;justify-content:center;
-  font-family:'Hiragino Mincho ProN',serif;font-size:2.1rem;font-weight:800;letter-spacing:.1em;
-  background:rgba(255,252,248,.75);z-index:99;pointer-events:none;
-  text-shadow:0 0 1px var(--sakura-deep);
-}
-#hanko.pop{display:flex;animation:hankoIn .5s cubic-bezier(.2,1.6,.4,1) forwards;}
-@keyframes hankoIn{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-30deg);}
-  60%{opacity:1;transform:translate(-50%,-50%) scale(.95) rotate(-12deg);}
-  100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-12deg);}
-}
-.shake{animation:shk .35s;}
-@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-footer{max-width:860px;margin:16px auto 0;text-align:center;font-size:.68rem;color:var(--ink-soft);letter-spacing:.1em;}
-@media (prefers-reduced-motion: reduce){
-  *{animation-duration:.01ms !important;transition-duration:.01ms !important;}
-}
+  /* 画面の作り（モード選択 → 問題画面・下に固定の大きなボタン）と配色は
+     正負の数マスター(math_js1_seihunokazu.html)にそろえてある。見た目を直すときは両方を見ること */
+  :root{
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    /* 図を描くJS(SVG)が使う名前。figureSnapshot() が実際の色に置きかえてから記録に送る */
+    --ink:var(--sumi);
+    --ink-soft:var(--usuzumi);
+    --indigo:var(--ai);
+    --sakura:var(--shu);
+    --sakura-deep:var(--shu);
+    --gold:var(--kin);
+    --moss:#3E8E5A;      /* 正解の緑。共通モジュール divp-choice-mark.js の既定色にそろえてある */
+    /* 答え合わせの色は共通モジュール(divp-choice-mark.js)の既定にそろえる */
+    --divp-mark-ok:#3E8E5A;
+    /* 10問ごとの評価(divp-result.js)を紙・朱のパレットに合わせる。
+       ランクの色(--divp-result-grade-*)は既定の派手な配色のままにする(ランクは目立ってよい) */
+    --divp-result-bg:#FFFFFF;
+    --divp-result-ink:#33312B;
+    --divp-result-sub:#8B877C;
+    --divp-result-accent:#C73E2E;
+    --divp-result-accent-ink:#fff;
+    --divp-result-sub-btn:#F4F1E8;
+    --divp-result-wrong-btn:#2C5F8A;
+    --divp-result-ok:#3E8E5A;
+    --divp-result-ok-bg:#E8F1E4;
+    --divp-result-ng:#C73E2E;
+    --divp-result-ng-bg:#FDECE9;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
+
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; white-space:nowrap; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
+  .score .rank{ margin-left:auto; color:var(--ai); }
+  .score .rank b{ color:var(--ai); }
+
+  /* ---- 問題カード ----
+     正解の「はんこ」(divp-correct-jh.js) はこのカードの中に出る。
+     直径171pxなので overflow:hidden にしない（はんこの上下が切れる） */
+  .card{
+    position:relative;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
+  }
+  /* 「1 / 10 問目」の札（JSが display:block にするので、幅は中身ぶんだけにする） */
+  #qTag{
+    display:none;
+    width:fit-content;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  #qWrap{min-height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px 0;}
+  #qText{font-size:16px;line-height:1.9;letter-spacing:.02em;white-space:normal;text-align:left;}
+  #qText .katex{font-size:1.08em;}
+  /* 分数は KaTeX の既定(textstyle)だと分子・分母が小さくて読みにくいので少し大きくする。
+     \frac / \dfrac のどちらも .mfrac なので，問題文・選択肢・解説すべてに効く。
+     ⚠ そのため **選択肢の分数は \dfrac ではなく \frac で書くこと**。
+     \dfrac(displaystyle)は分子・分母がもともと本文と同じ大きさなので、この 1.3em が
+     上乗せされて選択肢だけ極端に大きくなる（比例・反比例の判定モードで実際に起きた）。
+     ふつうの選択肢は lineTex()→rTexInline() が \frac を出すので、そちらにそろえる。
+     解説(exLines)は1行が独立しているので \dfrac のままでよい。 */
+  .katex .mfrac{font-size:1.3em;}
+  .qtable{
+    border-collapse:collapse;margin:10px auto 2px;font-size:17px;
+    font-family:"Zen Maru Gothic", sans-serif;
+  }
+  .qtable th,.qtable td{
+    border:1.5px solid var(--usuzumi);padding:6px 14px;text-align:center;min-width:48px;
+  }
+  .qtable th{background:#F4F1E8;font-style:italic;font-weight:700;}
+  .qtable td{background:#fff;}
+  #figWrap{display:flex;flex-direction:column;align-items:center;margin:6px 0 0;}
+  #figWrap:empty{display:none;}
+  #figWrap svg{max-width:100%;height:auto;touch-action:none;border-radius:10px;}
+  .fig-hint{font-size:11.5px;color:var(--usuzumi);text-align:center;margin-top:2px;}
+
+  /* ---- 解答パーツ ---- */
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  /* 数値だけの短い選択肢は3列(6択でも縦に伸びすぎないように) */
+  .choices.short{grid-template-columns:repeat(3,1fr);}
+  @media(max-width:420px){
+    .choices{grid-template-columns:1fr;}
+    .choices.short{grid-template-columns:1fr 1fr;}
+  }
+  .choiceBtn{
+    position:relative;          /* 「正解」バッジの基準（divp-choice-mark.js） */
+    min-height:54px;
+    padding:8px 8px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .choiceBtn .inner{display:inline-block;white-space:nowrap;transform-origin:center;}
+  .choiceBtn.sel{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .choiceBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .choiceBtn:disabled{ cursor:default; transform:none; }
+  .choiceBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+  /* 採点後の色づけ(正解=緑 / 選んだ誤答=朱 / 選ばなかった正解=緑＋「正解」バッジ)は
+     共通モジュール divp-choice-mark.js が data-divp-mark 属性を見て描く。 */
+  :root{--divp-mark-ng:var(--shu);}
+  /* 2段解答(式を選ぶ → ○×) */
+  .eqStep+.eqStep{margin-top:14px;border-top:1px dashed var(--grid);padding-top:12px;}
+  .stepLab{
+    display:flex;align-items:center;gap:7px;margin:0 0 8px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--ai);
+  }
+  .stepLab i{
+    font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;
+    background:var(--ai);color:#fff;font-size:11.5px;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .oxRow{display:flex;gap:16px;justify-content:center;}
+  .oxBtn{
+    position:relative;
+    width:96px;height:66px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:12px;
+    cursor:pointer;font-family:"Zen Maru Gothic", sans-serif;font-weight:700;color:var(--sumi);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-size:30px;line-height:1;
+  }
+  .oxBtn small{font-size:10px;letter-spacing:.08em;color:var(--usuzumi);font-family:inherit;}
+  .oxBtn.sel{background:#FDECE9;border-color:var(--shu);border-bottom-color:var(--shu);color:var(--shu);}
+  /* ○×ボタンの採点色も divp-choice-mark.js が描く(data-divp-mark) */
+  .oxBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  /* ①→②→③ の順にタップする解答 */
+  .ordLab b{margin-left:auto;font-size:13px;color:var(--shu);}
+  .choiceBtn.ordable{padding-left:42px;}
+  .ordNum{
+    position:absolute;left:9px;top:50%;transform:translateY(-50%);
+    width:24px;height:24px;border-radius:50%;border:1.5px solid var(--grid);background:#fff;
+    align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;
+    color:var(--usuzumi);display:none;
+  }
+  .choiceBtn.ord .ordNum{display:flex;background:var(--shu);border-color:var(--shu);color:#fff;}
+  /* 丸番号の色も採点結果に合わせる(共通モジュールのdata属性を見る) */
+  .choiceBtn[data-divp-mark="correct"] .ordNum,.choiceBtn[data-divp-mark="answer"] .ordNum{display:flex;background:var(--moss);border-color:var(--moss);color:#fff;}
+  .choiceBtn[data-divp-mark="wrong"] .ordNum{display:flex;background:var(--shu);border-color:var(--shu);color:#fff;}
+  .choiceBtn.ordable[data-divp-mark] .ordNum:empty{display:none;}
+  /* 数を打ちこむ欄（いまは6択に組み直すので通常は出ない） */
+  .fields{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center;}
+  .field{display:flex;align-items:center;gap:6px;font-size:18px;}
+  .field .flab .katex{font-size:1.1em;}
+  .fbox{
+    min-width:96px;height:48px;border:2px solid var(--grid);border-radius:9px;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer;padding:0 8px;
+    font-family:"Zen Maru Gothic", sans-serif;font-weight:700;letter-spacing:.03em;
+  }
+  .fbox.act{border-color:var(--shu);box-shadow:0 0 0 3px #FDECE9;}
+  .fbox:empty::before{content:"?";color:#C9C4B6;}
+  .tenkey{margin:12px auto 0;max-width:420px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .tenkey button{
+    height:50px;border-radius:9px;border:1.5px solid var(--grid);border-bottom:3px solid #D8D4C8;background:#fff;
+    font-size:20px;cursor:pointer;font-family:"Zen Maru Gothic", sans-serif;font-weight:700;color:var(--sumi);
+  }
+  .tenkey button:active{transform:translateY(2px);border-bottom-width:1.5px;}
+  .tenkey button.op{background:#F4F1E8;color:var(--shu);}
+
+  /* ---- フィードバック ---- */
+  #toast{
+    text-align:center;
+    font-size:13px; font-weight:700; color:var(--ai);
+    min-height:20px;
+  }
+  #explain{
+    display:none;
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:2.05;
+  }
+  #explain .exTitle{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    margin-bottom:4px;
+  }
+  #explain .exLine{overflow-x:auto;}
+  /* はんこ（共通モジュールが読めない環境だけの自前演出） */
+  #hanko{
+    position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(3) rotate(-18deg);
+    width:130px;height:130px;border:5px solid var(--shu);border-radius:50%;
+    color:var(--shu);display:none;align-items:center;justify-content:center;
+    font-family:"Zen Maru Gothic", sans-serif;font-size:34px;font-weight:700;letter-spacing:.1em;
+    background:rgba(255,255,255,.75);z-index:99;pointer-events:none;
+  }
+  #hanko.pop{display:flex;animation:hankoIn .5s cubic-bezier(.2,1.6,.4,1) forwards;}
+  @keyframes hankoIn{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-30deg);}
+    60%{opacity:1;transform:translate(-50%,-50%) scale(.95) rotate(-12deg);}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-12deg);}
+  }
+  .shake{animation:shk .35s;}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; display:flex; gap:8px; }
+  .bigBtn{
+    flex:1;
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+  /* 作図・並べかえの「選び直す」（答え合わせの左に小さく） */
+  .subBtn{
+    display:none;
+    flex:0 0 auto;
+    height:54px;
+    padding:0 14px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:13px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:14px; font-weight:700;
+    color:var(--usuzumi);
+    cursor:pointer;
+  }
+  .subBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- ミックス出題の種類えらび（問題画面の上） ---- */
+  .mixbox{
+    background:#fff;border:1.5px solid var(--kin);
+    border-radius:16px;padding:10px 12px;
+  }
+  .mixhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    font-family:"Zen Maru Gothic", sans-serif;font-size:13px;font-weight:700;margin-bottom:8px;}
+  .mixhead .cnt{font-weight:500;font-size:11.5px;color:var(--usuzumi);}
+  .mixhead .sp{margin-left:auto;}
+  .mixbtn{
+    border:1.5px solid var(--grid);background:#fff;border-radius:8px;
+    padding:4px 8px;font-size:11px;font-family:"Zen Maru Gothic", sans-serif;font-weight:700;color:var(--sumi);cursor:pointer;
+  }
+  .mixbtn:active{transform:translateY(1px);}
+  .mixfold{border-color:var(--kin);color:#6E5518;}
+  /* とじた状態: 中身と「ぜんぶ/基本だけ/ぜんぶ外す」を隠し、見出しと種類数だけ残す
+     （見えていない選択を変えるボタンは出さない） */
+  .mixbox.folded{padding:8px 12px;}
+  .mixbox.folded #mixBody{display:none;}
+  .mixbox.folded .mixbtn:not(.mixfold){display:none;}
+  .mixbox.folded .mixhead{margin-bottom:0;}
+  .mixlist{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 10px;}
+  .mixlist label{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 2px;cursor:pointer;}
+  .mixlist input{width:17px;height:17px;accent-color:var(--shu);flex:0 0 auto;}
+  .mixnote{font-size:11px;color:var(--usuzumi);margin-top:7px;line-height:1.5;}
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.chal{ border-color:#BFD4C6; border-bottom-color:#8FB9A0; background:#F7FBF8; }
+  .m-card.mix{ border-color:var(--kin); border-bottom-color:var(--kin); }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* まとめ（開閉） */
+  .m-sum{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:0 14px;
+  }
+  .m-sum summary{
+    cursor:pointer;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    padding:12px 0;
+    list-style-position:inside;
+  }
+  .m-sum summary span{ font-size:11px; font-weight:500; color:var(--usuzumi); margin-left:6px; }
+  .m-sum-body{ font-size:13px; line-height:1.85; padding:0 0 12px; }
+  .m-sum-body p{ margin:0 0 7px; }
+  .m-sum-body b{ color:var(--ai); }
+  .m-sum-body .em{ color:var(--shu); font-weight:700; }
+  .m-sum-body .v{ font-family:"Times New Roman", Times, serif; font-style:italic; font-weight:700; font-size:1.12em; padding:0 .05em; }
+
+  /* 解き直し(?retry=1)の案内帯 */
+  #retryBanner{
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12.5px; line-height:1.6;
+    color:#6E5518;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+  }
+  .mode-back.next-to{ margin-left:6px; }
+
+  /* ---- モード画面の「プリントを印刷する」（正負の数マスターと同じ） ---- */
+  .m-print{
+    background:#fff;
+    border:1.5px dashed #CFC9B8;
+    border-radius:16px;
+    padding:12px 14px 14px;
+  }
+  .m-print-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    margin-bottom:9px;
+  }
+  .m-print-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    margin-top:1px;
+  }
+  .m-print-btns{ display:flex; flex-wrap:wrap; gap:7px; }
+  .m-print-btns button{
+    flex:1 1 calc(33% - 7px);
+    min-width:88px; min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-print-btns button.chal{ background:#FFFDF5; border-color:#E8DDB6; border-bottom-color:#D9C88E; }
+  .m-print-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- 印刷シート ---- */
+  .print-area{ display:none; }
+  @media print{
+    @page{ size:A4 portrait; margin:10mm 11mm; }
+    /* 紙に出すのは印刷シートだけ。共通ヘッダー・結果画面・はんこなど、
+       body 直下に差し込まれるものもまとめて消す（assets/divp-header.js と同じ方針） */
+    .divp-header{ display:none !important; }
+    body > :not(#printArea){ display:none !important; }
+    html, body{ background:#fff !important; min-height:0 !important; }
+    body{ display:block !important; padding:0 !important; }
+    .print-area{ display:block !important; color:#222; font-family:"Zen Kaku Gothic New", sans-serif; }
+    .sheet{ position:relative; page-break-after:always; break-after:page;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sheet:last-child{ page-break-after:auto; break-after:auto; }
+    .p-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end;
+      border-bottom:2px solid #33312B; padding-bottom:4px; margin-bottom:6px; }
+    .p-school{ font-size:11px; font-weight:700; color:#555; }
+    .p-title{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:19px; margin-top:1px; }
+    .p-title small{ font-size:12.5px; margin-left:8px; color:#555; }
+    .p-name{ font-size:12px; white-space:nowrap; }
+    .p-name span{ display:inline-block; border-bottom:1px solid #000; min-width:160px; margin-left:6px; }
+    .p-inst{ position:relative; z-index:1; font-size:11.5px; margin:0 0 6px; }
+    .p-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:4mm 7mm; }
+    .p-item{ break-inside:avoid; page-break-inside:avoid; padding:1mm 1mm 0; }
+    .p-no{ display:inline-block; font-weight:700; font-size:12px; background:#33312B; color:#fff;
+      border-radius:5px; padding:0 7px; margin-right:4px; }
+    .p-tag{ font-size:9.5px; color:#777; }
+    .p-q{ font-size:11.5px; line-height:1.6; margin:2px 0 0; }
+    .p-q .katex{ font-size:1.05em; }
+    .p-q .qtable{ font-size:12px; margin:4px 0 2px; }
+    .p-q .qtable th, .p-q .qtable td{ padding:2px 9px; min-width:26px; border-width:1px; }
+    .p-opts{ display:grid; grid-template-columns:1fr 1fr; gap:.6mm 3mm; font-size:11px; margin:1.5mm 0 0; }
+    .p-opts.three{ grid-template-columns:1fr 1fr 1fr; }
+    .sit{ display:flex; align-items:baseline; gap:4px; }
+    .sit .sl{ font-weight:700; color:#222; }
+    /* 図は目もりを読む方眼なので大きめ（viewBox があるので縦横比はくずれない） */
+    .p-fig{ margin:1.5mm 0 0; }
+    .p-fig svg{ display:block; width:100%; height:auto; max-height:46mm; margin:0 auto; }
+    /* 「グラフをかく」は紙にかきこむので、1枚4問にして方眼を大きくする */
+    .p-fig.draw svg{ max-height:84mm; }
+    .p-ans{ display:flex; align-items:flex-end; flex-wrap:wrap; gap:4px 6px; margin-top:2mm; font-size:11px; color:#555; }
+    .p-ans i{ flex:1; min-width:22mm; border-bottom:1px solid #333; height:6.5mm; font-style:normal; }
+    .p-ans .ox{ white-space:nowrap; }
+    .a-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:2.5mm 7mm; }
+    .a-item{ break-inside:avoid; page-break-inside:avoid; font-size:12px; line-height:1.6;
+      border-bottom:1px dashed #ccc; padding:1.5mm 0 2mm; }
+    .a-item .a-v{ font-family:"Zen Maru Gothic", sans-serif; font-size:14px; font-weight:700; color:#C73E2E; margin-left:4px; }
+    .a-item .a-v .katex{ color:#C73E2E; }
+    .a-item .a-v .nw{ display:inline-block; white-space:nowrap; margin-right:8px; }
+    .a-item .a-how{ font-size:10px; color:#555; line-height:1.6; margin-top:1px; }
+    .a-item .a-how .katex{ font-size:1em; }
+    .a-fig svg{ display:block; width:100%; height:auto; max-height:40mm; margin:1mm auto 0; }
+  }
 </style>
 </head>
-<body data-unit-key="math_js2_ichijikansu" data-theme="washi" data-effect="jh">
+<body class="choosing" data-unit-key="math_js2_ichijikansu" data-theme="jh" data-effect="jh">
 
 <!-- 共通モジュール（file:// では divp-core が自動で黙る）
      ・divp-header.js … 共通ヘッダー。この位置に挿し込まれる（body直後が定位置）
@@ -287,73 +565,167 @@ footer{max-width:860px;margin:16px auto 0;text-align:center;font-size:.68rem;col
 <!-- 10問ごとの評価（RESULT画面）。読めなければ結果画面が出ないだけで練習は続く -->
 <script src="/assets/divp-result.js"></script>
 
-<!-- 共通ヘッダーはこの div の外（body直下）に入る＝画面幅いっぱいのバーになる -->
-<div class="wrap">
+<!-- モード選択。カード(.chip)がミックス出題の種類の台帳を兼ねる
+     （buildMixBox() が .m-name の文字をそのまま種類名にする。カードを1枚足せばミックスにも並ぶ） -->
+<div class="mode-screen" id="modeNav">
+  <div class="m-logo">一次関数マスター</div>
+  <div class="m-sub">中2 数学 ／ 練習したいものを選んでください</div>
+  <div id="retryBannerSlot"></div>
 
-<header class="dv-head">
-  <h1><span class="sub">中2数学 ── 一次関数</span>一次関数マスター</h1>
-  <!-- LEVEL / XP はこのツールでは持たない。XPは save_answer.php が
-       question_catalog.base_xp × イベント倍率で確定し、レベルは累計XPから
-       マイページが算出する（端末ローカルの数字と二重に出さない） -->
-  <div class="stats">
-    <div class="stat" id="rankBadge"><b id="rankVal">D</b><span>RANK</span></div>
-    <div class="stat"><b id="streakVal">0</b><span>連続正解</span></div>
-  </div>
-</header>
+  <button type="button" class="m-card chip" data-mode="hantei">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="3" y="7" width="26" height="26" rx="5" fill="#FFFFFF" stroke="#33312B" stroke-width="1.4"/><text x="16" y="25" text-anchor="middle" font-size="11" font-weight="700" font-style="italic" fill="#33312B">y=</text><circle cx="38" cy="14" r="5.5" fill="none" stroke="#C73E2E" stroke-width="2.2"/><path d="M33,25 L43,35 M43,25 L33,35" stroke="#2C5F8A" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+    <span class="m-body"><span class="m-name">式をつくる</span>
+    <span class="m-desc">ことがらを式に表して、一次関数かどうかを○×で見分ける</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="zoukaryo">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M5,34 L41,6" stroke="#33312B" stroke-width="1.8" stroke-linecap="round"/><path d="M12,28.5 L30,28.5" stroke="#2C5F8A" stroke-width="2.2" stroke-linecap="round"/><path d="M30,28.5 L30,14.5" stroke="#C73E2E" stroke-width="2.2" stroke-linecap="round"/><text x="21" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#2C5F8A">x</text><text x="37" y="24" text-anchor="middle" font-size="8" font-weight="700" fill="#C73E2E">y</text></svg></span>
+    <span class="m-body"><span class="m-name">増加量</span>
+    <span class="m-desc">x の増加量・y の増加量・変化の割合</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="graph">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g stroke="#ECE9E0" stroke-width="1"><path d="M9,2 V38 M16,2 V38 M30,2 V38 M37,2 V38 M2,9 H44 M2,16 H44 M2,30 H44 M2,37 H44"/></g><path d="M2,23 H44 M23,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M6,37 L40,3" stroke="#C73E2E" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="27" r="3" fill="#C73E2E"/><circle cx="30" cy="13" r="3" fill="#C73E2E"/></svg></span>
+    <span class="m-body"><span class="m-name">グラフをかく</span>
+    <span class="m-desc">傾きと切片から点をうって、直線のグラフをかく</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="yomitori">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,23 H44 M23,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M4,6 L42,36" stroke="#2C5F8A" stroke-width="2.2" stroke-linecap="round"/><circle cx="23" cy="21" r="3" fill="#C73E2E"/><text x="34" y="12" text-anchor="middle" font-size="9" font-weight="700" fill="#C73E2E">y=?</text></svg></span>
+    <span class="m-body"><span class="m-name">グラフを読む</span>
+    <span class="m-desc">グラフから傾きと切片を読みとって、式を答える</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="tooru">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,30 H44 M10,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M4,36 L42,4" stroke="#33312B" stroke-width="1.8" stroke-linecap="round"/><path d="M29,30 V20 M10,20 H29" stroke="#C73E2E" stroke-width="1.4" stroke-dasharray="2.5 2"/><circle cx="29" cy="20" r="3.2" fill="#C73E2E"/></svg></span>
+    <span class="m-body"><span class="m-name">通る座標</span>
+    <span class="m-desc">直線が通る点の x 座標・y 座標を、式やグラフから求める</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="hendomain">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,30 H44 M8,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M15,27 L37,9" stroke="#C73E2E" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="27" r="2.8" fill="#C73E2E"/><circle cx="37" cy="9" r="2.8" fill="#C73E2E"/><path d="M8,27 V9" stroke="#2C5F8A" stroke-width="3.2"/></svg></span>
+    <span class="m-body"><span class="m-name">変域</span>
+    <span class="m-desc">x の変域の線分をかいて、y の変域を読みとる</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="tokucho">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,23 H44 M23,2 V38" stroke="#8B877C" stroke-width="1.3"/><g stroke-width="2" stroke-linecap="round"><path d="M13,38 L33,2" stroke="#C73E2E"/><path d="M4,34 L42,12" stroke="#2C5F8A"/><path d="M4,30 L42,26" stroke="#C9A227"/></g></svg></span>
+    <span class="m-body"><span class="m-name">式の特徴</span>
+    <span class="m-desc">傾き・切片とグラフの関係（右上がり・急さ・平行）</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="shiki">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,30 H44 M10,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M4,35 L42,9" stroke="#2C5F8A" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="26" r="3" fill="#C73E2E"/><circle cx="33" cy="15" r="3" fill="#C73E2E"/><text x="34" y="35" text-anchor="middle" font-size="8.5" font-weight="700" font-style="italic" fill="#33312B">y=ax+b</text></svg></span>
+    <span class="m-body"><span class="m-name">式を求める</span>
+    <span class="m-desc">傾きと1点・2点・平行な直線などから、直線の式を求める</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="koten">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M3,34 L43,8" stroke="#2C5F8A" stroke-width="2" stroke-linecap="round"/><path d="M3,6 L43,36" stroke="#C9A227" stroke-width="2" stroke-linecap="round"/><circle cx="23" cy="21" r="3.6" fill="#C73E2E"/></svg></span>
+    <span class="m-body"><span class="m-name">交点を求める</span>
+    <span class="m-desc">2直線の交点を連立方程式で求める（答えが分数の交点も）</span></span>
+  </button>
+  <button type="button" class="m-card chip" data-mode="menseki">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,32 H44 M8,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M8,32 L26,6 L42,32 Z" fill="#FDECE9" stroke="#C73E2E" stroke-width="1.8" stroke-linejoin="round"/><path d="M26,6 L25,32" stroke="#3E8E5A" stroke-width="1.6" stroke-dasharray="3 2"/></svg></span>
+    <span class="m-body"><span class="m-name">三角形の面積</span>
+    <span class="m-desc">2直線と軸でできる三角形の面積・面積を2等分する直線</span></span>
+  </button>
 
-<nav class="modes" id="modeNav">
-  <button class="chip on" data-mode="hantei">式をつくる<small>一次関数？○×</small></button>
-  <button class="chip" data-mode="zoukaryo">増加量<small>変化の割合</small></button>
-  <button class="chip" data-mode="graph">グラフをかく<small>点をうって作図</small></button>
-  <button class="chip" data-mode="graphadv">グラフをかく 応用<small>分数の切片・式の変形</small></button>
-  <button class="chip" data-mode="yomitori">グラフを読む<small>グラフ→式</small></button>
-  <button class="chip" data-mode="tooru">通る座標<small>式と点の座標</small></button>
-  <button class="chip" data-mode="hendomain">変域<small>線分をかいて読む</small></button>
-  <button class="chip" data-mode="hendomainadv">変域 応用<small>変域から逆算</small></button>
-  <button class="chip" data-mode="tokucho">式の特徴<small>グラフと式</small></button>
-  <button class="chip" data-mode="shiki">式を求める<small>傾き・切片・平行</small></button>
-  <button class="chip" data-mode="shikiadv">式を求める 応用<small>一直線・変域・範囲</small></button>
-  <button class="chip" data-mode="koten">交点を求める<small>連立方程式・分数の交点</small></button>
-  <button class="chip" data-mode="menseki">三角形の面積<small>軸と交点・面積の2等分</small></button>
-  <button class="chip mix" data-mode="mix">ミックス<small>えらんだ種類からランダム</small></button>
-</nav>
+  <div class="m-sep">基本ができたら（応用）</div>
+  <button type="button" class="m-card chip chal" data-mode="graphadv">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,23 H44 M23,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M4,30 L42,11" stroke="#3E8E5A" stroke-width="2.2" stroke-linecap="round"/><text x="12" y="13" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3E8E5A">b=½</text></svg></span>
+    <span class="m-body"><span class="m-name">グラフをかく 応用</span>
+    <span class="m-desc">切片が分数のグラフ・ax+by=c の形の式を変形してかく</span></span>
+  </button>
+  <button type="button" class="m-card chip chal" data-mode="hendomainadv">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M2,30 H44 M8,2 V38" stroke="#8B877C" stroke-width="1.3"/><path d="M15,27 L37,9" stroke="#3E8E5A" stroke-width="2.6" stroke-linecap="round"/><path d="M8,27 V9" stroke="#2C5F8A" stroke-width="3.2"/><text x="31" y="25" text-anchor="middle" font-size="9" font-weight="700" fill="#3E8E5A">a=?</text></svg></span>
+    <span class="m-body"><span class="m-name">変域 応用</span>
+    <span class="m-desc">x と y の変域から、式の a・b を逆算する</span></span>
+  </button>
+  <button type="button" class="m-card chip chal" data-mode="shikiadv">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M4,34 L42,6" stroke="#3E8E5A" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="29.5" r="3" fill="#33312B"/><circle cx="23" cy="20" r="3" fill="#33312B"/><circle cx="36" cy="10.5" r="3" fill="#FFFFFF" stroke="#3E8E5A" stroke-width="1.8"/><text x="36" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#3E8E5A">?</text></svg></span>
+    <span class="m-body"><span class="m-name">式を求める 応用</span>
+    <span class="m-desc">3点が一直線上・変域から式・傾きの範囲</span></span>
+  </button>
 
-<!-- ミックス出題の種類えらび。中身(チェックボックス)は modeNav のチップから
-     自動で作るので、モードを増やしてもここは触らなくてよい -->
-<div class="mixbox" id="mixBox" style="display:none">
-  <div class="mixhead">
-    <span>出題する種類をえらぶ</span><span class="cnt" id="mixCount"></span>
-    <span class="sp"></span>
-    <button class="mixbtn" id="mixAll">ぜんぶ</button>
-    <button class="mixbtn" id="mixBasic">基本だけ</button>
-    <button class="mixbtn" id="mixNone">ぜんぶ外す</button>
-    <button class="mixbtn mixfold" id="mixFold" aria-expanded="true">とじる</button>
-  </div>
-  <div id="mixBody">
-    <div class="mixlist" id="mixList"></div>
-    <div class="mixnote">チェックした種類の中からランダムに1問ずつ出ます。この端末に保存されるので、次に開いたときも同じ設定です。</div>
+  <div class="m-sep">テスト前の仕上げに</div>
+  <button type="button" class="m-card chip mix" data-mode="mix">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="23" cy="20" r="16" fill="#F4F1E8" stroke="#33312B" stroke-width="1.5"/><circle cx="17" cy="15" r="3.2" fill="#33312B"/><circle cx="28" cy="13" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/><circle cx="25" cy="25" r="3.2" fill="#C9A227"/><circle cx="15" cy="26" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">ミックス</span>
+    <span class="m-desc">えらんだ種類の中からランダムに出題</span></span>
+  </button>
+
+  <details class="m-sum">
+    <summary>📘 一次関数のまとめ<span>（押すと開きます）</span></summary>
+    <div class="m-sum-body">
+      <p><b>一次関数</b>…<span class="v">y</span> が <span class="v">x</span> の一次式 <span class="v">y</span>＝<span class="v">ax</span>＋<span class="v">b</span> で表されるとき、<span class="v">y</span> は <span class="v">x</span> の一次関数。<span class="em">比例 <span class="v">y</span>＝<span class="v">ax</span> も一次関数</span>（<span class="v">b</span>＝0）。</p>
+      <p><b>変化の割合</b>…（<span class="v">y</span> の増加量）÷（<span class="v">x</span> の増加量）。一次関数では<span class="em">いつも一定で、<span class="v">a</span> に等しい</span>。</p>
+      <p><b>グラフ</b>…傾き <span class="v">a</span>、切片 <span class="v">b</span> の直線。<span class="v">a</span>＞0 なら右上がり、<span class="v">a</span>＜0 なら右下がり。傾きが等しい2直線は平行。</p>
+      <p><b>式の求め方</b>…<span class="v">y</span>＝<span class="v">ax</span>＋<span class="v">b</span> に、わかっている傾きや点の座標を代入して <span class="v">a</span>・<span class="v">b</span> を求める。</p>
+      <p><b>2直線の交点</b>…2つの式を<span class="em">連立方程式として解いた解</span>が交点の座標。</p>
+    </div>
+  </details>
+
+  <div class="m-sep">プリントで練習したいときは</div>
+  <div class="m-print">
+    <div class="m-print-ttl">🖨 プリントを印刷する<span>A4・問題＋答えのページ／押すたびにちがう問題</span></div>
+    <!-- ボタンは上のカード（.chip）から自動で作る。カードを1枚足せばここにも並ぶ -->
+    <div class="m-print-btns" id="printBtns"></div>
   </div>
 </div>
 
-<main class="card" id="card">
-  <div id="qTag"></div>
-  <div id="qWrap"><div id="qText"></div></div>
-  <div id="figWrap"></div>
-  <div id="ansArea"></div>
-  <div class="actions">
-    <button class="btn" id="clearPtsBtn">選び直す</button>
-    <button class="btn" id="checkBtn">答え合わせ</button>
-    <button class="btn" id="nextBtn">次の問題 ➜</button>
+<div class="app" id="app">
+  <header class="dv-head">
+    <h1>一次関数マスター<span class="sub" id="modeLabel">式をつくる</span></h1>
+    <button type="button" class="mode-back" id="printBtn" title="この種類のプリントを印刷">🖨 プリント</button>
+    <button type="button" class="mode-back next-to" id="homeBtn">ホームに戻る</button>
+  </header>
+
+  <div id="appBannerSlot"></div>
+
+  <!-- LEVEL / XP はこのツールでは持たない。XPは save_answer.php が
+       question_catalog.base_xp × イベント倍率で確定し、レベルは累計XPから
+       マイページが算出する（端末ローカルの数字と二重に出さない） -->
+  <div class="score">
+    <span>正解 <b id="scoreOk">0</b> / <span id="scoreAll">0</span></span>
+    <span class="streak">連続 <b id="streakVal">0</b></span>
+    <span class="rank" id="rankBadge">ランク <b id="rankVal">D</b></span>
   </div>
+
+  <!-- ミックス出題の種類えらび。中身(チェックボックス)は modeNav のカードから
+       自動で作るので、モードを増やしてもここは触らなくてよい -->
+  <div class="mixbox" id="mixBox" style="display:none">
+    <div class="mixhead">
+      <span>出題する種類をえらぶ</span><span class="cnt" id="mixCount"></span>
+      <span class="sp"></span>
+      <button type="button" class="mixbtn" id="mixAll">ぜんぶ</button>
+      <button type="button" class="mixbtn" id="mixBasic">基本だけ</button>
+      <button type="button" class="mixbtn" id="mixNone">ぜんぶ外す</button>
+      <button type="button" class="mixbtn mixfold" id="mixFold" aria-expanded="true">とじる</button>
+    </div>
+    <div id="mixBody">
+      <div class="mixlist" id="mixList"></div>
+      <div class="mixnote">チェックした種類の中からランダムに1問ずつ出ます。この端末に保存されるので、次に開いたときも同じ設定です。</div>
+    </div>
+  </div>
+
+  <main class="card" id="card">
+    <div id="qTag"></div>
+    <div id="qWrap"><div id="qText"></div></div>
+    <div id="figWrap"></div>
+  </main>
+
+  <div id="ansArea"></div>
+
   <div id="toast"></div>
-  <div id="explain"><div class="exTitle">─ 解説 ─</div><div id="exBody"></div></div>
-</main>
+
+  <div id="explain"><div class="exTitle">─ 解き方 ─</div><div id="exBody"></div></div>
+</div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="subBtn" id="clearPtsBtn">選び直す</button>
+    <button type="button" class="bigBtn" id="checkBtn">答え合わせ</button>
+    <button type="button" class="bigBtn next" id="nextBtn" style="display:none">次の問題 ➜</button>
+  </div>
+</div>
 
 <div id="hanko">正解</div>
 
-<footer>© 中京個別指導学院 — divp-suite</footer>
-
-</div><!-- /.wrap -->
+<!-- 印刷用（画面には出さない。印刷ボタンのたびに中身を作りなおす） -->
+<div class="print-area" id="printArea"></div>
 
 <script>
 "use strict";
@@ -2217,6 +2589,8 @@ function safeDivp(fn){
    レベルは累計XPからマイページが算出する。RANK と連続正解はその場の励ましなので
    画面だけで持つ（保存しない＝開き直すとD/0から） */
 let streak=0, perfectRun=0;
+/* 「正解 N / M」の数（モードを選び直すと0から。正負の数マスターと同じ） */
+let okN=0, solvedN=0;
 let mode="hantei", cur=null, graded=false;
 let selChoice=-1, selOx=-1, orderSeq=[], drawPts=[], activeField=0;
 /* 学習記録用: いま出ている問題の種類(=question_key)と種、図、開始時刻 */
@@ -2248,7 +2622,7 @@ function roundInit(){
             modes:"種類をえらび直す",home:"学習ツール一覧へ"},
     onNext:function(){newQuestion();},
     onRetryWrong:startWrongRound,
-    onModes:function(){try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){window.scrollTo(0,0);}},
+    onModes:function(){backHome();},
     home:"/learning/"
   });
   roundStart(ROUND_N,false);
@@ -2297,11 +2671,19 @@ function modeLabel(k){
   const m=MODE_LIST.filter(x=>x.key===k)[0];
   return m?m.label:"";
 }
-/* チップから種類の一覧を作り，チェックボックスを並べる */
+/* モード選択カードの種類名（.m-name の文字）。ミックスの一覧と問題画面の見出しに使う */
+function cardLabel(c){
+  const n=c&&c.querySelector(".m-name");
+  return n?n.textContent.trim():"";
+}
+function modeTitle(k){
+  return cardLabel(document.querySelector('#modeNav .chip[data-mode="'+k+'"]'));
+}
+/* カードから種類の一覧を作り，チェックボックスを並べる */
 function buildMixBox(){
   MODE_LIST=[...document.querySelectorAll("#modeNav .chip")]
     .filter(c=>c.dataset.mode!=="mix")
-    .map(c=>({key:c.dataset.mode,label:c.childNodes[0].textContent.trim()}));
+    .map(c=>({key:c.dataset.mode,label:cardLabel(c)}));
   mixSel=loadMix();
   const list=document.getElementById("mixList");
   list.innerHTML="";
@@ -2345,6 +2727,8 @@ function rank(){
 function updHUD(){
   document.getElementById("rankVal").textContent=rank();
   document.getElementById("streakVal").textContent=streak;
+  document.getElementById("scoreOk").textContent=okN;
+  document.getElementById("scoreAll").textContent=solvedN;
 }
 
 /* ---------- SVG grid ---------- */
@@ -2483,8 +2867,42 @@ function renderFig(fig){
   document.getElementById("clearPtsBtn").style.display="none";
   if(!fig)return;
   const R=fig.range||8;
-  const svg=makeGrid(R,360);
+  const svg=buildFigSvg(fig);
   wrap.appendChild(svg);
+  if(fig.kind==="draw"){
+    svg.style.cursor="crosshair";
+    svg.id="drawSvg";
+    document.getElementById("clearPtsBtn").style.display="inline-block";
+    const hint=document.createElement("div");
+    hint.className="fig-hint";
+    hint.textContent=(cur&&cur.ans&&cur.ans.kind==="drawseg")
+      ? "① グラフが通る格子点を2つタップ(実線の部分が変域)"
+      : "格子点をタップ(2点で直線が決まる)";
+    wrap.appendChild(hint);
+    const handler=ev=>{
+      if(graded)return;
+      const rect=svg.getBoundingClientRect();
+      const scale=360/rect.width;
+      const px=(ev.clientX-rect.left)*scale, py=(ev.clientY-rect.top)*scale;
+      const x=Math.round((px-16)/svg._u - R);
+      const y=Math.round(R-(py-16)/svg._u);
+      if(Math.abs(x)>R||Math.abs(y)>R)return;
+      const i=drawPts.findIndex(p=>p.x===x&&p.y===y);
+      if(i>=0){drawPts.splice(i,1);}
+      else{
+        if(drawPts.length>=2)drawPts.shift();
+        drawPts.push({x,y});
+      }
+      redrawUserLine();
+    };
+    svg.addEventListener("pointerdown",handler);
+  }
+}
+/* 問題の図（方眼＋直線・点・三角形）。画面と印刷プリントの両方が使う。
+   「グラフをかく」は何も描かない方眼だけ（タップの受け付けは renderFig が足す） */
+function buildFigSvg(fig){
+  const R=fig.range||8;
+  const svg=makeGrid(R,360);
   if(fig.kind==="line"||fig.kind==="twolines"||fig.kind==="linept"){
     (fig.lines||[]).forEach(l=>{
       const seg=drawLineOn(svg,l.a,l.b,l.color);
@@ -2514,34 +2932,7 @@ function renderFig(fig){
     (fig.pts||[]).forEach(p=>drawPointOn(svg,p.x,p.y,"var(--sakura-deep)",5));
     (fig.labels||[]).forEach(l=>ptLabel(svg,l.x,l.y,l.t,"var(--ink)"));
   }
-  if(fig.kind==="draw"){
-    svg.style.cursor="crosshair";
-    svg.id="drawSvg";
-    document.getElementById("clearPtsBtn").style.display="inline-block";
-    const hint=document.createElement("div");
-    hint.className="fig-hint";
-    hint.textContent=(cur&&cur.ans&&cur.ans.kind==="drawseg")
-      ? "① グラフが通る格子点を2つタップ(実線の部分が変域)"
-      : "格子点をタップ(2点で直線が決まる)";
-    wrap.appendChild(hint);
-    const handler=ev=>{
-      if(graded)return;
-      const rect=svg.getBoundingClientRect();
-      const scale=360/rect.width;
-      const px=(ev.clientX-rect.left)*scale, py=(ev.clientY-rect.top)*scale;
-      const x=Math.round((px-16)/svg._u - R);
-      const y=Math.round(R-(py-16)/svg._u);
-      if(Math.abs(x)>R||Math.abs(y)>R)return;
-      const i=drawPts.findIndex(p=>p.x===x&&p.y===y);
-      if(i>=0){drawPts.splice(i,1);}
-      else{
-        if(drawPts.length>=2)drawPts.shift();
-        drawPts.push({x,y});
-      }
-      redrawUserLine();
-    };
-    svg.addEventListener("pointerdown",handler);
-  }
+  return svg;
 }
 function redrawUserLine(){
   const svg=document.getElementById("drawSvg");
@@ -2792,6 +3183,7 @@ function newQuestion(){
     retryQ=null;
     if(!wrongRound)retryBanner("解き直し おつかれさま！ 同じ問題に2回連続で正解すると リストから消えるよ");
     wrongRound=false;
+    document.getElementById("modeLabel").textContent=modeTitle(mode);   /* 通常出題にもどる */
   }
   let useMode, seed, retryInfo="";
   if(retryQ){                                   /* 解き直し: 保存した種で同じ問題を出す */
@@ -2946,6 +3338,7 @@ function check(){
   }
   graded=true;
   document.getElementById("checkBtn").style.display="none";
+  document.getElementById("clearPtsBtn").style.display="none";   /* 採点後は選び直せない */
   document.getElementById("nextBtn").style.display="inline-block";
 
   /* 交点モード: 採点後に交点マーカーを表示 */
@@ -2971,8 +3364,9 @@ function check(){
   }
 
   const correctStr=texToPlain(describeAnswer(ans));
+  solvedN++;
   if(ok){
-    streak++;perfectRun++;
+    okN++;streak++;perfectRun++;
     /* 「+10 XP」の代わりに連続の伸びだけ出す(XPはサーバー側が持つ) */
     toast(streak>=3?("連続 "+streak+" 問正解！"):"");
     correctEffect();
@@ -3144,32 +3538,232 @@ function initRetry(){
     }
     retryQ=use.slice();retryTotal=retryQ.length;retryDone=0;wrongRound=false;
     roundStart(retryTotal,true);               /* 解き直しはランクを付けないラウンド */
+    resetScore();
+    document.getElementById("modeLabel").textContent="まちがえた問題の解き直し";
+    document.getElementById("mixBox").style.display="none";
+    document.body.classList.remove("choosing");
     newQuestion();
   }).catch(()=>{});
 }
-/* 画面上部に数秒だけ出す帯(HTMLを増やさずJSだけで完結させる) */
+/* 解き直しの案内帯。モード選択画面ではその上に出したままにし、
+   問題画面では数秒で消す（問題を読むじゃまをしない） */
 function retryBanner(msg){
   const old=document.getElementById("retryBanner");
   if(old)old.remove();
   const d=document.createElement("div");
   d.id="retryBanner";d.textContent=msg;
-  d.style.cssText="max-width:860px;margin:0 auto 10px;background:#FBF3E0;border:1.5px solid var(--gold);"
-    +"border-radius:10px;padding:9px 12px;font-size:.8rem;color:#6E5518;line-height:1.5";
-  const nav=document.getElementById("modeNav");
-  nav.parentNode.insertBefore(d,nav);
-  setTimeout(()=>{if(d.parentNode)d.remove();},9000);
+  const choosing=document.body.classList.contains("choosing");
+  document.getElementById(choosing?"retryBannerSlot":"appBannerSlot").appendChild(d);
+  if(!choosing)setTimeout(()=>{if(d.parentNode)d.remove();},9000);
+}
+
+/* ---------- モード選択画面 ⇔ 問題画面（正負の数マスターと同じ作り） ---------- */
+function resetScore(){
+  okN=0;solvedN=0;streak=0;perfectRun=0;
+  updHUD();
+}
+function startMode(m){
+  mode=m;
+  retryQ=null;wrongRound=false;                 /* 種類をえらび直したら解き直しモードを抜ける */
+  roundStart(ROUND_N,false);                    /* ラウンドも数え直し(連続は種類ごと) */
+  safeDivp("resultClose");
+  resetScore();
+  document.querySelectorAll("#modeNav .chip").forEach(x=>x.classList.toggle("on",x.dataset.mode===m));
+  document.getElementById("modeLabel").textContent=modeTitle(m);
+  document.getElementById("mixBox").style.display=(m==="mix")?"block":"none";
+  const old=document.getElementById("retryBanner");
+  if(old)old.remove();
+  document.body.classList.remove("choosing");
+  try{window.scrollTo(0,0);}catch(e){}
+  newQuestion();
+}
+function backHome(){
+  safeDivp("resultClose");
+  retryQ=null;wrongRound=false;
+  clearEffects();
+  document.body.classList.add("choosing");
+  try{window.scrollTo(0,0);}catch(e){}
 }
 
 /* ---------- events ---------- */
 document.getElementById("modeNav").addEventListener("click",e=>{
   const c=e.target.closest(".chip");if(!c)return;
-  mode=c.dataset.mode;
-  retryQ=null;wrongRound=false;                 /* 種類をえらび直したら解き直しモードを抜ける */
-  roundStart(ROUND_N,false);                    /* ラウンドも数え直し(連続は種類ごと) */
-  safeDivp("resultClose");
-  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));
-  document.getElementById("mixBox").style.display=(mode==="mix")?"block":"none";
-  newQuestion();
+  startMode(c.dataset.mode);
+});
+document.getElementById("homeBtn").addEventListener("click",backHome);
+
+/* ================================================================
+   印刷（A4・問題＋答え）。正負の数マスターと同じ作り。
+   紙は毎回ちがう問題でよいので1問ごとに種を引く。画面と同じ生成関数を使うので、
+   問題文・図・答え・解き方は画面と一致する。
+   紙では6択を出さず記述で答えさせる（ア〜カを出すのは、選択肢そのものが問題の中身の
+   「式の特徴」だけ＝記録の KEEP_CHOICES と同じ考え方）。
+   ⚠ 生成関数は種の乱数(_rngState)を進めるので、作り終わったら元にもどす
+     （ミックスの種類えらびが同じ乱数を使っているため）。
+   ⚠ 学習記録には一切書かない。
+   ================================================================ */
+const KANA6=["ア","イ","ウ","エ","オ","カ"];
+const PRINT_DRAW={graph:1,graphadv:1,hendomain:1};    /* 方眼にかきこむ種類（1枚4問） */
+function printCount(m){return PRINT_DRAW[m]?4:6;}
+/* ランダムに入れる種類。グラフをかく種類は方眼を大きくしたいので入れない */
+function printMixPool(){
+  const all=MODE_LIST.map(m=>m.key).filter(k=>!PRINT_DRAW[k]);
+  /* ミックスで種類をえらんでいれば、その中から（かく種類だけなら全部から） */
+  const sel=(mode==="mix")?mixKeys().filter(k=>!PRINT_DRAW[k]):[];
+  return sel.length?sel:all;
+}
+function printKeys(m){
+  if(m!=="mix")return Array(printCount(m)).fill(m);
+  const pool=shuffle(printMixPool());
+  const out=[];
+  for(let i=0;i<6;i++)out.push(pool[i%pool.length]);
+  /* 画面のカードの順にならべる（同じ種類はとなりに） */
+  const order=MODE_LIST.map(x=>x.key);
+  return out.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+}
+function printMake(m){
+  rngSeed(rngPick());
+  const q=GENS[m]();
+  q._m=m;
+  q._orig=q.ans.kind;
+  if(q.ans.kind==="input")q.ans=inputToChoice(q.ans);
+  if(q.ans.kind==="drawseg")q.ans.rc=inputToChoice({fields:q.ans.fields});
+  return q;
+}
+function printItems(m){
+  const saved=_rngState;
+  const keys=printKeys(m), seen={}, out=[];
+  keys.forEach(k=>{
+    let q=null;
+    for(let t=0;t<30;t++){                     /* 同じ問題は2つ並べない */
+      q=printMake(k);
+      if(!seen[qTextPlain(q)])break;
+    }
+    seen[qTextPlain(q)]=1;
+    out.push(q);
+  });
+  _rngState=saved;
+  return out;
+}
+/* 問題文から「タップ」の操作説明を外す（紙ではタップしない） */
+function printQHtml(q){
+  const d=document.createElement("div");
+  d.innerHTML=q.qHtml;
+  d.querySelectorAll("span").forEach(sp=>{
+    if(!sp.parentNode||!/タップ/.test(sp.textContent))return;
+    const prev=sp.previousSibling;
+    if(prev&&prev.nodeName==="BR")prev.remove();
+    sp.remove();
+  });
+  return d.innerHTML;
+}
+function printOptsHtml(q){
+  const a=q.ans;
+  if(q._orig!=="choice"&&q._orig!=="order")return "";
+  return `<div class="p-opts">`+a.choices.map((c,i)=>
+    `<span class="sit"><span class="sl">${KANA6[i]}</span>${c}</span>`).join("")+`</div>`;
+}
+/* 解答らん */
+function printBlank(q){
+  const a=q.ans;
+  if(a.kind==="draw")return "";               /* 方眼にかく */
+  if(a.kind==="drawseg")return `<div class="p-ans">${T("y")} の変域<i></i></div>`;
+  if(a.kind==="eqox")return `<div class="p-ans">式<i></i></div>`
+    +`<div class="p-ans"><span class="ox">${T("y")} は ${T("x")} の一次関数と（ いえる ・ いえない ）</span></div>`;
+  if(a.kind==="order")return `<div class="p-ans">①<i></i>②<i></i>③<i></i></div>`;
+  if(a.prompt)return `<div class="p-ans">${T(a.prompt)} ＝<i></i></div>`;
+  return `<div class="p-ans">答え<i></i></div>`;
+}
+/* 答えのページの答え */
+function printAnswer(q){
+  const a=q.ans;
+  if(a.kind==="draw")return T(lineTex(a.a,a.b))+" のグラフ";
+  if(a.kind==="drawseg")return a.rc.choices[a.rc.correct];
+  if(a.kind==="eqox")return a.choices[a.correct]+`　一次関数と${a.lin?"いえる":"いえない"}`;
+  if(a.kind==="order")return a.seq.map((ci,i)=>`<span class="nw">${ORDNUM[i]} ${KANA6[ci]} ${a.choices[ci]}</span>`).join(" ");
+  if(q._orig==="choice")return KANA6[a.correct]+"　"+a.choices[a.correct];
+  return (a.prompt?T(a.prompt)+" ＝ ":"")+a.choices[a.correct];
+}
+/* 答えのページの方眼（グラフをかく種類だけ）。正解の直線を朱で引く。
+   変域は「変域の中は実線・外は点線」で、画面の答え合わせと同じかき方 */
+function printAnsFig(q){
+  const a=q.ans;
+  if(a.kind!=="draw"&&a.kind!=="drawseg")return "";
+  const svg=makeGrid(a.range||8,360);
+  if(a.kind==="draw"){
+    drawLineOn(svg,a.a,a.b,"#C73E2E");
+  }else{
+    const yp=rVal(radd(rmul(a.a,rmk(a.p)),a.b)), yq=rVal(radd(rmul(a.a,rmk(a.q)),a.b));
+    drawLineOn(svg,a.a,a.b,"rgba(199,62,46,.5)",true);
+    drawSegOn(svg,[a.p,yp],[a.q,yq],"#C73E2E",3.6);
+    drawPointOn(svg,a.p,yp,"#C9A227",5);
+    drawPointOn(svg,a.q,yq,"#C9A227",5);
+  }
+  return `<div class="a-fig">${svg.outerHTML}</div>`;
+}
+function printInst(items){
+  if(items.every(q=>q.ans.kind==="draw"))return "次の一次関数のグラフを方眼にかきなさい。";
+  if(items.some(q=>q._orig==="choice"||q._orig==="order"))
+    return "次の問題に答えなさい。ア〜カがある問題は、記号で答えなさい。";
+  return "次の問題に答えなさい。";
+}
+function buildPrint(m){
+  const items=printItems(m);
+  const d=new Date();
+  const dateStr=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  const label=(m==="mix")?"ランダム":modeTitle(m);
+  const head=sub=>`<div class="p-head"><div><div class="p-school">中京個別指導学院</div>`
+    +`<div class="p-title">一次関数マスター<small>${label}　${sub}</small></div></div>`
+    +`<div class="p-name">${dateStr}　名前<span></span></div></div>`;
+  const qh=items.map((q,i)=>{
+    const fig=q.fig?`<div class="p-fig${q.fig.kind==="draw"?" draw":""}">${buildFigSvg(q.fig).outerHTML}</div>`:"";
+    return `<div class="p-item"><span class="p-no">${i+1}</span>`
+      +(m==="mix"?`<span class="p-tag">${modeTitle(q._m)}</span>`:"")
+      +`<div class="p-q">${printQHtml(q)}</div>`+fig+printOptsHtml(q)+printBlank(q)+`</div>`;
+  }).join("");
+  const ah=items.map((q,i)=>
+    `<div class="a-item"><span class="p-no">${i+1}</span><span class="a-v">${printAnswer(q)}</span>`
+    +printAnsFig(q)
+    +`<div class="a-how">${(q.exLines||[]).map(l=>`<div>${l}</div>`).join("")}</div></div>`).join("");
+  const wm=window.ChukyoPrint?ChukyoPrint.img():"";
+  return wm
+    +`<div class="sheet">${head("問題")}<p class="p-inst">${printInst(items)}</p><div class="p-grid">${qh}</div></div>`
+    +`<div class="sheet">${head("答え")}<div class="a-grid">${ah}</div></div>`;
+}
+function printSheet(m){
+  if(m!=="mix"&&!GENS[m])m="mix";
+  const area=document.getElementById("printArea");
+  /* 透かしは position:fixed で1枚だけ置く＝印刷ではどのページにも同じ位置に出る */
+  const wmCss=window.ChukyoPrint?`<style>${ChukyoPrint.css({zIndex:0})}.wm{position:fixed;}</style>`:"";
+  area.innerHTML=wmCss+buildPrint(m);
+  renderTexIn(area);
+  /* 透かし画像のデコードを待ってから印刷する（直後に print() するとロゴが抜けることがある） */
+  if(window.ChukyoPrint&&ChukyoPrint.print)ChukyoPrint.print(area);
+  else window.print();
+}
+/* モード画面の印刷ボタン。上のカードから作る（応用は金の枠） */
+(function(){
+  const box=document.getElementById("printBtns");
+  document.querySelectorAll("#modeNav .chip").forEach(c=>{
+    if(c.dataset.mode==="mix")return;
+    const b=document.createElement("button");
+    b.type="button";
+    b.dataset.pmode=c.dataset.mode;
+    if(c.classList.contains("chal"))b.className="chal";
+    b.textContent=cardLabel(c);
+    box.appendChild(b);
+  });
+  const r=document.createElement("button");
+  r.type="button";r.dataset.pmode="mix";r.textContent="ランダム";
+  box.appendChild(r);
+  box.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    printSheet(b.dataset.pmode);
+  });
+})();
+/* 問題画面の「🖨 プリント」＝いま練習している種類。解き直し中はその問題の種類 */
+document.getElementById("printBtn").addEventListener("click",()=>{
+  printSheet(retryQ?curMode:mode);
 });
 /* 「ぜんぶ外す」→「必要な種類だけチェック」がえらび直しの近道。
    0種類のときは問題を出さずに案内を出す(newQuestion が受け持つ) */
@@ -3204,7 +3798,7 @@ safeDivp("init",UNIT_KEY);
 buildMixBox();
 roundInit();                                    /* 10問ごとの評価 */
 updHUD();
-newQuestion();
+/* 最初はモード選択画面（body.choosing）。問題はカードを押したときに出す */
 /* マイページの「解き直し」から来たときだけ、pending を同じ問題で出し直す */
 if(/[?&]retry=1/.test(location.search)){try{initRetry();}catch(e){}}
 </script>

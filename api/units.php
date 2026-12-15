@@ -76,6 +76,13 @@ return [
         'sub'   => '数学・高校（数学II 図形と方程式）',
         'url'   => '/learning/math/math_hs_en_houteishiki.html',
     ],
+    // 数学I「数と式」の展開と因数分解（6種類）。たすきがけの解説は日本式＋AC法・ボックス法・スライド法のタブ。
+    // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    'math_hs_tenkai_inbunkai' => [
+        'title' => '展開と因数分解マスター（数学Ⅰ）',
+        'sub'   => '数学・高校（数学I 数と式）',
+        'url'   => '/learning/math/math_hs_tenkai_inbunkai.html',
+    ],
     // 数学I「2次関数」の章まるごと（11タイプ・基本/標準/発展）。解き直しは同じ種(seed)方式
     'math_hs_nijikansu' => [
         'title' => '2次関数マスター',
