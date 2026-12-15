@@ -103,6 +103,16 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
 .startbtn:active{transform:translateY(2px)}
 .startbtn:disabled{background:#cbd7e0;box-shadow:none;cursor:default}
 
+/* 印刷（練習プリント） */
+.print-btn{
+  margin-top:10px;width:100%;background:var(--card);border:2px dashed #bcd6e8;border-radius:14px;
+  padding:10px 12px;cursor:pointer;color:var(--blue);
+  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:15px;
+}
+.print-btn small{display:block;font-family:'Zen Kaku Gothic New';font-weight:500;font-size:11px;color:var(--sub);margin-top:1px}
+.print-btn:active{transform:translateY(2px)}
+.print-btn:disabled{color:#aab6c0;cursor:default}
+
 /* ── ゲーム画面 ── */
 .hud{display:flex;gap:8px;align-items:stretch;margin-bottom:9px}
 .hud .cell{
@@ -240,6 +250,8 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
 }
 @media print{ .divp-header{display:none!important} }
 </style>
+<!-- 印刷シートのロゴ透かし -->
+<script src="/assets/print-watermark.js"></script>
 </head>
 <body>
 
@@ -273,6 +285,7 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
     </label>
 
     <button class="startbtn" id="startBtn" type="button">スタート<small id="startSub"></small></button>
+    <button class="print-btn" id="printBtn" type="button">🖨 練習プリントを印刷<small id="printSub"></small></button>
   </section>
 
   <!-- ======== ゲーム画面 ======== -->
@@ -504,6 +517,7 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
   "use strict";
   var UNIT_KEY = "social_js_shuyou_toshi";
   var ROUND = 10;   // 1回の問題数
+  var PRT_N = 20;   // 練習プリントの問題数
   var $ = function(id){ return document.getElementById(id); };
 
   /* ───────── 47都道府県 [コード, 名前, よみ, 地方] ─────────
@@ -827,6 +841,8 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
     var pool = poolForRange().length;
     $("startSub").textContent = GROUP_LABEL[state.range] + "の " + pool + "都市から " + Math.min(ROUND, pool) + "問";
     $("startBtn").disabled = pool === 0;
+    $("printSub").textContent = GROUP_LABEL[state.range] + "の " + pool + "都市から " + Math.min(PRT_N, pool) + "問・答えのページつき";
+    $("printBtn").disabled = pool === 0;
   }
   $("capToggle").addEventListener("change", function(){ state.withCap = this.checked; renderRanges(); });
 
@@ -1143,7 +1159,177 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
     show("resultScreen");
   }
 
+  /* ───────── 印刷：練習プリント ─────────
+     えらんだ はんい（県庁所在地をふくめるかも画面と同じ）から20問。問題は「この都市がある都道府県名を書く」で、
+     答えのページは 都市の場所を番号つきの点で示した地図＋都道府県名＋解説（画面で答えたあとに出るのと同じ文）。
+     地図はこのページの #jpmap を写して使う。学習記録には一切書かない */
+
+  // 印刷する範囲（viewBox座標 [x, y, 幅, 高さ]）。都道府県マスターの白地図プリントと同じ値
+  // （各県のいちばん大きい島だけで範囲をとってある。九州は沖縄の枠を入れるので画面と同じ固定の枠）
+  var PRT_VIEW = {
+    all:[-215,-20,1235,1035],
+    ht:[544.1,-35.5,478.2,662.6], kt:[519.7,556.9,152.6,169.1], cb:[364.7,464.1,254.7,286.9],
+    ki:[301.6,645.4,164.9,175.2], cs:[119.1,652.6,231.6,208.2], ky:[-212,650,425,315]
+  };
+  var G2V = 1.028807, G2X = -47.544239, G2Y = -28.806583;   // .prefectures 座標 → viewBox 座標（地図の transform と同じ式）
+  function f2(v){ return (+v).toFixed(2); }
+
+  // 答えの地図。都市の点のとなりに番号の丸を置く。丸はほかの点・丸と重ならず、地図の枠からはみ出さない
+  // 向き（右→左→右上→…）を順にためし、どこも重なるときは少し遠くに置いて線でつなぐ
+  function prtMap(range, items, maxW, maxH){
+    var v = PRT_VIEW[range];
+    var k = Math.min(maxW / v[2], maxH / v[3]);   // viewBox 1単位あたりの mm
+    var u = k * G2V;                              // .prefectures 1単位あたりの mm
+    var R = 1.8 / u, D = 0.75 / u, fs = 2.5 / u, sw = 0.2 / u;
+    // 枠を .prefectures 座標へ
+    var bx0 = (v[0] - G2X) / G2V - 6, by0 = (v[1] - G2Y) / G2V - 18;
+    var bx1 = bx0 + v[2] / G2V, by1 = by0 + v[3] / G2V;
+    var el = $("jpmap").cloneNode(true);
+    el.removeAttribute("id");
+    el.setAttribute("viewBox", v.join(" "));
+    el.setAttribute("style", "width:" + (v[2]*k).toFixed(1) + "mm;height:" + (v[3]*k).toFixed(1) + "mm");
+    var pl = el.querySelector("#pinLayer"); if (pl) pl.parentNode.removeChild(pl);
+    Array.prototype.forEach.call(el.querySelectorAll(".prefecture"), function(g){
+      g.classList.remove("is-target", "is-chosen");
+      if (range !== "all" && PD[+g.getAttribute("data-code")].g !== range) g.classList.add("off");
+    });
+    var placed = items.map(function(c){ return { x:c.pos[0], y:c.pos[1], r:D }; });   // 点はぜんぶ先に置く
+    function hits(x, y, self){
+      var n = 0;
+      placed.forEach(function(p, j){
+        if (j === self) return;
+        var dd = Math.sqrt((p.x-x)*(p.x-x) + (p.y-y)*(p.y-y)) - p.r - R;
+        if (dd < 0.15 / u) n += 1 + (0.15/u - dd);
+      });
+      if (x - R < bx0 || x + R > bx1 || y - R < by0 || y + R > by1) n += 100;
+      return n;
+    }
+    var ANG = [0, 180, -45, 45, -135, 135, -90, 90];
+    var dots = "", labs = "";
+    items.forEach(function(c, i){
+      var x = c.pos[0], y = c.pos[1], best = null;
+      [1, 1.7, 2.4].some(function(m){
+        var d = (D + R + 0.2 / u) * m;
+        ANG.some(function(a){
+          var t = a * Math.PI / 180, lx = x + Math.cos(t) * d, ly = y + Math.sin(t) * d;
+          var h = hits(lx, ly, i);
+          if (!best || h < best.h) best = { x:lx, y:ly, h:h, m:m };
+          return h === 0;
+        });
+        return best.h === 0;
+      });
+      placed.push({ x:best.x, y:best.y, r:R });
+      if (best.m > 1){
+        var dx = best.x - x, dy = best.y - y, L = Math.sqrt(dx*dx + dy*dy);
+        labs += '<line x1="'+f2(x)+'" y1="'+f2(y)+'" x2="'+f2(best.x - dx/L*R)+'" y2="'+f2(best.y - dy/L*R)+'" stroke="#C73E2E" stroke-width="'+f2(sw)+'"/>';
+      }
+      dots += '<circle class="dot" cx="'+f2(x)+'" cy="'+f2(y)+'" r="'+f2(D)+'" fill="#C73E2E" stroke="#fff" stroke-width="'+f2(sw)+'"/>';
+      labs += '<circle class="nb" data-i="'+i+'" cx="'+f2(best.x)+'" cy="'+f2(best.y)+'" r="'+f2(R)+'" fill="#fff" stroke="#C73E2E" stroke-width="'+f2(sw)+'"/>' +
+              '<text x="'+f2(best.x)+'" y="'+f2(best.y + fs*0.36)+'" font-size="'+f2(fs)+'" text-anchor="middle">'+(i+1)+'</text>';
+    });
+    var lay = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    lay.setAttribute("class", "lbl");
+    lay.innerHTML = labs + dots;   // 点は丸・線より上に描く
+    el.querySelector(".prefectures").appendChild(lay);
+    return el.outerHTML;
+  }
+
+  function prtPick(){ return shuffle(poolForRange()).slice(0, PRT_N); }
+
+  function prtHtml(range, items){
+    var title = "日本の主要都市マスター　練習プリント（" + GROUP_LABEL[range] + (state.withCap ? "" : "・県庁所在地をのぞく") + "）";
+    var d = new Date();
+    var date = d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日";
+    var wmCss = (window.ChukyoPrint && ChukyoPrint.css) ? ChukyoPrint.css({ opacity:0.12 }) : "";   // 地図の線に重なるので、ほかの印刷より うすく
+    var wmImg = (window.ChukyoPrint && ChukyoPrint.img) ? ChukyoPrint.img() : "";
+    function head(t){
+      return '<div class="ph"><div><div class="pb">中京個別指導学院</div><div class="pt">' + esc(t) + '</div></div>' +
+        '<div class="pr"><div>名前：<span class="nm"></span></div><div class="dt">' + date + '</div></div></div>';
+    }
+    function page(cls, body){ return '<div class="page' + (cls ? ' ' + cls : '') + '">' + wmImg + body + '</div>'; }
+    function cols(html){ var h = Math.ceil(html.length / 2); return '<div class="cols"><div>' + html.slice(0, h).join("") + '</div><div>' + html.slice(h).join("") + '</div></div>'; }
+    var probs = items.map(function(c, i){
+      return '<div class="q"><span class="no">(' + (i+1) + ')</span><span class="ct">' + esc(c.n) + '<small>' + esc(c.y) + '</small></span><span class="ln"></span></div>';
+    });
+    var answ = items.map(function(c, i){
+      return '<div class="a"><div class="ar"><span class="no">(' + (i+1) + ')</span><span>' + esc(c.n) + '</span><b>' + esc(PD[c.p].n) + '</b>' +
+        (c.cap ? '<span class="cap">県庁所在地</span>' : '') + '</div><div class="ex">' + esc(c.note) + '</div></div>';
+    });
+    var body =
+      page("", head(title) + '<div class="ins">次の都市がある都道府県名を書きなさい。</div>' + cols(probs)) +
+      page("pg", head(title + "　答え") + '<div class="mp">' + prtMap(range, items, 150, 112) + '</div>' + cols(answ));
+    return '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">' +
+      '<title>日本の主要都市マスター 練習プリント｜中京個別指導学院</title>' +
+      // 書体は画面の見出しと同じ Zen Maru Gothic。display=block＝読みこむ前の代わりの書体で紙にしない
+      '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=block" rel="stylesheet">' +
+      '<style>' +
+      '@page{size:A4 portrait;margin:12mm 15mm;}' +
+      '*{box-sizing:border-box;margin:0;padding:0;}' +
+      'body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-weight:500;color:#111;font-size:10.5pt;width:180mm;margin:0 auto;}' +
+      'b,.no,.pt{font-weight:700;}' +
+      '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}' +
+      wmCss +
+      '.page{position:relative;}' +
+      // 透かしは上からの位置で置く（中央寄せ＝top:50% だと、ずらす前の画像の箱が紙の下へはみ出して白紙が1枚増えることがある）
+      '.page .wm{top:28mm;transform:translateX(-50%);}' +
+      '.pg{page-break-before:always;break-before:page;}' +
+      '.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #0a1628;padding-bottom:7px;margin-bottom:8px;}' +
+      '.pb{letter-spacing:.2em;color:#4a5568;font-size:9.5pt;}' +
+      '.pt{font-size:13pt;margin-top:2px;}' +
+      '.pr{text-align:right;}' +
+      '.nm{display:inline-block;width:34mm;border-bottom:1px solid #333;}' +
+      '.dt{color:#666;margin-top:2px;font-size:9.5pt;}' +
+      '.ins{font-size:11.5pt;margin:1mm 0 3mm;}' +
+      '.cols{display:grid;grid-template-columns:1fr 1fr;column-gap:7mm;align-items:start;}' +
+      '.no{color:#2c7fb8;flex:0 0 auto;}' +
+      /* 問題：都市名（よみ）と、答えを書く線 */
+      '.q{display:flex;align-items:flex-end;gap:2mm;height:13mm;padding-bottom:1.5mm;break-inside:avoid;}' +
+      '.q .no{width:8mm;}' +
+      '.q .ct{flex:0 0 30mm;font-weight:700;font-size:12pt;line-height:1.15;}' +
+      '.q .ct small{display:block;font-size:7.5pt;font-weight:500;color:#666;}' +
+      '.q .ln{flex:1;border-bottom:1px solid #333;height:7mm;}' +
+      /* 答えの地図：陸は塗らず線だけ。はんいの外はうすい灰色 */
+      '.mp{display:flex;justify-content:center;margin-bottom:3mm;}' +
+      '.mp svg{display:block;}' +
+      '.mp .prefecture{fill:none;stroke:#555;stroke-width:.7px;}' +
+      '.mp .prefecture polygon,.mp .prefecture path,.mp .boundary-line line{vector-effect:non-scaling-stroke;}' +
+      '.mp .prefecture.off{fill:#000;fill-opacity:.07;stroke:#aaa;}' +
+      '.mp .boundary-line{stroke:#888;stroke-width:.7px;}' +
+      '.mp .lbl text{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;fill:#C73E2E;}' +
+      /* 答え：都市 → 都道府県（朱）と解説 */
+      '.a{padding:1.2mm 0 1.4mm;border-bottom:1px dotted #bbb;break-inside:avoid;page-break-inside:avoid;}' +
+      '.ar{display:flex;gap:2mm;align-items:baseline;flex-wrap:wrap;}' +
+      '.ar .no{width:7mm;}' +
+      '.ar b{color:#C73E2E;}' +
+      '.ar b::before{content:"→ ";color:#888;font-weight:500;}' +
+      '.cap{font-size:7.5pt;color:#fff;background:#2c7fb8;border-radius:3px;padding:0 1.2mm;}' +
+      '.ex{font-size:8.5pt;color:#444;line-height:1.45;margin-left:9mm;}' +
+      '</style></head><body>' + body +
+      // 書体が届いてから印刷ダイアログを出す（届く前に出すと代わりの書体で紙になる）。取れなくても4秒で進む。
+      // 出す前に fit()：答えのページが1枚に入るまで地図を少しずつ小さくする
+      // （解説の長さは出た都市しだいなので、地図の大きさを決め打ちすると2問だけ3枚目にこぼれることがある。
+      //  body の幅を紙の印刷はば 180mm に固定してあるので、画面で測った高さ＝紙の高さ）
+      '<scr' + 'ipt>window.fit=function(){var pg=document.querySelector(".page.pg"),sv=pg&&pg.querySelector(".mp svg");if(!sv)return;' +
+      'var lim=266*96/25.4;for(var i=0;i<14&&pg.offsetHeight>lim;i++){sv.style.width=(parseFloat(sv.style.width)*0.93).toFixed(1)+"mm";sv.style.height=(parseFloat(sv.style.height)*0.93).toFixed(1)+"mm";}};</scr' + 'ipt>' +
+      '<scr' + 'ipt>(function(){var done=false;function go(){if(done)return;done=true;try{fit();}catch(e){}setTimeout(function(){try{window.focus();window.print();}catch(e){}},150);}' +
+      'window.addEventListener("load",function(){if(document.fonts&&document.fonts.ready){document.fonts.ready.then(go,go);}else{go();}});' +
+      'setTimeout(go,4000);})();</scr' + 'ipt>' +
+      '</body></html>';
+  }
+  function printSheet(){
+    var items = prtPick();
+    if (!items.length) return;
+    var w = window.open("", "_blank");
+    if (!w){ alert("ポップアップがブロックされました。ブラウザの設定でこのサイトのポップアップを許可してください。"); return; }
+    w.document.write(prtHtml(state.range, items));
+    w.document.close();
+    w.focus();
+  }
+  window.__toshiPrt = { html: prtHtml, map: prtMap, pick: prtPick, CITY: CITY, PD: PD, state: state };   // テスト用
+
   /* ───────── イベント ───────── */
+  $("printBtn").addEventListener("click", printSheet);
   $("startBtn").addEventListener("click", startNew);
   $("homeBtn").addEventListener("click", function(){ show("startScreen"); });
   $("toHomeBtn").addEventListener("click", function(){ show("startScreen"); });

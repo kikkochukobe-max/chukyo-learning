@@ -12,6 +12,8 @@
 <script src="/assets/divp-header.js" defer></script>
 <!-- 小学生も使う社会ツールなので、正解時は星＋「正解！」演出（es系） -->
 <script src="/assets/divp-correct.js" defer></script>
+<!-- 印刷シートのロゴ透かし -->
+<script src="/assets/print-watermark.js"></script>
 <!--
   日本地図SVGは Geolonia「日本の白地図」(https://github.com/geolonia/japanese-prefectures) を利用。
   MITライセンス（© Geolonia Inc.）。各都道府県は <g data-code="1〜47"> で、47=沖縄〜1=北海道。
@@ -102,6 +104,15 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
 .mode-btn.map{background:linear-gradient(135deg,#ef6a35,#f59331)}
 .mode-btn.quiz{background:linear-gradient(135deg,#2c7fb8,#3aa0d6)}
 .mode-btn:active{transform:translateY(2px)}
+
+/* 印刷（白地図プリント） */
+.print-btn{
+  margin-top:12px;width:100%;background:var(--card);border:2px dashed #bcd6e8;border-radius:14px;
+  padding:10px 12px;cursor:pointer;color:var(--blue);
+  font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:15px;
+}
+.print-btn small{display:block;font-family:'Zen Kaku Gothic New';font-weight:500;font-size:11px;color:var(--sub);margin-top:1px}
+.print-btn:active{transform:translateY(2px)}
 
 /* ── ゲーム画面 ── */
 .hud{
@@ -267,6 +278,8 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
         <small>地図なしで<br>力だめし！</small>
       </button>
     </div>
+
+    <button class="print-btn" id="printBtn" type="button">🖨 白地図プリントを印刷<small id="printSub"></small></button>
   </section>
 
   <!-- ======== ゲーム画面 ======== -->
@@ -620,6 +633,7 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
       });
       grid.appendChild(b);
     });
+    $("printSub").textContent = GROUP_LABEL[state.range] + "の " + poolForRange().length + "都道府県・答えのページつき";
   }
 
   /* ───────── 出題ステップの生成 ───────── */
@@ -968,7 +982,190 @@ h1,h2,h3,.maru{font-family:'Zen Maru Gothic',sans-serif;}
     renderStep();
   }
 
+  /* ───────── 印刷：白地図プリント ─────────
+     えらんだ はんい の都道府県に番号をふった白地図と「都道府県名・県庁所在地」を書く表、
+     最後のページに答え。番号は印刷のたびにまぜる（同じ紙のくり返しで番号の場所を覚えてしまわないように）。
+     地図はこのページの #jpmap を写して使う（地図データを2つ持たない）。
+     学習記録には一切書かない（紙で解いた答えはツールに戻ってこないため） */
+
+  // 番号を置く点 [x, y, 県ざかいまでのきょり]（.prefectures グループの座標）。
+  // その県のいちばん大きい島の中で、県ざかい・海岸からいちばん遠い点を前もって計算したもの
+  var PRT_AT = {
+    1:[752.7,165.3,61.1], 2:[683.9,344,14.4], 3:[696.1,418.1,28.3], 4:[679.1,471,16.1], 5:[651,380.8,21.2],
+    6:[639.6,472.2,20.7], 7:[661,546.8,26], 8:[648.2,626.1,17], 9:[628.2,588.6,20.1], 10:[584.7,602.9,17.7],
+    11:[601.1,632.5,12.6], 12:[647.8,677,11.9], 13:[600,651.7,6.3], 14:[601.5,670,9.9], 15:[577.3,560,16.9],
+    16:[510,597,11.7], 17:[464.9,616.3,10.8], 18:[448.3,637.8,13.1], 19:[575,658.4,14.9], 20:[540.8,622,22.1],
+    21:[490.8,634.5,16.5], 22:[538.6,703,16.2], 23:[499.6,696.2,14], 24:[450.2,718.8,11.2], 25:[445.8,696.1,9.9],
+    26:[415,686.4,11.6], 27:[410.3,730.9,7.3], 28:[370.7,693.2,17.8], 29:[428.5,731.3,10.6], 30:[401.7,763.2,11.9],
+    31:[347.1,672,9.9], 32:[278.5,674.7,12.7], 33:[320.9,701.2,21.4], 34:[280.6,712.8,18.5], 35:[204.5,736.5,13.2],
+    36:[345.9,763.9,15.7], 37:[328.3,743.9,8.6], 38:[274.3,767.6,11.7], 39:[295,780.2,12.2], 40:[159.1,771.9,15],
+    41:[124,789.9,10.7], 42:[133.3,823.1,4.4], 43:[165.4,824.4,15.4], 44:[200.5,812,13.2], 45:[188,846,15.3],
+    46:[139.8,878.7,13.8], 47:[25,662.8,2.3]
+  };
+  // 印刷する範囲（viewBox座標 [x, y, 幅, 高さ]）。各県のいちばん大きい島だけで範囲をとってある
+  // （東京の伊豆諸島などで範囲が間のびしないように）。九州は沖縄の枠を入れるので画面と同じ固定の枠
+  var PRT_VIEW = {
+    all:[-215,-20,1235,1035],
+    ht:[544.1,-35.5,478.2,662.6], kt:[519.7,556.9,152.6,169.1], cb:[364.7,464.1,254.7,286.9],
+    ki:[301.6,645.4,164.9,175.2], cs:[119.1,652.6,231.6,208.2], ky:[-212,650,425,315]
+  };
+  // 県の中に番号の丸が入らないとき（県ざかいまでのきょりが丸の半径の8割未満）は、
+  // 海へ出して線でつなぐ [右へ, 下へ]（.prefectures の座標）。全国の地図の東京・神奈川・大阪と、
+  // 全国・九州の地図の沖縄が使う（地方の地図では東京・神奈川・大阪の丸は県の中に入る）
+  var PRT_LEAD = { 13:[40,70], 14:[2.5,42], 27:[-18,7.3], 47:[10,15] };
+  // 全国の地図だけ、混み合う所（北陸・近畿・四国）の番号を県の中でずらす（となりの丸と重ならないように）。
+  // どれも県の内側（県ざかいから3単位以上）に入ることを確かめてある
+  var PRT_SHIFT = { 17:[470,601], 25:[452,677], 29:[425,750], 30:[395,768], 37:[318,746], 39:[313,777] };
+  var G2V = 1.028807;   // .prefectures の1単位 → viewBox の1単位（地図の transform と同じ倍率）
+
+  function prtEsc(s){ return String(s==null ? "" : s).replace(/[&<>"]/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); }
+  function prtCodes(range){ return range === "all" ? ALL_CODES.slice() : groupCodes(range); }
+  function f1(v){ return (+v).toFixed(2); }
+
+  // 白地図のSVG文字列。nums = {県コード: 番号}。番号の無い県はうすい灰色（はんいの外）
+  function prtMap(range, nums, maxW, maxH){
+    var v = PRT_VIEW[range];
+    var k = Math.min(maxW / v[2], maxH / v[3]);   // viewBox 1単位あたりの mm
+    var u = k * G2V;                              // .prefectures 1単位あたりの mm
+    var all = range === "all";
+    var R = all ? 2.1 : 2.8;                      // 番号の丸の半径(mm)
+    var r = R / u, fs = (all ? 2.6 : 3.4) / u, sw = 0.22 / u;
+    var el = $("jpmap").cloneNode(true);
+    el.removeAttribute("id");
+    el.setAttribute("viewBox", v.join(" "));
+    el.setAttribute("style", "width:" + (v[2]*k).toFixed(1) + "mm;height:" + (v[3]*k).toFixed(1) + "mm");
+    Array.prototype.forEach.call(el.querySelectorAll(".prefecture"), function(g){
+      g.classList.remove("is-target", "dim");
+      if (!nums[g.getAttribute("data-code")]) g.classList.add("off");
+    });
+    var s = "";
+    Object.keys(nums).forEach(function(c){
+      var a = PRT_AT[c], x = a[0], y = a[1], ld = PRT_LEAD[c];
+      if (all && PRT_SHIFT[c]){ x = PRT_SHIFT[c][0]; y = PRT_SHIFT[c][1]; }
+      var cx = x, cy = y;
+      if (ld && a[2] * u < R * 0.8){
+        cx = x + ld[0]; cy = y + ld[1];
+        var dx = cx - x, dy = cy - y, L = Math.sqrt(dx*dx + dy*dy) || 1;
+        s += '<line x1="'+f1(x)+'" y1="'+f1(y)+'" x2="'+f1(cx - dx/L*r)+'" y2="'+f1(cy - dy/L*r)+'" stroke="#333" stroke-width="'+f1(sw)+'"/>' +
+             '<circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="'+f1(0.45/u)+'" fill="#333"/>';
+      }
+      s += '<circle class="nb" data-code="'+c+'" cx="'+f1(cx)+'" cy="'+f1(cy)+'" r="'+f1(r)+'" fill="#fff" stroke="#222" stroke-width="'+f1(sw)+'"/>' +
+           '<text x="'+f1(cx)+'" y="'+f1(cy + fs*0.36)+'" font-size="'+f1(fs)+'" text-anchor="middle">'+nums[c]+'</text>';
+    });
+    var lay = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    lay.setAttribute("class", "lbl");
+    lay.innerHTML = s;
+    el.querySelector(".prefectures").appendChild(lay);
+    return el.outerHTML;
+  }
+
+  // 書きこむ表（answer=true で答え入り）。2列に分け、左が前半・右が後半
+  function prtTable(list, answer){
+    var half = Math.ceil(list.length / 2);
+    function col(items){
+      return '<div class="tc"><div class="tr th"><span>番号</span><span>都道府県名</span><span>県庁所在地</span></div>' +
+        items.map(function(it){
+          var p = byCode(it.code);
+          return '<div class="tr"><span class="no">' + it.no + '</span>' +
+            (answer
+              ? '<span class="an">' + prtEsc(p.n) + '<small>' + prtEsc(p.y) + '</small></span>' +
+                '<span class="an">' + prtEsc(p.cap) + '<small>' + prtEsc(p.cy) + '</small></span>'
+              : '<span></span><span></span>') +
+            '</div>';
+        }).join("") + '</div>';
+    }
+    return '<div class="tb' + (answer ? ' ans' : '') + (list.length > 20 ? ' dense' : '') + '">' + col(list.slice(0, half)) + col(list.slice(half)) + '</div>';
+  }
+
+  function prtHtml(range){
+    var order = shuffle(prtCodes(range));
+    var nums = {}, list = [];
+    order.forEach(function(c, i){ nums[c] = i + 1; list.push({ no:i+1, code:c }); });
+    list.sort(function(a, b){ return a.no - b.no; });
+    var all = range === "all";
+    var title = "都道府県・県庁所在地　白地図プリント（" + GROUP_LABEL[range] + "）";
+    var d = new Date();
+    var date = d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日";
+    var wmCss = (window.ChukyoPrint && ChukyoPrint.css) ? ChukyoPrint.css({ opacity:0.12 }) : "";   // 白地図の線に重なるので、ほかの印刷より うすく
+    var wmImg = (window.ChukyoPrint && ChukyoPrint.img) ? ChukyoPrint.img() : "";
+    function head(t){
+      return '<div class="ph"><div><div class="pb">中京個別指導学院</div><div class="pt">' + prtEsc(t) + '</div></div>' +
+        '<div class="pr"><div>名前：<span class="nm"></span></div><div class="dt">' + date + '</div></div></div>';
+    }
+    function page(cls, body){ return '<div class="page' + (cls ? ' ' + cls : '') + '">' + wmImg + body + '</div>'; }
+    var ins = '<div class="ins">地図の <b>1〜' + list.length + '</b> の 都道府県名と、その 県庁所在地を 書きましょう。</div>';
+    var map = '<div class="mp">' + prtMap(range, nums, 180, all ? 205 : 150) + '</div>';
+    var pages = all
+      ? page("", head(title) + ins + map) +
+        page("pg", head(title) + '<div class="ins">1まいめの 地図を 見て 書きましょう。</div>' + prtTable(list, false))
+      : page("", head(title) + ins + map + prtTable(list, false));
+    pages += page("pg", head(title + "　答え") + prtTable(list, true));
+
+    return '<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">' +
+      '<title>都道府県 白地図プリント｜中京個別指導学院</title>' +
+      // 書体は画面の見出しと同じ Zen Maru Gothic。display=block＝読みこむ前の代わりの書体で紙にしない
+      '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=block" rel="stylesheet">' +
+      '<style>' +
+      '@page{size:A4 portrait;margin:12mm 15mm;}' +
+      '*{box-sizing:border-box;margin:0;padding:0;}' +
+      'body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-weight:500;color:#111;font-size:10.5pt;}' +
+      'b,.no,.pt{font-weight:700;}' +
+      '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}' +
+      wmCss +
+      '.page{position:relative;}' +
+      /* 透かしは上からの位置で置く。中央寄せ(top:50%)だと、答えのページ(全国＝高さ約234mm)で
+         ずらす前の画像の箱が紙の下へはみ出し、白紙のページが1枚増える */
+      '.page .wm{top:28mm;transform:translateX(-50%);}' +
+      '.pg{page-break-before:always;break-before:page;}' +
+      '.ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #0a1628;padding-bottom:7px;margin-bottom:8px;}' +
+      '.pb{letter-spacing:.2em;color:#4a5568;font-size:9.5pt;}' +
+      '.pt{font-size:13pt;margin-top:2px;}' +
+      '.pr{text-align:right;}' +
+      '.nm{display:inline-block;width:34mm;border-bottom:1px solid #333;}' +
+      '.dt{color:#666;margin-top:2px;font-size:9.5pt;}' +
+      '.ins{font-size:11.5pt;margin:1mm 0 3mm;}' +
+      /* 白地図：陸は塗らず線だけ（ロゴの透かしが陸と海で同じ濃さに見えるように）。はんいの外はうすい灰色 */
+      '.mp{display:flex;justify-content:center;margin-bottom:4mm;}' +
+      '.mp svg{display:block;}' +
+      '.mp .prefecture{fill:none;stroke:#333;stroke-width:.8px;}' +
+      '.mp .prefecture polygon,.mp .prefecture path,.mp .boundary-line line{vector-effect:non-scaling-stroke;}' +
+      '.mp .prefecture.off{fill:#000;fill-opacity:.07;stroke:#aaa;}' +
+      '.mp .boundary-line{stroke:#888;stroke-width:.8px;}' +
+      '.mp .lbl text{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;fill:#111;}' +
+      /* 書きこむ表 */
+      '.tb{display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;align-items:start;}' +
+      '.tr{display:grid;grid-template-columns:9mm 1fr 1fr;min-height:10.5mm;border-bottom:1px solid #777;align-items:end;break-inside:avoid;page-break-inside:avoid;}' +
+      '.tr span{padding:0 1.5mm 1.2mm;}' +
+      '.tr span+span{border-left:1px dotted #bbb;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;}' +
+      '.tr.th{min-height:0;border-bottom:1.5px solid #333;font-size:9pt;color:#555;}' +
+      '.tr.th span{padding:1mm 1.5mm;}' +
+      '.no{text-align:center;color:#2c7fb8;}' +
+      '.ans .tr{min-height:9.5mm;}' +
+      /* 全国（47行＝1列24行）は1ページに入るよう行を低く */
+      '.tb.dense .tr:not(.th){min-height:8.6mm;}' +
+      '.an{color:#C73E2E;font-weight:700;line-height:1.2;}' +
+      '.an small{font-size:7.5pt;color:#9a5a50;font-weight:500;line-height:1.15;}' +
+      '.ans .tr span{padding-bottom:.8mm;}' +
+      '</style></head><body>' + pages +
+      // 書体が届いてから印刷ダイアログを出す（届く前に出すと代わりの書体で紙になる）。取れなくても4秒で進む
+      '<scr' + 'ipt>(function(){var done=false;function go(){if(done)return;done=true;setTimeout(function(){try{window.focus();window.print();}catch(e){}},150);}' +
+      'window.addEventListener("load",function(){if(document.fonts&&document.fonts.ready){document.fonts.ready.then(go,go);}else{go();}});' +
+      'setTimeout(go,4000);})();</scr' + 'ipt>' +
+      '</body></html>';
+  }
+  function printSheet(){
+    var w = window.open("", "_blank");
+    if (!w){ alert("ポップアップがブロックされました。ブラウザの設定でこのサイトのポップアップを許可してください。"); return; }
+    w.document.write(prtHtml(state.range));
+    w.document.close();
+    w.focus();
+  }
+  window.__todofukenPrt = { html: prtHtml, map: prtMap, AT: PRT_AT, VIEW: PRT_VIEW, LEAD: PRT_LEAD, SHIFT: PRT_SHIFT,
+    name: function(c){ return byCode(c).n; } };   // テスト用
+
   /* ───────── イベント ───────── */
+  $("printBtn").addEventListener("click", printSheet);
   Array.prototype.forEach.call(document.querySelectorAll(".mode-btn"), function(b){
     b.addEventListener("click", function(){ startGame(b.dataset.mode); });
   });
