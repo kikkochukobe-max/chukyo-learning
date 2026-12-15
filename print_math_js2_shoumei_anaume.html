@@ -99,6 +99,10 @@ body.no-book .page.ansp{display:none}
 .model .pf{font-size:10pt}
 .nt{display:inline-block;margin-left:2.5mm;font-size:7.8pt;line-height:1.35;color:var(--sub);background:var(--tip);border-radius:1mm;padding:.2mm 1.8mm;text-indent:0;vertical-align:.1em}
 .nt::before{content:"◀ ";color:var(--faint)}
+/* 共通な部分を足す・引く「BC=BE+EC、EF=EC+CF」は2本の式を「=」でそろえて縦に並べる（eqStack） */
+.eqs{display:inline-grid;grid-template-columns:auto auto auto;column-gap:.08em;row-gap:.05em;align-items:center;
+  vertical-align:middle;text-indent:0;line-height:1.75;margin:.2em 0;font-size:.96em;max-width:100%}
+.eqs .el{text-align:right}.eqs .ee{text-align:center}.eqs .er{text-align:left}
 
 /* ---------- 問題 ---------- */
 .pb{flex:none;margin-top:4.2mm;padding-top:2.4mm;border-top:.3mm solid var(--ink)}
@@ -244,6 +248,19 @@ function blanks(str,st){
     return '<span class="bk" style="min-width:'+w.toFixed(1)+'em"><span class="bl">'+k+'</span><span class="ba">'+a+'</span></span>';
   });
 }
+/* 「A=B+C、D=E+F」（＋か−で分ける2本の式）を縦に並べる。続きの文（「で、…だから」）は次の行へ */
+var EQ2=/^([^、=]+=[^、]*[+−][^、]*)、([^、=\s　]+=[^、\s　]*[+−][^、\s　]*)(.*)$/;
+function eqStack(l,f){
+  var m=String(l).match(EQ2); if(!m) return null;
+  var rows=[m[1],m[2]].map(function(e){ var i=e.indexOf('=');
+    return '<span class="el">'+f(e.slice(0,i))+'</span><span class="ee">=</span><span class="er">'+f(e.slice(i+1))+'</span>'; }).join('');
+  return {html:'<span class="eqs">'+rows+'</span>',rest:m[3].replace(/^[\s　]*で、/,'')};
+}
+function pfLine(l,f,note){
+  var q=eqStack(l,f);
+  if(!q) return '<div class="pl">'+f(l)+(note||'')+'</div>';
+  return '<div class="pl eqp">'+q.html+(note||'')+'</div>'+(q.rest?'<div class="pl">'+f(q.rest)+'</div>':'');
+}
 function stars(n){ return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n); }
 function rh(right){ return '<div class="rh"><span>'+HEAD+'</span><b>'+right+'</b></div>'; }
 
@@ -251,13 +268,13 @@ function probHTML(p,st){
   var b='';
   if(p.fig) b+='<div class="fg">'+SF.figSVG(p.fig)+'</div>';
   if(p.hint) b+='<div class="hint">'+p.hint+'</div>';
-  if(p.pf) b+='<div class="pf"><div class="pfh">【証明】</div>'+p.pf.map(function(l){return '<div class="pl">'+blanks(l,st)+'</div>';}).join('')+'</div>';
+  if(p.pf) b+='<div class="pf"><div class="pfh">【証明】</div>'+p.pf.map(function(l){return pfLine(l,function(x){return blanks(x,st);});}).join('')+'</div>';
   if(p.items) b+='<div class="pf">'+p.items.map(function(l){return '<div class="pl it">'+blanks(l,st)+'</div>';}).join('')+'</div>';
   return '<div class="pb" data-no="'+p.no+'"><div class="pbh"><span class="pno">'+p.no+'</span><span class="lv">'+stars(p.lv)+'</span><span class="pq">'+p.q+'</span>'+qrTag(p.no)+'</div><div class="pbb">'+b+'</div></div>';
 }
 function modelHTML(m,no){
   return '<div class="model"><span class="tab">お手本</span><div class="mqh"><div class="pq">'+m.q+'</div>'+qrTag(no+'-M')+'</div><div class="pbb"><div class="fg">'+SF.figSVG(m.fig)+'</div>'
-    +'<div class="pf"><div class="pfh">【証明】</div>'+m.pf.map(function(l){return '<div class="pl">'+fr(l[0])+(l[1]?'<span class="nt">'+l[1]+'</span>':'')+'</div>';}).join('')+'</div></div></div>';
+    +'<div class="pf"><div class="pfh">【証明】</div>'+m.pf.map(function(l){return pfLine(l[0],fr,l[1]?'<span class="nt">'+l[1]+'</span>':'');}).join('')+'</div></div></div>';
 }
 function chapHTML(C){
   return ['<div class="chh"><div class="chn"><small>第</small><b>'+C.no+'</b><small>章</small></div><div class="cht"><h2>'+C.title+'</h2><div class="sub">'+C.sub+'</div></div>'
