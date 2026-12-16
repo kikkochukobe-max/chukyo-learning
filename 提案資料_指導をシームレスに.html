@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>指導を、シームレスに。｜中京個別指導学院</title>
+<style>
+  /* 配色はダーク一択に固定（PC/ブラウザのダーク・ライト設定に左右されない） */
+  :root{
+    color-scheme:dark;
+    --bg:#15171C; --surface:#1D2027; --surface-2:#232732;
+    --text:#ECE7DC; --muted:#9AA0A8;
+    --primary:#6FA8D6; --primary-ink:#AACDE7; --primary-soft:#22303D;
+    --accent:#E86F5E; --accent-soft:#3A2724;
+    --gold:#D9BB55;
+    --hairline:#2D323C; --grid:#20242C;
+    --shadow:0 1px 3px rgba(0,0,0,.45), 0 12px 44px rgba(0,0,0,.38);
+    --font-round:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",YuGothic,"Meiryo",system-ui,sans-serif;
+    --font-sans:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",YuGothic,"Meiryo",system-ui,sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  .deck{
+    font-family:var(--font-sans); color:var(--text); background:var(--bg);
+    height:100dvh; overflow-y:auto; overflow-x:hidden;
+    scroll-snap-type:y mandatory; scroll-behavior:smooth;
+    -webkit-font-smoothing:antialiased; line-height:1.75; position:relative;
+  }
+  .deck{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:28px 28px;}
+
+  .slide{
+    min-height:100dvh; scroll-snap-align:start; scroll-snap-stop:always;
+    display:flex; flex-direction:column; justify-content:safe center;
+    padding:clamp(40px,7vh,88px) clamp(24px,7vw,110px);
+    position:relative;
+  }
+  .inner{width:100%; max-width:min(1480px,93vw); margin:0 auto}
+  /* 課題01は図が大きいので上寄せにして文言を上へ、図の余白を下に確保 */
+  #s1a{justify-content:flex-start}
+
+  /* problem / solution を横に並べて横幅を使い切る */
+  .split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+    gap:clamp(26px,3.6vw,60px); align-items:center; width:100%; margin-top:clamp(16px,2.4vh,26px)}
+  .split-l,.split-r{display:flex; flex-direction:column; gap:clamp(16px,2.4vh,24px)}
+  @media (max-width:920px){ .split{grid-template-columns:1fr; gap:22px} }
+
+  /* ── continuous thread (seam) running down the left ── */
+  .thread{position:fixed; left:clamp(14px,3.2vw,42px); top:0; bottom:0; width:2px;
+    background:var(--hairline); z-index:40; pointer-events:none}
+  .thread-fill{position:absolute; top:0; left:0; width:100%; height:0;
+    background:linear-gradient(180deg,var(--accent),var(--gold) 46%,var(--primary));
+    transition:height .25s ease}
+  @media (max-width:720px){ .thread{display:none} }
+
+  /* ── right dot navigation ── */
+  .rail{position:fixed; right:clamp(12px,2.4vw,30px); top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:14px; z-index:40}
+  .rail button{width:11px; height:11px; border-radius:50%; border:1.5px solid var(--muted);
+    background:transparent; cursor:pointer; padding:0; transition:all .2s}
+  .rail button:hover{border-color:var(--primary)}
+  .rail button[aria-current="true"]{background:var(--primary); border-color:var(--primary);
+    box-shadow:0 0 0 4px var(--primary-soft)}
+  .rail button:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+  @media (max-width:720px){ .rail{right:8px; gap:10px} .rail button{width:9px;height:9px} }
+
+  /* ── type ── */
+  .eyebrow{font-size:clamp(.88rem,1.6vw,1.05rem); letter-spacing:.22em; font-weight:700;
+    color:var(--muted); text-transform:uppercase; display:flex; align-items:center; gap:12px}
+  .eyebrow::before{content:""; width:30px; height:2px; background:var(--primary); display:inline-block}
+  .kicker{font-family:var(--font-round); font-weight:800; color:var(--accent);
+    font-size:clamp(1.2rem,2.4vw,1.6rem); letter-spacing:.04em}
+  h1.title{font-family:var(--font-round); font-weight:900; letter-spacing:.01em;
+    font-size:clamp(3.2rem,9vw,6.6rem); line-height:1.08; text-wrap:balance; margin:.18em 0 .28em}
+  h2{font-family:var(--font-round); font-weight:900; letter-spacing:.01em;
+    font-size:clamp(2.3rem,5.6vw,4.4rem); line-height:1.18; text-wrap:balance}
+  .lead{font-size:clamp(1.28rem,2.6vw,1.7rem); color:var(--muted); font-weight:500;
+    max-width:34em; text-wrap:pretty}
+  p.body{font-size:clamp(1.18rem,2vw,1.45rem); max-width:38em; color:var(--text); text-wrap:pretty}
+  .grad{background:linear-gradient(120deg,var(--accent),var(--gold) 55%,var(--primary));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+
+  /* ── hero ── */
+  .hero-logo{height:34px; width:auto; display:block; margin-bottom:6px; opacity:.9}
+  .hero-tags{display:flex; flex-wrap:wrap; gap:10px; margin-top:30px}
+  .tag{font-size:1rem; font-weight:700; color:var(--primary-ink);
+    background:var(--primary-soft); border-radius:999px; padding:8px 18px}
+  .hint{position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--muted);
+    font-size:.72rem; letter-spacing:.2em; font-weight:700}
+  .hint .arw{width:22px;height:22px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:rotate(45deg); animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0)}50%{transform:rotate(45deg) translate(4px,4px)}}
+
+  /* ── problem → solution ── */
+  .prob{display:flex; gap:18px; align-items:flex-start; border-left:5px solid var(--accent);
+    background:var(--accent-soft); border-radius:0 14px 14px 0; padding:clamp(20px,2.6vw,30px) clamp(22px,2.8vw,32px); max-width:none}
+  .prob .qm{font-family:var(--font-round); font-weight:900; color:var(--accent);
+    font-size:clamp(3rem,5vw,4.2rem); line-height:1; flex:0 0 auto}
+  .prob h3{font-size:clamp(1.9rem,4.2vw,3rem); font-weight:800; color:var(--text); line-height:1.35;
+    font-family:var(--font-round)}
+  .prob p{font-size:clamp(1.25rem,2.4vw,1.7rem); color:var(--text); opacity:.86; margin-top:12px; text-wrap:pretty}
+
+  .link{display:flex; align-items:center; gap:14px; margin:20px 0 6px; color:var(--muted);
+    font-weight:700; font-size:.98rem; letter-spacing:.14em}
+  .link::before{content:""; width:2px; height:34px; background:linear-gradient(var(--accent),var(--primary));
+    display:inline-block; margin-left:14px}
+
+  .sol{background:var(--surface); border:1px solid var(--hairline); border-top:5px solid var(--primary);
+    border-radius:16px; padding:clamp(22px,3vw,36px); box-shadow:var(--shadow); max-width:none}
+  .sol .stag{font-family:var(--font-round); font-weight:800; color:var(--primary); font-size:1.08rem;
+    letter-spacing:.06em; display:inline-flex; align-items:center; gap:8px; margin-bottom:10px}
+  .sol .stag .dotmk{width:10px;height:10px;border-radius:50%;background:var(--primary)}
+  .btnlink{display:inline-flex; align-items:center; gap:10px; margin-top:22px; width:fit-content;
+    background:#2C5F8A; color:#fff; font-family:var(--font-round); font-weight:800;
+    font-size:1.12rem; text-decoration:none; border-radius:12px; padding:13px 24px;
+    box-shadow:0 6px 20px rgba(44,95,138,.35); transition:transform .15s ease, background .15s ease}
+  .btnlink:hover{transform:translateY(-2px); background:#21496B}
+  .btnlink:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+  .btnlink .ar{font-weight:900; font-size:1.2em}
+  .chips{display:flex; flex-wrap:wrap; gap:11px; margin-top:20px}
+  .chip{font-size:1.02rem; font-weight:700; color:var(--text); background:var(--surface-2);
+    border:1px solid var(--hairline); border-radius:11px; padding:10px 16px; display:flex; align-items:center; gap:9px}
+  .chip .ic{color:var(--primary); font-weight:900}
+  .spotlight{margin-top:20px; display:flex; gap:16px; align-items:center;
+    background:linear-gradient(100deg,var(--primary-soft),transparent); border-radius:12px; padding:16px 18px}
+  .spotlight .big{font-size:2.2rem; flex:0 0 auto}
+  .spotlight b{color:var(--primary-ink)}
+  .spotlight span{font-size:1.15rem; color:var(--text)}
+
+  /* ── forgetting curve ── */
+  .figwrap{background:var(--surface); border:1px solid var(--hairline);
+    border-radius:14px; padding:18px 20px 14px; max-width:min(780px,92vw); align-self:center; width:100%; box-shadow:var(--shadow)}
+  .figwrap svg{width:100%; height:auto; display:block}
+  .leg{display:flex; gap:22px; margin-top:8px; font-size:.98rem; font-weight:700; color:var(--muted); flex-wrap:wrap}
+  .leg i{width:22px;height:0;border-top-width:3px;border-top-style:solid;display:inline-block;
+    vertical-align:middle; margin-right:7px}
+
+  /* ── loop / how it works ── */
+  .flow{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:30px}
+  .node{background:var(--surface); border:1px solid var(--hairline); border-radius:14px;
+    padding:20px 16px; position:relative; box-shadow:var(--shadow)}
+  .node .n{font-family:var(--font-round); font-weight:900; font-size:1.9rem; line-height:1;
+    color:var(--primary); opacity:.35}
+  .node h4{font-family:var(--font-round); font-weight:800; font-size:1.3rem; margin:10px 0 7px}
+  .node p{font-size:1.02rem; color:var(--muted); text-wrap:pretty}
+  .node .who{margin-top:13px; font-size:.86rem; font-weight:800; letter-spacing:.08em;
+    color:var(--primary-ink); background:var(--primary-soft); border-radius:999px; padding:4px 12px; display:inline-block}
+  .node.n4 .n,.node.n4 h4 .who{color:var(--gold)}
+  .node.n4 .who{color:#6b5410; background:rgba(184,144,31,.16)}
+  .loopnote{margin-top:20px; text-align:center; font-size:1.12rem; color:var(--muted); font-weight:600}
+  .loopnote b{color:var(--text)}
+  @media (max-width:860px){ .flow{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:460px){ .flow{grid-template-columns:1fr} }
+
+  /* ── closing ── */
+  .close-slide{background:
+    radial-gradient(1200px 600px at 20% -10%,var(--primary-soft),transparent 60%),
+    radial-gradient(900px 500px at 100% 110%,var(--accent-soft),transparent 55%)}
+  .recap{display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; max-width:40em}
+  .recap span{font-size:1.05rem; font-weight:700; color:var(--text); background:var(--surface);
+    border:1px solid var(--hairline); border-radius:999px; padding:9px 19px; box-shadow:var(--shadow)}
+  .sign{margin-top:34px; font-family:var(--font-round); font-weight:800; color:var(--muted);
+    letter-spacing:.05em; font-size:1.2rem}
+
+  /* reveal */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .6s ease, transform .6s ease}
+  .slide.active .reveal{opacity:1; transform:none}
+  .slide.active .reveal:nth-child(2){transition-delay:.08s}
+  .slide.active .reveal:nth-child(3){transition-delay:.16s}
+  .slide.active .reveal:nth-child(4){transition-delay:.24s}
+  .slide.active .reveal:nth-child(5){transition-delay:.32s}
+  .stack{display:flex; flex-direction:column; gap:clamp(14px,2.4vh,22px)}
+
+  @media (prefers-reduced-motion:reduce){
+    .deck{scroll-behavior:auto}
+    .reveal{opacity:1; transform:none; transition:none}
+    .hint .arw{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <div class="thread" aria-hidden="true"><div class="thread-fill" id="threadFill"></div></div>
+  <nav class="rail" id="rail" aria-label="スライド"></nav>
+
+  <!-- 1 ─ TITLE -->
+  <section class="slide close-slide" id="s0">
+    <div class="inner stack">
+      <div class="eyebrow reveal">中京個別指導学院 &nbsp;×&nbsp; 学習記録システム</div>
+      <h1 class="title reveal">指導を、<span class="grad">シームレス</span>に。</h1>
+      <p class="lead reveal">週1回の授業を、途切れない学びへ。<br>教室と家庭、生徒と講師、そして保護者を——一本の糸でつなぐ。</p>
+      <div class="hero-tags reveal">
+        <span class="tag">家庭学習の記録</span>
+        <span class="tag">誤答の可視化</span>
+        <span class="tag">専用テスト印刷</span>
+        <span class="tag">保護者ページ 24/365</span>
+      </div>
+    </div>
+    <div class="hint" aria-hidden="true"><span>SCROLL</span><span class="arw"></span></div>
+  </section>
+
+  <!-- 2 ─ PROBLEM 1 / SOLUTION 1 -->
+  <!-- 2 ─ PROBLEM 1 -->
+  <section class="slide" id="s1a">
+    <div class="inner stack">
+      <div class="kicker reveal">課題 01 ｜ 学びのすき間</div>
+      <div class="prob reveal">
+        <div class="qm">?</div>
+        <div>
+          <h3>週1回の英語・数学。子どもたちは1週間後、どれだけ覚えていますか？</h3>
+          <p>授業から次の授業までの6日間。学んだことは少しずつこぼれ落ち、次回はまた「思い出し」から。この“すき間”が、伸びを止めます。</p>
+        </div>
+      </div>
+      <div class="figwrap reveal" aria-label="記憶の定着イメージ図">
+        <svg viewBox="0 0 460 180" role="img">
+          <line x1="34" y1="150" x2="446" y2="150" stroke="var(--hairline)" stroke-width="1.5"/>
+          <!-- 授業のみ：忘却して落ちていく -->
+          <path d="M40,52 C120,72 210,128 250,138 C320,150 400,150 446,150" fill="none"
+                stroke="var(--accent)" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+          <!-- システムあり：家庭演習で高止まり -->
+          <path d="M40,54 L96,68 L120,48 L176,64 L200,46 L256,60 L280,46 L336,58 L360,46 L416,56 L440,48"
+                fill="none" stroke="var(--primary)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="40" cy="52" r="5" fill="var(--primary)"/>
+          <circle cx="440" cy="48" r="5" fill="var(--primary)"/>
+          <text x="40" y="172" font-size="12" fill="var(--muted)" font-weight="700">月曜の授業</text>
+          <text x="392" y="172" font-size="12" fill="var(--muted)" font-weight="700">次の授業</text>
+        </svg>
+        <div class="leg">
+          <span><i style="border-color:var(--accent);border-top-style:dashed"></i>授業だけ（忘れていく）</span>
+          <span><i style="border-color:var(--primary)"></i>このシステムあり（毎日の演習で定着）</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2解 ─ SOLUTION 1 -->
+  <section class="slide" id="s1b">
+    <div class="inner stack">
+      <div class="sol reveal">
+        <div class="stag"><span class="dotmk"></span>解決 01 ｜ すき間を、毎日の演習で埋める</div>
+        <h2>知識の鮮度をアプリで繋ぐ</h2>
+        <p class="body">数学・英語・理科・国語のゲーム型ドリルを家庭で。解いた記録はそのまま講師へ届き、授業と家庭学習が分断されません。</p>
+        <div class="chips">
+          <span class="chip"><span class="ic">◆</span>教科横断のドリル（正負の数・平方根・英単語 ほか）</span>
+          <span class="chip"><span class="ic">◆</span>XP・ランキングで“続けたくなる”</span>
+          <span class="chip"><span class="ic">◆</span>解き直しキュー｜2連続正解でマスター判定</span>
+        </div>
+        <a class="btnlink" href="https://chukyokobetsu.com/learning/math/math_js3_heihokonmaster.html" target="_blank" rel="noopener">平方根マスターを開く <span class="ar" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 ─ PROBLEM 2 -->
+  <section class="slide" id="s2a">
+    <div class="inner stack">
+      <div class="kicker reveal">課題 02 ｜ 面談の具体性</div>
+      <div class="prob reveal">
+        <div class="qm">?</div>
+        <div>
+          <h3>保護者面談、具体的な話題に困っていませんか？</h3>
+          <p>「頑張っています」だけでは信頼は積み上がりません。何が・どこで・どうつまずいているのか——根拠のある言葉が求められています。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3解 ─ SOLUTION 2 -->
+  <section class="slide" id="s2b">
+    <div class="inner stack">
+      <div class="sol reveal">
+        <div class="stag"><span class="dotmk"></span>解決 02 ｜「間違え方」まで記録する</div>
+        <h2><span class="grad">根拠</span>で示す弱点</h2>
+        <p class="body">生徒の解答は一問ずつ記録。単元カルテで正答率を、直近の誤答一覧では「どう間違えたか」まで把握できます。面談は、具体的な改善提案の場に変わります。</p>
+        <div class="chips">
+          <span class="chip"><span class="ic">◆</span>単元カルテ｜正答率・学習時間</span>
+          <span class="chip"><span class="ic">◆</span>誤答の“中身”まで記録（何と答えたか）</span>
+        </div>
+        <div class="spotlight">
+          <div class="big" aria-hidden="true">🖨️</div>
+          <span><b>解き直しプリント</b>：つまずいた問題だけを集めた“その子専用”の問題用紙を、その場で印刷。<b>お子様だけのテスト</b>が作れます。</span>
+        </div>
+        <a class="btnlink" href="https://chukyokobetsu.com/teacher.php" target="_blank" rel="noopener">講師閲覧ページを開く <span class="ar" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 ─ PROBLEM 3 -->
+  <section class="slide" id="s3a">
+    <div class="inner stack">
+      <div class="kicker reveal">課題 03 ｜ 保護者との関係</div>
+      <div class="prob reveal">
+        <div class="qm">!</div>
+        <div>
+          <h3>「子どもの様子が見えない」——不満は静かに、退塾へ向かう。</h3>
+          <p>保護者の不安は“知らないこと”から生まれ、負の方向に膨らみます。放置すれば、それはやがて退塾のトリガーに。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4解 ─ SOLUTION 3 -->
+  <section class="slide" id="s3b">
+    <div class="inner stack">
+      <div class="sol reveal">
+        <div class="stag"><span class="dotmk"></span>解決 03 ｜ 保護者と“同じ事実”を共有する</div>
+        <h2>いつでも見られるお子様の学び。</h2>
+        <p class="body">保護者専用の閲覧ページで、取り組み状況をいつでも確認できます。この共通の事実をもとに電話やLINEで話せば、コミュニケーションは驚くほどスムーズに。</p>
+        <div class="chips">
+          <span class="chip"><span class="ic">◆</span>保護者閲覧ページ（24時間365日）</span>
+          <span class="chip"><span class="ic">◆</span>取り組み状況をいつでも確認</span>
+          <span class="chip"><span class="ic">◆</span>事実ベースの前向きな対話へ</span>
+        </div>
+        <a class="btnlink" href="https://chukyokobetsu.com/guardian.php" target="_blank" rel="noopener">保護者閲覧ページを開く <span class="ar" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ─ HOW IT LOOPS -->
+  <section class="slide" id="s4">
+    <div class="inner stack">
+      <div class="eyebrow reveal">仕組み ｜ 三者を一本の糸でつなぐ</div>
+      <h2 class="reveal">生徒・講師・保護者が、<span class="grad">同じ記録</span>を共有する。</h2>
+      <div class="flow reveal">
+        <div class="node n1"><div class="n">01</div><h4>解く</h4><p>家庭でも教室でも、ゲーム型ドリルで演習。</p><div class="who">生徒</div></div>
+        <div class="node n2"><div class="n">02</div><h4>記録される</h4><p>正答率・学習時間・誤答の中身まで自動で蓄積。</p><div class="who">システム</div></div>
+        <div class="node n3"><div class="n">03</div><h4>活かす</h4><p>カルテと誤答で弱点把握。専用テストを印刷し指導へ。</p><div class="who">講師</div></div>
+        <div class="node n4"><div class="n">04</div><h4>見守る</h4><p>保護者ページで進捗を確認。前向きな対話が生まれる。</p><div class="who">保護者</div></div>
+      </div>
+      <div class="loopnote reveal">記録が三者をめぐり、また演習へ。<b>指導は、途切れない。</b></div>
+    </div>
+  </section>
+
+  <!-- 6 ─ CLOSING -->
+  <section class="slide close-slide" id="s5">
+    <div class="inner stack">
+      <div class="eyebrow reveal">Seamless Learning</div>
+      <h1 class="title reveal">指導を、<span class="grad">シームレス</span>に。</h1>
+      <p class="lead reveal">授業のすき間を埋め、弱点を見える化し、保護者とつながる。<br>ひとつのシステムで、指導の“途切れ”をなくす。</p>
+      <div class="recap reveal">
+        <span>すき間を埋める家庭演習</span>
+        <span>誤答まで残る記録</span>
+        <span>その子専用テスト印刷</span>
+        <span>保護者ページ 24/365</span>
+      </div>
+      <div class="sign reveal">中京個別指導学院</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var slides=Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var rail=document.getElementById('rail');
+  var fill=document.getElementById('threadFill');
+  var labels=['表紙','課題01 学びのすき間','解決01 すき間を埋める','課題02 面談の具体性','解決02 根拠で示す','課題03 保護者との関係','解決03 いつでも見える','仕組み','まとめ'];
+  var current=0;
+
+  slides.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.type='button';
+    b.setAttribute('aria-label',(labels[i]||('スライド'+(i+1))));
+    b.addEventListener('click',function(){ s.scrollIntoView({behavior:'smooth'}); });
+    rail.appendChild(b);
+  });
+  var dots=Array.prototype.slice.call(rail.children);
+
+  function setActive(i){
+    if(i===current && slides[i].classList.contains('active')) {}
+    current=i;
+    slides.forEach(function(s,k){ s.classList.toggle('active',k===i); });
+    dots.forEach(function(d,k){ d.setAttribute('aria-current', k===i?'true':'false'); });
+  }
+
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting && e.intersectionRatio>=0.5){
+        setActive(slides.indexOf(e.target));
+      }
+    });
+  },{root:deck, threshold:[0.5]});
+  slides.forEach(function(s){ io.observe(s); });
+
+  deck.addEventListener('scroll',function(){
+    var max=deck.scrollHeight-deck.clientHeight;
+    fill.style.height=(max>0? (deck.scrollTop/max*100):0)+'%';
+  },{passive:true});
+
+  function go(d){
+    var t=Math.min(slides.length-1,Math.max(0,current+d));
+    slides[t].scrollIntoView({behavior:'smooth'});
+  }
+  deck.setAttribute('tabindex','0');
+  window.addEventListener('keydown',function(e){
+    if(['ArrowDown','PageDown',' '].indexOf(e.key)>-1){ e.preventDefault(); go(1); }
+    else if(['ArrowUp','PageUp'].indexOf(e.key)>-1){ e.preventDefault(); go(-1); }
+    else if(e.key==='Home'){ e.preventDefault(); slides[0].scrollIntoView({behavior:'smooth'}); }
+    else if(e.key==='End'){ e.preventDefault(); slides[slides.length-1].scrollIntoView({behavior:'smooth'}); }
+  });
+
+  setActive(0);
+})();
+</script>
+</body>
+</html>
