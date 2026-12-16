@@ -5,7 +5,7 @@
 //   「≡」の行で三角形がぴったり重なるところまで動くか（問題データは handouts/shoumei2m_data.js で共用）
 const { test, expect } = require('@playwright/test');
 
-const URL = '/print_math_js2_shoumei_anaume.html';
+const URL = '/print/print_math_js2_shoumei_anaume.html';
 
 test.describe('証明の穴埋めテキスト', () => {
   test.skip(({ isMobile }) => isMobile, '印刷用シートなのでデスクトップだけ');

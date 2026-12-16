@@ -191,6 +191,14 @@ handouts/              生徒向け配布資料の単独HTML（A4縦で印刷＋
                        .htaccess は learning/ と同じ no-cache（上書きした修正が iPhone に届くように）
 others/                塾内業務用の単独HTML（月次報告書の入力フォームなど）。
                        学習ツールではないので learning/ には置かない（＝index.php の一覧にも出ない）
+print/                 講師が紙に刷る印刷シート・テキスト（print_*.html / qr_print_a4.html）。
+                       **本番には公開していない**（ローカルで開いて印刷する）。
+                       解説ページと問題データを共用するものは `../handouts/…_data.js` を読む
+                       （紙のQRの飛び先は https://chukyokobetsu.com/handouts/… の絶対URL）
+素材/                  本番に上げない作業用の素材（チラシ・ツールの出典PDF・tex・元画像）。
+                       コードのコメントに「出典: 素材/…」と書いてあるのはここ
+資料/                  教科書スキャン等の参照用PDF・提案資料（**git管理外**＝.gitignore 済み）。
+                       ルート直下に置いた PDF も /*.pdf で無視されるが、置き場はここに寄せる
 ```
 
 ファイル名規則: `教科_校種学年_単元(_製作者コード).html`
@@ -1078,7 +1086,7 @@ Gitはソース管理のみ。本番反映は変更ファイルをHetemlへFTP�
    教室・学年・氏名は自動、時候の挨拶は発行月で入れ替わる（SEASON_GREETINGS）。
    ⚠ **PIN はハッシュしか持っていないので印字できない**＝PW欄は手書きの□□□□（ユーザーの判断。再発行して印字する案は
    保護者のPINまで変わるのでとらなかった）。
-   ⚠ QR（右上=/learning/、保護者欄=/guardian.php）は qrcode-generator 1.4.4（qr_print_a4.html と同じ）で作った
+   ⚠ QR（右上=/learning/、保護者欄=/guardian.php）は qrcode-generator 1.4.4（print/qr_print_a4.html と同じ）で作った
    モジュールを SVG path の定数で埋め込んである＝印刷時にJS・CDNに頼らない。**URL を変えたら path を作り直す**。
 5k. **過去問の記録（私立・公立。生徒が入力 → 講師が進捗を見る）**: テーブルは私立 db/migrations/migrate_kakomon.sql、
    公立 db/migrations/migrate_kakomon_public.sql（どちらも schema_full.sql には無い。phpMyAdmin で1回実行）。

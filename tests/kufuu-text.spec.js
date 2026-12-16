@@ -5,7 +5,7 @@
 // - 解説ページ：全問が開けて、「全部見る」で全行と答えが出る。URL ?1A3 ／ ?1M ／ ?T2 で開ける
 const { test, expect } = require('@playwright/test');
 
-const URL = '/print_math_es5_keisan_kufuu_text.html';
+const URL = '/print/print_math_es5_keisan_kufuu_text.html';
 const KURL = '/handouts/kufuu5m.html';
 
 test.describe('計算の工夫 練習テキスト', () => {

@@ -9,9 +9,9 @@ declare(strict_types=1);
 // ⚠ 保護者IDは guardians.login_id をそのまま出す。兄弟の2人目以降は「g＋自分の生徒コード」に
 //   ならない（代表のお子さまのコード）ので、本文の説明と食い違う紙にはその旨の注記を足す
 // 権限: super_admin=全教室 / それ以外=担当教室のみ（teacher.php / report.php と同じ）
-// QRコードは URL が固定なので、qrcode-generator(1.4.4, qr_print_a4.html と同じもの・誤り訂正M)で
+// QRコードは URL が固定なので、qrcode-generator(1.4.4, print/qr_print_a4.html と同じもの・誤り訂正M)で
 // 作ったモジュールを SVG の path として埋め込んである（印刷時にJSやCDNに頼らない）。
-// URL を変えたら作り直すこと（qr_print_a4.html を開いて同じ URL で作れば同じ絵になる）
+// URL を変えたら作り直すこと（print/qr_print_a4.html を開いて同じ URL で作れば同じ絵になる）
 require_once __DIR__ . '/api/db.php';
 require_once __DIR__ . '/api/helpers.php';
 

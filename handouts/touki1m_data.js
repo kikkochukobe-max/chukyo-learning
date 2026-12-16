@@ -1,6 +1,6 @@
 /* 中1数学 冬期講習会テキストの問題データ（全8回＋総まとめテスト）と図の関数。
    読むのは2つ:
-     ・print_math_js1_touki.html（印刷テキスト。公開ルート直下）→ <script src="handouts/touki1m_data.js">
+     ・print_math_js1_touki.html（印刷テキスト。print/ フォルダ）→ <script src="../handouts/touki1m_data.js">
      ・handouts/touki1m.html（QRコードから開く解説ページ）
    問題を直したら両方に反映される。解説（途中式）は handouts/touki1m_kaisetsu.js が
    「回＋種類＋大問番号」（例 '2B3'）のキーで持つので、問題を足したり並べかえたりしたら

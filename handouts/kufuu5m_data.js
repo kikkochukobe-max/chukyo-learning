@@ -1,6 +1,6 @@
 /* 計算の工夫deタイムアタック 練習テキストの「問題データ・途中式・図」
    読むのは2つ:
-     ・print_math_es5_keisan_kufuu_text.html（印刷テキスト。公開ルート直下）→ <script src="handouts/kufuu5m_data.js">
+     ・print_math_es5_keisan_kufuu_text.html（印刷テキスト。print/ フォルダ）→ <script src="../handouts/kufuu5m_data.js">
      ・handouts/kufuu5m.html（QR コードから開くアニメーション解説ページ）
    問題を直すと、印刷テキスト・巻末解答・解説ページの全部が変わる。
 
