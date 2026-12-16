@@ -32,10 +32,10 @@ test.describe('証明の穴埋めテキスト', () => {
     expect(r.pages).toBe(r.total);
     expect(r.chapters).toBe(8);
     expect(r.tocRows).toBe(9);
-    // 問題とお手本の見出しに、解説ページの QR が1つずつ
+    // 問題・お手本・「これではだめ」の見出しに、解説ページの QR が1つずつ
     const qr = await page.evaluate(() => ({
       n: document.querySelectorAll('.page.body .sqr svg').length,
-      want: window.CH.reduce((s, C) => s + C.probs.length + (C.model ? 1 : 0), 0) }));
+      want: window.CH.reduce((s, C) => s + C.probs.length + (C.model ? 1 : 0) + (C.ng ? 1 : 0) + C.point.filter(p => p[2]).length, 0) }));
     expect(qr.n).toBe(qr.want);
   });
 
@@ -55,9 +55,12 @@ test.describe('証明の穴埋めテキスト', () => {
     const res = await page.evaluate(() => {
       const out = [], miss = [];
       window.CH.forEach(C => {
-        const list = (C.model ? [Object.assign({ no: '第' + C.no + '章お手本' }, C.model)] : []).concat(C.probs);
+        const list = (C.anim ? [Object.assign({ no: '第' + C.no + '章合同条件のアニメ', pf: C.anim.pf.map(l => l[0]) }, C.anim)] : []).concat(C.ng ? [Object.assign({ no: '第' + C.no + '章だめな例', pf: [].concat(...C.ng.cases.map(c => c.pf)) }, C.ng)] : [])
+          .concat(C.model ? [Object.assign({ no: '第' + C.no + '章お手本' }, C.model)] : []).concat(C.probs)
+          .concat(C.finds ? C.finds.items.map(it => Object.assign({ no: '第' + C.no + '章 見つける「' + it.t + '」' }, it)) : []);
         list.forEach(p => {
           if (p.pf && !(p.chk && p.chk.length)) miss.push(p.no);
+          if (p.how && !(p.chk && p.chk.length)) miss.push(p.no);
           if (!p.fig || !p.chk) return;
           const P = window.SFIG.resolvePts(p.fig.P);
           p.chk.forEach(s => {
@@ -80,7 +83,8 @@ test.describe('証明の穴埋めテキスト', () => {
     const bad = await page.evaluate(() => {
       const r = [];
       window.CH.forEach(C => {
-        const list = (C.model ? [Object.assign({ no: '第' + C.no + '章お手本' }, C.model)] : []).concat(C.probs);
+        const list = (C.anim ? [Object.assign({ no: '第' + C.no + '章合同条件のアニメ', pf: C.anim.pf.map(l => l[0]) }, C.anim)] : []).concat(C.ng ? [Object.assign({ no: '第' + C.no + '章だめな例', pf: [].concat(...C.ng.cases.map(c => c.pf)) }, C.ng)] : [])
+          .concat(C.model ? [Object.assign({ no: '第' + C.no + '章お手本' }, C.model)] : []).concat(C.probs);
         list.forEach(p => {
           if (!p.pf) return;
           const txt = p.pf.map(l => Array.isArray(l) ? l[0] : l).join('\n').replace(/\{\{|\}\}/g, '');
@@ -102,7 +106,7 @@ test.describe('証明の穴埋めテキスト', () => {
     await page.waitForFunction(() => window.SHOUMEI_BUILT);
     const bad = await page.evaluate(() => {
       const r = [];
-      document.querySelectorAll('.fg svg, .ppic svg').forEach((svg, i) => {
+      document.querySelectorAll('.fg svg, .ppic svg, .fd svg').forEach((svg, i) => {
         const vb = svg.viewBox.baseVal;
         svg.querySelectorAll('text').forEach(t => {
           const b = t.getBBox();
@@ -128,11 +132,11 @@ test.describe('証明の穴埋めテキスト アニメーション解説', () =
     const r = await page.evaluate(() => {
       const S = window.SHOUMEI2M, out = { n: S.LIST.length, unres: [], noMove: [], badCount: [], noFig: [], noTip: [] };
       S.LIST.forEach(e => {
-        const pl = S.plan(e), src = e.p || e.m;
+        const pl = S.plan(e), src = e.p || e.m || e.g;
         out.unres.push(...pl.unresolved);
-        pl.plain.forEach((l, i) => { if (/≡/.test(l) && pl.fig && !pl.lines[i].move) out.noMove.push(e.key + ' ' + l); });
+        pl.plain.forEach((l, i) => { if (/≡/.test(l) && pl.fig && !pl.isNg && !pl.lines[i].move) out.noMove.push(e.key + ' ' + l); });
         S.go(e.key); document.getElementById('bAll').click();
-        const want = (src.pf || src.items).length + (pl.tip ? 1 : 0);
+        const want = pl.raw.length + (pl.tip ? 1 : 0);
         const shown = document.querySelectorAll('.st.on').length;
         if (shown !== want) out.badCount.push(e.key + ' ' + shown + '/' + want);
         if (src.fig && !document.querySelector('#fig svg')) out.noFig.push(e.key);
@@ -141,7 +145,7 @@ test.describe('証明の穴埋めテキスト アニメーション解説', () =
       return out;
     });
     expect(errors).toEqual([]);
-    expect(r.n).toBe(59);
+    expect(r.n).toBe(await page.evaluate(() => window.CH.reduce((s, C) => s + C.probs.length + (C.model ? 1 : 0) + (C.ng ? 1 : 0) + (C.anim ? 1 : 0), 0)));
     expect(r.unres).toEqual([]);
     expect(r.noMove).toEqual([]);
     expect(r.badCount).toEqual([]);
@@ -185,11 +189,26 @@ test.describe('証明の穴埋めテキスト アニメーション解説', () =
     expect(notes['8-5']).toEqual(['共通な △OBC を足す']);
   });
 
+  test('「これではだめ」（?1-N）は、まちがいの ✕ と「どこがだめ？」が出て、「≡」でも三角形を動かさない', async ({ page }) => {
+    await page.goto(KURL + '?1-N');
+    await page.waitForFunction(() => window.SHOUMEI2M);
+    await expect(page.locator('.pno.ng')).toHaveCount(1);
+    await page.click('#bAll');
+    const C1 = await page.evaluate(() => window.CH[0].ng.cases.length);
+    await expect(page.locator('.st.kh.on')).toHaveCount(C1);
+    await expect(page.locator('.st.kw.on')).toHaveCount(C1);
+    await expect(page.locator('.st .nt.ngn')).toHaveCount(2);
+    await expect(page.locator('#fig .hl-mv')).toHaveCount(0);
+    // 第1章の並び：だめな例 → お手本 → 1-1
+    const keys = await page.evaluate(() => window.SHOUMEI2M.LIST.slice(0, 4).map(e => e.key));
+    expect(keys).toEqual(['1-G', '1-N', '1-M', '1-1']);
+  });
+
   test('URL の番号がないときは案内を出し、お手本（?3-M）も開ける', async ({ page }) => {
     await page.goto(KURL);
     await expect(page.locator('.msg')).toContainText('QR');
     await page.click('#bNext');
-    await expect(page.locator('.pno').first()).toContainText('お手本');
+    await expect(page.locator('.pno').first()).toContainText('合同条件');
     await page.goto(KURL + '?3-M');
     await expect(page.locator('.crumb')).toContainText('第3章');
     await expect(page.locator('.pno.m')).toHaveCount(1);

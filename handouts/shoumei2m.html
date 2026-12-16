@@ -55,6 +55,8 @@ header .t small{display:block;font-size:12px;font-weight:normal;color:var(--sub)
 .steps{margin:6px 0 0;padding:0;list-style:none}
 .st{display:none;padding:7px 8px;border-radius:8px;border-bottom:1px dashed var(--line);font-size:17px;line-height:1.9;cursor:pointer}
 .st.on{display:block;animation:up .45s ease-out}
+/* 「仮定から、」を2行目からはぶいた行（データでは全角スペース5つ）。見えない「仮定から、」で上の行の式と頭をそろえる */
+.kh{visibility:hidden}
 .st,.fin{scroll-margin-top:calc(42vh + 60px);scroll-margin-bottom:96px}
 .hd{font-weight:bold;font-size:15px;padding:6px 8px 0}
 .st.cur{background:#FFF7DB;box-shadow:inset 4px 0 0 #E2B93B}
@@ -64,6 +66,13 @@ header .t small{display:block;font-size:12px;font-weight:normal;color:var(--sub)
 .st.tip{border:2px solid var(--shu);background:#FFF6F3;cursor:default;font-size:15px;line-height:1.7;margin-bottom:4px}
 .st.tip b.h{color:var(--shu);font-family:var(--round);margin-right:6px}
 .st.cur.tip{box-shadow:none}
+/* 「これではだめ」（?1-N）：まちがいの見出し・どこがだめ？・✕ のひとこと */
+.pno.ng{background:var(--shu);color:#fff;padding:0 7px}
+.st.kh{font-family:var(--round);font-weight:bold;color:var(--shu);margin-top:10px}
+.st.kw{background:#F4F1EA;border-radius:8px;font-size:15px;line-height:1.7}
+.st.kw b.h{color:var(--shu);font-family:var(--round);margin-right:6px}
+.st .nt.ngn{color:var(--shu);font-weight:bold}
+.st .nt.ngn::before{content:""}
 .tm{font-weight:bold;color:var(--c)}
 .bk{display:inline-block;border:1.5px solid var(--ink);border-radius:5px;padding:0 .35em 0 1.1em;position:relative;line-height:1.45;margin:0 .1em;background:#fff}
 .bk .bl{position:absolute;left:.15em;top:.05em;font-size:.6em;line-height:1;color:#777}
@@ -118,9 +127,11 @@ var C_B='#2C5F8A', C_R='#C73E2E', C_G='#3E8E5A', C_O='#D9822B';
 var ORDER=[C_B,C_R,C_O,'#7A4E9C','#2E8A8A'];
 var KANA='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワ'.split('');
 
-/* ===== 問題の一覧（キー: 3-4 ＝ 問題、3-M ＝ お手本） ===== */
+/* ===== 問題の一覧（キー: 3-4 ＝ 問題、3-M ＝ お手本、1-N ＝ 章のはじめの「これではだめ」、1-G ＝ ポイントの合同条件のアニメ） ===== */
 var LIST=[], BYKEY={};
 (CH||[]).forEach(function(C){
+  if(C.anim) LIST.push({key:C.no+'-'+C.anim.key,C:C,m:C.anim,label:C.anim.label});
+  if(C.ng) LIST.push({key:C.no+'-N',C:C,g:C.ng});
   if(C.model) LIST.push({key:C.no+'-M',C:C,m:C.model});
   C.probs.forEach(function(p){ LIST.push({key:p.no,C:C,p:p}); });
 });
@@ -155,15 +166,20 @@ function havePts(P,p){ if(!P||!p) return false; for(var i=0;i<p.length;i++) if(!
 
 /* 1問ぶんの解説の段取りをつくる（ページの描画とテストが使う） */
 function plan(e){
-  var src=e.p||e.m, fig=src.fig||null, P=null;
+  var src=e.p||e.m||e.g, fig=src.fig||null, P=null;
   if(fig){ try{ P=SF.resolvePts(fig.P); }catch(err){ P=null; } }
-  var isModel=!!e.m, raw=[], notes=[];
-  if(isModel) src.pf.forEach(function(l){ raw.push(l[0]); notes.push(l[1]||''); });
+  var isModel=!!e.m, isNg=!!e.g, raw=[], notes=[], kinds=[];
+  if(isModel) src.pf.forEach(function(l){ raw.push(l[0]); notes.push(l[1]||''); kinds.push(l[2]||''); });
+  else if(isNg) src.cases.forEach(function(c,ci){ // まちがいの見出し → まちがった証明の行 → どこがだめ？
+    raw.push('①②③④⑤'.charAt(ci)+' '+c.t); notes.push(''); kinds.push('h');
+    c.pf.forEach(function(l){ raw.push(l[0]); notes.push(l[1]||''); kinds.push(''); });
+    raw.push(c.why); notes.push(''); kinds.push('w');
+  });
   else (src.pf||src.items).forEach(function(l){ raw.push(l); notes.push(''); });
   var plain=raw.map(clean);
   // 注目する2つの三角形（「△ABC と △DEF で、」の行）
-  var tris=[], decl=-1;
-  plain.some(function(l,i){ var m=/^△([A-Z]{3}) と △([A-Z]{3}) で、/.exec(l); if(m){ tris=[m[1],m[2]]; decl=i; return true; } return false; });
+  var tris=src.tris?src.tris.slice():[], decl=src.tris?0:-1;
+  if(!src.tris) plain.some(function(l,i){ var m=/^△([A-Z]{3}) と △([A-Z]{3}) で、/.exec(l); if(m){ tris=[m[1],m[2]]; decl=i; return true; } return false; });
   var ctx={fig:fig,tris:tris,chk:src.chk};
   // 共通な部分：＋・− でつながって、2つ以上の式に出てくる項と、「は共通」「が共通」の項
   var COMMON={}, cnt={};
@@ -176,6 +192,9 @@ function plan(e){
     });
     var m, re=/(∠[A-Za-z]{1,3}|△[A-Z]{3}|[A-Z]{2}) ?[はが]共通/g;
     while((m=re.exec(l))){ var t=tokens(m[1],ctx)[0]; if(t&&t.p) COMMON[keyOf(t.k,t.p)]=1; }
+    // 「共通な辺なので、AC=CA」（等しいことを式で書く形）。左右は同じ辺なので、どちらの書き方でも同じ項になる
+    var re2=/共通な(?:辺|角)(?:なので|だから)、(∠[A-Za-z]{1,3}|[A-Z]{2})=/g;
+    while((m=re2.exec(l))){ var t2=tokens(m[1],ctx)[0]; if(t2&&t2.p) COMMON[keyOf(t2.k,t2.p)]=1; }
   });
   Object.keys(cnt).forEach(function(k){ if(cnt[k]>=2) COMMON[k]=1; });
   // 色：共通＝緑、1つめの三角形＝青、2つめ＝赤、そのほか＝橙。注目する三角形がなければ出てきた順
@@ -196,7 +215,7 @@ function plan(e){
   function lineInfo(l,i){
     var toks=tokens(l,ctx), hl=[], seen={}, segs=[], angAt={}, move=null, note='';
     var cg=/△([A-Z]{3})≡△([A-Z]{3})/.exec(l);
-    if(cg&&havePts(P,cg[1])&&havePts(P,cg[2])) move={from:cg[2],to:cg[1],c:C_R};
+    if(cg&&!isNg&&havePts(P,cg[1])&&havePts(P,cg[2])) move={from:cg[2],to:cg[1],c:C_R}; // まちがった証明の「≡」は動かさない
     toks.forEach(function(t){
       if(!t.p||(fig&&!havePts(P,t.p))){ if(fig&&!(t.k==='s'&&!t.p)) unresolved.push(e.key+' '+(i+1)+'行め '+t.raw); return; }
       t.c=colorOf(t);
@@ -217,9 +236,9 @@ function plan(e){
     else if(move) note='△'+move.from+' を動かすと、△'+move.to+' にぴったり重なる'+(flipped(P,move.from,move.to)?'（裏返して重なる）':'');
     else {
       var cm=commonIn(l); if(cm) note=cm;
-      else { var mc=/(∠[A-Za-z]{1,3}|[A-Z]{2}) ?は共通/.exec(l); if(mc&&tris.length) note='△'+tris[0]+' にも △'+tris[1]+' にもある'+(mc[1].charAt(0)==='∠'?'角':'辺'); }
+      else { var mc=/(∠[A-Za-z]{1,3}|[A-Z]{2}) ?は共通/.exec(l)||/共通な(?:辺|角)(?:なので|だから)、(∠[A-Za-z]{1,3}|[A-Z]{2})=/.exec(l); if(mc&&tris.length) note='△'+tris[0]+' にも △'+tris[1]+' にもある'+(mc[1].charAt(0)==='∠'?'角':'辺'); }
     }
-    return {toks:toks,hl:hl,move:move,note:note};
+    return {toks:toks,hl:hl,move:move,note:note,kind:kinds[i]||''};
   }
   // その行で足す・引く共通な部分。前に「−」「＋」がついている所を優先し、なければ後ろの「＋」で足すとみる
   function commonIn(l){
@@ -239,13 +258,14 @@ function plan(e){
   var lines=plain.map(lineInfo);
   // 方針（最初に出す）
   var tip='';
-  if(src.kai) tip=src.kai;
+  if(isNg) tip='どちらも証明になっていない。どこがだめかを見つけよう';
+  else if(src.kai) tip=src.kai;
   else if(src.hint) tip=src.hint;
   else if(tris.length&&!isModel){
     var last=plain[plain.length-1];
     tip=/^[A-Z∠=]+$/.test(last.replace(/\s/g,''))?'結論の「'+last+'」をいうために、△'+tris[0]+' と △'+tris[1]+' が合同であることを示す':'△'+tris[0]+' と △'+tris[1]+' が合同であることを示して、結論を導く';
   }
-  return {e:e,src:src,fig:fig,P:P,raw:raw,plain:plain,lines:lines,tris:tris,decl:decl,tip:tip,colorOf:colorOf,ctx:ctx,unresolved:unresolved,isModel:isModel,items:!src.pf};
+  return {e:e,src:src,fig:fig,P:P,raw:raw,plain:plain,lines:lines,tris:tris,decl:decl,tip:tip,colorOf:colorOf,ctx:ctx,unresolved:unresolved,isModel:isModel,isNg:isNg,items:!src.pf&&!isNg};
 }
 function overlap(A,B,C,D){ // AB と CD が同じ直線の上で重なっているか
   var d=[B[0]-A[0],B[1]-A[1]], L=Math.hypot(d[0],d[1])||1;
@@ -271,7 +291,7 @@ function lineHTML(l,pl,kc){
     var m=/^\{\{(.+)\}\}$/.exec(part);
     if(m) return '<span class="bk"><span class="bl">'+KANA[kc.n++]+'</span><span class="ba">'+colorText(m[1],pl)+'</span></span>';
     return colorText(part,pl);
-  }).join('');
+  }).join('').replace(/^　{5}/,'<span class="kh" aria-hidden="true">仮定から、</span>');
 }
 
 /* ===== 画面 ===== */
@@ -284,18 +304,19 @@ function render(){
   var h='<div class="crumb"><span class="k">第'+C.no+'章</span>'+C.title+'</div>';
   h+='<div class="tabs"><span class="lb">章</span>'+CH.map(function(c){ return '<button type="button" data-ch="'+c.no+'" class="'+(c.no===C.no?'on':'')+'">'+c.no+'</button>'; }).join('')+'</div>';
   h+='<div class="tabs pr"><span class="lb">問題</span>'+LIST.filter(function(x){return x.C===C;}).map(function(x){
-      return '<button type="button" data-key="'+x.key+'" class="'+(x===e?'on':'')+'">'+(x.m?'お手本':x.key)+'</button>'; }).join('')+'</div>';
-  h+='<div class="card"><div class="qh">'+(e.m?'<span class="pno m">お手本</span>':'<span class="pno">'+e.key+'</span><span class="lv">'+stars(src.lv)+'</span>')+'<div class="q">'+src.q+'</div></div>';
+      return '<button type="button" data-key="'+x.key+'" class="'+(x===e?'on':'')+'">'+(x.label||(x.g?'だめな例':x.m?'お手本':x.key))+'</button>'; }).join('')+'</div>';
+  h+='<div class="card"><div class="qh">'+(e.g?'<span class="pno ng">✕ これではだめ</span>':e.m?'<span class="pno m">'+(e.label||'お手本')+'</span>':'<span class="pno">'+e.key+'</span><span class="lv">'+stars(src.lv)+'</span>')+'<div class="q">'+src.q+'</div></div>';
   if(pl.fig) h+='<div class="figbox"><div id="fig"></div><div class="legend" id="legend"></div></div>';
   var steps=[], kc={n:0};
   if(pl.tip) steps.push('<li class="st tip" data-i="-1"><b class="h">'+(src.hint&&!src.kai?'ヒント':'方針')+'</b>'+colorText(pl.tip,pl)+'</li>');
-  if(!pl.items) steps.push('<li class="hd">【証明】</li>');
+  if(!pl.items&&!pl.isNg) steps.push('<li class="hd">'+(src.pfh||'【証明】')+'</li>');
   pl.raw.forEach(function(l,i){
     var nt=pl.lines[i].note;
-    steps.push('<li class="st ln" data-i="'+i+'">'+lineHTML(l,pl,kc)+(nt?'<span class="nt">'+colorText(nt,pl)+'</span>':'')+'</li>');
+    var kd=pl.lines[i].kind;
+    steps.push('<li class="st ln'+(kd?' k'+kd:'')+'" data-i="'+i+'">'+(kd==='w'?'<b class="h">どこがだめ？</b>':'')+lineHTML(l,pl,kc)+(nt?'<span class="nt'+(/^✕/.test(nt)?' ngn':'')+'">'+colorText(nt,pl)+'</span>':'')+'</li>');
   });
   h+='<ol class="steps">'+steps.join('')+'</ol>';
-  h+='<div class="fin" id="fin">'+(pl.items?'これで全部！':'これで証明できた！')+'</div><div class="prog" id="prog"></div></div>';
+  h+='<div class="fin" id="fin">'+(pl.isNg?'だめなところがわかったら、正しい証明（お手本）へ':pl.items||src.pfh?'これで全部！':'これで証明できた！')+'</div><div class="prog" id="prog"></div></div>';
   main.innerHTML=h;
   st.lis=[].slice.call(main.querySelectorAll('.st'));
   st.total=st.lis.length;
