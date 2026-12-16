@@ -6,7 +6,7 @@
 <title>解説｜中1数学 冬期講習会テキスト｜中京個別指導学院</title>
 <!--
   中1数学 冬期講習会テキスト（print_math_js1_touki.html）の解説ページ。テキストの大問ごとの QR コードから開く。
-  URL: handouts/touki1m.html?2B3 ＝ 第2回・練習問題B・大問3（A=練習A／B=練習B／T=確認テスト、?2T なら確認テスト全体、
+  URL: handouts/touki1m.html?2B3 ＝ 第2回・練習問題B・大問3（A=練習A／B=練習B／T=確認テスト／H=発展問題、?2T なら確認テスト全体、
        ?S4 ＝ 総まとめテストの大問4）。大問・(1)(2)… は画面の中でも切りかえられる。
   「次へ」を押すたびに解説が1行ずつ出て、数直線の矢印やグラフの線は動きながら描かれる（動画のかわり）。
   データ: 問題 = touki1m_data.js（印刷テキストと共用）／解説 = touki1m_kaisetsu.js（キー '2B3' → (1)(2)… の解説の行）
@@ -117,7 +117,7 @@ function fallback(t){
   t=t.replace(/\\left|\\right/g,'').replace(/\\leqq\s?/g,'≦').replace(/\\geqq\s?/g,'≧').replace(/\\times\s?/g,'×').replace(/\\div\s?/g,'÷')
      .replace(/\\d?frac\{([^}]*)\}\{([^}]*)\}/g,function(m,n,d){fr.push([n,d]);return '\u0001'+(fr.length-1)+'\u0001';})
      .replace(/</g,'＜').replace(/>/g,'＞').replace(/-/g,'−')
-     .replace(/([a-z])/g,'<i class="v">$1</i>').replace(/\^(\d)/g,'<sup>$1</sup>');
+     .replace(/([a-z])/g,'<i class="v">$1</i>').replace(/\^\{(\d+)\}/g,'<sup>$1</sup>').replace(/\^(\d)/g,'<sup>$1</sup>');
   return t.replace(/\u0001(\d+)\u0001/g,function(m,i){return frac(fr[+i][0].replace(/-/g,'−'),fr[+i][1].replace(/-/g,'−'));});
 }
 function tex(s){
@@ -131,9 +131,9 @@ function aOf(it){ return (it.c!=null||it.e!=null)?mk('$'+it.a+'$'):mk(it.a); }
 function axOf(it){ return it.ax?mk('$'+it.ax+'$'):''; }
 
 /* ===== キー → ページ（回・種類）と大問の並び ===== */
-var KIND={A:'練習問題 A（基本）',B:'練習問題 B（標準・応用）',T:'確認テスト'};
+var KIND={A:'練習問題 A（基本）',B:'練習問題 B（標準・応用）',T:'確認テスト',H:'発展問題'};
 function pageOf(key){
-  var m=/^([1-8])([ABT])(\d+)?$/.exec(key);
+  var m=/^([1-8])([ABTH])(\d+)?$/.exec(key);
   if(m){ var L=T.lessons[+m[1]-1]; return {pre:m[1]+m[2],title:'第'+L.no+'回　'+L.title,kind:KIND[m[2]],secs:L[m[2]],sec:m[3]?+m[3]:1}; }
   m=/^S(\d+)?$/.exec(key);
   if(m) return {pre:'S',title:'総まとめテスト',kind:'第1回～第8回',secs:T.summary[0].concat(T.summary[1]),sec:m[1]?+m[1]:1};

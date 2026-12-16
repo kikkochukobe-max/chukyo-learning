@@ -6,7 +6,7 @@
 <title>中1数学 冬期講習会テキスト（表紙・目次・全8回・巻末解答／印刷）｜中京個別指導学院</title>
 <!--
   中1数学 冬期講習会テキスト（A4縦・白黒印刷用）
-  表紙 → 目次（学習の記録つき）→ 全8回（1回4ページ：ポイント・例題／練習A／練習B／確認テスト）
+  表紙 → 目次（学習の記録つき）→ 全8回（1回5ページ：ポイント・例題／練習A／練習B／確認テスト／発展問題（2問））
   → 総まとめテスト（2ページ）→ 巻末解答
   内容は中1の学習ツール（正負の数マスター・正負の計算マスター・関係を表す式マスター・
   文字式マスター（計算集中トレーニング）・方程式マスター・方程式マスター文章題編・座標・比例・反比例マスター）の
@@ -14,14 +14,16 @@
   問題は固定（毎回同じテキストになる）。問題データは handouts/touki1m_data.js にまとめてあり
   （解説ページ handouts/touki1m.html と共用）、計算・方程式の答えは検証スクリプト（式を数値で評価して
   答えと照合）で確かめてから入れている。
-  練習A・B の大問ごとに解説ページの QR（?2B3 ＝ 第2回・練習B・大問3）を付ける。確認テスト・総まとめテストの QR は
+  練習A・B・発展問題の大問ごとに解説ページの QR（?2B3 ＝ 第2回・練習B・大問3、?2H1 ＝ 第2回・発展問題1）を付ける。確認テスト・総まとめテストの QR は
   テスト中に開けないよう巻末解答の見出しに付ける（?2T・?S）。解説の中身は handouts/touki1m_kaisetsu.js。
   ツールバーの「解答・解説編（別冊）」（または ?kaisetsu で開く）に切りかえると、全問の途中式・注意・数直線・グラフを
   2 段組みにした別冊を組む（中身は解説ページと同じ touki1m_kaisetsu.js。1 行目が問題の式そのものの行は、紙では問題の行と兼ねる）。
   ⚠ QR の URL（handouts/touki1m.html?キー）は印刷すると変えられない。ファイル名・キーの形を変えないこと。
   ⚠ 問題を直したら解説（touki1m_kaisetsu.js）も直す（解説の途中式は問題の式・答えと照合している）。
   ⚠ 問題データの表記: $…$ の中は TeX。[分子/分母]→分数、× ÷ はそのまま、<= >= → ≦ ≧。
-  ⚠ 目次のページ番号はページの並びから自動で出す（1回4ページ固定。回の中のページを増やしたら buildAll の並びも直す）。
+  ⚠ 目次のページ番号はページの並びから自動で出す（1回5ページ固定。回の中のページを増やしたら buildAll の並びも直す）。
+  ⚠ 発展問題（2026-12 追加）は回の最後＝5ページ目。回ごとに両面印刷すると「表紙側から ポイント|A、B|確認テスト、発展」の3枚で、
+    確認テストが練習Bの裏に来る組は保ってある（発展を練習Bの後ろに入れるとこの組がくずれる）。
 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -96,6 +98,14 @@ i.v{font-family:"Times New Roman","Cambria",serif;font-style:italic;font-size:1.
 .sn{flex:none;display:inline-flex;width:6mm;height:6mm;align-items:center;justify-content:center;background:var(--ink);color:#fff;
   border-radius:1mm;font-family:var(--round);font-size:10pt;margin-top:-.2mm}
 .sh .st{flex:1;min-width:0}
+/* half の大問2つを横に並べた行（第8回Bのグラフ2枚。縦に積むとページからあふれた） */
+.hrow{display:flex;gap:6mm;min-height:0;margin-top:2.6mm}
+.hrow>.sec{flex:1 1 0!important;min-width:0;margin-top:0}
+/* 発展問題のページ：大問が2つだけなので、書きこむ場所を広くとる */
+.hlead{flex:none;font-size:9pt;line-height:1.6;color:var(--sub);border-left:1mm solid var(--ink);padding:.4mm 0 .4mm 2.5mm;margin:1mm 0 .5mm}
+.hlead b{color:var(--ink)}
+.hatten .sec{margin-top:5mm}
+.hatten .it{font-size:10.8pt}
 /* 大問ごとの解説 QR（右はし）。テストのページには付けない（テスト中に解説を開けないように。解説は巻末解答の QR から） */
 .sqr{flex:none;display:flex;align-items:center;gap:1.2mm;margin:-.6mm 0 -1.2mm auto;font-size:6.5pt;font-weight:normal;color:var(--sub);line-height:1.25;text-align:right;white-space:nowrap}
 .sqr svg{display:block;width:12mm;height:12mm}
@@ -322,7 +332,7 @@ function fallback(t){ // KaTeX が読めなかったとき（ネットにつな�
   t=t.replace(/\\left|\\right/g,'').replace(/\\leqq\s?/g,'≦').replace(/\\geqq\s?/g,'≧').replace(/\\times\s?/g,'×').replace(/\\div\s?/g,'÷')
      .replace(/\\d?frac\{([^}]*)\}\{([^}]*)\}/g,function(m,n,d){fr.push([n,d]);return '\u0001'+(fr.length-1)+'\u0001';})
      .replace(/</g,'＜').replace(/>/g,'＞').replace(/-/g,'−')
-     .replace(/([a-z])/g,'<i class="v">$1</i>').replace(/\^(\d)/g,'<sup>$1</sup>');
+     .replace(/([a-z])/g,'<i class="v">$1</i>').replace(/\^\{(\d+)\}/g,'<sup>$1</sup>').replace(/\^(\d)/g,'<sup>$1</sup>');
   return t.replace(/\u0001(\d+)\u0001/g,function(m,i){return frac(fr[+i][0].replace(/-/g,'−'),fr[+i][1].replace(/-/g,'−'));});
 }
 var FRAC_LINE='<span class="frac-line fl"><svg aria-hidden="true"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="currentColor" style="stroke-width:.1mm"/></svg></span>';
@@ -387,7 +397,28 @@ function practicePage(L,kind,pn){
   var secs=L[kind], n=countItems(secs);
   var ttl='<div class="ttl"><span class="bdg">練習問題 '+kind+'</span><span class="tn">'+(kind==='A'?'基本':'標準・応用')+'<small>第'+L.no+'回　'+L.title+'</small></span>'
     +'<span class="cnt">正解 <span class="bl"></span>／ '+n+' 問</span></div>';
-  return page('prac',rh('第'+L.no+'回　'+L.title)+ttl+secs.map(function(s,i){return secHTML(s,i+1,false,L.no+kind+(i+1));}).join(''),pn);
+  return page('prac',rh('第'+L.no+'回　'+L.title)+ttl+secsHTML(secs,function(i){return L.no+kind+(i+1);}),pn);
+}
+/* 練習ページの大問を並べる。half の大問が2つ続いたら横に並べる（第8回Bのグラフ2枚） */
+function secsHTML(secs,keyOf){
+  var h='';
+  for(var i=0;i<secs.length;i++){
+    var s=secs[i], t=secs[i+1];
+    if(s.half&&t&&t.half){
+      var w=Math.max(+(s.w||1)*Math.ceil(s.items.length/(s.c||2)),+(t.w||1)*Math.ceil(t.items.length/(t.c||2)));
+      h+='<div class="hrow" style="flex:'+w+' 1 auto">'+secHTML(s,i+1,false,keyOf(i))+secHTML(t,i+2,false,keyOf(i+1))+'</div>';
+      i++;
+    }else h+=secHTML(s,i+1,false,keyOf(i));
+  }
+  return h;
+}
+/* 発展問題（回の5ページ目）。解説 QR は大問ごと（?3H1） */
+function hattenPage(L,pn){
+  var secs=L.H, n=countItems(secs);
+  var ttl='<div class="ttl"><span class="bdg wh">発展問題</span><span class="tn">チャレンジ<small>第'+L.no+'回　'+L.title+'</small></span>'
+    +'<span class="cnt">正解 <span class="bl"></span>／ '+n+' 問</span></div>'
+    +'<div class="hlead">練習問題 B までできたら挑戦しよう。答えだけでなく、<b>考え方や式も残して</b>おくと、あとで解説と見くらべられます。</div>';
+  return page('prac hatten',rh('第'+L.no+'回　'+L.title)+ttl+secsHTML(secs,function(i){return L.no+'H'+(i+1);}),pn);
 }
 function testHead(label,sub){
   return '<div class="ttl"><span class="bdg">'+label+'</span><span class="tn">'+sub+'</span></div>'
@@ -441,12 +472,13 @@ function tocPage(pages,pn){
       +'<td class="p">'+pages['L'+L.no]+'</td><td class="w">／</td><td class="s">点</td><td class="c"></td></tr>';
   }).join('');
   rows+='<tr class="sm"><td class="k">まとめ</td><td class="u"><b>総まとめテスト</b><div class="d">第1回～第8回のふり返り（100 点）</div></td><td class="p">'+pages.sum+'</td><td class="w">／</td><td class="s">点</td><td class="c"></td></tr>';
-  rows+='<tr class="sm ansrow"><td class="k">解答</td><td class="u"><b>解答</b><div class="d">練習問題 A・B／確認テスト／総まとめテストの答え</div></td><td class="p">'+pages.ans+'</td><td colspan="3" style="background:#EEE"></td></tr>';
+  rows+='<tr class="sm ansrow"><td class="k">解答</td><td class="u"><b>解答</b><div class="d">練習問題 A・B／確認テスト／発展問題／総まとめテストの答え</div></td><td class="p">'+pages.ans+'</td><td colspan="3" style="background:#EEE"></td></tr>';
   var table='<table class="toc"><thead><tr><th>回</th><th>単元・内容</th><th>ページ</th><th>学習日</th><th>確認テスト</th><th>先生の<br>確認</th></tr></thead><tbody>'+rows+'</tbody></table>';
   var how='<div class="howto"><div class="hb"><b class="h">このテキストの使い方</b><ol>'
     +'<li><b>ポイント</b>を読んで、<b>例題</b>の解き方を確かめる</li>'
     +'<li><b>練習問題 A（基本）</b> → <b>練習問題 B（標準・応用）</b>の順にとく。まちがえた問題には印をつけて、もう一度とく</li>'
     +'<li><b>確認テスト</b>で、その回の力をためす。点数を上の表に書いておこう</li>'
+    +'<li>力がついてきたら、各回の最後の<b>発展問題</b>にも挑戦しよう</li>'
     +'<li>最後に<b>総まとめテスト</b>で、冬休みの成果を確かめよう</li></ol></div>'
     +'<div class="qrb"><b>家でもアプリで練習</b><svg viewBox="0 0 '+QR_SIZE+' '+QR_SIZE+'" shape-rendering="crispEdges" role="img" aria-label="学習ツールのQRコード"><rect width="'+QR_SIZE+'" height="'+QR_SIZE+'" fill="#fff"/><path d="'+QR_PATH_LEARNING+'" fill="#000"/></svg>'
     +'中京個別 AI 学習ツール<div class="u">'+URL_LEARNING+'</div></div></div>';
@@ -464,7 +496,7 @@ function ansBlocks(){
   var b=[];
   T.lessons.forEach(function(L){
     b.push({h:1,html:'<h3>第 '+L.no+' 回　'+L.title+'</h3>'});
-    [['練習問題 A',L.A],['練習問題 B',L.B],['確認テスト',L.T,L.no+'T']].forEach(function(p){
+    [['練習問題 A',L.A],['練習問題 B',L.B],['確認テスト',L.T,L.no+'T'],['発展問題',L.H]].forEach(function(p){
       b.push({h:2,html:'<h4>'+p[0]+(p[2]?qrTag(p[2],'テストの解説'):'')+'</h4>'});
       p[1].forEach(function(s,i){ b.push({html:ansLine(s,i+1)}); });
     });
@@ -539,7 +571,7 @@ function kBlocks(){
   T.lessons.forEach(function(L){
     var lab='第'+L.no+'回　'+L.title;
     b.push({keep:1,lab:lab,html:'<h3 class="keep">第 '+L.no+' 回　'+L.title+'</h3>'});
-    [['練習問題 A','A'],['練習問題 B','B'],['確認テスト','T']].forEach(function(p){
+    [['練習問題 A','A'],['練習問題 B','B'],['確認テスト','T'],['発展問題','H']].forEach(function(p){
       b.push({keep:1,lab:lab,html:'<h4 class="keep">'+p[0]+qrTag(L.no+p[1],'動く解説')+'</h4>'});
       secs(L[p[1]],L.no+p[1],lab,0);
     });
@@ -587,21 +619,23 @@ function buildKaisetsu(){
 function buildAll(){
   var html=[], pn=1, pages={};
   pn=3; // 1=表紙, 2=目次
-  T.lessons.forEach(function(L){ pages['L'+L.no]=pn; pn+=4; });
+  T.lessons.forEach(function(L){ pages['L'+L.no]=pn; pn+=5; });
   pages.sum=pn; pn+=2; pages.ans=pn;
   html.push(coverPage());
   html.push(tocPage(pages,2));
   T.lessons.forEach(function(L){
     var p=pages['L'+L.no];
-    html.push(introPage(L,p), practicePage(L,'A',p+1), practicePage(L,'B',p+2), testPage(L,p+3));
+    html.push(introPage(L,p), practicePage(L,'A',p+1), practicePage(L,'B',p+2), testPage(L,p+3), hattenPage(L,p+4));
   });
   html.push(sumPage(0,pages.sum), sumPage(1,pages.sum+1));
   document.getElementById('out').innerHTML=html.join('')+'<div id="ansHost"></div>';
   var nAns=paginateAnswers(pages.ans);
   var total=pages.ans-1+nAns;
+  var p3=pages.L3;
   document.getElementById('note').innerHTML='A4 縦・<em>全 '+total+' ページ</em>（解答 '+nAns+' ページをふくむ）。'
-    +'各回は 4 ページ（ポイント・例題／練習 A／練習 B／確認テスト）。両面印刷すると 1 回が 2 枚になり、確認テストは練習 B の裏に入ります。'
-    +'回ごとに配るときは、印刷画面の「ページ」で目次のページ番号を指定してください（例：第 3 回 = 11-14）。';
+    +'各回は 5 ページ（ポイント・例題／練習 A／練習 B／確認テスト／発展問題）。'
+    +'回ごとに配るときは、印刷画面の「ページ」で目次のページ番号を指定してください（例：第 3 回 = '+p3+'-'+(p3+4)+'）。'
+    +'回ごとに両面印刷すると 3 枚（確認テストは練習 B の裏、発展問題は 3 枚目の表）。全体を続けて両面印刷すると、回の始まりが紙の表と裏に交互に来ます。';
 }
 function redoAnswers(){ var a=document.querySelector('.ansp .pn'); if(a) paginateAnswers(parseInt(a.textContent,10)); }
 var MODE=/[?&]kaisetsu\b/.test(location.search)?'k':'text'; // ?kaisetsu で解答・解説編を開く
