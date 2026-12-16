@@ -35,14 +35,17 @@ const FIG_ATTRS = ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry'
   'stop-opacity', 'gradientunits', 'gradienttransform', 'spreadmethod',
   'role', 'aria-label', 'paint-order'];
 
-const KEYS = ['chokusen', 'idou', 'sakuzu', 'en', 'ougi', 'ougi_riyou'];
+/* メニューのカード（＝ランダムに入る種類）と、「おうぎ形」カードの下の しぼったモード */
+const CARD_KEYS = ['chokusen', 'idou', 'sakuzu', 'en', 'ougi', 'ougi_riyou'];
+const SUB_KEYS = ['ougi_ko', 'ougi_menseki', 'ougi_shuu', 'ougi_kaku'];
+const KEYS = [...CARD_KEYS, ...SUB_KEYS];
 /* 選択肢の数が4つでない種類（3つの用語から選ぶもの・方眼で見つかった三角形の数だけ出すもの） */
 const NOPT = {
   '何の作図か': [3], 'どの移動か': [3], 'どの作図を使うか': [3, 4],
   '平行移動': [3, 4], '回転移動': [3, 4], '対称移動': [3, 4], '最短の道のり': [3, 4],
 };
 
-test('6種類の生成関数が 選択肢・答え・図の値・種の再現性を満たす', async ({ page }) => {
+test('10種類の生成関数が 選択肢・答え・図の値・種の再現性を満たす', async ({ page }) => {
   await page.goto(URL);
   const res = await page.evaluate(({ tags, attrs, n, nopt }) => {
     function figBad(s) {
@@ -147,7 +150,8 @@ test('6種類の生成関数が 選択肢・答え・図の値・種の再現性
   /* 文字が線・ほかの文字にかかった図は 1% 未満 */
   expect(res.warned, res.warned + ' / ' + res.count).toBeLessThan(res.count * 0.01);
   /* 出しわけがぜんぶ出ている */
-  expect(res.tagCount).toEqual({ chokusen: 7, idou: 7, sakuzu: 7, en: 6, ougi: 7, ougi_riyou: 8 });
+  expect(res.tagCount).toEqual({ chokusen: 7, idou: 7, sakuzu: 7, en: 6, ougi: 7, ougi_riyou: 8,
+    ougi_ko: 1, ougi_menseki: 2, ougi_shuu: 1, ougi_kaku: 1 });
 });
 
 test('答えの中身が図のとおり（記号・∠の名前・移動・対応・作図・最短の道のり）', async ({ page }) => {
@@ -285,7 +289,10 @@ test('答えの中身が図のとおり（記号・∠の名前・移動・対�
 });
 
 test('おうぎ形・組み合わせた図形は、図を実際に測ると答えになる', async ({ page }) => {
+  /* 図の線を1500点に分けて測るので重い（しぼったモード4つを足して、2つ並べて動かすと60秒をこえた） */
+  test.setTimeout(120000);
   await page.goto(URL);
+  await page.evaluate((k) => { window.SUB_KEYS_T = k; }, SUB_KEYS);
   const res = await page.evaluate((n) => {
     const host = document.createElement('div');
     host.style.cssText = 'position:absolute;left:0;top:0;width:320px';
@@ -302,7 +309,7 @@ test('おうぎ形・組み合わせた図形は、図を実際に測ると答�
       s += prev.x * p0.y - p0.x * prev.y;
       return Math.abs(s) / 2;
     }
-    for (const key of ['ougi', 'ougi_riyou', 'en']) {
+    for (const key of ['ougi', 'ougi_riyou', 'en', ...window.SUB_KEYS_T]) {
       for (let i = 0; i < n; i++) {
         const seed = (i * 2654435761 + 4242) >>> 0 || 1;
         window.rngSeed(seed);
@@ -353,7 +360,62 @@ test('図の無い問題は、問題文だけで解ける種類にかぎる', as
     return Object.keys(out).sort();
   });
   expect(tags).toEqual(['用語と記号', '移動の性質と用語', '作図の性質', 'どの作図を使うか', '作図でできる角',
-    '円の性質', '中心角と弧・面積', '円の何分のいくつ'].sort());
+    '円の性質', '中心角と弧・面積', '円の何分のいくつ',
+    /* おうぎ形を しぼったモードの「図なし」の半分 */
+    '弧の長さ', 'おうぎ形の面積', 'おうぎ形の周の長さ', '中心角を求める', '弧の長さと半径から面積'].sort());
+});
+
+test('おうぎ形を しぼったモードは 図あり・図なしが半々で、図なしは問題文だけで解ける（直径で与える問題も）', async ({ page }) => {
+  await page.goto(URL);
+  const res = await page.evaluate((subs) => {
+    const out = {}, errs = [];
+    for (const key of subs) {
+      let fig = 0, nofig = 0, diam = 0;
+      for (let i = 0; i < 400; i++) {
+        const seed = (i * 2654435761 + 777) >>> 0 || 1;
+        window.rngSeed(seed);
+        const q = window.GENS[key]();
+        const at = key + ' seed=' + seed + ' [' + q.tag + ']';
+        if (q.fig) {
+          fig++;
+          /* 直径で与えるのは図なしだけ（図には半径を書いているため） */
+          if (/直径/.test(q.plainQ)) errs.push(at + ': diameter with figure');
+          continue;
+        }
+        nofig++;
+        if (/直径/.test(q.plainQ)) {
+          diam++;
+          /* 直径の値から半径を出す手順が解説にあり、「直径のまま公式に入れた」まちがいが選択肢にある */
+          const d = +q.plainQ.match(/直径(\d+)cm/)[1];
+          if (q.expl.indexOf((d) + '÷2＝' + (d / 2) + 'cm') < 0) errs.push(at + ': no d/2 step');
+          if (q.options.length !== 4) errs.push(at + ': options');
+        }
+        /* 図なしは「図の x」を書かない・図を前提にした言い方をしない */
+        if (/∠|図/.test(q.qHtml.replace(/<[^>]*>/g, '') + q.label)) errs.push(at + ': refers to figure ' + q.qHtml);
+        if (q.chk.measure) errs.push(at + ': measure without figure');
+        /* 問題文に半径がある。弧の長さ・面積・中心角のうち2つ目の手がかりもある */
+        const t = q.plainQ;
+        if (!/(半径|直径)\d+cm/.test(t)) errs.push(at + ': no radius ' + t);
+        if (!/中心角\d+°|弧の長さ ?\S+cm|面積 ?\S+cm²/.test(t)) errs.push(at + ': no 2nd value ' + t);
+      }
+      out[key] = { fig, nofig, diam };
+    }
+    /* まとめの「おうぎ形」は今までどおりすべて図がある */
+    for (let i = 0; i < 300; i++) {
+      window.rngSeed((i * 40503 + 5) >>> 0 || 1);
+      if (!window.GENS.ougi().fig) { errs.push('ougi without figure'); break; }
+    }
+    return { out, errs: errs.slice(0, 15) };
+  }, SUB_KEYS);
+  expect(res.errs, res.errs.join('\n')).toEqual([]);
+  for (const key of SUB_KEYS) {
+    const { fig, nofig, diam } = res.out[key];
+    expect(fig, key).toBeGreaterThan(140);
+    expect(nofig, key).toBeGreaterThan(140);
+    /* 図なしの3回に1回くらいが直径 */
+    expect(diam, key).toBeGreaterThan(nofig * 0.2);
+    expect(diam, key).toBeLessThan(nofig * 0.5);
+  }
 });
 
 test('正解の選択肢のかたよりが無い（選択肢の場所にちらばる）', async ({ page }) => {
@@ -438,14 +500,19 @@ test('中学用の「正解」はんこが結線され、次の問題で消え�
   await expect(page.locator('#qcard .divp-hanko')).toHaveCount(0);
 });
 
-test('メニューの7枚と、ランダムがぜんぶの種類を出すこと', async ({ page }) => {
+test('メニューの7枚＋おうぎ形の小ボタン4つと、ランダムがカードの種類をぜんぶ出すこと', async ({ page }) => {
   await page.goto(URL);
   const modes = await page.locator('.m-card').evaluateAll(els => els.map(e => e.dataset.mode));
-  expect(modes).toEqual([...KEYS, 'mix']);
+  expect(modes).toEqual([...CARD_KEYS, 'mix']);
+  const subs = await page.locator('.m-subbtn').evaluateAll(els => els.map(e => e.dataset.mode));
+  expect(subs).toEqual(SUB_KEYS);
   const keys = await page.evaluate(() => window.MODE_KEYS);
-  expect([...new Set(keys.mix)].sort()).toEqual([...KEYS].sort());
+  expect([...new Set(keys.mix)].sort()).toEqual([...CARD_KEYS].sort());
   const printModes = await page.locator('.m-print-btns button').evaluateAll(els => els.map(e => e.dataset.mode));
-  expect(printModes).toEqual([...KEYS, 'mix']);
+  expect(printModes).toEqual([...CARD_KEYS, 'mix']);
+  /* しぼったモードも、画面の「🖨 プリント」でそのモードの紙が出る（ランダムに化けない） */
+  const pk = await page.evaluate(() => window.PRINT_KEYS);
+  for (const k of SUB_KEYS) expect(pk[k], k).toEqual(Array(6).fill(k));
 });
 
 test('すべてのモードが 出題→採点→次の問題 まで通る', async ({ page }) => {
@@ -453,7 +520,7 @@ test('すべてのモードが 出題→採点→次の問題 まで通る', asy
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   for (const mode of [...KEYS, 'mix']) {
-    await page.click('.m-card[data-mode="' + mode + '"]');
+    await page.click('.m-card[data-mode="' + mode + '"], .m-subbtn[data-mode="' + mode + '"]');
     for (let i = 0; i < 4; i++) {
       const n = await page.evaluate(() => window.cur.options.length);
       await expect(page.locator('.optBtn')).toHaveCount(n);
@@ -517,6 +584,35 @@ test('誤答の記録（種・図）から ?retry=1 で同じ問題が出る', a
   await page.click('#checkBtn');
   await page.click('#nextBtn');
   await expect(page.locator('#retryBanner')).toContainText('おつかれさま');
+});
+
+test('おうぎ形を しぼったモードの図なしの誤答も、?retry=1 で同じ問題（図なし）が出る', async ({ page }) => {
+  await page.goto(URL);
+  const seed = await page.evaluate(() => {
+    for (let i = 1; i < 4000; i++) {
+      const s = (i * 2654435761 + 12345) >>> 0 || 1;
+      window.rngSeed(s);
+      if (!window.GENS.ougi_kaku().fig) return s;
+    }
+    return 0;
+  });
+  expect(seed).toBeGreaterThan(0);
+  await page.evaluate((seed) => {
+    window._sent = [];
+    window.Divp.answer = (ok, p) => { window._sent.push({ ok, p }); };
+    window.Divp.getRetries = () => Promise.resolve([{ question_params: { m: 'ougi_kaku', s: seed } }]);
+    window.initRetry();
+  }, seed);
+  await expect(page.locator('#qTag')).toContainText('中心角を求める');
+  await expect(page.locator('#figArea svg')).toHaveCount(0);
+  const ci = await page.evaluate(() => window.cur.correct);
+  await page.click('.optBtn[data-idx="' + ((ci + 1) % 4) + '"]');
+  await page.click('#checkBtn');
+  const p = (await page.evaluate(() => window._sent))[0].p;
+  expect(p.question_key).toBe('ougi_kaku');
+  expect(p.question_params).toEqual({ m: 'ougi_kaku', s: seed });
+  expect(p.question_figure).toBeNull();
+  expect(p.correct_answer).toMatch(/^\d+°$/);
 });
 
 /* 種類 tag の問題が出る種をさがして、?retry=1 の流れで出す */

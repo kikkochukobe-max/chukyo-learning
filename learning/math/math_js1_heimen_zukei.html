@@ -317,6 +317,41 @@
   }
   .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
 
+  /* 「おうぎ形」カードの下の、求めるものでしぼるボタン */
+  .m-subs{
+    margin:-4px 0 0 22px;
+    padding:9px 12px 11px;
+    border-left:3px solid #F6CFC7;
+    background:#FFF8F6;
+    border-radius:0 12px 12px 0;
+  }
+  .m-subs-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    margin-bottom:7px;
+  }
+  .m-subs-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+  }
+  .m-subs-btns{ display:flex; gap:6px; }
+  .m-subbtn{
+    flex:1 1 0;                /* 4つを1行に（スマホ幅でも折り返さない） */
+    min-width:0; min-height:40px;
+    padding:0 2px;
+    white-space:nowrap;
+    background:#fff;
+    border:1.5px solid #EBCFC8;
+    border-bottom:3px solid #E2B3A8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-subbtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
   /* 解き直し(?retry=1)の案内帯 */
   #retryBanner{
     background:#FBF3E0;
@@ -445,6 +480,15 @@
     <span class="m-body"><span class="m-name">おうぎ形の弧の長さと面積</span>
     <span class="m-desc">円周と面積、おうぎ形の弧の長さ・面積・周の長さ、中心角や半径を求める（π を使う）</span></span>
   </button>
+  <div class="m-subs">
+    <div class="m-subs-ttl">おうぎ形を しぼって練習<span>図のない問題（問題文だけで解く）もまざります</span></div>
+    <div class="m-subs-btns">
+      <button type="button" class="m-subbtn" data-mode="ougi_ko">弧の長さ</button>
+      <button type="button" class="m-subbtn" data-mode="ougi_menseki">面積</button>
+      <button type="button" class="m-subbtn" data-mode="ougi_shuu">周の長さ</button>
+      <button type="button" class="m-subbtn" data-mode="ougi_kaku">中心角</button>
+    </div>
+  </div>
   <button type="button" class="m-card chal" data-mode="ougi_riyou">
     <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="8" y="5" width="30" height="30" fill="#F6CFC7" stroke="#33312B" stroke-width="1.4"/><path d="M8,35 L8,5 A30,30 0 0 1 38,35 Z" fill="#fff" stroke="#33312B" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
     <span class="m-body"><span class="m-name">いろいろな図形（チャレンジ）</span>
@@ -529,6 +573,11 @@
      ougi       … おうぎ形の弧の長さと面積（円周と面積／弧の長さ／面積／周の長さ／
                    中心角を求める／半径を求める／弧の長さと半径から面積）
      ougi_riyou … いろいろな図形の面積と周の長さ（チャレンジ）
+     ougi_ko / ougi_menseki / ougi_shuu / ougi_kaku
+                … おうぎ形を求めるもので しぼったモード（弧の長さ／面積（＋弧の長さと半径から面積）／
+                   周の長さ／中心角）。メニューは「おうぎ形」カードの下の小ボタン。
+                   図ありと図なし（問題文だけ）を半々で出す。図なしの3回に1回は半径でなく直径で与える。
+                   ランダムには入れない（ougi の一部）
      ランダム（モード mix）→ 上のぜんぶ（question_key は実際に出た種類）
      日本語ラベルは db/seeds/seed_math_js1_heimen_zukei.sql で question_catalog へ。
 
@@ -543,7 +592,8 @@
    ■ 図（question_figure）＝ CLAUDE.md 2b
      図が無いと解けない問題は、画面に出した SVG を Divp.answer に渡す
      （誤答のときだけ保存され、解き直しプリントに出る）。図の無い問題は
-     用語・作図の選び方・おうぎ形の比のように問題文だけで解けるもの。
+     用語・作図の選び方・おうぎ形の比のように問題文だけで解けるものと、
+     おうぎ形を しぼったモード（ougi_ko など）でわざと図を出さない半分。
      色・線はぜんぶ SVG の属性で書く（解き直しプリントにはツールの CSS が無い）。
      使っているタグは svg / rect / g / line / path / circle / text だけ、属性は
      save_answer.php の FIG_TAGS / FIG_ATTRS の範囲内（paint-order・transform・d をふくむ）。
@@ -2371,58 +2421,77 @@ function gG1(){
     plain:giv+"の円の"+(area ? "面積" : "周の長さ"), ans:ans, candv:cand, measure: area ? "area" : "len",
     expl:ex, kufu:"円周＝2πr、円の面積＝πr²。直径が書いてあるときは、まず半径にします。" });
 }
-function gG2(){
-  var s = pickRA(false,false), r = s.r, a = s.a;
+/* 図なしの問題（しぼったモード）だけ、3回に1回は半径でなく直径で与える。
+   ⚠ 乱数を引くのは o.nofig のときだけ＝gen_ougi（まとめ）の乱数の流れは変わらない */
+function ougiUseD(o){ return !!o.nofig && ri(0,2) === 0; }
+function rGiv(r, useD, sp){ return useD ? "直径"+sp+(2*r)+"cm" : "半径"+sp+r+"cm"; }
+function dStep(r, useD){ return useD ? step("半径は 直径÷2＝"+(2*r)+"÷2＝"+r+"cm") : ""; }
+var KUFU_D = "直径が書いてあるときは、まず半径にします（直径のまま公式に入れないように）。";
+function gG2(o){
+  o = o || {};
+  var s = pickRA(false,false), r = s.r, a = s.a, useD = ougiUseD(o);
   var ans = PV(s.la);
-  var F = ougiFig(r, a, { hi:true, ang:"t", rad:"t" });
-  return pvQ({ key:"ougi", tag:"弧の長さ", F:F, unit:"cm", aria:"おうぎ形の図",
-    q:"半径 "+r+"cm、中心角 "+a+"° のおうぎ形の弧の長さを求めなさい。",
-    plain:"半径"+r+"cm、中心角"+a+"°のおうぎ形の弧の長さ", ans:ans, measure:"len",
+  var F = o.nofig ? null : ougiFig(r, a, { hi:true, ang:"t", rad:"t" });
+  return pvQ({ key:o.key || "ougi", tag:"弧の長さ", F:F, unit:"cm", aria:"おうぎ形の図",
+    q:rGiv(r,useD," ")+"、中心角 "+a+"° のおうぎ形の弧の長さを求めなさい。",
+    plain:rGiv(r,useD,"")+"、中心角"+a+"°のおうぎ形の弧の長さ", ans:ans, measure: F ? "len" : null,
+    mustv: useD ? [PV(qm(s.la,2))] : null,
     candv:[PV(s.sa), PV(Q(2*r)), PV(qm(s.la,2)), PV(Q(r*a,360)), PV(qm(s.la,Q(1,2)))],
-    expl: step("弧の長さ＝2π×"+r+"×"+FR(a,360)) + step("＝<b>"+optPV(ans,"cm").html+"</b>"), kufu:KUFU_OUGI });
+    expl: dStep(r,useD) + step("弧の長さ＝2π×"+r+"×"+FR(a,360)) + step("＝<b>"+optPV(ans,"cm").html+"</b>"),
+    kufu: useD ? KUFU_D : KUFU_OUGI });
 }
-function gG3(){
-  var s = pickRA(false,false), r = s.r, a = s.a;
+function gG3(o){
+  o = o || {};
+  var s = pickRA(false,false), r = s.r, a = s.a, useD = ougiUseD(o);
   var ans = PV(s.sa);
-  var F = ougiFig(r, a, { shade:true, ang:"t", rad:"t" });
-  return pvQ({ key:"ougi", tag:"おうぎ形の面積", F:F, unit:"cm²", aria:"おうぎ形の図",
-    q:"半径 "+r+"cm、中心角 "+a+"° のおうぎ形の面積を求めなさい。",
-    plain:"半径"+r+"cm、中心角"+a+"°のおうぎ形の面積", ans:ans, measure:"area",
+  var F = o.nofig ? null : ougiFig(r, a, { shade:true, ang:"t", rad:"t" });
+  return pvQ({ key:o.key || "ougi", tag:"おうぎ形の面積", F:F, unit:"cm²", aria:"おうぎ形の図",
+    q:rGiv(r,useD," ")+"、中心角 "+a+"° のおうぎ形の面積を求めなさい。",
+    plain:rGiv(r,useD,"")+"、中心角"+a+"°のおうぎ形の面積", ans:ans, measure: F ? "area" : null,
+    mustv: useD ? [PV(qm(s.sa,4))] : null,
     candv:[PV(s.la), PV(Q(r*r)), PV(Q(4*r*r*a,360)), PV(Q(r*a,360)), PV(qm(s.sa,2))],
-    expl: step("面積＝π×"+r+"²×"+FR(a,360)) + step("＝<b>"+optPV(ans,"cm²").html+"</b>"), kufu:KUFU_OUGI });
+    expl: dStep(r,useD) + step("面積＝π×"+r+"²×"+FR(a,360)) + step("＝<b>"+optPV(ans,"cm²").html+"</b>"),
+    kufu: useD ? KUFU_D : KUFU_OUGI });
 }
-function gG4(){
-  var s = pickRA(false,false), r = s.r, a = s.a;
+function gG4(o){
+  o = o || {};
+  var s = pickRA(false,false), r = s.r, a = s.a, useD = ougiUseD(o);
   var ans = PV(s.la, Q(2*r));
-  var F = ougiFig(r, a, { shade:true, ang:"t", rad:"t" });
-  return pvQ({ key:"ougi", tag:"おうぎ形の周の長さ", F:F, unit:"cm", aria:"おうぎ形の図",
-    q:"半径 "+r+"cm、中心角 "+a+"° のおうぎ形の周の長さを求めなさい。",
-    plain:"半径"+r+"cm、中心角"+a+"°のおうぎ形の周の長さ", ans:ans, measure:"peri",
-    mustv:[PV(s.la)], candv:[PV(s.la, Q(r)), PV(s.sa, Q(2*r)), PV(Q(2*r), Q(2*r)), PV(qm(s.la,2), Q(2*r))],
-    expl: step("周の長さ＝弧の長さ＋半径2つ分") + step("弧の長さ＝2π×"+r+"×"+FR(a,360)+"＝"+optPV(PV(s.la),"cm").html)
+  var F = o.nofig ? null : ougiFig(r, a, { shade:true, ang:"t", rad:"t" });
+  return pvQ({ key:o.key || "ougi", tag:"おうぎ形の周の長さ", F:F, unit:"cm", aria:"おうぎ形の図",
+    q:rGiv(r,useD," ")+"、中心角 "+a+"° のおうぎ形の周の長さを求めなさい。",
+    plain:rGiv(r,useD,"")+"、中心角"+a+"°のおうぎ形の周の長さ", ans:ans, measure: F ? "peri" : null,
+    /* 直径のときのひっかけ：直径のまま弧を出して、直径2本ぶんをたす */
+    mustv: useD ? [PV(s.la), PV(qm(s.la,2), Q(4*r))] : [PV(s.la)], candv:[PV(s.la, Q(r)), PV(s.sa, Q(2*r)), PV(Q(2*r), Q(2*r)), PV(qm(s.la,2), Q(2*r))],
+    expl: dStep(r,useD) + step("周の長さ＝弧の長さ＋半径2つ分") + step("弧の長さ＝2π×"+r+"×"+FR(a,360)+"＝"+optPV(PV(s.la),"cm").html)
         + step("周の長さ＝<b>"+optPV(ans,"cm").html+"</b>"),
-    kufu:"おうぎ形の周の長さは、弧だけでなく、2本の半径もたします。" });
+    kufu: useD ? KUFU_D+"周には半径2本（＝直径1本ぶん）をたします。" : "おうぎ形の周の長さは、弧だけでなく、2本の半径もたします。" });
 }
-function gG5(){
+function gG5(o){
+  o = o || {};
   var byArea = ri(0,1) === 1, s = pickRA(!byArea, byArea), r = s.r, a = s.a, cand = [2*a, a/2, 360-a, a+30, a-30];
+  var useD = ougiUseD(o);
   var F, giv, ex;
   if(!byArea){
-    F = ougiFig(r, a, { hi:true, ang:"x", rad:"t", arcLab:pvLab(PV(s.la),"cm") });
+    F = o.nofig ? null : ougiFig(r, a, { hi:true, ang:"x", rad:"t", arcLab:pvLab(PV(s.la),"cm") });
     giv = "弧の長さ "+pvS(PV(s.la),false)+"cm";
     var ff = s.la[0]*360/(r*r); if(isInt(ff)) cand.push(ff);
     ex = step("中心角を a° とすると、2π×"+r+"×"+FR("a",360)+"＝"+pvS(PV(s.la),true)+"（弧の長さは円周の "+FR("a",360)+"）")
        + step("円周は 2π×"+r+"＝"+(2*r)+"π なので、"+FR("a",360)+"＝"+FR(s.la[0], 2*r)+"、a＝<b>"+dg(a)+"</b>");
   }else{
-    F = ougiFig(r, a, { shade:true, ang:"x", rad:"t" });
+    F = o.nofig ? null : ougiFig(r, a, { shade:true, ang:"x", rad:"t" });
     giv = "面積 "+pvS(PV(s.sa),false)+"cm²";
     var gg = s.sa[0]*180/r; if(isInt(gg)) cand.push(gg);
     ex = step("中心角を a° とすると、π×"+r+"²×"+FR("a",360)+"＝"+pvS(PV(s.sa),true))
        + step("円の面積は "+(r*r)+"π なので、"+FR("a",360)+"＝"+FR(s.sa[0], r*r)+"、a＝<b>"+dg(a)+"</b>");
   }
-  return degQ({ key:"ougi", tag:"中心角を求める", F:F, aria:"おうぎ形の図",
-    q:"半径 "+r+"cm、"+giv+" のおうぎ形の中心角 "+AX+" を求めなさい。",
-    plain:"半径"+r+"cm、"+giv+"のおうぎ形の中心角", ans:a, candv:cand, fbStep:10,
-    label:"中心角 "+AX, expl:ex, kufu:"おうぎ形が円の何分のいくつかを考えると、中心角は 360°×（その割合）で求められます。" });
+  return degQ({ key:o.key || "ougi", tag:"中心角を求める", F:F, aria:"おうぎ形の図",
+    q:rGiv(r,useD," ")+"、"+giv+" のおうぎ形の中心角"+(F ? " "+AX+" " : "")+"を求めなさい。",
+    plain:rGiv(r,useD,"")+"、"+giv+"のおうぎ形の中心角", ans:a, candv:cand, fbStep:10,
+    /* 直径のまま公式に入れると、弧なら a/2・面積なら a/4 になる */
+    mustv: useD ? [byArea ? a/4 : a/2] : null,
+    label: F ? "中心角 "+AX : "中心角", expl: dStep(r,useD) + ex,
+    kufu: useD ? KUFU_D : "おうぎ形が円の何分のいくつかを考えると、中心角は 360°×（その割合）で求められます。" });
 }
 function gG6(){
   var byArea = ri(0,1) === 1, s = pickRA(!byArea, byArea), r = s.r, a = s.a, F, giv, ex, cand = [NV(2*r), NV(r+1), NV(r+2)];
@@ -2445,17 +2514,30 @@ function gG6(){
     plain:giv+"のおうぎ形の半径", ans:NV(r), candv:cand, label:"半径 "+XV, chk0:{ ans:r },
     expl:ex, kufu:"公式に分かっている数をあてはめて、半径を r とおいた式をつくります。" });
 }
-function gG7(){
+function gG7(o){
+  o = o || {};
   var s = pickRA(true,false), r = s.r, a = s.a, ans = PV(s.sa);
-  var F = ougiFig(r, a, { shade:true, rad:"t", arcLab:pvLab(PV(s.la),"cm") });
-  return pvQ({ key:"ougi", tag:"弧の長さと半径から面積", F:F, unit:"cm²", aria:"おうぎ形の図",
+  var F = o.nofig ? null : ougiFig(r, a, { shade:true, rad:"t", arcLab:pvLab(PV(s.la),"cm") });
+  return pvQ({ key:o.key || "ougi", tag:"弧の長さと半径から面積", F:F, unit:"cm²", aria:"おうぎ形の図",
     q:"半径 "+r+"cm、弧の長さ "+pvS(PV(s.la),true)+"cm のおうぎ形の面積を求めなさい。",
-    plain:"半径"+r+"cm、弧の長さ"+pvS(PV(s.la),false)+"cmのおうぎ形の面積", ans:ans, measure:"area",
+    plain:"半径"+r+"cm、弧の長さ"+pvS(PV(s.la),false)+"cmのおうぎ形の面積", ans:ans, measure: F ? "area" : null,
     candv:[PV(qm(s.la,r)), PV(Q(r*r)), PV(qm(s.la,Q(r,4))), PV(s.la)],
     expl: step("おうぎ形の面積＝"+FR(1,2)+"×弧の長さ×半径") + step("＝"+FR(1,2)+"×"+pvS(PV(s.la),true)+"×"+r+"＝<b>"+optPV(ans,"cm²").html+"</b>"),
     kufu:"中心角が分からなくても、面積＝½×弧の長さ×半径 で求められます（三角形の面積の公式に似ています）。" });
 }
 function gen_ougi(){ return wpick([[2,gG1],[3,gG2],[3,gG3],[2,gG4],[2,gG5],[2,gG6],[1,gG7]])(); }
+/* おうぎ形を「求めるもの」でしぼったモード（弧の長さ／面積／周の長さ／中心角）。
+   上の gen_ougi と同じ生成関数を使い、図を出す問題と出さない問題（問題文だけで解く）を半々にする。
+   ⚠ gen_ougi（まとめ）は図ありのまま。o を渡さないので、乱数の流れも前と同じ
+     （ougi の pending の種から出る問題は変わらない） */
+function ougiSub(key, list){
+  var nofig = ri(0,1) === 1;
+  return wpick(list)({ key:key, nofig:nofig });
+}
+function gen_ougi_ko(){      return ougiSub("ougi_ko",      [[1,gG2]]); }
+function gen_ougi_menseki(){ return ougiSub("ougi_menseki", [[3,gG3],[1,gG7]]); }
+function gen_ougi_shuu(){    return ougiSub("ougi_shuu",    [[1,gG4]]); }
+function gen_ougi_kaku(){    return ougiSub("ougi_kaku",    [[1,gG5]]); }
 
 /* =====================================================================
    ⑥ いろいろな図形の面積と周の長さ（ougi_riyou・チャレンジ）
@@ -2641,7 +2723,11 @@ var GENS = {
   sakuzu:     gen_sakuzu,
   en:         gen_en,
   ougi:       gen_ougi,
-  ougi_riyou: gen_ougi_riyou
+  ougi_riyou: gen_ougi_riyou,
+  ougi_ko:      gen_ougi_ko,
+  ougi_menseki: gen_ougi_menseki,
+  ougi_shuu:    gen_ougi_shuu,
+  ougi_kaku:    gen_ougi_kaku
 };
 /* モード → 出す question_key。同じキーをならべたぶんだけ出やすくなる */
 var MODE_KEYS = {
@@ -2651,6 +2737,11 @@ var MODE_KEYS = {
   en:         ["en"],
   ougi:       ["ougi"],
   ougi_riyou: ["ougi_riyou"],
+  ougi_ko:      ["ougi_ko"],
+  ougi_menseki: ["ougi_menseki"],
+  ougi_shuu:    ["ougi_shuu"],
+  ougi_kaku:    ["ougi_kaku"],
+  /* しぼったおうぎ形（ougi_ko など）は ougi の一部なので、ランダムには入れない */
   mix:        ["chokusen","chokusen","idou","idou","sakuzu","sakuzu","en","ougi","ougi","ougi_riyou"]
 };
 /* 印刷シート（1枚）に出す種類。図が大きいので6問 */
@@ -2661,15 +2752,20 @@ var PRINT_KEYS = {
   en:         rep("en",6),
   ougi:       rep("ougi",6),
   ougi_riyou: rep("ougi_riyou",6),
+  ougi_ko:      rep("ougi_ko",6),
+  ougi_menseki: rep("ougi_menseki",6),
+  ougi_shuu:    rep("ougi_shuu",6),
+  ougi_kaku:    rep("ougi_kaku",6),
   mix:        ["chokusen","idou","sakuzu","en","ougi","ougi_riyou"]
 };
 /* 画面の見出し（印刷の題名にも使う） */
 var MODE_LABEL = {
   chokusen:"直線と角", idou:"図形の移動", sakuzu:"作図", en:"円と接線",
-  ougi:"おうぎ形の弧の長さと面積", ougi_riyou:"いろいろな図形（チャレンジ）", mix:"ランダム"
+  ougi:"おうぎ形の弧の長さと面積", ougi_riyou:"いろいろな図形（チャレンジ）", mix:"ランダム",
+  ougi_ko:"おうぎ形の弧の長さ", ougi_menseki:"おうぎ形の面積", ougi_shuu:"おうぎ形の周の長さ", ougi_kaku:"おうぎ形の中心角"
 };
 function printInst(m){
-  if(m === "ougi" || m === "ougi_riyou") return "次の問題に答えなさい。円周率は π を使いなさい。弧の長さ＝2πr×中心角/360、面積＝πr²×中心角/360。";
+  if(/^ougi/.test(m)) return "次の問題に答えなさい。円周率は π を使いなさい。弧の長さ＝2πr×中心角/360、面積＝πr²×中心角/360。";
   if(m === "idou") return "次の問題に答えなさい。方眼の問題は、三角形の記号で答えなさい。";
   return "次の問題に答えなさい。";
 }
@@ -2967,7 +3063,7 @@ document.querySelectorAll(".m-print-btns button").forEach(function(b){
   b.addEventListener("click", function(){ printSheet(b.dataset.mode); });
 });
 $("printBtn").addEventListener("click", function(){ printSheet(MODE); });
-document.querySelectorAll(".m-card").forEach(function(b){
+document.querySelectorAll(".m-card, .m-subbtn").forEach(function(b){
   b.addEventListener("click", function(){ startMode(b.dataset.mode); });
 });
 $("homeBtn").addEventListener("click", backHome);
