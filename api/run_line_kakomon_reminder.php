@@ -16,6 +16,8 @@ declare(strict_types=1);
 // 直接URLで叩かれないよう、Web経由は ?token=... が config の batch_token（無ければ xp_batch_token）と
 // 一致した時だけ動く。
 // 二重に送らない: 6日以内に同じおしらせを送れた生徒は飛ばす（cron が2回動いても1通）。
+//   同時に2本動いたときは GET_LOCK で後から来た方が何もせず終わる。
+// ⚠ cron は上の php（CLI）の書き方で頼むこと。curl の ?token= はトークンがアクセスログに平文で残る。
 // 送れなかった理由は line_push_logs.error と、このバッチの出力（cron のメール）に残る。
 // ============================================================
 
@@ -45,6 +47,15 @@ if (!line_enabled($pdo)) {
     if (!$isCli) {
         http_response_code(500);
     }
+    echo $msg;
+    exit;
+}
+
+// 二重起動止め: 2本が同時に動くと、どちらも「6日以内に送っていない」と読んで2通届く。
+// MySQL の名前つきロック（接続が切れれば自動で外れる）を取れなかったら何もしない
+if ((int)$pdo->query("SELECT GET_LOCK('chukyo_line_kakomon_reminder', 0)")->fetchColumn() !== 1) {
+    $msg = "[line] ほかの送信がまだ動いているので、今回は送りませんでした\n";
+    error_log(trim($msg));
     echo $msg;
     exit;
 }

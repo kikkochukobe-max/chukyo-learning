@@ -8,6 +8,8 @@ declare(strict_types=1);
 // することは2つだけ:
 //   ・「連携コード 123456」（数字6桁だけでも可）が届いたら、そのコードを出した生徒と送り主の userId をひもづけて返信する
 //   ・ブロック（unfollow）されたら、その userId のひもづけを消す
+// 総当たり止め: 同じ userId が1時間に5回まちがえたら、そのあいだはコードを受けつけない
+//   （LINE_FAIL_MAX / LINE_FAIL_WINDOW_MIN。まちがいは line_link_fails に入る）
 // ほかのメッセージには何もしない＝塾のチャット（1対1のやりとり）はこれまでどおり管理画面で続けられる。
 // 返信（reply）は月の通数に数えない。
 
@@ -64,6 +66,20 @@ foreach ($events as $ev) {
     }
     $replyToken = (string)($ev['replyToken'] ?? '');
 
+    // 総当たり止め: 誰でも友だち追加して数字を送れるので、まちがいが続いた userId はしばらく受けつけない
+    // （コードを照合する前に止める＝ロック中は当たりのコードでも連携しない）
+    $countFails = line_fails_ready($pdo);
+    if (!$countFails) {
+        error_log('[line] line_link_fails がありません。db/migrations/migrate_line_link.sql をもう一度実行してください（連携コードの総当たりを止められません）');
+    } elseif (line_recent_fails($pdo, $userId) >= LINE_FAIL_MAX) {
+        error_log('[line] 連携コードのまちがいが続いたため受けつけませんでした: ' . $userId);
+        if ($replyToken !== '') {
+            line_reply_text($replyToken, "連携コードのまちがいが続いたため、しばらく受けつけません。\n"
+                . "1時間ほどたってから、過去問の記録のページで新しいコードを出して送ってください。");
+        }
+        continue;
+    }
+
     $stmt = $pdo->prepare(
         'SELECT c.student_id, s.student_name FROM line_link_codes c
            JOIN students s ON s.student_id = c.student_id
@@ -73,6 +89,9 @@ foreach ($events as $ev) {
     $row = $stmt->fetch();
 
     if (!$row) {
+        if ($countFails) {
+            line_record_fail($pdo, $userId);
+        }
         if ($replyToken !== '') {
             line_reply_text($replyToken, "連携コードが見つかりませんでした。\n"
                 . "コードは " . LINE_CODE_MINUTES . " 分で使えなくなります。過去問の記録のページで、もう一度コードを出してください。");

@@ -17,6 +17,10 @@ declare(strict_types=1);
 //   webhook への返信（reply）は通数に数えない。
 
 const LINE_CODE_MINUTES = 30;                 // 連携コードの有効時間
+// 連携コードの総当たり止め: 同じ LINE の userId が LINE_FAIL_WINDOW_MIN 分のあいだに
+// LINE_FAIL_MAX 回まちがえたら、そのあいだはコードを受けつけない（1人で1時間に5回しか試せない）
+const LINE_FAIL_MAX        = 5;
+const LINE_FAIL_WINDOW_MIN = 60;
 const LINE_KIND_KAKOMON = 'kakomon_weekly';   // 過去問の記録の催促（line_push_logs.kind）
 const LINE_KAKOMON_URL  = 'https://chukyokobetsu.com/kakomon.php';
 
@@ -50,6 +54,36 @@ function line_ready(PDO $pdo): bool
             && table_has_column($pdo, 'line_push_logs', 'kind');
     }
     return $ready;
+}
+
+// まちがいを数える表があるか（migrate_line_link.sql の line_link_fails。あとから足した表なので
+// line_ready() には入れない＝無いあいだも連携は動く。webhook が error_log で知らせる）
+function line_fails_ready(PDO $pdo): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        $ready = table_has_column($pdo, 'line_link_fails', 'line_user_id');
+    }
+    return $ready;
+}
+
+// この userId が直近 LINE_FAIL_WINDOW_MIN 分にまちがえた回数
+function line_recent_fails(PDO $pdo, string $userId): int
+{
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM line_link_fails
+          WHERE line_user_id = :u AND failed_at > DATE_SUB(NOW(), INTERVAL ' . LINE_FAIL_WINDOW_MIN . ' MINUTE)'
+    );
+    $stmt->execute(['u' => $userId]);
+    return (int)$stmt->fetchColumn();
+}
+
+// まちがいを1回記録する（ついでに1日より古い行を掃除する）
+function line_record_fail(PDO $pdo, string $userId): void
+{
+    $pdo->prepare('INSERT INTO line_link_fails (line_user_id, failed_at) VALUES (:u, NOW())')
+        ->execute(['u' => $userId]);
+    $pdo->exec('DELETE FROM line_link_fails WHERE failed_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
 }
 
 // 表もあり config も書いてある＝生徒に連携の欄を出してよい

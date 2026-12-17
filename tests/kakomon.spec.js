@@ -10,7 +10,7 @@
    ・得点率で入れる／なおす／けす
    ・記録がある高校は外せない、同じ回は二重に記録できない（サーバーの 409 を文言で出す）
    ・数学のときだけ「計算問題だけの正答率」を書ける（私立・公立。列が無いDBでは欄を出さない）
-   ・全体の進捗(%)＝解いた科目数 ÷（高校の数 × 受ける科目の数 × 5年分 × 3周）。3科（推薦）の生徒は国数英だけ
+   ・全体の進捗(%)＝解いた科目数 ÷（高校の数 × 受ける科目の数 × 4年分 × 3周）。3科（推薦）の生徒は国数英だけ
      （計算はサーバー。偽物の progressOf は api/kakomon_common.php の kakomon_progress と同じ約束）
    ・生徒が書いた文はタグとして描かれない                                              */
 const { test, expect } = require('@playwright/test');
@@ -75,7 +75,7 @@ const SUBJECT_PLANS = {
   five: { label: '5科', desc: '国数英理社', subjects: ['japanese', 'math', 'english', 'science', 'social'] },
   three: { label: '3科（推薦）', desc: '国数英', subjects: ['japanese', 'math', 'english'] },
 };
-const TARGET_YEARS = 5;
+const TARGET_YEARS = 4;
 const TARGET_LAPS = 3;
 function progressOf(st) {
   const plan = (st.progress && SUBJECT_PLANS[st.progress.plan]) ? st.progress.plan : 'five';
@@ -843,15 +843,15 @@ test('全体の進捗は高校を登録してから出し、0%から始まる', 
   await addSchoolFromList(page, 11);
   await expect(page.locator('#kkProgCard')).toBeVisible();
   await expect(page.locator('#kkProgPct')).toHaveText('0');
-  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 0 ／ 75');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 0 ／ 60');
   await expect(page.locator('#kkProgPlan')).toHaveText('5科');
-  await expect(page.locator('#kkProgNote')).toContainText('登録した1校 × 5科（国数英理社）× 5年分 × 3周');
+  await expect(page.locator('#kkProgNote')).toContainText('登録した1校 × 5科（国数英理社）× 4年分 × 3周');
   // 1校だけのときは高校ごとの内わけを出さない（上と同じになるので）
   await expect(page.locator('#kkProgSchools .pg-sch')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('全体の進捗: 解いた科目数 ÷（高校の数×5科×5年×3周）。周目ごとに1つ、4周目は数えず、記録すると増える', async ({ page }) => {
+test('全体の進捗: 解いた科目数 ÷（高校の数×5科×4年×3周）。周目ごとに1つ、4周目は数えず、記録すると増える', async ({ page }) => {
   const state = emptyState();
   state.schools = [
     { id: 5, target_school_id: 12, name: 'みどり高校', log_count: 0 },
@@ -864,39 +864,39 @@ test('全体の進捗: 解いた科目数 ÷（高校の数×5科×5年×3周）
     logOf(20, 5, 'science', 2025),
   ];
   const { fake, errors } = await open(page, readyBoot(state));
-  // みどり高校 2+6+1=9、ひかり高校 0 → 9 ÷（2校×5科×5年×3周=150）= 6%
-  await expect(page.locator('#kkProgPct')).toHaveText('6');
-  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 9 ／ 150');
-  await expect(page.locator('#kkProgNote')).toContainText('登録した2校 × 5科（国数英理社）× 5年分 × 3周');
-  expect(await page.locator('#kkProgBar').evaluate(el => el.style.width)).toBe('6%');
-  await expect(page.locator('#kkProgSchools .pg-sch')).toHaveText([/みどり高校\s*9／75（12%）/, /ひかり高校\s*0／75（0%）/]);
+  // みどり高校 2+6+1=9、ひかり高校 0 → 9 ÷（2校×5科×4年×3周=120）= 7%
+  await expect(page.locator('#kkProgPct')).toHaveText('7');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 9 ／ 120');
+  await expect(page.locator('#kkProgNote')).toContainText('登録した2校 × 5科（国数英理社）× 4年分 × 3周');
+  expect(await page.locator('#kkProgBar').evaluate(el => el.style.width)).toBe('7%');
+  await expect(page.locator('#kkProgSchools .pg-sch')).toHaveText([/みどり高校\s*9／60（15%）/, /ひかり高校\s*0／60（0%）/]);
 
-  // ひかり高校の国語 2026年度 1周目 を記録すると 10/150
+  // ひかり高校の国語 2026年度 1周目 を記録すると 10/120
   await page.click('#kkFSchool .chip:has-text("ひかり高校")');
   await page.selectOption('#kkFYear', '2026');
   await page.click('#kkFSubj .chip[data-key="japanese"]');
   await page.fill('#kkScore', '60');
   await page.click('#kkSave');
   expect(fake.calls.at(-1)).toMatchObject({ action: 'save_log', school_id: 6, year: 2026, subject: 'japanese', lap: 1 });
-  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 10 ／ 150');
-  await expect(page.locator('#kkProgSchools .pg-sch').nth(1)).toContainText('1／75（1%）');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 10 ／ 120');
+  await expect(page.locator('#kkProgSchools .pg-sch').nth(1)).toContainText('1／60（1%）');
 
-  // 同じ回の2周目も1つ増える → 11/150 = 7%
+  // 同じ回の2周目も1つ増える → 11/120 = 9%
   await page.selectOption('#kkFYear', '2026');
   await page.click('#kkFSubj .chip[data-key="japanese"]');
   await expect(page.locator('#kkFLap .chip.on')).toHaveText('2周目');
   await page.fill('#kkScore', '80');
   await page.click('#kkSave');
   await expect(page.locator('#kkFormMsg')).toContainText('記録しました');
-  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 11 ／ 150');
-  await expect(page.locator('#kkProgPct')).toHaveText('7');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 11 ／ 120');
+  await expect(page.locator('#kkProgPct')).toHaveText('9');
   expect(errors).toEqual([]);
 });
 
 test('推薦（3科）の生徒は国数英だけで数え、理科・社会の記録は数えない。100%で金色になる', async ({ page }) => {
   const state = emptyState();
   state.schools = [{ id: 5, target_school_id: 12, name: 'みどり高校', log_count: 0 }];
-  const years = [2026, 2025, 2024, 2023, 2022];
+  const years = [2026, 2025, 2024, 2023];
   let id = 1;
   const laps3 = subj => years.flatMap(y => [1, 2, 3].map(lap => logOf(id++, 5, subj, y, lap)));
   state.logs = [
@@ -907,11 +907,11 @@ test('推薦（3科）の生徒は国数英だけで数え、理科・社会の�
   ];
   state.progress = { plan: 'three' };   // 講師が「3科（推薦）」に切りかえた生徒
   const { errors } = await open(page, readyBoot(state));
-  // 44 ÷（1校×3科×5年×3周=45）= 97%（切り捨て）
+  // 35 ÷（1校×3科×4年×3周=36）= 97%（切り捨て）
   await expect(page.locator('#kkProgPlan')).toHaveText('3科（推薦）');
   await expect(page.locator('#kkProgPct')).toHaveText('97');
-  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 44 ／ 45');
-  await expect(page.locator('#kkProgNote')).toContainText('登録した1校 × 3科（国数英）× 5年分 × 3周');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 35 ／ 36');
+  await expect(page.locator('#kkProgNote')).toContainText('登録した1校 × 3科（国数英）× 4年分 × 3周');
   await expect(page.locator('#kkProgPctBox')).not.toHaveClass(/full/);
 
   await page.selectOption('#kkFYear', '2026');
@@ -920,7 +920,7 @@ test('推薦（3科）の生徒は国数英だけで数え、理科・社会の�
   await page.fill('#kkScore', '75');
   await page.click('#kkSave');
   await expect(page.locator('#kkProgPct')).toHaveText('100');
-  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 45 ／ 45');
+  await expect(page.locator('#kkProgCnt')).toHaveText('解いた科目 36 ／ 36');
   await expect(page.locator('#kkProgPctBox')).toHaveClass(/full/);
   expect(errors).toEqual([]);
 });

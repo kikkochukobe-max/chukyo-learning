@@ -97,10 +97,10 @@ const KAKOMON_SCORE_MAX = 1000;
 // ---- 全体の進捗（私立） ----
 // 進捗(%) = 解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × KAKOMON_TARGET_YEARS 年分 × KAKOMON_TARGET_LAPS 周）。切り捨て。
 //  ・「解いた科目」は 高校×年度×科目×周目 の記録1つで1と数える。数えるのは KAKOMON_TARGET_LAPS 周目まで（4周目は数えない）。
-//  ・1つの高校×科目で数えるのは 年度×周 の分母ぶん（15）まで（6年度ぶん解いても100%を超えない）。
+//  ・1つの高校×科目で数えるのは 年度×周 の分母ぶん（12）まで（5年度以上解いても100%を超えない）。
 //  ・受ける科目に入っていない科目の記録（3科の生徒の理科・社会）は数えない。
 // 計算は kakomon_progress() の1本だけ（生徒ページ・講師の一覧・講師の個人ページが同じ数字を出す）。
-const KAKOMON_TARGET_YEARS = 5;
+const KAKOMON_TARGET_YEARS = 4;
 const KAKOMON_TARGET_LAPS = 3;
 
 // 受ける科目。講師があとから切りかえる（kakomon_subject_plan に行が無い生徒は KAKOMON_SUBJECT_PLAN_DEFAULT）。
@@ -207,7 +207,7 @@ function kakomon_progress(array $schoolIds, array $solved, string $plan): array
 {
     $plan = kakomon_subject_plan_key($plan);
     $subjects = KAKOMON_SUBJECT_PLANS[$plan]['subjects'];
-    $perSubj = KAKOMON_TARGET_YEARS * KAKOMON_TARGET_LAPS;   // 1校×1科目あたりの分母（5年×3周＝15）
+    $perSubj = KAKOMON_TARGET_YEARS * KAKOMON_TARGET_LAPS;   // 1校×1科目あたりの分母（4年×3周＝12）
     $per = count($subjects) * $perSubj;                       // 1校あたりの分母
     $done = 0;
     $schools = [];
@@ -438,7 +438,7 @@ function kakomon_state(PDO $pdo, int $studentId): array
         'pace_updated_label' => $pace !== null ? kakomon_date_label((string)$p['updated_at']) : null,
         'schools'            => $schools,
         'logs'               => $logs,
-        // 全体の進捗（解いた科目数 ÷ 高校の数×受ける科目の数×5年分×3周）。受ける科目は講師が切りかえる
+        // 全体の進捗（解いた科目数 ÷ 高校の数×受ける科目の数×4年分×3周）。受ける科目は講師が切りかえる
         'progress'           => kakomon_progress(array_column($schools, 'id'), $solved,
                                     kakomon_subject_plan_of($pdo, $studentId)),
         // 公立（テーブルが無ければ null＝公立タブは「準備中」）

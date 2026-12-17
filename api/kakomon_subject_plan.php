@@ -5,7 +5,7 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/kakomon_common.php';
 
 // 私立の過去問の「受ける科目」（5科／3科＝推薦）を切りかえる（講師だけ）。
-// 全体の進捗(%) の分母（登録した高校の数 × 受ける科目の数 × 5年分 × 3周）が変わる。
+// 全体の進捗(%) の分母（登録した高校の数 × 受ける科目の数 × 4年分 × 3周）が変わる。
 //  {student_id, plan:'five'|'three'} → {ok, plan, progress}
 // 権限: 担当教室の生徒のみ（super_admin は全教室）。kakomon_teacher.php を見られる講師なら切りかえられる。
 // 表は db/migrations/migrate_kakomon_subject_plan.sql。
