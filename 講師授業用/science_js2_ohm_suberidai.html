@@ -109,7 +109,13 @@ var cc=document.getElementById('cc'),cctx=cc.getContext('2d'),CX0=1008,CY0=14,CW
 var GY=826,PY=40,LX=170,X0=330,L=380,B=360,BW=110,GAP=26,KAP=40,RHO=6,DX=0.62,DY=-0.26;
 var C={ink:'#1f2d4a',sub:'#6b7280',r1:'#e8743b',r2:'#1f9e95',eq:'#7a4fd0',wire:'#8d97ab',grid:'#e6dfcf',bg:'#f6f1e6'};
 var S={mode:'single',V:6,R1:4,R2:6,VB:6,mul:0.5,paused:false,m:0,mT:0};
+/* PM：通路（エレベーターをふくむ）の人の進み。単位は「通った人数」（1秒に RHO×I 人ずつ増える）。
+   SP：すべり台の人の進み（距離） */
 var PM=0,SP=[0,0],last=0;
+/* 通路の人の「こみ具合」の倍率。電流(1秒に通る人数)が k 倍になったら、歩く速さ √k 倍・こみ具合 √k 倍に分ける
+   （速さだけで表すと、並列で電流が大きいとき目で追えない速さになる）。
+   1A を基準にし、こみ具合は3倍（間かく約7px）で止めて、そこから先は速さで受け持つ（人が多すぎると重くなる） */
+function crowd(I){return Math.min(3,Math.sqrt(I));}
 var FONT='"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic",sans-serif';
 var PHI=0.6180339887;
 
@@ -178,8 +184,8 @@ function dBr(p,d0,d1,s,col,ox,oy){var a=dep(p,d0),b=dep(p,d1);a[0]+=14;b[0]+=14;
   var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;ctx.lineWidth=1.5;line(mx,my,mx+ox,my+oy);pill(s,mx+ox+pillW(s,18)/2*(ox<0?-1:1),my+oy,col,18);}
 
 /* 直列のすべり台の抵抗値：すべり台のまん中の上（奥のふちの上）に「〇Ω」だけ大きく。
-   すべっている人に重なっても読めるよう、白いふちを付ける */
-function ohmLabel(s,str,col){var p=dep([(s.p0[0]+s.p1[0])/2,(s.p0[1]+s.p1[1])/2],s.d1),y=p[1]-48;
+   すべっている人に重なっても読めるよう、白いふちを付ける。電圧を上げきっても上の説明（2行）に重ならない所で止める */
+function ohmLabel(s,str,col){var p=dep([(s.p0[0]+s.p1[0])/2,(s.p0[1]+s.p1[1])/2],s.d1),y=Math.max(p[1]-48,110);
   ctx.save();ctx.font='bold '+(36*TS)+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=8;ctx.strokeText(str,p[0],y);ctx.fillStyle=col;ctx.fillText(str,p[0],y);ctx.restore();}
 
@@ -236,16 +242,21 @@ function circuit(o){
   line(Lx,T,Lx,140);line(Lx,156,Lx,Bt);line(Lx-22,140,Lx+22,140);ctx.lineWidth=7;line(Lx-11,156,Lx+11,156);ctx.lineWidth=3;
   txt('+',Lx-34,132,20,C.ink,'center');txt('−',Lx-34,166,20,C.ink,'center');txt('V = '+f(S.V)+'V',Lx+30,148,19,C.ink,'left');
   line(Lx,Bt,R,Bt);line(R,T,R,Bt);
-  if(!(S.mode==='series'&&!eqv)){circ(1213,Bt,15,'#fff');txt('A',1213,Bt+1,17,C.ink,'center');txt('I = '+f(o.I)+'A',1236,Bt-26,18,C.ink,'left');}
+  if(S.mode==='single'){circ(1213,Bt,15,'#fff');txt('A',1213,Bt+1,17,C.ink,'center');txt('I = '+f(o.I)+'A',1236,Bt-26,18,C.ink,'left');}
   function res(cx,cy,s,col){rr(cx-45,cy-14,90,28,4);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();txt(s,cx,cy+1,16,col,'center');ctx.strokeStyle=C.ink;}
-  /* 直列：電流計を a（R₁の前）・b（R₁とR₂の間）・c（R₂のあと）の3か所に。すべり台のゲート a・b・c と同じ場所 */
-  function amm(x,y,l){ctx.strokeStyle=C.ink;ctx.lineWidth=3;circ(x,y,14,'#fff');txt('A',x,y+1,15,C.ink,'center');txt(l+'：'+f(o.I)+'A',x,y-30,15,C.ink,'center');}
+  /* 電流計。すべり台のゲート a・b・c と同じ場所に置く。
+     直列：a（R₁の前）・b（R₁とR₂の間）・c（R₂のあと）。並列：a（分かれる前）・b（R₁）・c（R₂）。
+     i は電流（省略で I）、dy は値の文字の位置（省略で上） */
+  function amm(x,y,l,i,dy){ctx.strokeStyle=C.ink;ctx.lineWidth=3;circ(x,y,14,'#fff');txt('A',x,y+1,15,C.ink,'center');txt(l+'：'+f(i==null?o.I:i)+'A',x,y+(dy||-30),15,C.ink,'center');}
   if(S.mode==='single'){line(Lx,T,R,T);res(1213,T,'R '+S.R1+'Ω',C.r1);}
-  else if(eqv){line(Lx,T,R,T);res(1213,T,'R '+f(o.Req)+'Ω',C.eq);txt('合成抵抗',1213,T-30,16,C.eq,'center');}
+  else if(eqv){line(Lx,T,R,T);res(1213,T,'R '+f(o.Req)+'Ω',C.eq);txt('合成抵抗',1213,T-30,16,C.eq,'center');
+    /* 直列をまとめたときも、合成抵抗の前(a)とあと(c)の電流計を残す＝まとめる前と同じ電流 */
+    if(S.mode==='series'){amm(1092,T,'a');amm(1213,Bt,'c');}else amm(1092,T,'a');}
   else if(S.mode==='series'){line(Lx,T,R,T);res(1162,T,'R₁ '+S.R1+'Ω',C.r1);res(1300,T,'R₂ '+S.R2+'Ω',C.r2);
     amm(1092,T,'a');amm(1231,T,'b');amm(1213,Bt,'c');}
-  else{line(Lx,T,1140,T);line(1290,T,R,T);line(1140,62,1140,118);line(1290,62,1290,118);line(1140,62,1290,62);line(1140,118,1290,118);
-    res(1215,62,'R₁ '+S.R1+'Ω',C.r1);res(1215,118,'R₂ '+S.R2+'Ω',C.r2);}
+  else{line(Lx,T,1132,T);line(1330,T,R,T);line(1132,62,1132,118);line(1330,62,1330,118);line(1132,62,1330,62);line(1132,118,1330,118);
+    res(1207,62,'R₁ '+S.R1+'Ω',C.r1);res(1207,118,'R₂ '+S.R2+'Ω',C.r2);
+    amm(1094,T,'a');amm(1292,62,'b',o.I1);amm(1292,118,'c',o.I2,30);}
   ctx.restore();}
 /* くらべる用の小さな回路図（電池・抵抗・電流計）。x0 はその半分の枠の左はし */
 function miniCircuit(x0,s,o){var Lx=x0+34,Rx=x0+182,T=100,Bt=226,cx=(Lx+Rx)/2+10;
@@ -340,30 +351,44 @@ function graph(o){
    ゲートは継ぎ目そのもの（幅のかっこ・電圧のかっこがある所）をさけて、GB だけ手前に置く */
 var PH=0,CNT=0,FL=0,CKEY='',GA=50,GB=36;
 function slideAt(s,r){var u=r/s.run;return [s.p0[0]+s.run*u,s.p0[1]+(s.p1[1]-s.p0[1])*u];}
+/* 電圧・抵抗・モードを変えたら数え直す。「1本にまとめる」では数え直さない（まとめても同じペースで増え続ける＝電流は変わらない） */
+function recount(){var key=S.mode+'|'+S.V+'|'+S.R1+'|'+S.R2;if(key===CKEY)return false;CKEY=key;return true;}
 function seriesFlow(o,G,dt){
-  /* 電圧・抵抗・まとめるを変えたら数え直す */
-  var key=S.V+'|'+S.R1+'|'+S.R2+'|'+S.mT;if(key!==CKEY){CKEY=key;CNT=0;}
+  if(recount())CNT=0;
   var p0=PH;if(!S.paused)PH+=RHO*o.I*S.mul*dt;
   var k=Math.floor(PH)-Math.floor(p0);if(k>0){CNT+=k;FL=1;}else FL=Math.max(0,FL-dt/0.35);
-  PM=poly(G.main).L-GA+PH*KAP*B/(BW*RHO);
+  PM=PH;
   G.sl.forEach(function(s,i){SP[i]=s.run-GB+PH*KAP*s.slope/(RHO*o.I);});}
-/* 通る線（点線）と、その下の丸（a・b・c）と人数。通った瞬間に黄色く光る。
-   a は上の通路なので丸を上に出す（下に出すと、電圧が低いとき床の通路の人に重なる） */
-function gate(p,d0,d1,lab,up){var a=dep(p,d0-4),b=dep(p,d1+4),cx=p[0],cy=up?p[1]-88:p[1]+32;
+/* ---- 並列のゲート ----
+   a＝分かれる前（上の通路）、b＝R₁のすべり台、c＝R₂のすべり台。a の人数 ＝ b の人数 ＋ c の人数。
+   R₁・R₂ の流れはそれぞれ位相 PP[0]・PP[1]（1秒に RHO×I₁ 人・RHO×I₂ 人）で進め、整数をこえるたびに
+   b（または c）を1人通る。通路の人は「R₁ へ行く人の列」と「R₂ へ行く人の列」を重ねて描き、
+   R₁ へ行く人が a を通る瞬間に b も1人通る（c も同じ）＝ a が光るときは、必ず b か c も一緒に光る */
+var PP=[0,0],CNTP=[0,0],FLP=[0,0];
+function parallelFlow(o,G,dt){
+  if(recount())CNTP=[0,0];
+  [o.I1,o.I2].forEach(function(Ij,j){var p0=PP[j];if(!S.paused)PP[j]+=RHO*Ij*S.mul*dt;
+    var k=Math.floor(PP[j])-Math.floor(p0);if(k>0){CNTP[j]+=k;FLP[j]=1;}else FLP[j]=Math.max(0,FLP[j]-dt/0.35);});
+  G.sl.forEach(function(s,i){SP[i]=s.run-GB+PP[i]*KAP*s.slope/(RHO*s.I);});}
+/* 通る線（点線）と丸（a・b・c）と人数。通った瞬間に黄色く光る。
+   pos: 'down'＝手前のはしの下（人数は左）／'up'＝手前のはしの上（a。下に出すと電圧が低いとき床の通路の人に重なる）／
+   'back'＝奥のはしの上（並列の R₂。手前は R₁ のすべり台なので下に出せない） */
+function gate(p,d0,d1,lab,pos,cnt,fl){var a=dep(p,d0-4),b=dep(p,d1+4),q=dep(p,pos==='back'?d1:d0),
+  cx=q[0],cy=pos==='down'?q[1]+32:q[1]-(pos==='back'?64:88),dir=pos==='down'?-1:1,bg=fl>0?mix('#ffffff','#ffe27a',fl):'#fff';
   ctx.save();ctx.lineCap='round';
-  if(FL>0){ctx.globalAlpha=FL;ctx.strokeStyle='#ffc933';ctx.lineWidth=13;line(a[0],a[1],b[0],b[1]);ctx.globalAlpha=1;}
+  if(fl>0){ctx.globalAlpha=fl;ctx.strokeStyle='#ffc933';ctx.lineWidth=13;line(a[0],a[1],b[0],b[1]);ctx.globalAlpha=1;}
   ctx.strokeStyle=C.ink;ctx.lineWidth=4;ctx.setLineDash([9,6]);line(a[0],a[1],b[0],b[1]);ctx.setLineDash([]);
-  ctx.lineWidth=2;if(up)line(p[0],p[1]-2,cx,cy+15);else line(p[0],p[1]+2,cx,cy-15);
-  ctx.lineWidth=2.5;circ(cx,cy,15,FL>0?mix('#ffffff','#ffe27a',FL):'#fff');txt(lab,cx,cy,19,C.ink,'center');
-  var s=CNT+'人',w=pillW(s,19),h=33,px=cx+(up?1:-1)*(15+8+w/2);
-  rr(px-w/2,cy-h/2,w,h,h/2);ctx.fillStyle=FL>0?mix('#ffffff','#ffe27a',FL):'#fff';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.stroke();
+  ctx.lineWidth=2;if(pos==='down')line(q[0],q[1]+2,cx,cy-15);else line(q[0],q[1]-2,cx,cy+15);
+  ctx.lineWidth=2.5;circ(cx,cy,15,bg);txt(lab,cx,cy,19,C.ink,'center');
+  var s=cnt+'人',w=pillW(s,19),h=33,px=cx+dir*(15+8+w/2);
+  rr(px-w/2,cy-h/2,w,h,h/2);ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.stroke();
   txt(s,px,cy+1,19,C.ink,'center');ctx.restore();}
 
 /* ---- main loop ---- */
 /* 1つの回路の場面（通路・エレベーター・すべり台・人・ラベル）。S は描く回路の状態
    （画面の状態か、くらべるモードの ア・イ の状態）。pm / sp は通路とすべり台の人の進み */
 function scene(o,G,pm,sp,S){
-  var PMp=poly(G.main),dsMain=KAP*B/(BW*RHO),tag=S.tag||'',col=S.col||C.r1;
+  var PMp=poly(G.main),dsMain=KAP*B/(BW*RHO)/crowd(o.I),tag=S.tag||'',col=S.col||C.r1;
   /* 通路・エレベーター（電池） */
   var top=G.top;ctx.save();
   polyFill([[LX,GY],[G.XE+30,GY],dep([G.XE+30,GY],BW),dep([LX,GY],BW)],'rgba(141,151,171,.22)',C.wire,2);
@@ -383,21 +408,34 @@ function scene(o,G,pm,sp,S){
   ctx.strokeStyle='#c0392b';ctx.lineWidth=2.5;circ(LX-40,top+18,13,'#fff');txt('+',LX-40,top+19,20,'#c0392b','center');
   ctx.strokeStyle='#2c5aa0';circ(LX-40,GY-18,13,'#fff');txt('−',LX-40,GY-17,20,'#2c5aa0','center');
   /* 通路の人（奥から順に） */
-  var ppl=[];each(pm,PMp.L,dsMain,function(s,n){var q=at(PMp,s),d=(0.1+0.8*frac(n*PHI))*BW,p=dep([q.x,q.y],d);ppl.push([p[0],p[1],q.dx,q.dy,d,s]);});
+  var ppl=[];function walker(s,n){var q=at(PMp,s),d=(0.1+0.8*frac(n*PHI))*BW,p=dep([q.x,q.y],d);ppl.push([p[0],p[1],q.dx,q.dy,d,s]);}
+  /* 並列：R₁ へ行く人の列と R₂ へ行く人の列を重ねる。列 j の間かくは dsMain×I÷Iⱼ（2列合わせると1本のときと同じこみ具合） */
+  if(S.mode==='parallel'&&!tag)[o.I1,o.I2].forEach(function(Ij,j){var ds=dsMain*o.I/Ij;each(PMp.L-GA+PP[j]*ds,PMp.L,ds,function(s,n){walker(s,2*n+j);});});
+  /* pm は通った人数なので、ゲート a の位置(L−GA)を基準に距離へ直す（直列は PH と同じ＝a を通る瞬間が b・c と同じ） */
+  else each(PMp.L-GA+pm*dsMain,PMp.L,dsMain,walker);
   ppl.sort(function(a,b){return b[4]-a[4];});ppl.forEach(function(p){person(p[0],p[1],p[2],p[3],p[5]*0.15);});
 
   /* すべり台（奥から） */
   for(var i=G.sl.length-1;i>=0;i--)drawSlide(G.sl[i],i,sp);
 
   /* 直列：人数を数えるゲート a・b・c（回路図の電流計と同じ場所） */
-  if(S.mode==='series'&&S.m<.5&&!tag){var g0=G.sl[0],g1=G.sl[1];
-    gate([X0-GA,top],0,BW,'a',1);gate(slideAt(g0,g0.run-GB),g0.d0,g0.d1,'b');gate(slideAt(g1,g1.run-GB),g1.d0,g1.d1,'c');}
+  /* まとめたあとは継ぎ目が無くなるので b は出さず、a（入口の前）と c（出口）だけ残す */
+  if(S.mode==='series'&&!tag){var g0=G.sl[0],g1=G.sl[1];
+    gate([X0-GA,top],0,BW,'a','up',CNT,FL);if(S.m<.5)gate(slideAt(g0,g0.run-GB),g0.d0,g0.d1,'b','down',CNT,FL);gate(slideAt(g1,g1.run-GB),g1.d0,g1.d1,'c','down',CNT,FL);}
+  /* 並列：a（分かれる前）＝ b（R₁）＋ c（R₂）。まとめたあとは a だけ残す（まとめても同じペースで増え続ける） */
+  if(S.mode==='parallel'&&!tag){var h0=G.sl[0],h1=G.sl[1];
+    gate([X0-GA,top],0,BW,'a','up',CNTP[0]+CNTP[1],Math.max(FLP[0],FLP[1]));
+    if(S.m<.5){gate(slideAt(h0,h0.run-GB),h0.d0,h0.d1,'b','down',CNTP[0],FLP[0]);gate(slideAt(h1,h1.run-GB),h1.d0,h1.d1,'c','back',CNTP[1],FLP[1]);}}
 
   /* 高さ（電圧） */
   vBr(52,top,GY,'V = '+f(S.V)+'V',C.ink);
   if(S.mode==='series'&&S.m<.5){var xe=G.sl[0].p1[0]-6,mid=Y(o.V2);ctx.save();ctx.strokeStyle='#9a8fd0';ctx.lineWidth=2;ctx.setLineDash([8,7]);
     line(X0,top,xe,top);ctx.setLineDash([]);ctx.restore();
-    vBr(xe,top,mid,'V₁ = '+f(o.V1)+'V',C.r1,1);vBr(xe,mid,GY,'V₂ = '+f(o.V2)+'V',C.r2,1);}
+    /* 高さのかっこは継ぎ目に残し、V₁・V₂ の値はそれぞれのすべり台の斜めの板のまん中の下に出す。
+       板は右下がりなので、札は板に直角な向き（左下）へ、札の箱が板にかからないだけずらす */
+    [[top,mid,C.r1],[mid,GY,C.r2]].forEach(function(z){ctx.strokeStyle=z[2];ctx.lineWidth=3;line(xe,z[0],xe,z[1]);line(xe-9,z[0],xe+9,z[0]);line(xe-9,z[1],xe+9,z[1]);});
+    [['V₁ = '+f(o.V1)+'V',G.sl[0],C.r1],['V₂ = '+f(o.V2)+'V',G.sl[1],C.r2]].forEach(function(z){var s=z[1],dx=s.p1[0]-s.p0[0],dy=s.p1[1]-s.p0[1],ln=Math.hypot(dx,dy)||1,nx=-dy/ln,ny=dx/ln,w=pillW(z[0],19),h=33,k=w/2*Math.abs(nx)+h/2*Math.abs(ny)+10;
+      pill(z[0],(s.p0[0]+s.p1[0])/2+nx*k,(s.p0[1]+s.p1[1])/2+ny*k,z[2],19);});}
   /* 幅（抵抗） */
   var s0=G.sl[0],s1=G.sl[1];
   if(S.mode==='single')dBr(s0.p1,s0.d0,s0.d1,'幅：R = '+S.R1+'Ω',col,70,10);
@@ -425,14 +463,15 @@ function frame(ts){
     ctx.strokeStyle=C.grid;ctx.lineWidth=1;for(v=1;v<=15;v++){var gy=CMY+Y(v)*CMK;line(40,gy,1395,gy);txt(v+'V',1412,gy,13,'#b3a98f','right','normal');}
     caption();
     sts.forEach(function(s,j){var G=geom(o[j],s);
-      if(!S.paused){PMc[j]+=KAP*B*o[j].I/BW*S.mul*dt;G.sl.forEach(function(sl,i){SPc[j][i]+=KAP*sl.slope*S.mul*dt;});}
+      if(!S.paused){PMc[j]+=RHO*o[j].I*S.mul*dt;G.sl.forEach(function(sl,i){SPc[j][i]+=KAP*sl.slope*S.mul*dt;});}
       ctx.save();ctx.setTransform(SS*CMK,0,0,SS*CMK,CMX[j]*SS,CMY*SS);TS=CMTS;
       scene(o[j],G,PMc[j],SPc[j],s);
       TS=1;ctx.restore();});}
   else{
     o=calc();var G=geom(o);
     if(S.mode==='series')seriesFlow(o,G,dt);
-    else{CKEY='';if(!S.paused){PM+=KAP*B*o.I/BW*S.mul*dt;G.sl.forEach(function(s,i){SP[i]+=KAP*s.slope*S.mul*dt;});}}
+    else if(S.mode==='parallel')parallelFlow(o,G,dt);
+    else{CKEY='';if(!S.paused){PM+=RHO*o.I*S.mul*dt;G.sl.forEach(function(s,i){SP[i]+=KAP*s.slope*S.mul*dt;});}}
     ctx.strokeStyle=C.grid;ctx.lineWidth=1;for(v=1;v<=15;v++){line(200,Y(v),1395,Y(v));txt(v+'V',1412,Y(v),13,'#b3a98f','right','normal');}
     caption();
     scene(o,G,PM,SP,S);}
