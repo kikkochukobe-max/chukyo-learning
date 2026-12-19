@@ -415,6 +415,11 @@ return [
         'sub'   => '英語・小学〜中3',
         'url'   => '/learning/english/english_js_eitango.html',
     ],
+    'english_js1_tegaki' => [
+        'title' => '手書き英単語 中1',
+        'sub'   => '英語・中1',
+        'url'   => '/learning/english/english_js1_tegaki.html',
+    ],
     'english_hs_target' => [
         'title' => 'TARGET 1900+',
         'sub'   => '英語・高校',

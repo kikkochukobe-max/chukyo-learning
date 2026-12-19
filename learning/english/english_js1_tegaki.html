@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手書き英単語 中1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFAF6; --grid:#ECE9E0; --ink:#33312B; --ink-soft:#8B877C;
+  --shu:#C73E2E; --shu-soft:#F6E3DF;
+  --ai:#2C5F8A; --ai-d:#234C6F; --ai-soft:#E3EEF7;
+  --kin:#C9A227;
+  --ok:#3E8E5A; --ok-soft:#E4F1E8;
+  --daidai:#D89A45; --daidai-soft:#FBF1E1;
+  --radius:14px;
+  --shadow:0 1px 3px rgba(51,49,43,.08),0 6px 16px rgba(51,49,43,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+  color:var(--ink);
+  font-family:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+button{font-family:inherit;cursor:pointer}
+.app{max-width:820px;margin:0 auto;padding:16px 14px 60px}
+.maru{font-family:'Zen Maru Gothic',sans-serif}
+
+/* ---------- メニュー ---------- */
+.hero{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 20px 16px;border-top:6px solid var(--ai);margin-bottom:16px}
+.hero-label{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:12px;color:var(--ai);letter-spacing:.06em}
+.hero h1{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:24px;margin:4px 0 8px}
+.hero p{margin:0;font-size:14px;line-height:1.75;color:var(--ink)}
+.hero .small{font-size:12px;color:var(--ink-soft);margin-top:6px}
+.unit-head{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:15px;margin:20px 2px 8px;padding-bottom:6px;border-bottom:2px solid var(--grid);display:flex;align-items:baseline;gap:8px}
+.unit-head .ut{font-size:12px;font-weight:700;color:var(--ink-soft)}
+.grp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.grp-card{text-align:left;background:#fff;border:1.5px solid var(--grid);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s;color:var(--ink)}
+.grp-card:hover{transform:translateY(-2px);border-color:var(--ai)}
+.grp-card .gp{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:15px}
+.grp-card .gt{font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.45;min-height:1.45em}
+.grp-card .gc{font-size:12px;color:var(--ink-soft);margin-top:6px}
+.grp-card .gc b{color:var(--ai);font-family:'Zen Maru Gothic',sans-serif;font-size:14px}
+
+/* ---------- 出題 ---------- */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back-btn{border:1.5px solid var(--grid);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--ink)}
+.tb-title{flex:1;min-width:0;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-count{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:15px;color:var(--ai)}
+.prog{height:6px;background:var(--grid);border-radius:4px;overflow:hidden;margin-bottom:12px}
+.prog>i{display:block;height:100%;width:0;background:var(--ai);transition:width .3s}
+
+/* はんこは直径171px＝カードは overflow:visible（枠で切らない） */
+#q-card{position:relative;overflow:visible;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 16px;text-align:center;min-height:120px;border-top:5px solid var(--ai)}
+.q-label{font-size:12px;color:var(--ink-soft);font-weight:700}
+.q-pos{display:inline-block;font-size:11px;font-weight:700;color:var(--ai);background:var(--ai-soft);border-radius:999px;padding:2px 9px;margin-top:6px}
+.q-jp{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:clamp(20px,5.2vw,28px);line-height:1.45;margin-top:6px;word-break:break-word}
+
+.pad-wrap{position:relative;margin-top:12px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border:2px solid var(--grid)}
+.pad-wrap.done{border-color:var(--grid);opacity:.92}
+#pad{display:block;width:100%;height:clamp(150px,30vw,220px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad-hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#C9C4B6;font-size:15px;font-weight:700;pointer-events:none}
+
+.reading{display:flex;align-items:center;gap:10px;margin-top:10px;background:#fff;border-radius:12px;padding:9px 14px;border:1.5px dashed var(--grid);min-height:52px}
+.reading .rl{font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+#reading-text{flex:1;min-width:0;font-family:'Courier New',Courier,monospace;font-weight:700;font-size:26px;letter-spacing:.06em;color:var(--ink);overflow-wrap:anywhere}
+#reading-status{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+#reading-status.err{color:var(--shu);white-space:normal}
+.tip{font-size:12px;color:var(--daidai);margin-top:6px;min-height:1em;text-align:center}
+
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tools button{border-radius:12px;font-weight:700;font-size:14px;padding:12px 14px;border:1.5px solid var(--grid);background:#fff;color:var(--ink)}
+.tools .grow{flex:1}
+#btn-check{background:var(--ai);border-color:var(--ai);color:#fff;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:16px;min-width:9em}
+#btn-check:disabled{opacity:.45;cursor:default}
+#btn-giveup{color:var(--ink-soft)}
+
+.judge{margin-top:12px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;text-align:center;border:2px solid var(--grid)}
+.judge.ok{border-color:var(--ok);background:var(--ok-soft)}
+.judge.ng{border-color:var(--daidai);background:var(--daidai-soft)}
+.j-mark{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:18px}
+.judge.ok .j-mark{color:var(--ok)}
+.judge.ng .j-mark{color:#B97E2F}
+.j-word{font-family:'Courier New',Courier,monospace;font-weight:700;font-size:34px;letter-spacing:.05em;margin:6px 0 2px;color:var(--ink);overflow-wrap:anywhere}
+.j-sub{font-size:13px;color:var(--ink);line-height:1.7}
+.j-sub .you{font-family:'Courier New',Courier,monospace;font-weight:700;font-size:16px}
+.j-cap{font-size:12px;color:var(--ai);margin-top:2px}
+#btn-next{margin-top:12px;width:100%;border:none;border-radius:12px;background:var(--ai);color:#fff;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:17px;padding:14px}
+
+/* ---------- 結果 ---------- */
+.res-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 20px;text-align:center;border-top:6px solid var(--ai)}
+.res-title{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:20px}
+.res-score{font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:46px;color:var(--ai);margin:6px 0}
+.res-score small{font-size:20px;color:var(--ink-soft)}
+.res-list{text-align:left;margin:14px auto 0;max-width:460px}
+.res-list .rh{font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:6px}
+.res-row{display:flex;gap:10px;align-items:baseline;padding:7px 2px;border-bottom:1px solid var(--grid)}
+.res-row .en{font-family:'Courier New',Courier,monospace;font-weight:700;font-size:17px;min-width:7.5em}
+.res-row .jp{font-size:13px;color:var(--ink)}
+.res-btns{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.res-btns button{border-radius:12px;padding:13px;font-weight:900;font-size:15px;font-family:'Zen Maru Gothic',sans-serif;border:1.5px solid var(--grid);background:#fff;color:var(--ink)}
+.res-btns .pri{background:var(--ai);border-color:var(--ai);color:#fff}
+
+[hidden]{display:none!important}
+@media (max-width:520px){
+  .app{padding:12px 10px 50px}
+  .tools button{padding:11px 10px;font-size:13px}
+  #btn-check{min-width:0;flex:1 0 100%}
+}
+@media print{ .divp-header{display:none!important} }
+</style>
+</head>
+<body>
+<!-- 共通モジュール（body 直後が定位置。defer を付けない＝下のインライン script より先に Divp を用意する）
+     ・divp-header.js   … 共通ヘッダー＋ログイン窓（この位置に挿し込まれる）
+     ・divp-correct-jh.js … 中学生用 正解はんこ／誤答バッジ
+     ・divp-core.js     … 学習記録（Divp.init / Divp.answer / 解き直し Divp.getRetries） -->
+<script src="/assets/divp-header.js"></script>
+<script src="/assets/divp-correct-jh.js"></script>
+<script src="/assets/divp-core.js"></script>
+<script>Divp.init('english_js1_tegaki');</script>
+
+<div class="app">
+
+  <!-- メニュー -->
+  <section id="scr-menu">
+    <div class="hero">
+      <div class="hero-label">NEW HORIZON 1年 準拠</div>
+      <h1>手書き英単語 中1</h1>
+      <p>日本語を見て、英単語を<b>指やペンで書いて</b>答えよう。<br>書いた字を1文字ずつ読みとって採点します。</p>
+      <div class="small">大文字・小文字は区別しません。文字と文字は少しはなして、ブロック体（活字体）で書いてね。</div>
+    </div>
+    <div id="menu-list"></div>
+  </section>
+
+  <!-- 出題 -->
+  <section id="scr-play" hidden>
+    <div class="topbar">
+      <button class="back-btn" id="btn-back">← もどる</button>
+      <div class="tb-title" id="tb-title"></div>
+      <div class="tb-count" id="tb-count"></div>
+    </div>
+    <div class="prog"><i id="prog-bar"></i></div>
+
+    <div id="q-card">
+      <div class="q-label">この意味の英単語を書こう</div>
+      <div class="q-pos" id="q-pos"></div>
+      <div class="q-jp" id="q-jp"></div>
+    </div>
+
+    <div class="pad-wrap" id="pad-wrap">
+      <canvas id="pad"></canvas>
+      <div class="pad-hint" id="pad-hint">ここに書こう</div>
+    </div>
+
+    <div class="reading">
+      <span class="rl">読みとり</span>
+      <span id="reading-text"></span>
+      <span id="reading-status"></span>
+    </div>
+    <div class="tip" id="tip"></div>
+
+    <div class="tools" id="tools">
+      <button id="btn-undo">↶ 1画もどす</button>
+      <button id="btn-clear">ぜんぶけす</button>
+      <button id="btn-giveup">わからない</button>
+      <button id="btn-check" class="grow" disabled>こたえあわせ</button>
+    </div>
+
+    <div class="judge" id="judge" hidden>
+      <div class="j-mark" id="j-mark"></div>
+      <div class="j-word" id="j-word"></div>
+      <div class="j-cap" id="j-cap"></div>
+      <div class="j-sub" id="j-sub"></div>
+      <button id="btn-next">つぎへ →</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="scr-result" hidden>
+    <div class="res-card">
+      <div class="res-title" id="res-title"></div>
+      <div class="res-score" id="res-score"></div>
+      <div class="res-list" id="res-list"></div>
+      <div class="res-btns" id="res-btns"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ============================================================
+// 単語データ — NEW HORIZON 1年（英単語練習 english_js_eitango の JHS1_DATA から
+// 「1語の単語」だけを取り出したもの。熟語・文・略語（a.m. / Mr. など）は外してある）。
+// 意味・品詞・ページは英単語練習と同じ。単語を直すときは両方そろえること。
+// ============================================================
+const WORD_DATA = [
+  {"id":"u0","unit":"Unit 0","unitTitle":"Nice to Meet You","part":"","ptitle":"","page":"","sem":1,words:[
+    {"en":"nice","jp":"すてきな、よい","pos":"形容詞"},
+    {"en":"to","jp":"〜すること（不定詞）","pos":"前置詞"},
+    {"en":"meet","jp":"会う、知り合いになる","pos":"動詞"},
+    {"en":"you","jp":"あなた（たち）を・に","pos":"代名詞"},
+    {"en":"good","jp":"よい","pos":"形容詞"},
+    {"en":"morning","jp":"朝、午前","pos":"名詞"},
+    {"en":"I","jp":"私は・が","pos":"代名詞"},
+    {"en":"am","jp":"〜です（be動詞）","pos":"動詞"},
+    {"en":"hi","jp":"やあ、こんにちは","pos":"感嘆詞"},
+    {"en":"my","jp":"私の","pos":"代名詞"},
+    {"en":"name","jp":"名前","pos":"名詞"},
+    {"en":"is","jp":"〜です・だ（be動詞）","pos":"動詞"},
+    {"en":"hello","jp":"こんにちは","pos":"感嘆詞"},
+    {"en":"do","jp":"〔疑問文や否定文を作る〕","pos":"助動詞"},
+    {"en":"like","jp":"〜を好む・が好きである","pos":"動詞"},
+    {"en":"tennis","jp":"テニス","pos":"名詞"},
+    {"en":"yes","jp":"はい、そうです","pos":"感嘆詞"}
+  ]},
+  {"id":"u1p1","unit":"Unit 1","unitTitle":"Hello, Everyone!","part":"Part 1","ptitle":"自分の名前や好きなものを伝えよう","page":"12-13","sem":1,words:[
+    {"en":"call","jp":"〜を（〜と）呼ぶ、名づける","pos":"動詞"},
+    {"en":"love","jp":"〜が大好きである、〜を愛している","pos":"動詞"},
+    {"en":"number","jp":"数、番号","pos":"名詞"},
+    {"en":"an","jp":"1つの、1人の〔母音で始まる語の前〕","pos":"冠詞"},
+    {"en":"everyone","jp":"みんな、だれでも","pos":"代名詞"},
+    {"en":"me","jp":"私を・に","pos":"代名詞"},
+    {"en":"from","jp":"〜から、〜の出身で","pos":"前置詞"},
+    {"en":"Japanese","jp":"日本の、日本語(の)","pos":"形容詞"},
+    {"en":"sweet","jp":"甘い；（〜sで）甘いもの、お菓子","pos":"形容詞"},
+    {"en":"and","jp":"〜と…、そして","pos":"接続詞"},
+    {"en":"too","jp":"〜もまた","pos":"副詞"},
+    {"en":"join","jp":"〜に加わる、参加する","pos":"動詞"},
+    {"en":"the","jp":"その、あの","pos":"冠詞"},
+    {"en":"club","jp":"クラブ、部","pos":"名詞"},
+    {"en":"fine","jp":"元気な、晴れた","pos":"形容詞"},
+    {"en":"good","jp":"よい、上手な","pos":"形容詞"},
+    {"en":"great","jp":"すばらしい、偉大な","pos":"形容詞"},
+    {"en":"pizza","jp":"ピザ","pos":"名詞"}
+  ]},
+  {"id":"u1p2","unit":"Unit 1","unitTitle":"Hello, Everyone!","part":"Part 2","ptitle":"好きなことをたずねたり答えたりしよう","page":"14-15","sem":1,words:[
+    {"en":"fan","jp":"ファン","pos":"名詞"},
+    {"en":"often","jp":"しばしば、よく","pos":"副詞"},
+    {"en":"with","jp":"〔共同・同伴〕〜といっしょに","pos":"前置詞"},
+    {"en":"but","jp":"しかし、けれども","pos":"接続詞"},
+    {"en":"rugby","jp":"ラグビー","pos":"名詞"},
+    {"en":"watch","jp":"〜をじっと見る","pos":"動詞"},
+    {"en":"friend","jp":"友達","pos":"名詞"},
+    {"en":"great","jp":"すばらしい","pos":"形容詞"},
+    {"en":"no","jp":"いいえ；1つも〜ない","pos":"感嘆詞"},
+    {"en":"not","jp":"〜でない","pos":"副詞"},
+    {"en":"oh","jp":"ああ、おお","pos":"感嘆詞"},
+    {"en":"tennis","jp":"テニス","pos":"名詞"},
+    {"en":"baseball","jp":"野球","pos":"名詞"},
+    {"en":"music","jp":"音楽","pos":"名詞"}
+  ]},
+  {"id":"u1p3","unit":"Unit 1","unitTitle":"Hello, Everyone!","part":"Part 3","ptitle":"相手についてたずねたり答えたりしよう","page":"16-17","sem":1,words:[
+    {"en":"draw","jp":"〔線画を〕かく","pos":"動詞"},
+    {"en":"on","jp":"〔所属〕〜に（入って）","pos":"前置詞"},
+    {"en":"anime","jp":"〔日本の〕アニメ","pos":"名詞"},
+    {"en":"so","jp":"だから、それで、では","pos":"接続詞"},
+    {"en":"about","jp":"〜について、〜に関する","pos":"前置詞"},
+    {"en":"lesson","jp":"授業、レッスン","pos":"名詞"},
+    {"en":"comic","jp":"まんが","pos":"名詞"},
+    {"en":"wow","jp":"わあ、すごい","pos":"感嘆詞"},
+    {"en":"are","jp":"〜です・いる（be動詞）","pos":"動詞"},
+    {"en":"in","jp":"〜の中に・で","pos":"前置詞"},
+    {"en":"art","jp":"美術、芸術","pos":"名詞"},
+    {"en":"how","jp":"どのように、どれくらい","pos":"副詞"},
+    {"en":"school","jp":"学校","pos":"名詞"},
+    {"en":"now","jp":"今、現在","pos":"副詞"},
+    {"en":"take","jp":"〜を取る、（レッスンなどを）受ける","pos":"動詞"},
+    {"en":"swimming","jp":"水泳","pos":"名詞"},
+    {"en":"soccer","jp":"サッカー","pos":"名詞"},
+    {"en":"rugby","jp":"ラグビー","pos":"名詞"},
+    {"en":"volleyball","jp":"バレーボール","pos":"名詞"}
+  ]},
+  {"id":"u2p1","unit":"Unit 2","unitTitle":"Our New Teacher","part":"Part 1","ptitle":"身近な人について紹介しよう","page":"20-21","sem":1,words:[
+    {"en":"class","jp":"学級、組、クラス","pos":"名詞"},
+    {"en":"our","jp":"私たちの","pos":"代名詞"},
+    {"en":"Canada","jp":"カナダ","pos":"名詞"},
+    {"en":"America","jp":"アメリカ（合衆国）","pos":"名詞"},
+    {"en":"he","jp":"彼は・が","pos":"代名詞"},
+    {"en":"she","jp":"彼女は・が","pos":"代名詞"},
+    {"en":"new","jp":"新しい","pos":"形容詞"},
+    {"en":"teacher","jp":"先生、教師","pos":"名詞"},
+    {"en":"on","jp":"〜に（所属して）","pos":"前置詞"},
+    {"en":"team","jp":"チーム、組","pos":"名詞"},
+    {"en":"at","jp":"〜で、〜に","pos":"前置詞"},
+    {"en":"cool","jp":"かっこいい、涼しい","pos":"形容詞"},
+    {"en":"friendly","jp":"友好的な、親しみやすい","pos":"形容詞"}
+  ]},
+  {"id":"u2p2","unit":"Unit 2","unitTitle":"Our New Teacher","part":"Part 2","ptitle":"できることをたずねたり伝えたりしよう","page":"22-23","sem":1,words:[
+    {"en":"Chinese","jp":"中国の","pos":"形容詞"},
+    {"en":"cannot","jp":"〜できない","pos":"助動詞"},
+    {"en":"some","jp":"いくつかの、少しの","pos":"形容詞"},
+    {"en":"parent","jp":"親、〔parentsで〕親たち、両親","pos":"名詞"},
+    {"en":"China","jp":"中国","pos":"名詞"},
+    {"en":"food","jp":"食べ物","pos":"名詞"},
+    {"en":"father","jp":"父、お父さん","pos":"名詞"},
+    {"en":"can","jp":"〜できる","pos":"助動詞"},
+    {"en":"make","jp":"〜を作る","pos":"動詞"},
+    {"en":"very","jp":"とても、非常に","pos":"副詞"},
+    {"en":"well","jp":"上手に、よく","pos":"副詞"},
+    {"en":"that","jp":"あれ、それ；あの、その","pos":"代名詞"},
+    {"en":"read","jp":"〜を読む","pos":"動詞"},
+    {"en":"really","jp":"本当に","pos":"副詞"},
+    {"en":"see","jp":"〜が見える、わかる","pos":"動詞"},
+    {"en":"swim","jp":"泳ぐ","pos":"動詞"}
+  ]},
+  {"id":"u2p3","unit":"Unit 2","unitTitle":"Our New Teacher","part":"Part 3","ptitle":"身近なものについて伝えたりたずねたりしよう","page":"24-25","sem":1,words:[
+    {"en":"excuse","jp":"〜を許す","pos":"動詞"},
+    {"en":"oops","jp":"おっと、うわっ、しまった","pos":"感嘆詞"},
+    {"en":"here","jp":"さあ、ほら","pos":"副詞"},
+    {"en":"welcome","jp":"歓迎される","pos":"形容詞"},
+    {"en":"thunderbird","jp":"サンダーバード（雷鳥）","pos":"名詞"},
+    {"en":"your","jp":"あなたの、あなたたちの","pos":"代名詞"},
+    {"en":"thank","jp":"〜に感謝する","pos":"動詞"},
+    {"en":"it","jp":"それは・を","pos":"代名詞"},
+    {"en":"bird","jp":"鳥","pos":"名詞"},
+    {"en":"panda","jp":"パンダ","pos":"名詞"},
+    {"en":"koala","jp":"コアラ","pos":"名詞"},
+    {"en":"banana","jp":"バナナ","pos":"名詞"}
+  ]},
+  {"id":"u3p1","unit":"Unit 3","unitTitle":"Our School","part":"Part 1","ptitle":"知らないものや人についてたずねよう","page":"32-33","sem":1,words:[
+    {"en":"symbol","jp":"シンボル、象徴、記号","pos":"名詞"},
+    {"en":"for","jp":"〜のための、〜にとって","pos":"前置詞"},
+    {"en":"interesting","jp":"おもしろい、興味深い","pos":"形容詞"},
+    {"en":"favorite","jp":"いちばん好きな、お気に入りの","pos":"形容詞"},
+    {"en":"character","jp":"登場人物、キャラクター","pos":"名詞"},
+    {"en":"also","jp":"〜もまた、そのうえ","pos":"副詞"},
+    {"en":"what","jp":"何、何の","pos":"代名詞"},
+    {"en":"family","jp":"家族","pos":"名詞"},
+    {"en":"who","jp":"だれ、だれが","pos":"代名詞"},
+    {"en":"why","jp":"なぜ、どうして","pos":"副詞"},
+    {"en":"brave","jp":"勇敢な","pos":"形容詞"},
+    {"en":"kind","jp":"親切な、やさしい","pos":"形容詞"},
+    {"en":"treasure","jp":"宝物","pos":"名詞"},
+    {"en":"singer","jp":"歌手","pos":"名詞"},
+    {"en":"hero","jp":"英雄、ヒーロー、あこがれの人","pos":"名詞"}
+  ]},
+  {"id":"u3p2","unit":"Unit 3","unitTitle":"Our School","part":"Part 2","ptitle":"いつ、何を、どのようにするのかをたずねよう","page":"34-35","sem":1,words:[
+    {"en":"around","jp":"〜のあたりに、〜の近くに","pos":"前置詞"},
+    {"en":"after","jp":"〜のあとに〔で〕","pos":"前置詞"},
+    {"en":"online","jp":"オンラインで","pos":"副詞"},
+    {"en":"live","jp":"住む、生活する","pos":"動詞"},
+    {"en":"come","jp":"来る","pos":"動詞"},
+    {"en":"by","jp":"〜で〔手段〕、〜のそばに","pos":"前置詞"},
+    {"en":"walk","jp":"歩く","pos":"動詞"},
+    {"en":"when","jp":"いつ","pos":"副詞"},
+    {"en":"study","jp":"勉強する","pos":"動詞"},
+    {"en":"week","jp":"週","pos":"名詞"},
+    {"en":"weekend","jp":"週末","pos":"名詞"}
+  ]},
+  {"id":"u3p3","unit":"Unit 3","unitTitle":"Our School","part":"Part 3","ptitle":"場所をたずねたり伝えたりしよう","page":"36-37","sem":1,words:[
+    {"en":"hallway","jp":"ろうか","pos":"名詞"},
+    {"en":"win","jp":"〔〜に〕勝つ","pos":"動詞"},
+    {"en":"next","jp":"次の、今度の、となりの","pos":"形容詞"},
+    {"en":"luck","jp":"運、幸運","pos":"名詞"},
+    {"en":"near","jp":"〜の近くに〔で〕","pos":"前置詞"},
+    {"en":"where","jp":"どこに、どこで","pos":"副詞"},
+    {"en":"practice","jp":"練習する","pos":"動詞"},
+    {"en":"hard","jp":"熱心に、一生懸命に","pos":"副詞"},
+    {"en":"go","jp":"行く","pos":"動詞"},
+    {"en":"park","jp":"公園","pos":"名詞"},
+    {"en":"station","jp":"駅","pos":"名詞"},
+    {"en":"under","jp":"〜の下に","pos":"前置詞"},
+    {"en":"month","jp":"（暦の）月","pos":"名詞"},
+    {"en":"date","jp":"日付","pos":"名詞"},
+    {"en":"library","jp":"図書館、図書室","pos":"名詞"}
+  ]},
+  {"id":"u4p1","unit":"Unit 4","unitTitle":"Friends in New Zealand","part":"Part 1","ptitle":"数をたずねたり答えたりしよう","page":"44-45","sem":1,words:[
+    {"en":"puppy","jp":"子イヌ","pos":"名詞"},
+    {"en":"of","jp":"〜の、〜の中の","pos":"前置詞"},
+    {"en":"someday","jp":"いつか","pos":"副詞"},
+    {"en":"lot","jp":"〔a lot/lotsで〕たくさん","pos":"名詞"},
+    {"en":"they","jp":"彼ら・彼女ら・それらは〔が〕","pos":"代名詞"},
+    {"en":"animal","jp":"動物","pos":"名詞"},
+    {"en":"visit","jp":"〜を訪れる","pos":"動詞"},
+    {"en":"Japan","jp":"日本","pos":"名詞"},
+    {"en":"many","jp":"多くの、たくさんの","pos":"形容詞"},
+    {"en":"pencil","jp":"えんぴつ","pos":"名詞"},
+    {"en":"marker","jp":"マーカー、ペン","pos":"名詞"},
+    {"en":"eraser","jp":"消しゴム","pos":"名詞"},
+    {"en":"ruler","jp":"定規","pos":"名詞"}
+  ]},
+  {"id":"u4p2","unit":"Unit 4","unitTitle":"Friends in New Zealand","part":"Part 2","ptitle":"時刻やすることについてたずね合おう","page":"46-47","sem":1,words:[
+    {"en":"noon","jp":"正午、真昼","pos":"名詞"},
+    {"en":"last","jp":"最後の、この前の","pos":"形容詞"},
+    {"en":"like","jp":"〜のような〔に〕","pos":"前置詞"},
+    {"en":"netball","jp":"ネットボール","pos":"名詞"},
+    {"en":"time","jp":"時、時間","pos":"名詞"},
+    {"en":"afternoon","jp":"午後","pos":"名詞"},
+    {"en":"sport","jp":"スポーツ","pos":"名詞"},
+    {"en":"basketball","jp":"バスケットボール","pos":"名詞"},
+    {"en":"subject","jp":"教科、科目","pos":"名詞"},
+    {"en":"science","jp":"理科、科学","pos":"名詞"}
+  ]},
+  {"id":"u4p3","unit":"Unit 4","unitTitle":"Friends in New Zealand","part":"Part 3","ptitle":"相手に指示したり助言したりしよう","page":"48-49","sem":1,words:[
+    {"en":"front","jp":"前部、正面","pos":"名詞"},
+    {"en":"be","jp":"〜である、〜になる","pos":"動詞"},
+    {"en":"nervous","jp":"緊張した","pos":"形容詞"},
+    {"en":"worry","jp":"心配する、悩む","pos":"動詞"},
+    {"en":"yourself","jp":"あなた自身を〔に〕","pos":"代名詞"},
+    {"en":"sheep","jp":"ヒツジ","pos":"名詞"},
+    {"en":"kiwi","jp":"キーウィ〔動物〕","pos":"名詞"},
+    {"en":"right","jp":"正しい、正確な","pos":"形容詞"},
+    {"en":"turn","jp":"回る、曲がる；順番","pos":"動詞"},
+    {"en":"please","jp":"どうぞ、〜してください","pos":"副詞"},
+    {"en":"look","jp":"見る","pos":"動詞"}
+  ]},
+  {"id":"u5p1","unit":"Unit 5","unitTitle":"My Brother in Hawaii","part":"Part 1","ptitle":"","page":"62-63","sem":2,words:[
+    {"en":"as","jp":"〜として","pos":"前置詞"},
+    {"en":"tour","jp":"旅行、ツアー、見学","pos":"名詞"},
+    {"en":"guide","jp":"ガイド、案内人","pos":"名詞"},
+    {"en":"write","jp":"〔〜を〕書く","pos":"動詞"},
+    {"en":"blog","jp":"ブログ","pos":"名詞"},
+    {"en":"local","jp":"地方の、地元の","pos":"形容詞"},
+    {"en":"beautiful","jp":"美しい","pos":"形容詞"},
+    {"en":"spot","jp":"地点、場所","pos":"名詞"},
+    {"en":"his","jp":"彼の","pos":"代名詞"},
+    {"en":"Honolulu","jp":"ホノルル〔地名〕","pos":"名詞"},
+    {"en":"Hawaii","jp":"ハワイ〔地名〕","pos":"名詞"},
+    {"en":"brother","jp":"兄、弟、兄弟","pos":"名詞"},
+    {"en":"year","jp":"年、〜歳","pos":"名詞"},
+    {"en":"old","jp":"年とった、古い；〜歳で","pos":"形容詞"},
+    {"en":"work","jp":"働く；仕事","pos":"動詞"},
+    {"en":"nature","jp":"自然","pos":"名詞"}
+  ]},
+  {"id":"u5p2","unit":"Unit 5","unitTitle":"My Brother in Hawaii","part":"Part 2","ptitle":"","page":"64-65","sem":2,words:[
+    {"en":"any","jp":"〔疑問文などで〕いくらかの、何らかの","pos":"形容詞"},
+    {"en":"does","jp":"〔疑問文や応答を作る〕","pos":"助動詞"},
+    {"en":"has","jp":"have の三人称単数現在形","pos":"動詞"},
+    {"en":"there","jp":"そこに〔で、へ〕","pos":"副詞"},
+    {"en":"surf","jp":"サーフィン〔波乗り〕をする","pos":"動詞"},
+    {"en":"life","jp":"生活、暮らし","pos":"名詞"},
+    {"en":"question","jp":"質問","pos":"名詞"},
+    {"en":"weekend","jp":"週末","pos":"名詞"},
+    {"en":"swim","jp":"泳ぐ","pos":"動詞"},
+    {"en":"sometimes","jp":"ときどき","pos":"副詞"},
+    {"en":"dolphin","jp":"イルカ","pos":"名詞"}
+  ]},
+  {"id":"u5rt","unit":"Unit 5","unitTitle":"My Brother in Hawaii","part":"Read and Think","ptitle":"Life in Hawaii","page":"66-67","sem":2,words:[
+    {"en":"cafe","jp":"カフェ、喫茶店","pos":"名詞"},
+    {"en":"website","jp":"ウェブサイト","pos":"名詞"},
+    {"en":"popular","jp":"人気のある","pos":"形容詞"},
+    {"en":"owner","jp":"所有者、オーナー","pos":"名詞"},
+    {"en":"know","jp":"〜を知っている","pos":"動詞"},
+    {"en":"patty","jp":"パティ〔薄い円形の肉〕","pos":"名詞"},
+    {"en":"fried","jp":"油でいためた〔揚げた〕","pos":"形容詞"},
+    {"en":"top","jp":"頂上、いちばん上","pos":"名詞"},
+    {"en":"wonderful","jp":"すばらしい","pos":"形容詞"},
+    {"en":"restaurant","jp":"レストラン","pos":"名詞"},
+    {"en":"friendly","jp":"友好的な、親しみやすい","pos":"形容詞"},
+    {"en":"dish","jp":"料理、皿","pos":"名詞"}
+  ]},
+  {"id":"u6p1","unit":"Unit 6","unitTitle":"A Rakugo Performer","part":"Part 1","ptitle":"","page":"72-73","sem":2,words:[
+    {"en":"him","jp":"彼を〔に〕","pos":"代名詞"},
+    {"en":"say","jp":"〔〜を〕言う、〜だと言う","pos":"動詞"},
+    {"en":"everything","jp":"何もかもすべてのもの〔こと〕","pos":"代名詞"},
+    {"en":"show","jp":"ショー","pos":"名詞"},
+    {"en":"her","jp":"彼女を〔に〕","pos":"代名詞"},
+    {"en":"performer","jp":"演技者、演者","pos":"名詞"},
+    {"en":"together","jp":"いっしょに、ともに","pos":"副詞"}
+  ]},
+  {"id":"u6p2","unit":"Unit 6","unitTitle":"A Rakugo Performer","part":"Part 2","ptitle":"","page":"74-75","sem":2,words:[
+    {"en":"minute","jp":"〔時間の単位の〕分","pos":"名詞"},
+    {"en":"wait","jp":"待つ","pos":"動詞"},
+    {"en":"whose","jp":"だれの、だれのもの","pos":"疑問詞"},
+    {"en":"yours","jp":"あなた（たち）のもの","pos":"代名詞"},
+    {"en":"mine","jp":"私のもの","pos":"代名詞"},
+    {"en":"maybe","jp":"たぶん、もしかすると","pos":"副詞"},
+    {"en":"careful","jp":"注意深い","pos":"形容詞"},
+    {"en":"crowded","jp":"こみ合った、満員の","pos":"形容詞"},
+    {"en":"history","jp":"歴史","pos":"名詞"},
+    {"en":"still","jp":"まだ、今でも","pos":"副詞"},
+    {"en":"over","jp":"〜より多く、〜をこえて","pos":"前置詞"},
+    {"en":"start","jp":"始まる、始める","pos":"動詞"},
+    {"en":"ticket","jp":"チケット、切符","pos":"名詞"},
+    {"en":"tablet","jp":"タブレット（型コンピュータ）","pos":"名詞"},
+    {"en":"cap","jp":"（ふちなしの）帽子","pos":"名詞"},
+    {"en":"pen","jp":"ペン","pos":"名詞"}
+  ]},
+  {"id":"u6rt","unit":"Unit 6","unitTitle":"A Rakugo Performer","part":"Read and Think","ptitle":"Questions for Diane Kichijitsu","page":"76-77","sem":2,words:[
+    {"en":"cushion","jp":"クッション、座布団","pos":"名詞"},
+    {"en":"different","jp":"異なった、ちがった","pos":"形容詞"},
+    {"en":"role","jp":"役、役割","pos":"名詞"},
+    {"en":"use","jp":"〜を使う","pos":"動詞"},
+    {"en":"only","jp":"ただ〜だけ","pos":"副詞"},
+    {"en":"prop","jp":"小道具","pos":"名詞"},
+    {"en":"which","jp":"どちら、どれ","pos":"代名詞"},
+    {"en":"or","jp":"〜または…、それとも","pos":"接続詞"},
+    {"en":"casual","jp":"ふだん着の、カジュアルな","pos":"形容詞"},
+    {"en":"large","jp":"大きい","pos":"形容詞"},
+    {"en":"collection","jp":"コレクション、収集","pos":"名詞"},
+    {"en":"hand","jp":"手","pos":"名詞"},
+    {"en":"towel","jp":"タオル","pos":"名詞"},
+    {"en":"wear","jp":"〜を身につけている、着ている","pos":"動詞"},
+    {"en":"clothes","jp":"衣服","pos":"名詞"},
+    {"en":"soba","jp":"そば","pos":"名詞"},
+    {"en":"udon","jp":"うどん","pos":"名詞"},
+    {"en":"kabuki","jp":"歌舞伎","pos":"名詞"}
+  ]},
+  {"id":"u7p1","unit":"Unit 7","unitTitle":"An Online Tour of the U.K.","part":"Part 1","ptitle":"","page":"82-83","sem":2,words:[
+    {"en":"tomorrow","jp":"明日（は）","pos":"名詞"},
+    {"en":"plan","jp":"計画、予定","pos":"名詞"},
+    {"en":"free","jp":"ひまな","pos":"形容詞"},
+    {"en":"mean","jp":"〜を意味する、〜のことを言う","pos":"動詞"},
+    {"en":"forward","jp":"〔look forward toで〕前へ","pos":"副詞"},
+    {"en":"busy","jp":"忙しい","pos":"形容詞"},
+    {"en":"talk","jp":"話す、しゃべる","pos":"動詞"},
+    {"en":"up","jp":"上へ；〔What’s up?で〕どうしたの","pos":"副詞"}
+  ]},
+  {"id":"u7p2","unit":"Unit 7","unitTitle":"An Online Tour of the U.K.","part":"Part 2","ptitle":"","page":"84-85","sem":2,words:[
+    {"en":"market","jp":"市場","pos":"名詞"},
+    {"en":"souvenir","jp":"記念品、みやげ","pos":"名詞"},
+    {"en":"place","jp":"場所、ところ","pos":"名詞"},
+    {"en":"appear","jp":"現れる、姿を現す","pos":"動詞"},
+    {"en":"those","jp":"あれらの、それらの","pos":"代名詞"},
+    {"en":"London","jp":"ロンドン〔地名〕","pos":"名詞"},
+    {"en":"buy","jp":"〜を買う","pos":"動詞"},
+    {"en":"people","jp":"人々","pos":"名詞"}
+  ]},
+  {"id":"u7rt","unit":"Unit 7","unitTitle":"An Online Tour of the U.K.","part":"Read and Think","ptitle":"","page":"86-87","sem":2,words:[
+    {"en":"mom","jp":"お母さん、ママ","pos":"名詞"},
+    {"en":"dad","jp":"お父さん、パパ","pos":"名詞"},
+    {"en":"travel","jp":"旅行する","pos":"動詞"},
+    {"en":"angry","jp":"怒った","pos":"形容詞"},
+    {"en":"palace","jp":"宮殿","pos":"名詞"},
+    {"en":"exciting","jp":"わくわくさせる","pos":"形容詞"},
+    {"en":"late","jp":"遅れた、遅い","pos":"形容詞"},
+    {"en":"sorry","jp":"すまなく思って、気の毒で","pos":"形容詞"},
+    {"en":"funny","jp":"おかしい、こっけいな","pos":"形容詞"},
+    {"en":"OK","jp":"よろしい、オーケー","pos":"形容詞"}
+  ]},
+  {"id":"u8p1","unit":"Unit 8","unitTitle":"Think Globally, Act Locally","part":"Part 1","ptitle":"","page":"92-93","sem":2,words:[
+    {"en":"ethnic","jp":"民族（特有の）","pos":"形容詞"},
+    {"en":"Africa","jp":"アフリカ","pos":"名詞"},
+    {"en":"Kenya","jp":"ケニア","pos":"名詞"},
+    {"en":"volunteer","jp":"ボランティア","pos":"名詞"},
+    {"en":"need","jp":"困っている状態、貧困","pos":"名詞"},
+    {"en":"teach","jp":"〔〜に〕（〜を）教える","pos":"動詞"},
+    {"en":"try","jp":"〜を試す、やってみる、努力する","pos":"動詞"},
+    {"en":"best","jp":"最もよいもの、最良の状態","pos":"名詞"},
+    {"en":"respect","jp":"〜を尊重する、尊敬する","pos":"動詞"},
+    {"en":"become","jp":"〔〜に〕なる","pos":"動詞"},
+    {"en":"cousin","jp":"いとこ","pos":"名詞"},
+    {"en":"child","jp":"子ども","pos":"名詞"},
+    {"en":"children","jp":"child（子ども）の複数形","pos":"名詞"},
+    {"en":"country","jp":"国","pos":"名詞"},
+    {"en":"always","jp":"いつも","pos":"副詞"}
+  ]},
+  {"id":"u8p2","unit":"Unit 8","unitTitle":"Think Globally, Act Locally","part":"Part 2","ptitle":"","page":"94-95","sem":2,words:[
+    {"en":"African","jp":"アフリカ（人）の","pos":"形容詞"},
+    {"en":"reduce","jp":"〔数量などを〕減らす、少なくする","pos":"動詞"},
+    {"en":"waste","jp":"ごみ、廃棄物","pos":"名詞"},
+    {"en":"plastic","jp":"プラスチック〔ビニール〕製の","pos":"形容詞"},
+    {"en":"paper","jp":"紙の","pos":"形容詞"},
+    {"en":"straw","jp":"ストロー","pos":"名詞"},
+    {"en":"original","jp":"独創的な、独自の","pos":"形容詞"},
+    {"en":"reusable","jp":"再利用できる","pos":"形容詞"},
+    {"en":"course","jp":"〔of courseで〕コース、進路","pos":"名詞"},
+    {"en":"meat","jp":"肉","pos":"名詞"},
+    {"en":"pie","jp":"パイ","pos":"名詞"},
+    {"en":"bean","jp":"豆","pos":"名詞"},
+    {"en":"soup","jp":"スープ","pos":"名詞"},
+    {"en":"chicken","jp":"とり肉、ニワトリ","pos":"名詞"},
+    {"en":"curry","jp":"カレー","pos":"名詞"}
+  ]},
+  {"id":"u8rt","unit":"Unit 8","unitTitle":"Think Globally, Act Locally","part":"Read and Think","ptitle":"We Need Your Help!","page":"96-97","sem":2,words:[
+    {"en":"well","jp":"井戸","pos":"名詞"},
+    {"en":"other","jp":"ほかの、別の","pos":"形容詞"},
+    {"en":"village","jp":"村","pos":"名詞"},
+    {"en":"collect","jp":"〜を集める","pos":"動詞"},
+    {"en":"far","jp":"遠くに、遠い","pos":"副詞"},
+    {"en":"group","jp":"集団、グループ","pos":"名詞"},
+    {"en":"build","jp":"〜を建てる","pos":"動詞"},
+    {"en":"these","jp":"これらの","pos":"代名詞"},
+    {"en":"money","jp":"お金","pos":"名詞"},
+    {"en":"get","jp":"〜を得る、手に入れる","pos":"動詞"},
+    {"en":"clean","jp":"きれいな、清潔な","pos":"形容詞"},
+    {"en":"happy","jp":"幸せな、うれしい","pos":"形容詞"},
+    {"en":"river","jp":"川","pos":"名詞"},
+    {"en":"hot","jp":"暑い、熱い","pos":"形容詞"},
+    {"en":"hungry","jp":"空腹の、おなかのすいた","pos":"形容詞"}
+  ]},
+  {"id":"u9p1","unit":"Unit 9","unitTitle":"Winter Vacation","part":"Part 1","ptitle":"","page":"104-105","sem":3,words:[
+    {"en":"back","jp":"戻って、返して","pos":"副詞"},
+    {"en":"during","jp":"〔〜の〕間ずっと、〜の間に","pos":"前置詞"},
+    {"en":"stay","jp":"滞在する、泊まる","pos":"動詞"},
+    {"en":"snowboarding","jp":"スノーボード（をすること）","pos":"名詞"},
+    {"en":"relax","jp":"くつろぐ","pos":"動詞"},
+    {"en":"met","jp":"meet の過去形","pos":"動詞"},
+    {"en":"Vancouver","jp":"バンクーバー〔地名〕","pos":"名詞"},
+    {"en":"went","jp":"go の過去形","pos":"動詞"},
+    {"en":"vacation","jp":"休暇","pos":"名詞"},
+    {"en":"mountain","jp":"山","pos":"名詞"},
+    {"en":"saw","jp":"see の過去形","pos":"動詞"}
+  ]},
+  {"id":"u9p2","unit":"Unit 9","unitTitle":"Winter Vacation","part":"Part 2","ptitle":"","page":"106-107","sem":3,words:[
+    {"en":"did","jp":"do の過去形","pos":"動詞"},
+    {"en":"traditional","jp":"伝統的な","pos":"形容詞"},
+    {"en":"special","jp":"特別な","pos":"形容詞"},
+    {"en":"grandparent","jp":"祖父、祖母","pos":"名詞"},
+    {"en":"wrote","jp":"write の過去形","pos":"動詞"},
+    {"en":"ate","jp":"eat の過去形","pos":"動詞"},
+    {"en":"card","jp":"カード、はがき","pos":"名詞"},
+    {"en":"shrine","jp":"神社","pos":"名詞"},
+    {"en":"osechi","jp":"おせち料理","pos":"名詞"}
+  ]},
+  {"id":"u9rt","unit":"Unit 9","unitTitle":"Winter Vacation","part":"Read and Think","ptitle":"New Year in Japan","page":"108-109","sem":3,words:[
+    {"en":"spent","jp":"spend の過去形","pos":"動詞"},
+    {"en":"came","jp":"come の過去形","pos":"動詞"},
+    {"en":"bought","jp":"buy の過去形","pos":"動詞"},
+    {"en":"read","jp":"read の過去形〔発音は red〕","pos":"動詞"},
+    {"en":"said","jp":"say の過去形","pos":"動詞"},
+    {"en":"charm","jp":"お守り","pos":"名詞"},
+    {"en":"got","jp":"get の過去形","pos":"動詞"},
+    {"en":"wooden","jp":"木製の","pos":"形容詞"},
+    {"en":"wish","jp":"願い、願いごと","pos":"名詞"},
+    {"en":"future","jp":"未来、将来","pos":"名詞"},
+    {"en":"bad","jp":"悪い","pos":"形容詞"},
+    {"en":"tablet","jp":"タブレット；（木の）板","pos":"名詞"},
+    {"en":"had","jp":"have の過去形","pos":"動詞"},
+    {"en":"temple","jp":"寺","pos":"名詞"},
+    {"en":"orange","jp":"オレンジ、みかん","pos":"名詞"}
+  ]},
+  {"id":"u10p1","unit":"Unit 10","unitTitle":"This Year's Memories","part":"Part 1","ptitle":"","page":"114-115","sem":3,words:[
+    {"en":"remember","jp":"〔〜を〕思い出す、覚えている","pos":"動詞"},
+    {"en":"bored","jp":"退屈した、うんざりした","pos":"形容詞"},
+    {"en":"were","jp":"are の過去形","pos":"動詞"},
+    {"en":"realize","jp":"〔〜に〕だと気づく","pos":"動詞"},
+    {"en":"made","jp":"make の過去形","pos":"動詞"},
+    {"en":"mistake","jp":"間違い、まちがい","pos":"名詞"},
+    {"en":"anyone","jp":"〔否定文で〕だれも；だれでも","pos":"代名詞"},
+    {"en":"won","jp":"win の過去形","pos":"動詞"},
+    {"en":"anyway","jp":"とにかく、それでも","pos":"副詞"},
+    {"en":"chorus","jp":"合唱","pos":"名詞"},
+    {"en":"contest","jp":"コンテスト、競技会","pos":"名詞"},
+    {"en":"was","jp":"am／is の過去形","pos":"動詞"},
+    {"en":"memory","jp":"思い出、記憶","pos":"名詞"}
+  ]},
+  {"id":"u10p2","unit":"Unit 10","unitTitle":"This Year's Memories","part":"Part 2","ptitle":"","page":"116-117","sem":3,words:[
+    {"en":"hey","jp":"やあ、おい、ちょっと","pos":"感嘆詞"},
+    {"en":"break","jp":"休憩","pos":"名詞"},
+    {"en":"then","jp":"そのとき（に）","pos":"副詞"},
+    {"en":"bring","jp":"〔〜を〕もたらす","pos":"動詞"},
+    {"en":"heart","jp":"心臓、心","pos":"名詞"},
+    {"en":"beat","jp":"どきどきする","pos":"動詞"},
+    {"en":"way","jp":"道、道路","pos":"名詞"},
+    {"en":"each","jp":"それぞれの、各自の","pos":"形容詞"},
+    {"en":"album","jp":"アルバム","pos":"名詞"},
+    {"en":"yesterday","jp":"昨日（は）","pos":"名詞"},
+    {"en":"fast","jp":"速く、速い","pos":"副詞"}
+  ]},
+  {"id":"u10rt","unit":"Unit 10","unitTitle":"This Year's Memories","part":"Read and Think","ptitle":"My Best Memory","page":"118-119","sem":3,words:[
+    {"en":"trip","jp":"旅行","pos":"名詞"},
+    {"en":"campground","jp":"キャンプ場","pos":"名詞"},
+    {"en":"set","jp":"〜を置く、整える（過去形も set）","pos":"動詞"},
+    {"en":"tent","jp":"テント","pos":"名詞"},
+    {"en":"main","jp":"主な、おもな","pos":"形容詞"},
+    {"en":"campfire","jp":"キャンプファイヤー","pos":"名詞"},
+    {"en":"camping","jp":"キャンプ","pos":"名詞"},
+    {"en":"night","jp":"夜","pos":"名詞"},
+    {"en":"event","jp":"行事、イベント","pos":"名詞"}
+  ]},
+  {"id":"rle1","unit":"Real Life English","unitTitle":"","part":"1","ptitle":"コマーシャル","page":"69","sem":2,words:[
+    {"en":"ukulele","jp":"ウクレレ","pos":"名詞"}
+  ]},
+  {"id":"rle2","unit":"Real Life English","unitTitle":"","part":"2","ptitle":"友達の家で（許可・依頼）","page":"79","sem":2,words:[
+    {"en":"open","jp":"開ける；開いた","pos":"動詞"},
+    {"en":"close","jp":"閉じる、閉める","pos":"動詞"},
+    {"en":"window","jp":"窓","pos":"名詞"},
+    {"en":"sure","jp":"もちろん、確かな","pos":"形容詞"},
+    {"en":"problem","jp":"問題","pos":"名詞"},
+    {"en":"little","jp":"小さい；少しの","pos":"形容詞"},
+    {"en":"dark","jp":"暗い","pos":"形容詞"},
+    {"en":"light","jp":"明かり、電灯","pos":"名詞"},
+    {"en":"just","jp":"ちょうど、ただ〜だけ","pos":"副詞"},
+    {"en":"moment","jp":"瞬間、ちょっとの間","pos":"名詞"},
+    {"en":"off","jp":"離れて；（スイッチが）切れて","pos":"副詞"},
+    {"en":"borrow","jp":"〜を借りる","pos":"動詞"},
+    {"en":"help","jp":"〜を助ける、手伝う","pos":"動詞"},
+    {"en":"homework","jp":"宿題","pos":"名詞"}
+  ]},
+  {"id":"rle3","unit":"Real Life English","unitTitle":"","part":"3","ptitle":"道案内（質問・説明）","page":"89","sem":2,words:[
+    {"en":"pardon","jp":"〔Pardon me?で〕もう一度言ってください","pos":"動詞"},
+    {"en":"along","jp":"〜に沿って","pos":"前置詞"},
+    {"en":"street","jp":"通り","pos":"名詞"},
+    {"en":"straight","jp":"まっすぐに","pos":"副詞"},
+    {"en":"factory","jp":"工場","pos":"名詞"},
+    {"en":"building","jp":"建物、ビル","pos":"名詞"},
+    {"en":"woman","jp":"女性、女の人","pos":"名詞"},
+    {"en":"hospital","jp":"病院","pos":"名詞"},
+    {"en":"left","jp":"左、左に","pos":"名詞"},
+    {"en":"right","jp":"右、右に","pos":"名詞"},
+    {"en":"museum","jp":"博物館、美術館","pos":"名詞"},
+    {"en":"library","jp":"図書館","pos":"名詞"}
+  ]},
+  {"id":"rle4","unit":"Real Life English","unitTitle":"","part":"4","ptitle":"レストラン（注文する）","page":"99","sem":2,words:[
+    {"en":"server","jp":"（飲食店の）給仕係、店員","pos":"名詞"},
+    {"en":"would","jp":"〔would likeで〕〜がほしい","pos":"助動詞"},
+    {"en":"anything","jp":"〔疑問文で〕何か","pos":"代名詞"},
+    {"en":"else","jp":"そのほかに","pos":"副詞"},
+    {"en":"full","jp":"満腹の、いっぱいの","pos":"形容詞"},
+    {"en":"mushroom","jp":"マッシュルーム、きのこ","pos":"名詞"},
+    {"en":"steak","jp":"ステーキ","pos":"名詞"},
+    {"en":"salad","jp":"サラダ","pos":"名詞"},
+    {"en":"dessert","jp":"デザート","pos":"名詞"}
+  ]},
+  {"id":"rle5","unit":"Real Life English","unitTitle":"","part":"5","ptitle":"旅先からの便り（絵はがき）","page":"111","sem":3,words:[
+    {"en":"dear","jp":"親愛なる〔手紙の書き出し〕","pos":"形容詞"},
+    {"en":"grandma","jp":"おばあちゃん","pos":"名詞"},
+    {"en":"grandpa","jp":"おじいちゃん","pos":"名詞"},
+    {"en":"ski","jp":"スキーをする","pos":"動詞"},
+    {"en":"fell","jp":"fall の過去形","pos":"動詞"},
+    {"en":"snow","jp":"雪","pos":"名詞"},
+    {"en":"outside","jp":"外で、外側","pos":"副詞"},
+    {"en":"miss","jp":"〜がいなくてさびしく思う","pos":"動詞"},
+    {"en":"care","jp":"世話、注意","pos":"名詞"},
+    {"en":"down","jp":"下へ","pos":"副詞"},
+    {"en":"hotel","jp":"ホテル","pos":"名詞"}
+  ]},
+  {"id":"rle6","unit":"Real Life English","unitTitle":"","part":"6","ptitle":"病院にて（症状を伝える）","page":"121","sem":3,words:[
+    {"en":"wrong","jp":"調子が悪い、まちがった","pos":"形容詞"},
+    {"en":"stomachache","jp":"腹痛、胃痛","pos":"名詞"},
+    {"en":"before","jp":"〜の前に","pos":"前置詞"},
+    {"en":"mild","jp":"軽い、おだやかな","pos":"形容詞"},
+    {"en":"medicine","jp":"薬","pos":"名詞"},
+    {"en":"rest","jp":"休み、休息","pos":"名詞"},
+    {"en":"headache","jp":"頭痛","pos":"名詞"},
+    {"en":"fever","jp":"熱","pos":"名詞"},
+    {"en":"toothache","jp":"歯痛","pos":"名詞"},
+    {"en":"doctor","jp":"医者","pos":"名詞"}
+  ]},
+  {"id":"sa1","unit":"Stage Activity","unitTitle":"","part":"1","ptitle":"“All about Me” Poster","page":"54-55","sem":1,words:[
+    {"en":"poster","jp":"ポスター","pos":"名詞"},
+    {"en":"age","jp":"年齢","pos":"名詞"},
+    {"en":"movie","jp":"映画","pos":"名詞"},
+    {"en":"student","jp":"生徒、学生","pos":"名詞"},
+    {"en":"much","jp":"多くの、たくさんの","pos":"形容詞"},
+    {"en":"starter","jp":"先発メンバー、スターター","pos":"名詞"},
+    {"en":"famous","jp":"有名な","pos":"形容詞"},
+    {"en":"tell","jp":"〜を伝える、話す","pos":"動詞"},
+    {"en":"subject","jp":"教科、科目","pos":"名詞"},
+    {"en":"every","jp":"毎〜、すべての","pos":"形容詞"},
+    {"en":"big","jp":"大きい","pos":"形容詞"},
+    {"en":"player","jp":"選手","pos":"名詞"}
+  ]},
+  {"id":"sa2","unit":"Stage Activity","unitTitle":"","part":"2","ptitle":"My Hero","page":"100-101","sem":2,words:[
+    {"en":"voice","jp":"声","pos":"名詞"},
+    {"en":"word","jp":"単語、ことば","pos":"名詞"},
+    {"en":"cheer","jp":"〜を元気づける、応援する","pos":"動詞"},
+    {"en":"concert","jp":"コンサート","pos":"名詞"},
+    {"en":"dome","jp":"ドーム","pos":"名詞"},
+    {"en":"stage","jp":"舞台、ステージ","pos":"名詞"},
+    {"en":"performance","jp":"演技、演奏、パフォーマンス","pos":"名詞"},
+    {"en":"again","jp":"再び、もう一度","pos":"副詞"},
+    {"en":"hero","jp":"英雄、ヒーロー、あこがれの人","pos":"名詞"},
+    {"en":"singer","jp":"歌手","pos":"名詞"},
+    {"en":"world","jp":"世界","pos":"名詞"},
+    {"en":"music","jp":"音楽","pos":"名詞"}
+  ]},
+  {"id":"sa3","unit":"Stage Activity","unitTitle":"","part":"3","ptitle":"My Favorite Event This Year","page":"124-125","sem":3,words:[
+    {"en":"ran","jp":"run の過去形","pos":"動詞"},
+    {"en":"relay","jp":"リレー（競走）","pos":"名詞"},
+    {"en":"another","jp":"もう1つの、別の","pos":"形容詞"},
+    {"en":"runner","jp":"走者、ランナー","pos":"名詞"},
+    {"en":"behind","jp":"〜の後ろに","pos":"前置詞"}
+  ]},
+  {"id":"summer","unit":"夏休み特集","unitTitle":"","part":"特集","ptitle":"Our Summer Vacations（絵日記）","page":"56-60","sem":2,words:[
+    {"en":"watermelon","jp":"スイカ","pos":"名詞"},
+    {"en":"camping","jp":"キャンプ","pos":"名詞"},
+    {"en":"sea","jp":"海","pos":"名詞"},
+    {"en":"beach","jp":"浜辺、ビーチ","pos":"名詞"},
+    {"en":"star","jp":"星","pos":"名詞"},
+    {"en":"delicious","jp":"とてもおいしい","pos":"形容詞"}
+  ]},
+  {"id":"lr1","unit":"Let's Read","unitTitle":"","part":"Reading","ptitle":"Gon, the Fox","page":"126-128","sem":3,words:[
+    {"en":"naughty","jp":"いたずらな","pos":"形容詞"},
+    {"en":"trick","jp":"いたずら","pos":"名詞"},
+    {"en":"crept","jp":"creep（はう）の過去形","pos":"動詞"},
+    {"en":"let","jp":"〜の状態にさせる、〜させる","pos":"動詞"},
+    {"en":"shout","jp":"(…と)さけぶ","pos":"動詞"},
+    {"en":"escape","jp":"(…から)逃げる","pos":"動詞"},
+    {"en":"later","jp":"あとで","pos":"副詞"},
+    {"en":"thought","jp":"think の過去形","pos":"動詞"},
+    {"en":"die","jp":"死ぬ","pos":"動詞"},
+    {"en":"alone","jp":"ひとりだけの、ひとりで","pos":"形容詞"},
+    {"en":"took","jp":"take の過去形","pos":"動詞"},
+    {"en":"vendor","jp":"もの売り","pos":"名詞"},
+    {"en":"cart","jp":"手押し車","pos":"名詞"},
+    {"en":"left","jp":"leave（…を置いていく）の過去形","pos":"動詞"},
+    {"en":"brought","jp":"bring の過去形","pos":"動詞"},
+    {"en":"chestnut","jp":"クリ","pos":"名詞"},
+    {"en":"heard","jp":"hear（…を聞く）の過去形","pos":"動詞"},
+    {"en":"something","jp":"何か","pos":"代名詞"},
+    {"en":"himself","jp":"彼自身に","pos":"代名詞"},
+    {"en":"neighbor","jp":"近所の人","pos":"名詞"},
+    {"en":"receive","jp":"…を受け取る","pos":"動詞"},
+    {"en":"someone","jp":"だれか","pos":"代名詞"},
+    {"en":"thing","jp":"もの、こと","pos":"名詞"},
+    {"en":"god","jp":"神","pos":"名詞"},
+    {"en":"through","jp":"…を通って","pos":"前置詞"},
+    {"en":"door","jp":"ドア、戸","pos":"名詞"},
+    {"en":"into","jp":"…の中へ","pos":"前置詞"},
+    {"en":"pick","jp":"〔pick upで〕…を手に取る","pos":"動詞"},
+    {"en":"gun","jp":"銃","pos":"名詞"},
+    {"en":"bang","jp":"ズドン、バン","pos":"名詞"},
+    {"en":"ground","jp":"地面","pos":"名詞"},
+    {"en":"fresh","jp":"新鮮な","pos":"形容詞"},
+    {"en":"floor","jp":"床","pos":"名詞"},
+    {"en":"nod","jp":"うなずく","pos":"動詞"},
+    {"en":"weakly","jp":"弱く","pos":"副詞"},
+    {"en":"drop","jp":"…を落とす","pos":"動詞"},
+    {"en":"smoke","jp":"煙","pos":"名詞"},
+    {"en":"rose","jp":"rise（のぼる）の過去形","pos":"動詞"},
+    {"en":"out","jp":"外へ","pos":"副詞"}
+  ]}
+];
+</script>
+<script>
+// ============================================================
+// 手書きの読みとりと採点
+// ------------------------------------------------------------
+// 読みとりは Google の手書き入力（inputtools.google.com）を使う。無料・登録不要で、
+// ブラウザから直接呼べる（Access-Control-Allow-Origin: *）。送るのは書いた線の座標だけ
+// （生徒の名前・ID などは一切送らない）。公式に公開された API ではないので、
+// 止まったときは「読みとりの通信ができません」と出るだけで、ツール自体は壊れない。
+//
+// ⚠ 単語をまるごと読ませると、英語の辞書でつづりのまちがいを直して読んでしまう
+//   （frend → friend、becuse → because、beautifl → beautiful が1番目の候補になる。
+//    辞書を持たない言語の設定にしても直された）。これをそのまま採点に使うと、
+//   つづりのまちがいが正解になる。
+// そこで、書いた線を「1文字ぶんのかたまり」に分けて、かたまりごとに読ませる
+// （1回の通信にまとめて送る）。1文字ずつなら辞書で直しようがない。
+// 採点は「かたまりごとの候補（上位 CAND_K 個）をつないで、正解のつづりが作れるか」。
+//   ・l と 1、o と 0、c と C のような「形のまぎらわしさ」は候補に入るので許す
+//   ・文字が足りない／多い／入れかわっているつづりは、どうつないでも作れないので不正解
+// 画面の「読みとり」には各かたまりの1番目の候補を出す（答えを知らない処理なので、
+// 読みとりの表示から答えがばれることはない）。
+// ============================================================
+var LH = 200;                 // キャンバスの論理座標の高さ（4線の間隔＝U）
+var U = 40;                   // 4線の1すき間（小文字の x の高さ）
+var GUIDE_Y = [40, 80, 120, 160];   // 4線（3本目＝基線は赤）
+var CAND_K = 4;               // かたまりごとに見る候補の数（小文字にそろえて重複を除いた数）
+var REC_URL = 'https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8';
+var REC_TIMEOUT_MS = 8000;
+var REC_DELAY_MS = 450;       // 書き終わってから読みとりを始めるまで
+
+// ---- 線を1文字ぶんのかたまりに分ける ----
+// stroke = [[x...],[y...],[t...]]（論理座標）。返り値 = [{strokes, x0, x1, small}]（左から順）
+// 次のどちらかなら同じ文字とみなす:
+//   ・2つの横はばが「せまい方の 4割以上」重なる（y の2画は 4割ちょっとしか重ならない）
+//   ・線どうしがくっついている（m の2つ目の山・k のうで・y の2画目は、横の重なりが少なくても棒にふれている）
+// i・j の点や細い縦線は最低のはばを持たせてから比べる（点が少し右にずれても棒とくっつく）。
+// t の横棒がとなりの文字に少しかかる程度では、くっつかない。
+// となりの文字にふれて書くと2文字で1かたまりになるが、2文字なら辞書で直される心配はほぼ無い。
+var TOUCH_D = U * 0.12;       // これより近い線は「くっついている」
+// 点 (px,py) と線分の距離の2乗
+function segD2(px, py, x1, y1, x2, y2){
+  var vx = x2 - x1, vy = y2 - y1, L = vx * vx + vy * vy;
+  var t = L ? ((px - x1) * vx + (py - y1) * vy) / L : 0;
+  t = t < 0 ? 0 : (t > 1 ? 1 : t);
+  var dx = px - (x1 + t * vx), dy = py - (y1 + t * vy);
+  return dx * dx + dy * dy;
+}
+// 線 sa の点のどれかが、線 sb（折れ線）に TOUCH_D 以内で近づくか
+function nearLine(sa, sb){
+  var d2 = TOUCH_D * TOUCH_D, xs = sb[0], ys = sb[1];
+  for (var p = 0; p < sa[0].length; p++) {
+    var px = sa[0][p], py = sa[1][p];
+    if (xs.length === 1) { if (segD2(px, py, xs[0], ys[0], xs[0], ys[0]) <= d2) return true; continue; }
+    for (var q = 1; q < xs.length; q++) {
+      if (segD2(px, py, xs[q-1], ys[q-1], xs[q], ys[q]) <= d2) return true;
+    }
+  }
+  return false;
+}
+function strokesTouch(a, b){
+  for (var i = 0; i < a.length; i++) {
+    for (var j = 0; j < b.length; j++) {
+      if (nearLine(a[i], b[j]) || nearLine(b[j], a[i])) return true;
+    }
+  }
+  return false;
+}
+function clusterStrokes(strokes){
+  var minW = U * 0.3;
+  var boxes = strokes.filter(function(s){ return s[0].length; }).map(function(s){
+    var xs = s[0], ys = s[1];
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    return { strokes:[s], x0:x0, x1:x1, y0:y0, y1:y1 };
+  });
+  function padded(b){
+    var w = b.x1 - b.x0;
+    if (w >= minW) return [b.x0, b.x1];
+    var c = (b.x0 + b.x1) / 2;
+    return [c - minW/2, c + minW/2];
+  }
+  function shouldMerge(a, b){
+    var pa = padded(a), pb = padded(b);
+    var ov = Math.min(pa[1], pb[1]) - Math.max(pa[0], pb[0]);
+    var narrow = Math.min(pa[1]-pa[0], pb[1]-pb[0]);
+    if (ov > 0 && ov >= narrow * 0.4) return true;
+    // 外わくが（ふれる距離まで）重ならなければ、線がくっつくことは無い
+    if (a.x0 > b.x1 + TOUCH_D || b.x0 > a.x1 + TOUCH_D || a.y0 > b.y1 + TOUCH_D || b.y0 > a.y1 + TOUCH_D) return false;
+    return strokesTouch(a.strokes, b.strokes);
+  }
+  function absorb(a, b){
+    a.strokes = a.strokes.concat(b.strokes);
+    a.x0 = Math.min(a.x0, b.x0); a.x1 = Math.max(a.x1, b.x1);
+    a.y0 = Math.min(a.y0, b.y0); a.y1 = Math.max(a.y1, b.y1);
+  }
+  function isDot(b){ return (b.x1 - b.x0) < U * 0.3 && (b.y1 - b.y0) < U * 0.3; }
+  // 点（i・j の点、ピリオド）は先に外して、ほかの線だけでかたまりを作る
+  var dots = boxes.filter(isDot);
+  boxes = boxes.filter(function(b){ return !isDot(b); });
+  var changed = true;
+  while (changed) {
+    changed = false;
+    outer:
+    for (var i = 0; i < boxes.length; i++) {
+      for (var j = i + 1; j < boxes.length; j++) {
+        if (shouldMerge(boxes[i], boxes[j])) {
+          absorb(boxes[i], boxes[j]);
+          boxes.splice(j, 1);
+          changed = true;
+          break outer;
+        }
+      }
+    }
+  }
+  // 点は「真下にある、横にいちばん近いかたまり」にくっつける（i・j の点が少し横にずれても棒の字になる）。
+  // 下にかたまりが無い点（基線のピリオド・うっかり触れた跡）はそれだけで1かたまり＝採点では読まなくてよい。
+  dots.forEach(function(d){
+    var cx = (d.x0 + d.x1) / 2, best = null, bestD = U * 0.35;
+    boxes.forEach(function(b){
+      if (isDot(b) || b.y0 < d.y1 - U * 0.15) return;     // 点より上にはみ出すかたまりは、点の「下」ではない
+      var dx = cx < b.x0 ? b.x0 - cx : (cx > b.x1 ? cx - b.x1 : 0);
+      if (dx <= bestD) { bestD = dx; best = b; }
+    });
+    if (best) absorb(best, d); else boxes.push(d);
+  });
+  boxes.sort(function(a, b){ return (a.x0 + a.x1) - (b.x0 + b.x1); });
+  boxes.forEach(function(b){
+    // 点やちょんと付いた線（ピリオド・うっかり触れた跡）
+    b.small = (b.x1 - b.x0) < U * 0.3 && (b.y1 - b.y0) < U * 0.3;
+  });
+  return boxes;
+}
+
+// このかたまりは何文字か＝「英字として自然な候補」のうち1番目の文字数。
+//   数字・記号の候補（a を丸と棒に分けて書くと「10」「OI」のように読まれる）と、
+//   2文字目以降に大文字がまじる候補（OI）は飛ばす。
+function lettersOf(raw){
+  for (var i = 0; i < raw.length && i < 6; i++) {
+    var s = String(raw[i]);
+    if (/^[A-Za-z]$/.test(s) || /^[A-Za-z][a-z]+$/.test(s)) return s;
+  }
+  return null;
+}
+// 候補を小文字にそろえ、重複を除いて上位 CAND_K 個のうち、このかたまりの文字数と同じものだけ。
+// ⚠ 文字数をしぼらないと、1文字のかたまりの下の方に混ざる「bo」「rr」「po」「ai」で
+//   文字を足せてしまう（symbl→symbol・sory→sorry・pster→poster・hawai→hawaii が正解になった）。
+// ⚠ 先に上位 CAND_K 個に切ってから文字数でしぼる（しぼってから切ると、下位の候補が繰り上がって甘くなる）。
+// ⚠ 2文字以上のかたまり（となりの字にふれて書いた）は、その読み1つだけ。
+//   下位に「te」のような順番の入れかわった候補が混ざり、etll→tell・laetr→later が正解になった。
+function normCands(list){
+  var all = [];
+  (list || []).forEach(function(s){
+    var t = String(s).toLowerCase().replace(/\s+/g, '');
+    if (t && all.indexOf(t) < 0) all.push(t);
+  });
+  if (!all.length) return [];
+  var head = lettersOf(list || []);
+  if (head && head.length >= 2) return [head.toLowerCase()];
+  var n = head ? head.length : all[0].length;
+  return all.slice(0, CAND_K).filter(function(t){ return t.length === n; });
+}
+function isPunct(s){ return /^[.,'`´・。、:;]+$/.test(s); }
+
+// 読みとりの表示用：かたまりごとに、文字数を決めた候補（lettersOf。無ければ1番目）を小文字で
+function literalOf(recs){
+  return recs.map(function(r){
+    if (r.small && r.cands.length && isPunct(r.cands[0])) return '';
+    if (!r.raw.length) return r.small ? '' : '?';     // 候補が空で返った（Google が混んでいた）
+    var head = lettersOf(r.raw);
+    return String(head != null ? head : (r.raw[0] || '')).toLowerCase();
+  }).join('');
+}
+
+// 採点：かたまりごとの候補をつないで target が作れるか（大文字小文字は区別しない）
+// recs = [{cands:[小文字の候補...], small:bool}]
+function canSpell(target, recs){
+  var t = String(target).toLowerCase();
+  var reach = [0];
+  for (var i = 0; i < recs.length; i++) {
+    var r = recs[i], next = [];
+    var add = function(p){ if (next.indexOf(p) < 0) next.push(p); };
+    // 点・ピリオドのような小さなかたまりは、読まなくてもよい
+    if (r.small && r.cands.length && isPunct(r.cands[0])) reach.forEach(add);
+    reach.forEach(function(p){
+      r.cands.forEach(function(c){
+        if (t.substr(p, c.length) === c) add(p + c.length);
+      });
+    });
+    reach = next;
+    if (!reach.length) return false;
+  }
+  return reach.indexOf(t.length) >= 0;
+}
+
+// Google へ1回の通信で、かたまりの数だけ読みとりを頼む
+function recognizeClusters(clusters, width){
+  var body = {
+    options: 'enable_pre_space',
+    requests: clusters.map(function(c){
+      return {
+        writing_guide: { writing_area_width: Math.round(width), writing_area_height: LH },
+        ink: c.strokes,
+        language: 'en'
+      };
+    })
+  };
+  var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, REC_TIMEOUT_MS);
+  return fetch(REC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: ctl ? ctl.signal : undefined
+  }).then(function(res){
+    if (!res.ok) throw new Error('http ' + res.status);
+    return res.json();
+  }).then(function(j){
+    clearTimeout(timer);
+    if (!j || j[0] !== 'SUCCESS' || !Array.isArray(j[1])) throw new Error('bad response');
+    return clusters.map(function(c, i){
+      var raw = (j[1][i] && Array.isArray(j[1][i][1])) ? j[1][i][1] : [];
+      return { raw: raw, cands: normCands(raw), small: c.small, x0: c.x0, x1: c.x1 };
+    });
+  }, function(e){ clearTimeout(timer); throw e; });
+}
+
+// ⚠ Google が混んでいると、SUCCESS なのに一部のかたまりの候補が空で返ることがある
+//   （テストで8本同時に送ったときに起きた。空のまま採点すると「cllectio」のように文字が抜けて不正解になる）。
+//   教室で何人もが同じ回線から一斉に使うと起こりうるので、空があれば少し待って1回だけ送り直す。
+//   それでも空なら、採点しない（check() が「読みとれない文字があります」と出す）。
+function hasEmpty(recs){
+  return recs.some(function(r){ return !r.raw.length && !r.small; });
+}
+function recognizeWithRetry(clusters, width){
+  return recognizeClusters(clusters, width).then(function(recs){
+    if (!hasEmpty(recs)) return recs;
+    return new Promise(function(ok){ setTimeout(ok, 400 + Math.random() * 400); })
+      .then(function(){ return recognizeClusters(clusters, width); });
+  });
+}
+
+// テスト用に外から見えるようにしておく
+window.TG = { hasEmpty: hasEmpty, clusterStrokes: clusterStrokes, canSpell: canSpell, literalOf: literalOf, normCands: normCands, lettersOf: lettersOf, U: U, LH: LH, GUIDE_Y: GUIDE_Y };
+</script>
+<script>
+// ============================================================
+// 学習記録（divp-core.js）
+//   unit_key = english_js1_tegaki / question_key = write（日本語→英単語を手書き）
+//   question_params = {cat: グループid, en: 単語}。英単語練習（{lv,cat,en}）とは単元が別なので lv は持たない。
+//   ⚠ この形を変えると既存 pending の params_hash と合わなくなる（2連続正解しても解き直しから消えない）。
+// ============================================================
+function safeDivpAnswer(ok, info){
+  if (window.Divp && typeof Divp.answer === 'function') { try { Divp.answer(ok, info); } catch (e) {} }
+}
+function safeDivpCorrect(sel){
+  if (window.Divp && typeof Divp.correct === 'function') { try { Divp.correct(sel, { fadeMs: 1200 }); } catch (e) {} }
+}
+function safeDivpIncorrect(sel){
+  if (window.Divp && typeof Divp.incorrect === 'function') { try { Divp.incorrect(sel); } catch (e) {} }
+}
+// カードを使い回すので、次の問題の前に前回のはんこ／バッジを消す
+function safeDivpClear(sel){
+  var card = document.querySelector(sel);
+  if (card) card.querySelectorAll('.divp-hanko, .divp-nice').forEach(function(el){ el.remove(); });
+}
+// save_answer.php は答えを100バイトで切る（文字の途中で切れないよう先に切る）
+function capBytes(s, max){
+  s = String(s == null ? '' : s);
+  var enc = null; try { enc = new TextEncoder(); } catch (e) {}
+  if (!enc) return s.length * 3 <= max ? s : s.slice(0, Math.floor(max / 3));
+  if (enc.encode(s).length <= max) return s;
+  var out = '';
+  for (var ch of s) { if (enc.encode(out + ch).length > max) break; out += ch; }
+  return out;
+}
+
+// ============================================================
+// 画面
+// ============================================================
+var $ = function(id){ return document.getElementById(id); };
+var GROUPS = WORD_DATA.slice().sort(function(a, b){
+  var pa = parseInt(a.page, 10) || 0, pb = parseInt(b.page, 10) || 0;
+  return pa - pb;
+});
+
+function groupLabel(g){
+  var p = g.part ? (/^\d+$/.test(g.part) ? g.unit + ' ' + g.part : g.part) : g.unit;
+  return p;
+}
+function groupTitle(g){
+  return g.unit + (g.part ? ' ' + g.part : '');
+}
+
+function show(id){
+  ['scr-menu', 'scr-play', 'scr-result'].forEach(function(s){ $(s).hidden = (s !== id); });
+  window.scrollTo(0, 0);
+}
+
+function buildMenu(){
+  var box = $('menu-list'), html = '', curUnit = null;
+  GROUPS.forEach(function(g){
+    if (g.unit !== curUnit) {
+      if (curUnit !== null) html += '</div>';
+      curUnit = g.unit;
+      html += '<div class="unit-head">' + esc(g.unit) + (g.unitTitle ? ' <span class="ut">' + esc(g.unitTitle) + '</span>' : '') + '</div><div class="grp-grid">';
+    }
+    html += '<button class="grp-card" data-gid="' + esc(g.id) + '">'
+      + '<div class="gp">' + esc(g.part || g.unit) + '</div>'
+      + '<div class="gt">' + esc(g.ptitle || '') + '</div>'
+      + '<div class="gc"><b>' + g.words.length + '</b> 語' + (g.page ? '　p.' + esc(g.page) : '') + '</div>'
+      + '</button>';
+  });
+  if (curUnit !== null) html += '</div>';
+  box.innerHTML = html;
+  box.querySelectorAll('.grp-card').forEach(function(b){
+    b.addEventListener('click', function(){
+      var g = GROUPS.find(function(x){ return x.id === b.getAttribute('data-gid'); });
+      if (g) startSession(groupTitle(g), g.words.map(function(w){ return { w: w, g: g }; }), { group: g });
+    });
+  });
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function shuffle(a){
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+
+// ---- セッション ----
+// items = [{w:{en,jp,pos}, g:グループ, params?:保存されていた question_params}]
+var S = null;
+function startSession(title, items, opt){
+  opt = opt || {};
+  S = {
+    title: title,
+    all: items.slice(),
+    items: opt.keepOrder ? items.slice() : shuffle(items),
+    idx: 0, score: 0, wrong: [],
+    group: opt.group || null,
+    retry: !!opt.retry
+  };
+  $('tb-title').textContent = title;
+  show('scr-play');
+  pad.fit();
+  renderQ();
+}
+
+function curItem(){ return S && S.items[S.idx]; }
+
+function renderQ(){
+  var it = curItem();
+  if (!it) { showResult(); return; }
+  safeDivpClear('#q-card');
+  $('q-jp').textContent = it.w.jp;
+  $('q-pos').textContent = it.w.pos || '';
+  $('q-pos').hidden = !it.w.pos;
+  $('tb-count').textContent = (S.idx + 1) + ' / ' + S.items.length;
+  $('prog-bar').style.width = Math.round(S.idx / S.items.length * 100) + '%';
+  $('judge').hidden = true;
+  $('tools').hidden = false;
+  $('pad-wrap').classList.remove('done');
+  S.answered = false;
+  pad.clear();
+}
+
+// ---- 読みとり ----
+var rec = { ver: -1, recs: null, busy: null, err: false, timer: null };
+
+function setReading(text, status, isErr){
+  $('reading-text').textContent = text;
+  $('reading-status').textContent = status || '';
+  $('reading-status').className = isErr ? 'err' : '';
+}
+function updateCheckBtn(){
+  $('btn-check').disabled = !(pad.strokes.length && !S.answered);
+}
+
+function scheduleRecognize(){
+  clearTimeout(rec.timer);
+  rec.timer = setTimeout(function(){ runRecognize(); }, REC_DELAY_MS);
+}
+// 今の線を読みとる。同じ線ならもう一度は送らない。返り値 Promise<recs|null>
+function runRecognize(){
+  clearTimeout(rec.timer);
+  var ver = pad.ver;
+  if (!pad.strokes.length) { rec.ver = ver; rec.recs = []; setReading('', ''); return Promise.resolve([]); }
+  if (rec.ver === ver && rec.recs) return Promise.resolve(rec.recs);
+  if (rec.busy && rec.busy.ver === ver) return rec.busy.p;
+  var clusters = clusterStrokes(pad.inkForSend());
+  setReading($('reading-text').textContent, '読みとり中…');
+  var p = recognizeWithRetry(clusters, pad.LW).then(function(recs){
+    if (pad.ver !== ver) return null;            // 読みとりの途中で書き足した
+    rec.busy = null;
+    var empty = hasEmpty(recs);
+    // 空のかたまりが残ったら覚えておかない＝次の「こたえあわせ」でもう一度送る
+    if (empty) { rec.recs = null; } else { rec.ver = ver; rec.recs = recs; }
+    var lit = literalOf(recs);
+    setReading(lit, empty ? '読みとれない文字があります（?）' : (lit ? '' : '読みとれません'), empty);
+    // 続け字（1かたまりで3文字以上）だと1文字ずつ読めず、辞書で直されるおそれがある
+    var joined = recs.some(function(r){ return (r.cands[0] || '').length >= 3; });
+    $('tip').textContent = joined ? '文字と文字をもう少しはなして書くと、正確に読みとれます' : '';
+    return recs;
+  }, function(){
+    if (pad.ver !== ver) return null;
+    rec.busy = null;
+    setReading('', '読みとりの通信ができませんでした。インターネットにつながっているか確かめて、もう一度「こたえあわせ」を押してね', true);
+    return null;
+  });
+  rec.busy = { ver: ver, p: p };
+  return p;
+}
+
+// ---- 採点 ----
+function check(){
+  if (!S || S.answered || !pad.strokes.length) return;
+  var it = curItem();
+  $('btn-check').disabled = true;
+  runRecognize().then(function(recs){
+    if (!recs || S.answered || curItem() !== it) { updateCheckBtn(); return; }
+    var lit = literalOf(recs);
+    if (hasEmpty(recs)) { setReading(lit, '読みとれない文字（?）があります。もう一度「こたえあわせ」を押すか、その字を書き直してね', true); updateCheckBtn(); return; }
+    if (!lit) { setReading('', 'うまく読みとれませんでした。もう少し大きく書いてね', true); updateCheckBtn(); return; }
+    var ok = canSpell(it.w.en, recs);
+    finish(ok, ok ? '' : lit);
+  });
+}
+function giveUp(){
+  if (!S || S.answered) return;
+  finish(false, '（わからない）', true);
+}
+
+function finish(ok, wrongText, gaveUp){
+  var it = curItem();
+  S.answered = true;
+  clearTimeout(rec.timer);
+  $('tools').hidden = true;
+  $('pad-wrap').classList.add('done');
+  if (ok) S.score++; else S.wrong.push(it);
+  var j = $('judge');
+  j.className = 'judge ' + (ok ? 'ok' : 'ng');
+  $('j-mark').textContent = ok ? '◯ 正解！' : (gaveUp ? '答えはこれ' : 'おしい！ 正しいつづりはこれ');
+  $('j-word').textContent = it.w.en;
+  $('j-cap').textContent = /^[A-Z]/.test(it.w.en) ? '※ 大文字で書きはじめる単語' : '';
+  $('j-sub').innerHTML = (!ok && !gaveUp) ? 'あなたの答え（読みとり）： <span class="you">' + esc(wrongText) + '</span>' : '';
+  j.hidden = false;
+  $('prog-bar').style.width = Math.round((S.idx + 1) / S.items.length * 100) + '%';
+  if (ok) safeDivpCorrect('#q-card'); else safeDivpIncorrect('#q-card');
+  safeDivpAnswer(ok, {
+    question_key: 'write',
+    question_params: it.params || { cat: it.g.id, en: it.w.en },
+    question_text: capBytes(it.w.jp + (it.w.pos ? '（' + it.w.pos + '）' : ''), 255),
+    correct_answer: capBytes(it.w.en, 100),
+    wrong_answer: ok ? '' : capBytes(wrongText, 100)
+  });
+  setTimeout(function(){ $('btn-next').focus(); }, 30);
+}
+function next(){
+  if (!S || !S.answered) return;
+  S.idx++;
+  renderQ();
+}
+
+function showResult(){
+  var n = S.items.length;
+  $('res-title').textContent = S.title + ' の結果';
+  $('res-score').innerHTML = S.score + '<small> / ' + n + '</small>';
+  var list = '';
+  if (S.wrong.length) {
+    list = '<div class="rh">まちがえた単語</div>' + S.wrong.map(function(it){
+      return '<div class="res-row"><span class="en">' + esc(it.w.en) + '</span><span class="jp">' + esc(it.w.jp) + '</span></div>';
+    }).join('');
+  } else {
+    list = '<div class="rh" style="text-align:center">ぜんぶ正解！</div>';
+  }
+  $('res-list').innerHTML = list;
+  var btns = $('res-btns'); btns.innerHTML = '';
+  var mk = function(label, cls, fn){
+    var b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
+    b.addEventListener('click', fn); btns.appendChild(b);
+  };
+  var wrong = S.wrong.slice(), all = S.all.slice(), title = S.title;
+  if (wrong.length) mk('まちがえた ' + wrong.length + ' 語をもう一度', 'pri', function(){ startSession(title, wrong); });
+  mk('もう一度ぜんぶ', wrong.length ? '' : 'pri', function(){ startSession(title, all); });
+  mk('単元えらびにもどる', '', function(){ S = null; show('scr-menu'); });
+  show('scr-result');
+}
+
+// ============================================================
+// 手書きパッド（4線つき）
+//   線は論理座標（高さ LH=200、はば LW は画面の縦横比から）で持つ。
+//   ペンを一度でも使った端末では、指（手のひら）のタッチを無視する。
+// ============================================================
+var pad = (function(){
+  var cv = $('pad'), ctx = cv.getContext('2d');
+  var P = { strokes: [], ver: 0, LW: 600 };
+  var cur = null, curId = null, penSeen = false, t0 = 0;
+
+  P.fit = function(){
+    var r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var lw = LH * r.width / r.height;
+    if (Math.abs(lw - P.LW) > 1 && P.strokes.length) { P.strokes = []; P.ver++; }
+    P.LW = lw;
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    P.redraw();
+  };
+  P.redraw = function(){
+    var s = cv.width / P.LW;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    GUIDE_Y.forEach(function(y, i){
+      ctx.beginPath();
+      ctx.lineWidth = i === 2 ? 1.6 : 1;
+      ctx.strokeStyle = i === 2 ? '#E2938A' : '#C9D6E2';
+      if (i === 1) ctx.setLineDash([5, 5]); else ctx.setLineDash([]);
+      ctx.moveTo(0, y); ctx.lineTo(P.LW, y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#33312B'; ctx.lineWidth = 4.2;
+    P.strokes.forEach(drawStroke);
+    $('pad-hint').hidden = P.strokes.length > 0;
+  };
+  function drawStroke(st){
+    var xs = st[0], ys = st[1];
+    ctx.beginPath();
+    if (xs.length === 1) { ctx.arc(xs[0], ys[0], 2.1, 0, Math.PI * 2); ctx.fillStyle = '#33312B'; ctx.fill(); return; }
+    ctx.moveTo(xs[0], ys[0]);
+    for (var i = 1; i < xs.length; i++) ctx.lineTo(xs[i], ys[i]);
+    ctx.stroke();
+  }
+  function pos(e){
+    var r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * P.LW, (e.clientY - r.top) / r.height * LH];
+  }
+  function changed(){
+    P.ver++;
+    $('pad-hint').hidden = P.strokes.length > 0;
+    rec.recs = null;
+    updateCheckBtn();
+  }
+  cv.addEventListener('pointerdown', function(e){
+    if (!S || S.answered) return;
+    if (e.pointerType === 'pen') penSeen = true;
+    if (penSeen && e.pointerType === 'touch') return;
+    if (cur) return;                      // 2本目の指は無視
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    curId = e.pointerId;
+    var p = pos(e);
+    if (!P.strokes.length) t0 = performance.now();
+    cur = [[p[0]], [p[1]], [Math.round(performance.now() - t0)]];
+    P.strokes.push(cur);
+    clearTimeout(rec.timer);
+    changed();
+    P.redraw();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!cur || e.pointerId !== curId) return;
+    e.preventDefault();
+    var evs = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
+    if (!evs.length) evs = [e];
+    evs.forEach(function(ev){
+      var p = pos(ev), n = cur[0].length;
+      var dx = p[0] - cur[0][n-1], dy = p[1] - cur[1][n-1];
+      if (dx * dx + dy * dy < 2.25) return;   // 1.5 未満の動きは間引く
+      cur[0].push(p[0]); cur[1].push(p[1]); cur[2].push(Math.round(performance.now() - t0));
+      ctx.beginPath(); ctx.moveTo(cur[0][n-1], cur[1][n-1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
+    });
+  });
+  function end(e){
+    if (!cur || e.pointerId !== curId) return;
+    cur = null; curId = null;
+    P.ver++;
+    rec.recs = null;
+    scheduleRecognize();
+  }
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  // iOS の長押しメニュー・スクロールを止める
+  cv.addEventListener('touchstart', function(e){ e.preventDefault(); }, { passive: false });
+  cv.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive: false });
+
+  P.clear = function(){
+    P.strokes = []; cur = null; curId = null;
+    changed(); P.redraw();
+    clearTimeout(rec.timer);
+    rec.recs = []; rec.ver = P.ver;
+    setReading('', ''); $('tip').textContent = '';
+  };
+  P.undo = function(){
+    if (!P.strokes.length || cur) return;
+    P.strokes.pop();
+    changed(); P.redraw();
+    if (P.strokes.length) scheduleRecognize(); else { setReading('', ''); $('tip').textContent = ''; }
+  };
+  // 送る形：整数に丸めた [[x...],[y...],[t...]]
+  P.inkForSend = function(){
+    return P.strokes.map(function(s){
+      return [s[0].map(Math.round), s[1].map(Math.round), s[2].slice()];
+    });
+  };
+  window.addEventListener('resize', function(){ if (!$('scr-play').hidden) P.fit(); });
+  return P;
+})();
+
+// ---- ボタン・キー ----
+$('btn-undo').addEventListener('click', function(){ pad.undo(); });
+$('btn-clear').addEventListener('click', function(){ pad.clear(); });
+$('btn-check').addEventListener('click', check);
+$('btn-giveup').addEventListener('click', giveUp);
+$('btn-next').addEventListener('click', next);
+$('btn-back').addEventListener('click', function(){
+  if (S && S.idx > 0 && !confirm('とちゅうでやめて、単元えらびにもどりますか？')) return;
+  S = null; show('scr-menu');
+});
+document.addEventListener('keydown', function(e){
+  if ($('scr-play').hidden || !S) return;
+  if (e.key === 'Enter') { e.preventDefault(); if (S.answered) next(); else check(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); pad.undo(); }
+});
+
+// ============================================================
+// 解き直し（マイページ → retry.php → ?retry=1）
+//   pending の question_params {cat, en} から単語を探して、同じ単語を出す。
+//   保存されていた params をそのまま送り返す（params_hash をずらさない）。
+//   同じ問題に2連続正解すると mastered になって解き直しリストから消える。
+// ============================================================
+function reconstructRetry(it){
+  var p = it.question_params || {};
+  if (!p.en) return null;
+  var has = function(g){ return g.words.some(function(w){ return w.en === p.en; }); };
+  var g = GROUPS.find(function(x){ return x.id === p.cat && has(x); }) || GROUPS.find(has);
+  if (!g) return null;
+  var w = g.words.find(function(x){ return x.en === p.en; });
+  return { w: w, g: g, params: p, hash: it.params_hash };
+}
+function initRetry(){
+  if (!window.Divp || typeof Divp.getRetries !== 'function') return Promise.resolve();
+  var focus = (location.search.match(/[?&]focus=([a-f0-9]{64})/i) || [])[1];
+  return Divp.getRetries().then(function(items){
+    var list = (items || []).filter(function(it){ return !it.question_key || it.question_key === 'write'; })
+      .map(reconstructRetry).filter(Boolean);
+    if (!list.length) return;
+    if (focus) {
+      var hit = list.find(function(r){ return r.hash === focus; });
+      if (hit) list = [hit];
+    }
+    startSession('まちがい直し', list, { retry: true });
+  });
+}
+window.initRetry = initRetry;
+
+buildMenu();
+if (/[?&]retry=1/.test(location.search)) initRetry();
+</script>
+</body>
+</html>
