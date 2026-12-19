@@ -20,9 +20,12 @@ header h1 small{font-size:20px;color:var(--sub);margin-left:14px;font-weight:nor
 header .school{font-size:22px;font-weight:bold;color:var(--sub)}
 #panel{position:absolute;left:0;top:76px;width:500px;height:1004px;padding:16px 18px;display:flex;flex-direction:column;gap:7px;line-height:1.2;border-right:2px solid var(--line);background:#fbf7ee}
 .modes{display:flex;gap:8px}
-.modes button{flex:1;height:58px;font-size:26px;font-weight:bold;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
+.modes button{flex:1;height:58px;font-size:23px;font-weight:bold;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
 .modes button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .row{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px}
+/* すべり台と同じ色のうすい下地（アとR₁＝オレンジ、イとR₂＝青緑）。すべり台の色を白に18%重ねた色 */
+.row.tA{background:#fbe6dc}
+.row.tB{background:#d7eeec}
 .row .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:21px;font-weight:bold}
 .row .lab .val{font-size:28px}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:2px}
@@ -38,14 +41,8 @@ input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;bac
 .btns button:disabled{opacity:.3}
 .btns.sp button{border-color:var(--ink);color:var(--ink);height:44px;font-size:20px}
 .btns.sp button.on{background:var(--ink);color:#fff}
-#formula{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 14px;font-size:21px;line-height:1.38}
-#formula .t{font-size:17px;color:var(--sub);font-weight:bold}
-#formula em{font-style:normal;font-weight:bold;font-size:23px}
-#formula .note{font-size:17px;color:var(--sub)}
-.legend{background:#fff;border:2px solid var(--line);border-radius:14px;padding:5px 14px;font-size:16px;line-height:1.32;margin-top:auto}
-.legend .t{font-size:17px;color:var(--sub);font-weight:bold}
-.legend b{display:inline-block;min-width:150px}
 #cv{position:absolute;left:500px;top:76px;width:1420px;height:1004px}
+#cc{display:block;margin-top:auto;width:464px;height:296px}
 #gz{position:absolute;display:flex;gap:6px;z-index:2}
 #gz button{width:42px;height:34px;border-radius:9px;border:2px solid var(--line);background:#f3ede0;font-size:24px;font-weight:bold;line-height:1;color:var(--ink);cursor:pointer;font-family:inherit}
 #gz button:disabled{opacity:.35;cursor:default}
@@ -62,43 +59,40 @@ input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;bac
       <button data-mode="single" class="on">抵抗1つ</button>
       <button data-mode="series">直列</button>
       <button data-mode="parallel">並列</button>
+      <button data-mode="cmp">くらべる</button>
     </div>
-    <div class="row" style="--c:#1f2d4a">
-      <div class="lab"><span>電圧 V（すべり台の高さ）</span><span class="val" id="vV">6 V</span></div>
+    <div class="row" id="rowV" style="--c:#1f2d4a">
+      <div class="lab"><span id="lV">電圧 V（すべり台の高さ）</span><span class="val" id="vV">6 V</span></div>
       <div class="ctl"><button data-k="V" data-d="-0.5">−</button><input type="range" id="sV" min="1" max="15" step="0.1" value="6" style="--c:#1f2d4a"><button data-k="V" data-d="0.5">＋</button></div>
     </div>
-    <div class="row">
+    <div class="row tA">
       <div class="lab"><span id="lR1">抵抗 R（すべり台の幅）</span><span class="val" id="vR1" style="color:var(--r1)">4 Ω</span></div>
       <div class="ctl"><button data-k="R1" data-d="-1">−</button><input type="range" id="sR1" min="1" max="20" step="1" value="4" style="--c:#e8743b"><button data-k="R1" data-d="1">＋</button></div>
     </div>
-    <div class="row" id="rowR2" style="display:none">
-      <div class="lab"><span>抵抗 R₂（大きいほど幅がせまい）</span><span class="val" id="vR2" style="color:var(--r2)">6 Ω</span></div>
+    <!-- くらべる：イの電圧（アの電圧は上の sV） -->
+    <div class="row tB" id="rowVB" style="display:none">
+      <div class="lab"><span>イ：電圧 V（高さ）</span><span class="val" id="vVB">6 V</span></div>
+      <div class="ctl"><button data-k="VB" data-d="-0.5">−</button><input type="range" id="sVB" min="1" max="15" step="0.1" value="6" style="--c:#1f2d4a"><button data-k="VB" data-d="0.5">＋</button></div>
+    </div>
+    <div class="row tB" id="rowR2" style="display:none">
+      <div class="lab"><span id="lR2">抵抗 R₂（大きいほど幅がせまい）</span><span class="val" id="vR2" style="color:var(--r2)">6 Ω</span></div>
       <div class="ctl"><button data-k="R2" data-d="-1">−</button><input type="range" id="sR2" min="1" max="20" step="1" value="6" style="--c:#1f9e95"><button data-k="R2" data-d="1">＋</button></div>
     </div>
     <!-- 電流：動かすと電圧が V = I × R に変わる（−／＋ は電圧 0.5V ぶん。data-d は電圧の増減） -->
-    <div class="row">
+    <div class="row" id="rowI">
       <div class="lab"><span>電流 I（流れる人数）</span><span class="val" id="vI" style="color:#c0392b">1.5 A</span></div>
       <div class="ctl"><button data-k="I" data-d="-0.5">−</button><input type="range" id="sI" min="0" max="15" step="0.01" value="1.5" style="--c:#c0392b"><button data-k="I" data-d="0.5">＋</button></div>
     </div>
-    <div class="btns">
+    <div class="btns" id="rowMerge">
       <button id="bMerge" disabled>1本にまとめる</button>
     </div>
     <div class="btns sp">
-      <button data-mul="0.5">ゆっくり</button>
-      <button data-mul="1" class="on">ふつう</button>
+      <button data-mul="0.5" class="on">ゆっくり</button>
+      <button data-mul="1">ふつう</button>
       <button data-mul="2">はやい</button>
       <button id="bPause">⏸ 停止</button>
     </div>
-    <div id="formula"></div>
-    <div class="legend">
-      <div class="t">たとえ</div>
-      <div><b>人の流れ</b>電流 I（流れる人数）</div>
-      <div><b>すべり台の高さ</b>電圧 V（高いほど速くすべる）</div>
-      <div><b>すべり台の幅</b>通りやすさ（抵抗小→広い）</div>
-      <div><b>エレベーター</b>電池（人を高い所へ運ぶ）</div>
-      <div><b>平らな通路</b>導線（高さが変わらない）</div>
-      <div style="color:var(--eq);font-weight:bold">人数 ＝ 速さ（高さ）× 幅 → I ＝ V ÷ R</div>
-    </div>
+    <canvas id="cc"></canvas>
   </div>
   <canvas id="cv"></canvas>
   <div id="gz"><button id="gzOut" title="グラフを小さく">−</button><button id="gzIn" title="グラフを大きく">＋</button></div>
@@ -108,10 +102,13 @@ input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;bac
 'use strict';
 var st=document.getElementById('stage'),gzBox=document.getElementById('gz'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 var W=1420,H=1004,SS=0;
+/* 回路図は左のパネルの下に置いた別のキャンバス(cc)に描く。描き方は大きなキャンバスのときの座標のまま、
+   その枠（CX0,CY0 から CW×CH）を cc いっぱいに拡大して写す */
+var cc=document.getElementById('cc'),cctx=cc.getContext('2d'),CX0=1008,CY0=14,CW=398,CH=254,CK=464/CW;
 /* GY:地面 PY:1Vの高さ L:すべり台1本の横の長さ B:1Ωのときの幅(幅=B/R) BW:通路の幅 DX,DY:奥行き方向 */
 var GY=826,PY=40,LX=170,X0=330,L=380,B=360,BW=110,GAP=26,KAP=40,RHO=6,DX=0.62,DY=-0.26;
 var C={ink:'#1f2d4a',sub:'#6b7280',r1:'#e8743b',r2:'#1f9e95',eq:'#7a4fd0',wire:'#8d97ab',grid:'#e6dfcf',bg:'#f6f1e6'};
-var S={mode:'single',V:6,R1:4,R2:6,mul:1,paused:false,m:0,mT:0};
+var S={mode:'single',V:6,R1:4,R2:6,VB:6,mul:0.5,paused:false,m:0,mT:0};
 var PM=0,SP=[0,0],last=0;
 var FONT='"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic",sans-serif';
 var PHI=0.6180339887;
@@ -120,13 +117,12 @@ var PHI=0.6180339887;
    固定2倍だとフルHDの電子黒板では見えない画素まで毎コマ描くことになり、4倍重い */
 function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')';
   var ss=Math.min(2,Math.max(1,Math.ceil(s*(window.devicePixelRatio||1)*4)/4));
-  if(ss!==SS){SS=ss;cv.width=Math.round(W*SS);cv.height=Math.round(H*SS);}}
+  if(ss!==SS){SS=ss;cv.width=Math.round(W*SS);cv.height=Math.round(H*SS);cc.width=Math.round(CW*CK*SS);cc.height=Math.round(CH*CK*SS);}}
 addEventListener('resize',fit);fit();
 
 /* 小数第2位まで。ただし 0.1 未満は第3位まで（20Ω＋20Ω に 1V で 0.025A が「0.03」にならないように） */
 function rnd(x){var k=Math.abs(x)<0.1?1000:100;return Math.round(x*k)/k;}
 function f(x){return String(rnd(x));}
-function eqs(x){var r=rnd(x);return (Math.abs(r-x)>1e-9?'≒ ':'= ')+r;}
 function lerp(a,b,u){return a+(b-a)*u;}
 function hex(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
 function mix(a,b,u){var A=hex(a),Bc=hex(b);return 'rgb('+Math.round(lerp(A[0],Bc[0],u))+','+Math.round(lerp(A[1],Bc[1],u))+','+Math.round(lerp(A[2],Bc[2],u))+')';}
@@ -134,16 +130,21 @@ function Y(v){return GY-v*PY;}
 function dep(p,d){return [p[0]+d*DX,p[1]+d*DY];}
 function frac(x){return x-Math.floor(x);}
 
-function calc(){var V=S.V,R1=S.R1,R2=S.R2,o={};
-  if(S.mode==='single'){o.I=V/R1;o.Req=R1;}
-  else if(S.mode==='series'){o.Req=R1+R2;o.I=V/o.Req;o.V1=o.I*R1;o.V2=o.I*R2;}
+/* calc / geom / scene は「1つの回路」の状態 s を受け取る（省略時は画面の状態 S）。
+   くらべるモードでは ア・イ それぞれの「抵抗1つ」の状態を作って2回呼ぶ */
+function calc(s){s=s||S;var V=s.V,R1=s.R1,R2=s.R2,o={};
+  if(s.mode==='single'){o.I=V/R1;o.Req=R1;}
+  else if(s.mode==='series'){o.Req=R1+R2;o.I=V/o.Req;o.V1=o.I*R1;o.V2=o.I*R2;}
   else{o.I1=V/R1;o.I2=V/R2;o.I=o.I1+o.I2;o.Req=V/o.I;}
   return o;}
+/* くらべる：ア＝(V, R1)、イ＝(VB, R2) の2つの別々の回路 */
+function cmpStates(){return [{mode:'single',V:S.V,R1:S.R1,m:0,col:C.r1,tag:'ア'},{mode:'single',V:S.VB,R1:S.R2,m:0,col:C.r2,tag:'イ'}];}
 
 /* すべり台(sl)：p0=上の手前、p1=下の手前、d0〜d1=奥行き方向の幅 */
-function geom(o){var top=Y(S.V),m=S.m,sl=[];
+function geom(o,s){return geomOf(o,s||S);}
+function geomOf(o,S){var top=Y(S.V),m=S.m,sl=[];
   if(S.mode==='single'){
-    sl.push({p0:[X0,top],p1:[X0+L,GY],d0:0,d1:B/S.R1,I:o.I,col:C.r1});}
+    sl.push({p0:[X0,top],p1:[X0+L,GY],d0:0,d1:B/S.R1,I:o.I,col:S.col||C.r1});}
   else if(S.mode==='series'){var beq=B/o.Req,b1=lerp(B/S.R1,beq,m),b2=lerp(B/S.R2,beq,m);
     var pm=[lerp(X0+L,X0+L/2,m),lerp(Y(o.V2),Y(S.V/2),m)],pe=[lerp(X0+2*L,X0+L,m),GY];
     sl.push({p0:[X0,top],p1:pm,d0:0,d1:b1,I:o.I,col:mix(C.r1,C.eq,m)});
@@ -164,15 +165,23 @@ function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);c
 function circ(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.stroke();}
 function polyFill(pts,fill,stroke,lw){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-function txt(s,x,y,size,col,align,weight){ctx.font=(weight||'bold')+' '+size+'px '+FONT;ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);}
-function pillW(s,size){ctx.font='bold '+size+'px '+FONT;return ctx.measureText(s).width+22;}
-function pill(s,x,y,col,size){size=size||20;var w=pillW(s,size),h=size+14;if(x+w/2>W-6)x=W-6-w/2;rr(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();txt(s,x,y+1,size,col,'center');}
+/* TS：文字の倍率。くらべるモードは場面を縮めて2つ並べるので、場面の中の文字だけ縮みすぎないように大きくする */
+var TS=1;
+function txt(s,x,y,size,col,align,weight){ctx.font=(weight||'bold')+' '+(size*TS)+'px '+FONT;ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);}
+function pillW(s,size){ctx.font='bold '+(size*TS)+'px '+FONT;return ctx.measureText(s).width+22*TS;}
+function pill(s,x,y,col,size){size=size||20;var w=pillW(s,size),h=(size+14)*TS;if(x+w/2>W-6)x=W-6-w/2;rr(x-w/2,y-h/2,w,h,h/2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();txt(s,x,y+1,size,col,'center');}
 function vBr(x,y1,y2,s,col,side){ctx.strokeStyle=col;ctx.lineWidth=3;line(x,y1,x,y2);line(x-9,y1,x+9,y1);line(x-9,y2,x+9,y2);
   var w=pillW(s,19),cx=x+14+w/2;if(cx+w/2>W-6||side<0)cx=x-14-w/2;if(cx-w/2<4)cx=x;pill(s,cx,(y1+y2)/2,col,19);}
 /* 幅（奥行き方向）のかっこ */
 function dBr(p,d0,d1,s,col,ox,oy){var a=dep(p,d0),b=dep(p,d1);a[0]+=14;b[0]+=14;
   ctx.strokeStyle=col;ctx.lineWidth=3;line(a[0],a[1],b[0],b[1]);line(a[0]-6,a[1],a[0]+6,a[1]);line(b[0]-6,b[1],b[0]+6,b[1]);
   var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;ctx.lineWidth=1.5;line(mx,my,mx+ox,my+oy);pill(s,mx+ox+pillW(s,18)/2*(ox<0?-1:1),my+oy,col,18);}
+
+/* 直列のすべり台の抵抗値：すべり台のまん中の上（奥のふちの上）に「〇Ω」だけ大きく。
+   すべっている人に重なっても読めるよう、白いふちを付ける */
+function ohmLabel(s,str,col){var p=dep([(s.p0[0]+s.p1[0])/2,(s.p0[1]+s.p1[1])/2],s.d1),y=p[1]-48;
+  ctx.save();ctx.font='bold '+(36*TS)+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=8;ctx.strokeText(str,p[0],y);ctx.fillStyle=col;ctx.fillText(str,p[0],y);ctx.restore();}
 
 /* 人はスプライト（小さな画像）を貼る。電流が大きいと人が200人近くになり、
    1人ずつ線と丸を描くと電子黒板でかくつくため。絵は「すべる向き(0.01rad刻み)」か
@@ -203,7 +212,7 @@ function person(x,y,dx,dy,k){var sl=dx>0.12&&dy>0.12,a=0,sw=0,key;
 function each(P,Lp,ds,fn){if(!(ds>0.5))return;var n0=Math.ceil((P-Lp)/ds),n1=Math.floor(P/ds);if(n1-n0>600)n0=n1-600;
   for(var n=n1;n>=n0;n--){var s=P-n*ds;if(s>=0&&s<=Lp)fn(s,n);}}
 
-function drawSlide(s,idx){
+function drawSlide(s,idx,sp){
   var a=dep(s.p0,s.d0),b=dep(s.p1,s.d0),c=dep(s.p1,s.d1),d=dep(s.p0,s.d1);
   ctx.save();ctx.strokeStyle='#cdbfa3';ctx.lineWidth=3;
   for(var x=s.p0[0]+40;x<s.p1[0]-10;x+=70){var u=(x-s.p0[0])/s.run,yy=s.p0[1]+(s.p1[1]-s.p0[1])*u;line(x,yy+4,x,GY);var bk=dep([x,yy],s.d1),bg=dep([x,GY],s.d1);line(bk[0],bk[1]+4,bg[0],bg[1]);}
@@ -211,7 +220,7 @@ function drawSlide(s,idx){
   ctx.lineCap='round';ctx.strokeStyle=s.col;ctx.lineWidth=4;line(d[0],d[1],c[0],c[1]);ctx.lineWidth=2;line(a[0],a[1],d[0],d[1]);line(b[0],b[1],c[0],c[1]);
   /* 人 */
   if(s.I>1e-6&&s.slope>0){var ds=KAP*s.slope/(RHO*s.I),dx=s.run,dy=s.p1[1]-s.p0[1],ln=Math.hypot(dx,dy);
-    each(SP[idx],s.run,ds,function(r,n){var v=0.12+0.76*frac(n*PHI+idx*0.37),u=r/s.run,p=dep([s.p0[0]+dx*u,s.p0[1]+dy*u],s.d0+v*(s.d1-s.d0));person(p[0],p[1],dx/ln,dy/ln,0);});}
+    each(sp[idx],s.run,ds,function(r,n){var v=0.12+0.76*frac(n*PHI+idx*0.37),u=r/s.run,p=dep([s.p0[0]+dx*u,s.p0[1]+dy*u],s.d0+v*(s.d1-s.d0));person(p[0],p[1],dx/ln,dy/ln,0);});}
   ctx.strokeStyle=s.col;ctx.lineWidth=7;line(a[0],a[1],b[0],b[1]);
   ctx.restore();}
 
@@ -219,22 +228,45 @@ function circuit(o){
   var bx=1010,by=16,bw=394,bh=250,eqv=S.m>0.5;
   ctx.save();rr(bx,by,bw,bh,14);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#d9cfbb';ctx.lineWidth=2;ctx.stroke();
   txt('回路図',bx+16,by+22,17,C.sub,'left');
+  if(S.mode==='cmp'){
+    /* くらべる：別々の2つの回路を左右に。o は [アの計算, イの計算] */
+    ctx.save();ctx.strokeStyle='#e6dfcf';ctx.lineWidth=2;ctx.setLineDash([6,6]);line(bx+bw/2,by+44,bx+bw/2,by+bh-12);ctx.restore();
+    cmpStates().forEach(function(s,j){miniCircuit(bx+6+j*bw/2,s,o[j]);});ctx.restore();return;}
   var Lx=1062,R=1364,T=90,Bt=230;ctx.strokeStyle=C.ink;ctx.lineWidth=3;
   line(Lx,T,Lx,140);line(Lx,156,Lx,Bt);line(Lx-22,140,Lx+22,140);ctx.lineWidth=7;line(Lx-11,156,Lx+11,156);ctx.lineWidth=3;
   txt('+',Lx-34,132,20,C.ink,'center');txt('−',Lx-34,166,20,C.ink,'center');txt('V = '+f(S.V)+'V',Lx+30,148,19,C.ink,'left');
   line(Lx,Bt,R,Bt);line(R,T,R,Bt);
-  circ(1213,Bt,15,'#fff');txt('A',1213,Bt+1,17,C.ink,'center');txt('I = '+f(o.I)+'A',1236,Bt-26,18,C.ink,'left');
+  if(!(S.mode==='series'&&!eqv)){circ(1213,Bt,15,'#fff');txt('A',1213,Bt+1,17,C.ink,'center');txt('I = '+f(o.I)+'A',1236,Bt-26,18,C.ink,'left');}
   function res(cx,cy,s,col){rr(cx-45,cy-14,90,28,4);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();txt(s,cx,cy+1,16,col,'center');ctx.strokeStyle=C.ink;}
+  /* 直列：電流計を a（R₁の前）・b（R₁とR₂の間）・c（R₂のあと）の3か所に。すべり台のゲート a・b・c と同じ場所 */
+  function amm(x,y,l){ctx.strokeStyle=C.ink;ctx.lineWidth=3;circ(x,y,14,'#fff');txt('A',x,y+1,15,C.ink,'center');txt(l+'：'+f(o.I)+'A',x,y-30,15,C.ink,'center');}
   if(S.mode==='single'){line(Lx,T,R,T);res(1213,T,'R '+S.R1+'Ω',C.r1);}
   else if(eqv){line(Lx,T,R,T);res(1213,T,'R '+f(o.Req)+'Ω',C.eq);txt('合成抵抗',1213,T-30,16,C.eq,'center');}
-  else if(S.mode==='series'){line(Lx,T,R,T);res(1150,T,'R₁ '+S.R1+'Ω',C.r1);res(1290,T,'R₂ '+S.R2+'Ω',C.r2);}
+  else if(S.mode==='series'){line(Lx,T,R,T);res(1162,T,'R₁ '+S.R1+'Ω',C.r1);res(1300,T,'R₂ '+S.R2+'Ω',C.r2);
+    amm(1092,T,'a');amm(1231,T,'b');amm(1213,Bt,'c');}
   else{line(Lx,T,1140,T);line(1290,T,R,T);line(1140,62,1140,118);line(1290,62,1290,118);line(1140,62,1290,62);line(1140,118,1290,118);
     res(1215,62,'R₁ '+S.R1+'Ω',C.r1);res(1215,118,'R₂ '+S.R2+'Ω',C.r2);}
   ctx.restore();}
+/* くらべる用の小さな回路図（電池・抵抗・電流計）。x0 はその半分の枠の左はし */
+function miniCircuit(x0,s,o){var Lx=x0+34,Rx=x0+182,T=100,Bt=226,cx=(Lx+Rx)/2+10;
+  txt(s.tag,cx,T-38,26,s.col,'center');
+  ctx.strokeStyle=C.ink;ctx.lineWidth=3;
+  line(Lx,T,Lx,150);line(Lx,164,Lx,Bt);line(Lx-18,150,Lx+18,150);ctx.lineWidth=7;line(Lx-9,164,Lx+9,164);ctx.lineWidth=3;
+  txt('+',Lx-24,140,18,C.ink,'center');txt('−',Lx-24,174,18,C.ink,'center');txt(f(s.V)+'V',Lx+22,157,17,C.ink,'left');
+  line(Lx,T,Rx,T);line(Lx,Bt,Rx,Bt);line(Rx,T,Rx,Bt);
+  rr(cx-38,T-14,76,28,4);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=s.col;ctx.stroke();txt(s.R1+'Ω',cx,T+1,16,s.col,'center');
+  ctx.strokeStyle=C.ink;circ(cx,Bt,14,'#fff');txt('A',cx,Bt+1,15,C.ink,'center');
+  txt('I = '+f(o.I)+'A',cx+8,Bt-28,16,C.ink,'center');}
 
 function caption(){var a,b;
-  if(S.mode==='single'){a='高さ＝電圧（いきおい）、幅＝通りやすさ（抵抗が小さいほど広い）';b='高いほど速く、広いほどたくさん流れる → 電流 I ＝ V ÷ R';}
+  if(S.mode==='single'){['抵抗：滑り台の幅（通りやすさ）','電圧：滑り台の高さ（すべる勢い）','電流：人間（１秒間に滑る人数）'].forEach(function(s,i){txt(s,24,32+i*36,26,C.ink,'left');});return;}
   else if(S.mode==='series'){a='直列：すべり台をつなぐ → 合成すると幅はせまくなる　R = R₁ + R₂';b=S.m>.5?'→ どちらよりもせまい1本のすべり台と同じ（合成抵抗は大きくなる）':'流れる人数はどこでも同じ。せまい（抵抗が大きい）方が高さ（電圧）を多く使う';}
+  else if(S.mode==='cmp'){a='くらべる：ア と イ は別々の回路（2つのすべり台）';
+    var sv=S.V===S.VB,sr=S.R1===S.R2,big=function(x,y){return x>y?'ア':'イ';};
+    b=sv&&sr?'高さも幅も同じ → 流れる人数（電流）も同じ':
+      sv?'高さ（電圧）が同じ → 幅が広い（抵抗が小さい）'+big(S.R2,S.R1)+'の方がたくさん流れる':
+      sr?'幅（抵抗）が同じ → 高い（電圧が大きい）'+big(S.V,S.VB)+'の方がたくさん流れる':
+      'グラフの線が急なほど抵抗が小さい（I ＝ V ÷ R）';}
   else{a='並列：すべり台を横にならべる → 幅がたし算 → 合成抵抗は小さくなる';b=S.m>.5?'→ 2本を合わせた広い1本（合成抵抗 R はどちらよりも小さい）':'高さはどちらも同じ V。人数（電流）もたし算　I = I₁ + I₂';}
   txt(a,24,34,26,C.ink,'left');txt(b,24,72,21,C.sub,'left');}
 
@@ -242,7 +274,8 @@ function caption(){var a,b;
 /* ---- I-Vグラフ（比例） ---- */
 /* 拡大：右上(GR,GT)を基準に左下へ広げる。下にはみ出す分は上へずらす。
    キャンバスの座標変換で描き直すので、大きくしても文字・線はぼやけない */
-var GZL=[1,1.5,2,2.5],GZI=0,GZ=1,GR=1404,GT=280,GBW=394,GBH=320,gzTop=-1;
+/* 回路図を左のパネルへ移したので、グラフは右上の角から（GT=16）。縦は 3倍（960px）まで入る */
+var GZL=[1,1.5,2,2.5,3],GZI=0,GZ=1,GR=1404,GT=16,GBW=394,GBH=320,gzTop=-1;
 function gTop(z){return Math.max(16,Math.min(GT,H-16-GBH*z));}
 function graph(o){
   var bx=0,by=0,bw=GBW,bh=GBH,eqv=S.m>0.5;
@@ -252,7 +285,9 @@ function graph(o){
   rr(bx,by,bw,bh,14);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#d9cfbb';ctx.lineWidth=2;ctx.stroke();
   txt('電流と電圧は比例（I = V ÷ R）',bx+16,by+22,17,C.sub,'left');
   var ox=bx+60,oy=by+bh-46,pw=bw-92,ph=bh-112,VM=15,ls=[];
-  if(S.mode==='single')ls.push({R:S.R1,col:C.r1,lab:'R',dash:0});
+  /* くらべる：ア・イ の2本の直線。点はそれぞれの電圧の所（V が別なので l.V に持つ） */
+  if(S.mode==='cmp')cmpStates().forEach(function(s){ls.push({R:s.R1,col:s.col,lab:s.tag,dash:0,V:s.V});});
+  else if(S.mode==='single')ls.push({R:S.R1,col:C.r1,lab:'R',dash:0});
   else{if(!eqv){ls.push({R:S.R1,col:C.r1,lab:'R₁',dash:0});ls.push({R:S.R2,col:C.r2,lab:'R₂',dash:0});}
     ls.push({R:o.Req,col:C.eq,lab:'合成R',dash:eqv?0:1});}
   /* 縦の目盛りは固定（抵抗を変えるたびに目盛りが変わると、どの線も同じ傾きに見えてしまう）。
@@ -269,14 +304,15 @@ function graph(o){
   ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;line(ox,oy,ox+pw+10,oy);line(ox,oy,ox,oy-ph-10);
   txt('O',ox-12,oy+12,15,C.ink,'center');txt('電圧 V〔V〕',ox+pw+10,oy+32,15,C.ink,'right');txt('電流 I〔A〕',ox+8,oy-ph-4,15,C.ink,'left');
   /* 現在の電圧 */
-  ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#9aa3b5';ctx.lineWidth=1.5;line(gx(S.V),oy,gx(S.V),oy-ph);ctx.restore();
+  ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#9aa3b5';ctx.lineWidth=1.5;
+  (S.mode==='cmp'?[S.V,S.VB]:[S.V]).forEach(function(v){line(gx(v),oy,gx(v),oy-ph);});ctx.restore();
   /* 比例の直線と現在の点 */
   /* 線の終わり：右端(V=VM)まで届く線と、とちゅうで上の枠(I=IM)に当たる線 */
   ls.forEach(function(l){l.top=VM/l.R>IM;l.ev=l.top?IM*l.R:VM;l.ei=l.ev/l.R;});
   ls.forEach(function(l){ctx.save();ctx.strokeStyle=l.col;ctx.lineWidth=3.5;if(l.dash)ctx.setLineDash([10,6]);line(gx(0),gy(0),gx(l.ev),gy(l.ei));ctx.restore();});
   var tags=[],tops=[];
-  ls.forEach(function(l){var i=S.V/l.R;
-    if(i<=IM+1e-9){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;circ(gx(S.V),gy(i),6.5,l.col);}
+  ls.forEach(function(l){var lv=l.V!=null?l.V:S.V,i=lv/l.R;
+    if(i<=IM+1e-9){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;circ(gx(lv),gy(i),6.5,l.col);}
     var s=l.lab+' '+f(l.R)+'Ω';
     if(l.top)tops.push({x:gx(l.ev)-8,s:s,col:l.col});else tags.push({y:gy(l.ei)-14,s:s,col:l.col});});
   tags.sort(function(a,b){return a.y-b.y;});var prev=-99;
@@ -296,18 +332,38 @@ function graph(o){
   tops.forEach(function(t){var w=ctx.measureText(t.s).width,l=Math.max(t.x+8-w/2,px);px=l+w+10;txt(t.s,l,gy(IM)-14,14,t.col,'left');});
   ctx.restore();}
 
+/* ---- 直列のゲート（電流計）----
+   a＝R₁の前（上の通路）、b＝R₁を出るところ、c＝R₂を出るところ。どのゲートも同じ時刻に1人ずつ通り、
+   カウンターがそろって増える＝「直列の電流はどこでも同じ」。
+   そのため直列では、通路とすべり台の人の進み(PM・SP)を1つの位相 PH から決める：
+   どの道も「1秒に RHO×I 人」流れるので、PH が整数をこえるたびに3つのゲートを1人ずつ同時に通る。
+   ゲートは継ぎ目そのもの（幅のかっこ・電圧のかっこがある所）をさけて、GB だけ手前に置く */
+var PH=0,CNT=0,FL=0,CKEY='',GA=50,GB=36;
+function slideAt(s,r){var u=r/s.run;return [s.p0[0]+s.run*u,s.p0[1]+(s.p1[1]-s.p0[1])*u];}
+function seriesFlow(o,G,dt){
+  /* 電圧・抵抗・まとめるを変えたら数え直す */
+  var key=S.V+'|'+S.R1+'|'+S.R2+'|'+S.mT;if(key!==CKEY){CKEY=key;CNT=0;}
+  var p0=PH;if(!S.paused)PH+=RHO*o.I*S.mul*dt;
+  var k=Math.floor(PH)-Math.floor(p0);if(k>0){CNT+=k;FL=1;}else FL=Math.max(0,FL-dt/0.35);
+  PM=poly(G.main).L-GA+PH*KAP*B/(BW*RHO);
+  G.sl.forEach(function(s,i){SP[i]=s.run-GB+PH*KAP*s.slope/(RHO*o.I);});}
+/* 通る線（点線）と、その下の丸（a・b・c）と人数。通った瞬間に黄色く光る。
+   a は上の通路なので丸を上に出す（下に出すと、電圧が低いとき床の通路の人に重なる） */
+function gate(p,d0,d1,lab,up){var a=dep(p,d0-4),b=dep(p,d1+4),cx=p[0],cy=up?p[1]-88:p[1]+32;
+  ctx.save();ctx.lineCap='round';
+  if(FL>0){ctx.globalAlpha=FL;ctx.strokeStyle='#ffc933';ctx.lineWidth=13;line(a[0],a[1],b[0],b[1]);ctx.globalAlpha=1;}
+  ctx.strokeStyle=C.ink;ctx.lineWidth=4;ctx.setLineDash([9,6]);line(a[0],a[1],b[0],b[1]);ctx.setLineDash([]);
+  ctx.lineWidth=2;if(up)line(p[0],p[1]-2,cx,cy+15);else line(p[0],p[1]+2,cx,cy-15);
+  ctx.lineWidth=2.5;circ(cx,cy,15,FL>0?mix('#ffffff','#ffe27a',FL):'#fff');txt(lab,cx,cy,19,C.ink,'center');
+  var s=CNT+'人',w=pillW(s,19),h=33,px=cx+(up?1:-1)*(15+8+w/2);
+  rr(px-w/2,cy-h/2,w,h,h/2);ctx.fillStyle=FL>0?mix('#ffffff','#ffe27a',FL):'#fff';ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2.5;ctx.stroke();
+  txt(s,px,cy+1,19,C.ink,'center');ctx.restore();}
+
 /* ---- main loop ---- */
-function frame(ts){
-  var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
-  if(S.m!==S.mT){var step=dt/0.9;S.m=S.mT>S.m?Math.min(S.mT,S.m+step):Math.max(S.mT,S.m-step);}
-  var o=calc(),G=geom(o),PMp=poly(G.main);
-  var dsMain=KAP*B/(BW*RHO);
-  if(!S.paused){PM+=KAP*B*o.I/BW*S.mul*dt;G.sl.forEach(function(s,i){SP[i]+=KAP*s.slope*S.mul*dt;});}
-
-  ctx.setTransform(SS,0,0,SS,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle=C.grid;ctx.lineWidth=1;for(var v=1;v<=15;v++){line(200,Y(v),1395,Y(v));txt(v+'V',1412,Y(v),13,'#b3a98f','right','normal');}
-  caption();
-
+/* 1つの回路の場面（通路・エレベーター・すべり台・人・ラベル）。S は描く回路の状態
+   （画面の状態か、くらべるモードの ア・イ の状態）。pm / sp は通路とすべり台の人の進み */
+function scene(o,G,pm,sp,S){
+  var PMp=poly(G.main),dsMain=KAP*B/(BW*RHO),tag=S.tag||'',col=S.col||C.r1;
   /* 通路・エレベーター（電池） */
   var top=G.top;ctx.save();
   polyFill([[LX,GY],[G.XE+30,GY],dep([G.XE+30,GY],BW),dep([LX,GY],BW)],'rgba(141,151,171,.22)',C.wire,2);
@@ -317,15 +373,25 @@ function frame(ts){
   var bt=dep([LX,top],BW),bb=dep([LX,GY],BW);ctx.strokeStyle='#9aa3b5';ctx.lineWidth=2;line(bt[0]-22,bt[1],bb[0]-22,bb[1]);line(bt[0]+22,bt[1],bb[0]+22,bb[1]);
   ctx.strokeStyle=C.ink;ctx.lineWidth=3;line(LX-22,top,LX-22,GY);line(LX+22,top,LX+22,GY);
   ctx.strokeStyle=C.wire;ctx.lineWidth=5;line(LX,GY,G.XE+30,GY);line(LX,top,X0,top);ctx.restore();
-  txt('電池',LX+20,top-118,22,C.ink,'center');txt('(エレベーター)',LX+20,top-94,15,C.sub,'center','normal');
+  if(tag){
+    /* くらべる：エレベーターの上に大きく「ア」「イ」。文字が TS 倍なので間隔も TS 倍 */
+    var y2=top-72-8*TS,y1=y2-24*TS,y0=y1-36*TS;
+    txt(tag,LX+20,y0,40,col,'center');txt('電池',LX+20,y1,22,C.ink,'center');txt('(エレベーター)',LX+20,y2,15,C.sub,'center','normal');}
+  else{
+    /* 電圧を上げきると札が左上の説明（3行）に重なるので、それより下で止める */
+    var bl=Math.max(top-118,134);txt('電池',LX+20,bl,22,C.ink,'center');txt('(エレベーター)',LX+20,Math.max(top-94,bl+22),15,C.sub,'center','normal');}
   ctx.strokeStyle='#c0392b';ctx.lineWidth=2.5;circ(LX-40,top+18,13,'#fff');txt('+',LX-40,top+19,20,'#c0392b','center');
   ctx.strokeStyle='#2c5aa0';circ(LX-40,GY-18,13,'#fff');txt('−',LX-40,GY-17,20,'#2c5aa0','center');
   /* 通路の人（奥から順に） */
-  var ppl=[];each(PM,PMp.L,dsMain,function(s,n){var q=at(PMp,s),d=(0.1+0.8*frac(n*PHI))*BW,p=dep([q.x,q.y],d);ppl.push([p[0],p[1],q.dx,q.dy,d,s]);});
+  var ppl=[];each(pm,PMp.L,dsMain,function(s,n){var q=at(PMp,s),d=(0.1+0.8*frac(n*PHI))*BW,p=dep([q.x,q.y],d);ppl.push([p[0],p[1],q.dx,q.dy,d,s]);});
   ppl.sort(function(a,b){return b[4]-a[4];});ppl.forEach(function(p){person(p[0],p[1],p[2],p[3],p[5]*0.15);});
 
   /* すべり台（奥から） */
-  for(var i=G.sl.length-1;i>=0;i--)drawSlide(G.sl[i],i);
+  for(var i=G.sl.length-1;i>=0;i--)drawSlide(G.sl[i],i,sp);
+
+  /* 直列：人数を数えるゲート a・b・c（回路図の電流計と同じ場所） */
+  if(S.mode==='series'&&S.m<.5&&!tag){var g0=G.sl[0],g1=G.sl[1];
+    gate([X0-GA,top],0,BW,'a',1);gate(slideAt(g0,g0.run-GB),g0.d0,g0.d1,'b');gate(slideAt(g1,g1.run-GB),g1.d0,g1.d1,'c');}
 
   /* 高さ（電圧） */
   vBr(52,top,GY,'V = '+f(S.V)+'V',C.ink);
@@ -334,50 +400,75 @@ function frame(ts){
     vBr(xe,top,mid,'V₁ = '+f(o.V1)+'V',C.r1,1);vBr(xe,mid,GY,'V₂ = '+f(o.V2)+'V',C.r2,1);}
   /* 幅（抵抗） */
   var s0=G.sl[0],s1=G.sl[1];
-  if(S.mode==='single')dBr(s0.p1,s0.d0,s0.d1,'幅：R = '+S.R1+'Ω',C.r1,70,10);
+  if(S.mode==='single')dBr(s0.p1,s0.d0,s0.d1,'幅：R = '+S.R1+'Ω',col,70,10);
   else if(S.mode==='series'){
-    if(S.m<.5){dBr(s0.p1,s0.d0,s0.d1,'幅：R₁ = '+S.R1+'Ω',C.r1,-60,-70);dBr(s1.p1,s1.d0,s1.d1,'幅：R₂ = '+S.R2+'Ω',C.r2,70,10);}
+    if(S.m<.5){ohmLabel(s0,S.R1+'Ω',C.r1);ohmLabel(s1,S.R2+'Ω',C.r2);}
     else dBr(s1.p1,0,s1.d1,'合成抵抗 R = '+o.Req+'Ω（せまい）',C.eq,70,10);}
   else{if(S.m<.5){dBr(s0.p1,s0.d0,s0.d1,'幅：R₁ = '+S.R1+'Ω',C.r1,70,26);dBr(s1.p1,s1.d0,s1.d1,'幅：R₂ = '+S.R2+'Ω',C.r2,70,-26);}
     else dBr(s0.p1,0,s1.d1,'合成抵抗 R = '+f(o.Req)+'Ω（幅は2本の合計）',C.eq,70,10);}
   /* 電流 */
-  pill((S.mode==='parallel'&&S.m<.5?'I = I₁＋I₂ = ':'I = ')+f(o.I)+'A',(LX+X0)/2+30,GY+58,C.ink,19);
+  pill((S.mode==='parallel'&&S.m<.5?'I = I₁＋I₂ = ':(tag?tag+'：I = ':'I = '))+f(o.I)+'A',(LX+X0)/2+30,GY+58,tag?col:C.ink,19);
   if(S.mode==='parallel'&&S.m<.5){[[s0,'I₁ = '+f(o.I1)+'A',C.r1],[s1,'I₂ = '+f(o.I2)+'A',C.r2]].forEach(function(z){var s=z[0],p=dep([s.p0[0]+s.run*0.25,s.p0[1]+(s.p1[1]-s.p0[1])*0.25],(s.d0+s.d1)/2);pill(z[1],p[0]-70,p[1],z[2],18);});}
+}
+
+/* くらべるモードの配置：場面を CMK 倍に縮め、ア を左・イ を右に並べる（地面の高さはそろえる＝高さ・電圧をそのまま比べられる）。
+   横はばは「抵抗1Ωのいちばん広いすべり台＋幅の札」が半分に収まる大きさで決めた。文字は TS で 0.8 倍まで戻す */
+var CMK=0.67,CMX=[-14,706],CMY=394,CMTS=0.8/CMK,PMc=[0,0],SPc=[[0,0],[0,0]];
+
+function frame(ts){
+  var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+  if(S.m!==S.mT){var step=dt/0.9;S.m=S.mT>S.m?Math.min(S.mT,S.m+step):Math.max(S.mT,S.m-step);}
+  ctx.setTransform(SS,0,0,SS,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+  var o,v;
+  if(S.mode==='cmp'){
+    var sts=cmpStates();o=sts.map(function(s){return calc(s);});
+    ctx.strokeStyle=C.grid;ctx.lineWidth=1;for(v=1;v<=15;v++){var gy=CMY+Y(v)*CMK;line(40,gy,1395,gy);txt(v+'V',1412,gy,13,'#b3a98f','right','normal');}
+    caption();
+    sts.forEach(function(s,j){var G=geom(o[j],s);
+      if(!S.paused){PMc[j]+=KAP*B*o[j].I/BW*S.mul*dt;G.sl.forEach(function(sl,i){SPc[j][i]+=KAP*sl.slope*S.mul*dt;});}
+      ctx.save();ctx.setTransform(SS*CMK,0,0,SS*CMK,CMX[j]*SS,CMY*SS);TS=CMTS;
+      scene(o[j],G,PMc[j],SPc[j],s);
+      TS=1;ctx.restore();});}
+  else{
+    o=calc();var G=geom(o);
+    if(S.mode==='series')seriesFlow(o,G,dt);
+    else{CKEY='';if(!S.paused){PM+=KAP*B*o.I/BW*S.mul*dt;G.sl.forEach(function(s,i){SP[i]+=KAP*s.slope*S.mul*dt;});}}
+    ctx.strokeStyle=C.grid;ctx.lineWidth=1;for(v=1;v<=15;v++){line(200,Y(v),1395,Y(v));txt(v+'V',1412,Y(v),13,'#b3a98f','right','normal');}
+    caption();
+    scene(o,G,PM,SP,S);}
   var zt=GZL[GZI];if(GZ!==zt){var zs=dt*4;GZ=zt>GZ?Math.min(zt,GZ+zs):Math.max(zt,GZ-zs);}
   var gzt=Math.round(76+gTop(GZ)+5);if(gzt!==gzTop){gzTop=gzt;gzBox.style.top=gzt+'px';}
-  circuit(o);graph(o);
+  graph(o);
+  /* 回路図：描く先を cc に切りかえて描き、もとにもどす */
+  var c0=ctx;ctx=cctx;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cc.width,cc.height);
+  var k=SS*CK;ctx.setTransform(k,0,0,k,-CX0*k,-CY0*k);circuit(o);ctx=c0;
   requestAnimationFrame(frame);}
 
 /* ---- panel ---- */
 var $=function(id){return document.getElementById(id);};
-function F(s){return '<div>'+s+'</div>';}
 function updatePanel(){var o=calc(),V=f(S.V);
   $('vV').textContent=V+' V';$('vR1').textContent=S.R1+' Ω';$('vR2').textContent=S.R2+' Ω';
   /* 電流のスライダー：右端はそのモードで出うる最大（15V ÷ いちばん小さい合成抵抗）。
      モードの中では目盛りが変わらないので、電圧・抵抗を動かしたときの増え方が比べられる */
   $('sI').max=S.mode==='single'?15:(S.mode==='series'?7.5:30);$('sI').value=o.I;
   $('vI').textContent=f(o.I)+' A';
-  $('sV').value=S.V;$('sR1').value=S.R1;$('sR2').value=S.R2;
+  $('sV').value=S.V;$('sR1').value=S.R1;$('sR2').value=S.R2;$('sVB').value=S.VB;$('vVB').textContent=f(S.VB)+' V';
+  /* くらべる：ア（電圧・抵抗）とイ（電圧・抵抗）の4本。電流と「1本にまとめる」は使わない */
+  var cmp=S.mode==='cmp';
   $('rowR2').style.display=S.mode==='single'?'none':'';
-  $('lR1').textContent=S.mode==='single'?'抵抗 R（大きいほど幅がせまい）':'抵抗 R₁（大きいほど幅がせまい）';
+  $('rowV').classList.toggle('tA',cmp);
+  $('rowVB').style.display=cmp?'':'none';$('rowI').style.display=cmp?'none':'';$('rowMerge').style.display=cmp?'none':'';
+  $('lV').textContent=cmp?'ア：電圧 V（高さ）':'電圧 V（すべり台の高さ）';
+  $('lR1').textContent=cmp?'ア：抵抗 R（幅）':S.mode==='single'?'抵抗 R（大きいほど幅がせまい）':'抵抗 R₁（大きいほど幅がせまい）';
+  $('lR2').textContent=cmp?'イ：抵抗 R（幅）':'抵抗 R₂（大きいほど幅がせまい）';
   $('bMerge').disabled=S.mode==='single';$('bMerge').classList.toggle('on',S.mT===1);
-  $('bMerge').textContent=S.mT===1?(S.mode==='series'?'もとにもどす':'2本にもどす'):'1本にまとめる（合成抵抗）';
-  var r1='<span style="color:var(--r1)">',r2='<span style="color:var(--r2)">',e='<span style="color:var(--eq)">',x='</span>',h='';
-  if(S.mode==='single'){h='<div class="t">計算（抵抗1つ）</div>'+F('電流 I = V ÷ R = '+V+' ÷ '+r1+S.R1+x+' <em>'+eqs(o.I)+'</em> A')+
-     '<div class="note">人数 ＝ 速さ（高さ V）× 幅（1/R）</div>'+F('電圧 V = I × R')+F('抵抗 R = V ÷ I');}
-  else if(S.mode==='series'){h='<div class="t">計算（直列）</div>'+F(e+'合成抵抗 R'+x+' = '+r1+'R₁'+x+' + '+r2+'R₂'+x+' = '+S.R1+' + '+S.R2+' <em>= '+o.Req+'</em> Ω')+
-     F('電流 I = V ÷ R = '+V+' ÷ '+o.Req+' <em>'+eqs(o.I)+'</em> A')+
-     F(r1+'V₁'+x+' = I × R₁ '+eqs(o.V1)+' V')+F(r2+'V₂'+x+' = I × R₂ '+eqs(o.V2)+' V')+F('V₁ + V₂ = V = '+V+' V');}
-  else{h='<div class="t">計算（並列）</div>'+F(r1+'I₁'+x+' = V ÷ R₁ = '+V+' ÷ '+S.R1+' <em>'+eqs(o.I1)+'</em> A')+F(r2+'I₂'+x+' = V ÷ R₂ = '+V+' ÷ '+S.R2+' <em>'+eqs(o.I2)+'</em> A')+
-     F('I = I₁ + I₂ <em>'+eqs(o.I)+'</em> A')+F(e+'合成抵抗 R'+x+' = V ÷ I <em>'+eqs(o.Req)+'</em> Ω')+
-     '<div class="note">幅がたし算：1/R = 1/R₁ + 1/R₂　（R = '+(S.R1*S.R2)+' ÷ '+(S.R1+S.R2)+'）</div>';}
-  $('formula').innerHTML=h;}
+  $('bMerge').textContent=S.mT===1?(S.mode==='series'?'もとにもどす':'2本にもどす'):'1本にまとめる（合成抵抗）';}
 /* 電圧は 0.1V きざみ（電流から決めると 6.3V のような半端な値になるため）。抵抗は整数 */
-function setVal(k,v){var lim={V:[1,15],R1:[1,20],R2:[1,20]}[k];S[k]=Math.min(lim[1],Math.max(lim[0],k==='V'?Math.round(v*10)/10:Math.round(v)));updatePanel();}
+function setVal(k,v){var lim={V:[1,15],VB:[1,15],R1:[1,20],R2:[1,20]}[k];S[k]=Math.min(lim[1],Math.max(lim[0],k==='V'||k==='VB'?Math.round(v*10)/10:Math.round(v)));updatePanel();}
 /* 電流を動かしたら、いまの合成抵抗のまま電圧を V = I × R に変える。
    電圧は 1〜15V なので、それをこえる電流は流せず、スライダーは流せる端までもどる */
 function setI(i){setVal('V',i*calc().Req);}
-['V','R1','R2'].forEach(function(k){$('s'+k).addEventListener('input',function(){setVal(k,parseFloat(this.value));});});
+['V','VB','R1','R2'].forEach(function(k){$('s'+k).addEventListener('input',function(){setVal(k,parseFloat(this.value));});});
 $('sI').addEventListener('input',function(){setI(parseFloat(this.value));});
 /* 電流の −／＋ は電圧を 0.5V 動かす（電流を 0.1A ずつにすると、合成抵抗が小さいとき電圧がほとんど変わらず止まって見える） */
 document.querySelectorAll('[data-k]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k,d=parseFloat(b.dataset.d);
