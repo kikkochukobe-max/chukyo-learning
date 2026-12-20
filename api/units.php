@@ -416,8 +416,8 @@ return [
         'url'   => '/learning/english/english_js_eitango.html',
     ],
     'english_js1_tegaki' => [
-        'title' => '手書き英単語 中1',
-        'sub'   => '英語・中1',
+        'title' => '手書き英単語 中1〜中3',
+        'sub'   => '英語・中1〜中3',
         'url'   => '/learning/english/english_js1_tegaki.html',
     ],
     'english_hs_target' => [
@@ -456,6 +456,13 @@ return [
         'title' => '歴史一問一答マスター',
         'sub'   => '社会・中学（歴史 古代〜日露戦争）',
         'url'   => '/learning/social/social_js_rekishi_ichimon.html',
+    ],
+    // 歴史人物41人の顔（オリジナルイラスト）を見て名前を答える4択／名前から顔を選ぶ4択。question_key は時代（7区分）、
+    // 解き直しは {id:人物id, m:'k'(顔→名前)|'n'(名前→顔)} で PEOPLE から引く（id は一度振ったら変えない）
+    'social_js_kaomen' => [
+        'title' => '顔面まとめ',
+        'sub'   => '社会・中学（歴史人物の顔と名前）',
+        'url'   => '/learning/social/social_js_kaomen.html',
     ],
     'science_js1_busshitsu' => [
         'title' => '身のまわりの物質マスター',

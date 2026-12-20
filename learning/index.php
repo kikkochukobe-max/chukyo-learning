@@ -98,7 +98,7 @@ $unitOrder = [
     // ---- 社会（中学は 地理 → 歴史 → 公民）----
     'social_es4_todofuken',
     'social_js_jisa', 'social_js1_sekai_chiri', 'social_js_shuyou_toshi',
-    'social_js_rekishi_ichimon', '歴史2章対策', '歴史3章対策', '歴史6章対策', '年号ミニゲーム',
+    'social_js_rekishi_ichimon', 'social_js_kaomen', '歴史2章対策', '歴史3章対策', '歴史6章対策', '年号ミニゲーム',
     '公民1編対策', '公民2編対策', '公民3編対策', '公民4編対策', '公民5編対策',
 ];
 
