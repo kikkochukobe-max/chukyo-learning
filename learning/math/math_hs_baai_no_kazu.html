@@ -1,0 +1,3291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="only light">
+<title>場合の数マスター（数学A）｜高校数学A 集合と場合の数（順列・組合せ）｜中京個別指導学院</title>
+<meta name="description" content="高校数学Aの集合と場合の数を練習。集合の記号と要素の個数（ベン図・倍数の個数・3つの集合）、和の法則と積の法則（さいころ・約数の個数と総和・支払い方・じゃんけん）、順列（nPr・整数を作る・隣り合う／隣り合わない・辞書式）、円順列・じゅず順列・重複順列・部屋分け、組合せ（nCr・選び方・図形の個数・組分け）、同じものを含む順列と最短経路。発展として、重複組合せ（nHr・整数解・展開式の項の数）と、完全順列・空き部屋のない部屋分け・塗り分け・立体の塗り分け・区別のない玉と箱・隣り合わない選び方も練習できる。中京個別指導学院の学習ツール。">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- 印刷シートのロゴ透かし（ChukyoPrint） -->
+<script src="/assets/print-watermark.js"></script>
+<style>
+  :root{
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    /* 答え合わせの色は共通モジュール(divp-choice-mark.js)の既定にそろえる */
+    --divp-mark-ok:#3E8E5A;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
+  }
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
+
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; white-space:nowrap; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .mode-back.next-to{ margin-left:6px; }
+
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
+  .score .qno{ margin-left:auto; color:var(--ai); }
+
+  /* ---- 問題カード ----
+     正解の「はんこ」(divp-correct-jh.js) はこのカードの中に出る。
+     直径171pxなので overflow:hidden にしない（はんこの上下が切れる） */
+  .card{
+    position:relative;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
+  }
+  .card .qtag{
+    display:inline-block;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .card .qtext{
+    font-size:16px; line-height:1.9;
+    letter-spacing:.02em;
+  }
+  .card .qtext b{ color:var(--shu); }
+
+  /* 文字（x・y・a・b）は教科書と同じくななめの文字 */
+  .v{
+    font-family:"Times New Roman", Times, serif;
+    font-style:italic; font-weight:700;
+    font-size:1.12em;
+    padding:0 .05em;
+  }
+  /* ₙPᵣ・ₙCᵣ・ₙHᵣ（左右の小さい数は下つき） */
+  .pc{ white-space:nowrap; }
+  .pc sub{ font-size:.6em; vertical-align:-.3em; line-height:0; margin:0 .03em; }
+  sup{ font-size:.62em; vertical-align:.55em; line-height:0; }
+  /* 補集合（上に線） */
+  /* 補集合の上線。text-decoration:overline は印刷（PDF）で1行上にずれて引かれたので、
+     文字の箱の上に線を自分で置く（疑似要素の絶対配置も、印刷では別の場所に線がもう1本出た） */
+  .ol{ display:inline-block; line-height:1.05; border-top:.08em solid currentColor; padding-top:.04em; margin:0 .03em; }
+  /* ア〜エのならび（印刷） */
+  .sit{ display:block; padding-left:1.6em; text-indent:-1.6em; }
+  .sit .sl{
+    display:inline-block; width:1.6em; text-indent:0;
+    font-family:"Zen Maru Gothic", sans-serif; font-weight:700; color:var(--ai);
+  }
+
+  /* ---- 分数（解き方の中だけ） ---- */
+  .fr{
+    display:inline-flex; flex-direction:column;
+    vertical-align:middle;
+    text-align:center;
+    font-size:.86em; line-height:1.2;
+    margin:0 .12em;
+  }
+  .fr > span:first-child{ border-bottom:1px solid currentColor; padding:0 .2em; }
+  /* 印刷のア〜エ（.sit）はぶら下げのために text-indent を負にしている。分数の箱の中だけ 0 にもどす（CLAUDE.md 2f） */
+  .sit .fr{ text-indent:0; }
+
+  /* ---- 問題の図 ---- */
+  .figwrap{
+    display:flex; justify-content:center;
+    margin:10px 0 0;
+  }
+  .figwrap:empty{ display:none; }
+  .figwrap svg{
+    width:100%; max-width:300px; height:auto;
+    border-radius:10px;
+  }
+
+  /* ---- 解答パーツ ---- */
+  .part{ display:flex; flex-direction:column; gap:8px; }
+  .p-label{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--ai);
+    letter-spacing:.04em;
+  }
+  .opts{ display:flex; flex-wrap:wrap; gap:8px; }
+  .optBtn{
+    position:relative;          /* 「正解」バッジの基準（divp-choice-mark.js） */
+    flex:1 1 calc(50% - 4px);
+    min-width:120px;
+    min-height:62px;
+    padding:8px 10px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:21px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1.4;
+  }
+  /* 集合で答える選択肢は1列 */
+  .optBtn.set{
+    flex-basis:100%;
+    min-height:50px;
+    font-size:18px;
+  }
+  /* 文で答える選択肢は1列で、文字を小さく */
+  .optBtn.txt{
+    flex-basis:100%;
+    min-height:50px;
+    font-size:15px;
+    justify-content:flex-start;
+    text-align:left;
+    padding:8px 14px;
+  }
+  .opts.w1 .optBtn{ flex-basis:100%; }
+  .opts.sm .optBtn{ font-size:16px; }
+  .optBtn .u{ font-size:.68em; margin-left:3px; color:var(--usuzumi); }
+  .optBtn.on{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .optBtn.on .u{ color:var(--shu); }
+  .optBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .optBtn:disabled{ cursor:default; transform:none; }
+  .optBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+  /* 選択肢の中身は1つの span に包む（flex のボタンの中で下つきの数・単位がばらばらにならないように） */
+  .optBtn .ov{ display:inline; }
+
+  /* ---- フィードバック ---- */
+  .feedback{ display:none; }
+  .feedback.show{ display:flex; flex-direction:column; gap:10px; }
+  .fb-msg{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .fb-msg.good{ color:var(--shu); }
+  .fb-msg.bad{ color:var(--ai); }
+  .expl{
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:2.05;
+  }
+  .expl b{ color:var(--shu); }
+  .expl .ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    display:block; margin-bottom:4px;
+  }
+  .expl .step{ display:block; }
+  .expl .kufu{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--grid);
+    font-size:13px; color:var(--ai);
+  }
+  /* 解き方の中の書き出し（あてはまるものを朱で囲む） */
+  .expl .olist{
+    display:flex; flex-wrap:wrap; gap:4px 6px;
+    margin:4px 0 6px;
+    line-height:1.5;
+  }
+  .expl .olist span{
+    font-size:12.5px;
+    border:1px solid var(--grid);
+    border-radius:6px;
+    padding:1px 6px;
+    color:var(--usuzumi);
+    background:#FFFEFA;
+  }
+  .expl .olist span.hit{
+    border:1.5px solid var(--shu);
+    color:var(--shu); font-weight:700;
+    background:#FDF1EE;
+  }
+  /* 解き方の中の図（記録には送らない） */
+  .expl .ex-fig{ display:flex; justify-content:center; margin:6px 0 4px; }
+  .expl .ex-fig svg{ width:100%; max-width:260px; height:auto; }
+  .toast{
+    text-align:center;
+    font-size:13px; font-weight:700; color:var(--ai);
+    min-height:20px;
+  }
+
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; }
+  .bigBtn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-logo small{ display:block; font-size:13px; color:var(--ai); letter-spacing:.1em; margin-top:2px; }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.mix{ border-color:var(--kin); border-bottom-color:var(--kin); }
+  .m-card.star{ border-color:#BFD0E0; border-bottom-color:#9DB5CC; }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep.first{ margin-top:0; }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-name .badge{
+    display:inline-block; vertical-align:2px; margin-left:6px;
+    font-size:10px; font-weight:700; color:#fff; background:var(--ai);
+    border-radius:999px; padding:1px 8px; letter-spacing:.04em;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* まとめ（開閉） */
+  .m-sum{
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    padding:0 14px;
+  }
+  .m-sum summary{
+    cursor:pointer;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    padding:12px 0;
+    list-style-position:inside;
+  }
+  .m-sum summary span{ font-size:11px; font-weight:500; color:var(--usuzumi); margin-left:6px; }
+  .m-sum-body{ font-size:13px; line-height:1.95; padding:0 0 12px; }
+  .m-sum-body h4{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; color:var(--ai);
+    margin:10px 0 2px;
+  }
+  .m-sum-body p{ margin:0 0 6px; }
+  .m-sum-body b{ color:var(--ai); }
+  .m-sum-body .em{ color:var(--shu); font-weight:700; }
+
+  /* 解き直し(?retry=1)の案内帯 */
+  #retryBanner{
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12.5px; line-height:1.6;
+    color:#6E5518;
+  }
+
+  /* ---- モード画面の「プリントを印刷する」 ---- */
+  .m-print{
+    background:#fff;
+    border:1.5px dashed #CFC9B8;
+    border-radius:16px;
+    padding:12px 14px 14px;
+  }
+  .m-print-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    margin-bottom:9px;
+  }
+  .m-print-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    margin-top:1px;
+  }
+  .m-print-btns{ display:flex; flex-wrap:wrap; gap:7px; }
+  .m-print-btns button{
+    flex:1 1 calc(33% - 7px);
+    min-width:88px; min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-print-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- 印刷シート ---- */
+  .print-area{ display:none; }
+  @media print{
+    @page{ size:A4 portrait; margin:10mm 11mm; }
+    /* 共通ヘッダーは紙に出さない（assets/divp-header.js と同じ方針） */
+    .divp-header{ display:none !important; }
+    .mode-screen, .app, .bottom{ display:none !important; }
+    html, body{ background:#fff !important; min-height:0 !important; }
+    body{ display:block !important; }
+    .print-area{ display:block !important; color:#222; font-family:"Zen Kaku Gothic New", sans-serif; }
+    .sheet{ position:relative; page-break-after:always; break-after:page;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sheet:last-child{ page-break-after:auto; break-after:auto; }
+    .p-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end;
+      border-bottom:2px solid #33312B; padding-bottom:4px; margin-bottom:6px; }
+    .p-school{ font-size:11px; font-weight:700; color:#555; }
+    .p-title{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:18px; margin-top:1px; }
+    .p-title small{ font-size:12px; margin-left:8px; color:#555; }
+    .p-name{ font-size:12px; white-space:nowrap; }
+    .p-name span{ display:inline-block; border-bottom:1px solid #000; min-width:150px; margin-left:6px; }
+    .p-inst{ position:relative; z-index:1; font-size:11.5px; margin:0 0 6px; }
+    .p-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:3mm 7mm; }
+    .p-item{ break-inside:avoid; page-break-inside:avoid; padding:1mm 1mm 0; }
+    .p-no{ display:inline-block; font-weight:700; font-size:12px; background:#33312B; color:#fff;
+      border-radius:5px; padding:0 7px; margin-right:4px; }
+    .p-tag{ font-size:9.5px; color:#777; }
+    .p-q{ font-size:11px; line-height:1.7; margin:2px 0 0; }
+    .p-q b{ color:#222; }
+    .p-opts{ font-size:10.5px; line-height:1.6; margin:1mm 0 0; }
+    .p-opts .sit .sl{ color:#222; }
+    .p-opts{ display:flex; flex-wrap:wrap; column-gap:4mm; }
+    .p-opts .sit{ flex:0 1 auto; max-width:100%; }
+    .p-fig{ margin:1.2mm 0 0; }
+    .p-fig svg{ display:block; width:100%; height:auto; max-height:34mm; margin:0 auto; }
+    .p-ans{ display:flex; align-items:flex-end; gap:6px; margin-top:1.5mm; font-size:11px; color:#555; }
+    .p-ans i{ flex:1; border-bottom:1px solid #333; height:8mm; font-style:normal; }
+    .a-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:2.5mm 7mm; }
+    .a-item{ break-inside:avoid; font-size:12px; line-height:1.6; border-bottom:1px dashed #ccc; padding:1.5mm 0 2mm; }
+    .a-item .a-v{ font-family:"Zen Maru Gothic", sans-serif; font-size:15px; font-weight:700; color:#C73E2E; margin-left:4px; }
+    .a-item .a-v .u{ font-size:.7em; margin-left:2px; }
+    .a-item .a-how{ display:block; font-size:10px; color:#555; line-height:1.65; margin-top:1px; }
+  }
+</style>
+</head>
+<body class="choosing" data-theme="jh" data-effect="stamp">
+
+<!-- 共通ヘッダー(ロゴ・ログイン窓)の差し込み先。script は body 直後に置くこと -->
+<div class="divp-header"></div>
+<!-- 学習記録システム共通モジュール -->
+<script src="/assets/divp-core.js" defer></script>
+<script src="/assets/divp-header.js" defer></script>
+<!-- 中学・高校ツールなので正解演出は「正解」はんこ（divp-core.js より後ろに置くこと） -->
+<script src="/assets/divp-correct-jh.js" defer></script>
+<!-- 選択肢の答え合わせ表示（正解=緑 / 選んだ誤答=朱） -->
+<script src="/assets/divp-choice-mark.js" defer></script>
+<!-- 10問ごとの評価（RESULT画面） -->
+<script src="/assets/divp-result.js" defer></script>
+
+<div class="mode-screen" id="modeScreen">
+  <div class="m-logo">場合の数マスター<small>数学A　場合の数と確率</small></div>
+  <div class="m-sub">高校 数学A ／ 練習したいものを選んでください</div>
+  <div id="retryBannerSlot"></div>
+
+  <div class="m-sep first">集合</div>
+  <button type="button" class="m-card" data-mode="shuugou">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="2" y="3" width="42" height="34" rx="3" fill="#FFFFFF" stroke="#8B877C" stroke-width="1.1"/><circle cx="17" cy="20" r="11" fill="none" stroke="#2C5F8A" stroke-width="1.6"/><circle cx="29" cy="20" r="11" fill="none" stroke="#C73E2E" stroke-width="1.6"/><text x="23" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#33312B">∩</text></svg></span>
+    <span class="m-body"><span class="m-name">集合と要素の個数</span>
+    <span class="m-desc">集合の記号（∩・∪・補集合）・部分集合の個数・倍数の個数・人数の問題・ベン図・3つの集合</span></span>
+  </button>
+
+  <div class="m-sep">場合の数</div>
+  <button type="button" class="m-card" data-mode="baai">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g stroke="#2C5F8A" stroke-width="1.5" fill="none"><path d="M8,20 L20,10 M8,20 L20,30 M24,10 L36,5 M24,10 L36,15 M24,30 L36,25 M24,30 L36,35"/></g><g fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"><circle cx="6" cy="20" r="3"/><circle cx="22" cy="10" r="3"/><circle cx="22" cy="30" r="3"/></g><g fill="#C73E2E"><circle cx="38" cy="5" r="2.6"/><circle cx="38" cy="15" r="2.6"/><circle cx="38" cy="25" r="2.6"/><circle cx="38" cy="35" r="2.6"/></g></svg></span>
+    <span class="m-body"><span class="m-name">場合の数（和の法則・積の法則）</span>
+    <span class="m-desc">さいころの目・積の法則・約数の個数と総和・支払い方・じゃんけん</span></span>
+  </button>
+
+  <div class="m-sep">順列</div>
+  <button type="button" class="m-card" data-mode="junretsu">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><text x="23" y="25" text-anchor="middle" font-size="17" font-weight="700" fill="#C73E2E"><tspan font-size="10" dy="4">n</tspan><tspan dy="-4">P</tspan><tspan font-size="10" dy="4">r</tspan></text></svg></span>
+    <span class="m-body"><span class="m-name">順列</span>
+    <span class="m-desc">ₙPᵣ と n!・並べ方・整数を作る・隣り合う／隣り合わない・辞書式に並べる</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="junretsu_iroiro">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="23" cy="20" r="13" fill="none" stroke="#8B877C" stroke-width="1.2"/><g fill="#C73E2E"><circle cx="23" cy="7" r="3.2"/><circle cx="35.4" cy="16" r="3.2"/><circle cx="30.6" cy="30.5" r="3.2"/><circle cx="15.4" cy="30.5" r="3.2"/><circle cx="10.6" cy="16" r="3.2"/></g></svg></span>
+    <span class="m-body"><span class="m-name">円順列・重複順列</span>
+    <span class="m-desc">円順列 (n−1)!・じゅず順列・重複順列 nʳ・部屋分け</span></span>
+  </button>
+
+  <div class="m-sep">組合せ</div>
+  <button type="button" class="m-card" data-mode="kumiawase">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><text x="23" y="25" text-anchor="middle" font-size="17" font-weight="700" fill="#2C5F8A"><tspan font-size="10" dy="4">n</tspan><tspan dy="-4">C</tspan><tspan font-size="10" dy="4">r</tspan></text></svg></span>
+    <span class="m-body"><span class="m-name">組合せ</span>
+    <span class="m-desc">ₙCᵣ・選び方（特定の人・少なくとも1人）・図形の個数・組分け・順列と組合せの区別</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="onaji">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g stroke="#B9B4A6" stroke-width="1.1"><path d="M6,6 L40,6 M6,17 L40,17 M6,28 L40,28 M6,39 L40,39 M6,6 L6,39 M17.3,6 L17.3,39 M28.6,6 L28.6,39 M40,6 L40,39"/></g><path d="M6,39 L17.3,39 L17.3,28 L28.6,28 L28.6,6 L40,6" fill="none" stroke="#C73E2E" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+    <span class="m-body"><span class="m-name">同じものを含む順列</span>
+    <span class="m-desc">文字の並べ方・最短経路（道順）・同じ数字をふくむ整数・順序が決まった並べ方</span></span>
+  </button>
+  <button type="button" class="m-card mix" data-mode="mix">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><circle cx="23" cy="20" r="16" fill="#F4F1E8" stroke="#33312B" stroke-width="1.5"/><circle cx="17" cy="15" r="3.2" fill="#33312B"/><circle cx="28" cy="13" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/><circle cx="25" cy="25" r="3.2" fill="#C9A227"/><circle cx="15" cy="26" r="3.2" fill="#FFFFFF" stroke="#33312B" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">ランダム</span>
+    <span class="m-desc">上の6種類をまぜて出題（テスト前の仕上げに。発展は入りません）</span></span>
+  </button>
+
+  <div class="m-sep">発展</div>
+  <button type="button" class="m-card star" data-mode="chofuku">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><g fill="#FFFFFF" stroke="#33312B" stroke-width="1.3"><circle cx="5" cy="20" r="3.4"/><circle cx="13" cy="20" r="3.4"/><circle cx="25" cy="20" r="3.4"/><circle cx="37" cy="20" r="3.4"/><circle cx="44" cy="20" r="0.01"/></g><path d="M19,11 L19,29 M31,11 L31,29" stroke="#C73E2E" stroke-width="2.2"/><text x="23" y="38" text-anchor="middle" font-size="8" font-weight="700" fill="#2C5F8A">○と｜</text></svg></span>
+    <span class="m-body"><span class="m-name">重複組合せ<span class="badge">発展</span></span>
+    <span class="m-desc">ₙHᵣ（○と｜の並べ方）・選ばない種類があってもよい選び方・x＋y＋z＝n の整数解・展開式の項の数・1≦a≦b≦c≦n</span></span>
+  </button>
+  <button type="button" class="m-card star" data-mode="hatten">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><rect x="3" y="4" width="40" height="10" fill="#FDECE9" stroke="#33312B" stroke-width="1.2"/><rect x="3" y="26" width="40" height="10" fill="#DCE8F3" stroke="#33312B" stroke-width="1.2"/><rect x="3" y="14" width="11" height="12" fill="#F6EBC8" stroke="#33312B" stroke-width="1.2"/><rect x="32" y="14" width="11" height="12" fill="#F6EBC8" stroke="#33312B" stroke-width="1.2"/><rect x="14" y="14" width="18" height="12" fill="#E2F0E4" stroke="#33312B" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">場合の数の応用<span class="badge">難問</span></span>
+    <span class="m-desc">完全順列・空き部屋のない部屋分け・地図の塗り分け・立体の塗り分け・区別のない玉と箱・隣り合わない選び方</span></span>
+  </button>
+
+  <details class="m-sum">
+    <summary>📘 集合と場合の数のまとめ<span>（押すと開きます）</span></summary>
+    <div class="m-sum-body">
+      <h4>集合の要素の個数</h4>
+      <p>n(A∪B)＝n(A)＋n(B)−n(A∩B)　<span class="em">重なりを2回数えない</span><br>
+        n(<span class="ol">A</span>)＝n(U)−n(A)　（<span class="ol">A</span> は A の補集合）<br>
+        <b>ド・モルガンの法則</b>　<span class="ol">A∪B</span>＝<span class="ol">A</span>∩<span class="ol">B</span>、<span class="ol">A∩B</span>＝<span class="ol">A</span>∪<span class="ol">B</span><br>
+        n(A∪B∪C)＝n(A)＋n(B)＋n(C)−n(A∩B)−n(B∩C)−n(C∩A)＋n(A∩B∩C)</p>
+      <h4>和の法則・積の法則</h4>
+      <p>同時には起こらない A, B の起こり方が <i class="v">a</i> 通り、<i class="v">b</i> 通り → A または B は <span class="em"><i class="v">a</i>＋<i class="v">b</i> 通り</span>。<br>
+        A の起こり方が <i class="v">a</i> 通り、そのそれぞれに B が <i class="v">b</i> 通り → <span class="em"><i class="v">a</i>×<i class="v">b</i> 通り</span>。<br>
+        <i class="v">N</i>＝<i class="v">p</i><sup>a</sup><i class="v">q</i><sup>b</sup> の正の約数は (<i class="v">a</i>＋1)(<i class="v">b</i>＋1) 個、その総和は (1＋<i class="v">p</i>＋…＋<i class="v">p</i><sup>a</sup>)(1＋<i class="v">q</i>＋…＋<i class="v">q</i><sup>b</sup>)。</p>
+      <h4>順列</h4>
+      <p><span class="pc"><sub>n</sub>P<sub>r</sub></span>＝<i class="v">n</i>(<i class="v">n</i>−1)(<i class="v">n</i>−2)…(<i class="v">n</i>−<i class="v">r</i>＋1)　（<i class="v">n</i> から1ずつ小さくなる数を <i class="v">r</i> 個かける）<br>
+        <i class="v">n</i>!＝<i class="v">n</i>(<i class="v">n</i>−1)…2・1、　0!＝1<br>
+        <b>隣り合う</b>ものはひとまとめにして並べ、まとまりの中の並び方をかける。<b>隣り合わない</b>ものは、ほかを並べてから間と両端に入れる。</p>
+      <h4>円順列・じゅず順列・重複順列</h4>
+      <p>異なる <i class="v">n</i> 個の<b>円順列</b>は <span class="em">(<i class="v">n</i>−1)!</span>（1つを固定して考える）<br>
+        <b>じゅず順列</b>（首飾り。裏返すと同じ）は <span class="em"><span class="fr"><span>(n−1)!</span><span>2</span></span></span><br>
+        <b>重複順列</b>（同じものを何回使ってもよい）は <span class="em"><i class="v">n</i><sup>r</sup></span><br>
+        <i class="v">n</i> 人を A, B の2部屋に分ける（空き部屋なし）は 2<sup>n</sup>−2、部屋の区別がなければさらに ÷2。</p>
+      <h4>組合せ</h4>
+      <p><span class="pc"><sub>n</sub>C<sub>r</sub></span>＝<span class="fr"><span><span class="pc"><sub>n</sub>P<sub>r</sub></span></span><span>r!</span></span>、<span class="pc"><sub>n</sub>C<sub>r</sub></span>＝<span class="pc"><sub>n</sub>C<sub>n−r</sub></span>　<span class="em">順番を考えないのが組合せ</span><br>
+        <b>組分け</b>は、組に区別があればそのまま、<span class="em">同じ人数の組に区別がなければ ÷(その組の数)!</span><br>
+        正 <i class="v">n</i> 角形の対角線は <span class="pc"><sub>n</sub>C<sub>2</sub></span>−<i class="v">n</i> 本。</p>
+      <h4>同じものを含む順列・最短経路</h4>
+      <p><i class="v">a</i> が <i class="v">p</i> 個、<i class="v">b</i> が <i class="v">q</i> 個、<i class="v">c</i> が <i class="v">r</i> 個の並べ方は <span class="em"><span class="fr"><span>n!</span><span>p!q!r!</span></span></span>（<i class="v">n</i>＝<i class="v">p</i>＋<i class="v">q</i>＋<i class="v">r</i>）<br>
+        右へ <i class="v">a</i> 区画・上へ <i class="v">b</i> 区画の最短経路は、→ <i class="v">a</i> 個と ↑ <i class="v">b</i> 個の並べ方で <span class="pc"><sub>a+b</sub>C<sub>a</sub></span> 通り。</p>
+      <h4>発展</h4>
+      <p><b>重複組合せ</b>　異なる <i class="v">n</i> 種類から重複を許して <i class="v">r</i> 個取る組合せは、○ <i class="v">r</i> 個と ｜ (<i class="v">n</i>−1) 本の並べ方で <span class="em"><span class="pc"><sub>n</sub>H<sub>r</sub></span>＝<span class="pc"><sub>n+r−1</sub>C<sub>r</sub></span></span><br>
+        <b>完全順列</b>（全員が自分以外のものを受け取る）は 2人 1通り・3人 2通り・4人 9通り・5人 44通り<br>
+        <b>空き部屋のない部屋分け</b>は、全体から「空き部屋がある」場合を引く（3部屋なら 3<sup>n</sup>−3(2<sup>n</sup>−2)−3）</p>
+    </div>
+  </details>
+
+  <div class="m-sep">プリントで練習したいときは</div>
+  <div class="m-print">
+    <div class="m-print-ttl">🖨 プリントを印刷する<span>A4・問題＋答えのページ／押すたびにちがう問題</span></div>
+    <div class="m-print-btns">
+      <button type="button" data-mode="shuugou">集合</button>
+      <button type="button" data-mode="baai">場合の数</button>
+      <button type="button" data-mode="junretsu">順列</button>
+      <button type="button" data-mode="junretsu_iroiro">円順列・重複順列</button>
+      <button type="button" data-mode="kumiawase">組合せ</button>
+      <button type="button" data-mode="onaji">同じものを含む</button>
+      <button type="button" data-mode="mix">ランダム</button>
+      <button type="button" data-mode="chofuku">重複組合せ</button>
+      <button type="button" data-mode="hatten">応用（発展）</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <h1>場合の数マスター<span class="sub" id="modeLabel">集合と要素の個数</span></h1>
+    <button type="button" class="mode-back" id="printBtn" title="このモードのプリントを印刷">🖨 プリント</button>
+    <button type="button" class="mode-back next-to" id="homeBtn">ホームに戻る</button>
+  </header>
+
+  <div class="score">
+    <span>正解 <b id="scoreOk">0</b> / <span id="scoreAll">0</span></span>
+    <span class="streak">連続 <b id="scoreStreak">0</b></span>
+    <span class="qno" id="qNo"></span>
+  </div>
+
+  <div class="card" id="qcard">
+    <span class="qtag" id="qTag">問題</span>
+    <div class="qtext" id="qText"></div>
+    <div class="figwrap" id="figArea"></div>
+  </div>
+
+  <div id="partArea" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="feedback" id="feedback">
+    <div class="fb-msg" id="fbMsg"></div>
+    <div class="expl" id="expl"></div>
+  </div>
+</div>
+
+<!-- 印刷用（画面には出さない。印刷ボタンのたびに中身を作りなおす） -->
+<div class="print-area" id="printArea"></div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="bigBtn" id="checkBtn">答え合わせ</button>
+    <button type="button" class="bigBtn next" id="nextBtn" style="display:none">次の問題 ➜</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   場合の数マスター（数学A）
+   unit_key = math_hs_baai_no_kazu
+   （出題エンジン・印刷・解き直し・10問ごとの評価は 確率マスター math_js2_kakuritsu と
+     展開と因数分解マスター（数学Ⅰ） math_hs_tenkai_inbunkai と同じ作り）
+
+   ■ モードと question_key（モード名＝question_key）
+     shuugou         … 集合と要素の個数（集合の記号・部分集合の個数・倍数の個数・人数の問題・ベン図・3つの集合）
+     baai            … 場合の数（さいころの目・積の法則・約数の個数と総和・支払い方・じゃんけん）
+     junretsu        … 順列（ₙPᵣ と n!・並べ方・整数を作る・隣り合う／隣り合わない・辞書式）
+     junretsu_iroiro … 円順列・じゅず順列・重複順列・部屋分け
+     kumiawase       … 組合せ（ₙCᵣ・選び方・図形と組合せ・組分け・順列と組合せの区別）
+     onaji           … 同じものを含む順列（文字・最短経路・同じ数字をふくむ整数・順序が決まった並べ方）
+     ランダム（モード mix）→ 上の6種類（question_key は実際に出た種類）
+     発展（ランダムには入れない）:
+     chofuku         … 重複組合せ（ₙHᵣ・くだものの買い方・方程式の整数解・展開式の項の数・大小関係のある組）
+     hatten          … 場合の数の応用（完全順列・空き部屋のない部屋分け・塗り分け・立体の塗り分け・
+                        区別のない玉と箱・隣り合わない選び方）
+     日本語ラベルは db/seeds/seed_math_hs_baai_no_kazu.sql で question_catalog へ。
+     確率（数学Aの後半）はこのツールでは出さない。
+
+   ■ 答えは「書き出して数える」（確率マスターと同じ方針）
+     答えは公式で計算せず、条件に合う並べ方・選び方をぜんぶ書き出して（ループで数えて）出す。
+     解き方には公式で求める道すじを書き、その値を chk.fval に、公式そのものを chk.f
+     （F・P・C・H・D・pw・fl … の式の文字列）に入れる。
+     tests/baai-no-kazu.spec.js が「数えた答え＝解き方の値＝別に書いた公式の値」を照合する
+     （集合の記号・ベン図・塗り分け・最短経路は、問題文と図だけから解きなおす）。
+
+   ■ 解き直し（?retry=1）は「種(seed)方式」＝ CLAUDE.md 2d
+     乱数は ri()/pick()/shuffle()/wpick() に一本化してあり、出題のたびに種を1つ引いて
+     question_params:{m:question_key, s:種} だけを保存する。
+     ⚠ 生成関数の中身を変えると、既存 pending の種から出る問題が変わる
+       （params_hash は同じままなので解き直し自体は成立する）。
+     ⚠ 生成関数の中で Math.random() を直接呼ばないこと（種で再現できなくなる）。
+     ⚠ sort() に乱数の比較関数を渡さない（並べかえは shuffle() だけ）。
+
+   ■ 図（question_figure）＝ CLAUDE.md 2b
+     図が無いと解けないのは「ベン図」「最短経路」「塗り分け」の3種類だけ。画面に出した SVG を
+     Divp.answer に渡す（誤答のときだけ保存され、解き直しプリントに出る）。
+     色・線はぜんぶ SVG の属性で書く（解き直しプリントにはツールの CSS が無い）。
+     ⚠ テストが図を読む約束：ベン図の円は fill="none" の circle・数は text、最短経路の P は
+       fill="#C73E2E" の circle・×印は stroke="#C73E2E" stroke-width="2.6" の line 2本、
+       塗り分けの部分は fill="#FFFFFF" の rect。ここを変えるとテストが図を読めなくなる。
+
+   ■ 記録の文字（CLAUDE.md 2a・2f）
+     ₙPᵣ・ₙCᵣ・ₙHᵣ は記録では「₈P₃」のように下つきの数字（U+2080〜）、累乗は「2⁵」、
+     補集合は文字ごとに上線（U+0305）をつけた「A̅∩B̅」、集合の中かっこは全角「｛ ｝」にする
+     （半角の { } があると講師画面が文字列ぜんぶを TeX として描いてしまう）。
+     不等号は ≦・＜（全角）。question_text 255バイト・答え100バイトにおさめる。
+     文や式・集合で答える問題は選択肢が問題の中身なので question_choices も送る。
+   ===================================================================== */
+
+var UNIT_KEY = "math_hs_baai_no_kazu";
+
+/* ---------- 共通モジュールの安全呼び出し（未読込でも壊れない） ---------- */
+function safeDivp(fn){
+  try{
+    if(window.Divp && typeof window.Divp[fn] === "function"){
+      return window.Divp[fn].apply(window.Divp, [].slice.call(arguments,1));
+    }
+  }catch(e){}
+  return null;
+}
+/* 経過時間は端末の時計ではなく performance.now() で測る（CLAUDE.md 5a3） */
+function nowMs(){
+  return (window.performance && typeof performance.now === "function")
+    ? performance.now() : Date.now();
+}
+
+/* ---------- RNG（xorshift32・種から決まった順に出る） ---------- */
+var _rngState = 1;
+/* 種はそのまま使わず、かきまぜてから使う（xorshift は小さい種だと最初の数回が 0 に近く、
+   種 1, 2, 3… がみな同じ問題になるため） */
+function rngSeed(s){
+  var h = (s>>>0) ^ 0x9E3779B9;
+  h = Math.imul(h ^ (h>>>16), 0x85EBCA6B) >>> 0;
+  h = Math.imul(h ^ (h>>>13), 0xC2B2AE35) >>> 0;
+  h = (h ^ (h>>>16)) >>> 0;
+  _rngState = h || 1;
+}
+function rngPick(){ return (Math.floor(Math.random()*4294967296)>>>0) || 1; }  /* 種そのものだけ真の乱数 */
+function rngNext(){
+  var x = _rngState;
+  x ^= x<<13; x >>>= 0; x ^= x>>>17; x ^= x<<5; x >>>= 0;
+  _rngState = x;
+  return x/4294967296;
+}
+function ri(min,max){ return Math.floor(rngNext()*(max-min+1))+min; }
+function pick(arr){ return arr[ri(0,arr.length-1)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=ri(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function rep(k, n){ var a = []; for(var i=0;i<n;i++) a.push(k); return a; }
+/* 重みつきで1つ選ぶ（[[重み, 値], …]） */
+function wpick(list){
+  var tw = 0, i;
+  for(i=0;i<list.length;i++) tw += list[i][0];
+  var r = ri(1, tw);
+  for(i=0;i<list.length;i++){ r -= list[i][0]; if(r <= 0) return list[i][1]; }
+  return list[list.length-1][1];
+}
+
+/* ---------- 数 ---------- */
+function isInt(v){ return typeof v === "number" && isFinite(v) && Math.abs(v-Math.round(v)) < 1e-9; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function gcd(a,b){ a = Math.abs(a); b = Math.abs(b); while(b){ var t = a % b; a = b; b = t; } return a; }
+function lcm(a,b){ return a/gcd(a,b)*b; }
+function fact(n){ var r = 1; for(var i=2;i<=n;i++) r *= i; return r; }
+function nP(n,r){ if(r < 0 || r > n) return 0; var v = 1; for(var i=0;i<r;i++) v *= (n-i); return v; }
+function nC(n,r){ if(r < 0 || r > n) return 0; var v = 1; for(var i=0;i<r;i++) v = v*(n-i)/(i+1); return Math.round(v); }
+function pw(a,b){ var v = 1; for(var i=0;i<b;i++) v *= a; return v; }
+function sum(arr){ var s = 0; for(var i=0;i<arr.length;i++) s += arr[i]; return s; }
+function range(a,b){ var r = []; for(var i=a;i<=b;i++) r.push(i); return r; }
+function count(list, f){ var c = 0; for(var i=0;i<list.length;i++) if(f(list[i])) c++; return c; }
+/* 記録用の文字列をバイト数で切る（question_text は 255バイト・答えは100バイト。文字の途中で切らない） */
+function utf8Len(s){
+  var b = 0;
+  for(var i=0;i<s.length;i++){ var c = s.charCodeAt(i); b += c < 0x80 ? 1 : c < 0x800 ? 2 : 3; }
+  return b;
+}
+function capBytes(s,max){
+  var out = "", b = 0;
+  for(var i=0;i<s.length;i++){
+    var c = s.charCodeAt(i), n = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+    if(b+n > max) break;
+    out += s.charAt(i); b += n;
+  }
+  return out;
+}
+var KANA4 = ["ア","イ","ウ","エ"];
+var KANJI = ["〇","一","二","三","四","五","六","七","八","九","十","十一","十二"];
+var NAMES = ["A","B","C","D","E","F","G","H"];
+function step(s){ return '<span class="step">'+s+'</span>'; }
+function V(s){ return '<i class="v">'+s+'</i>'; }
+
+/* ---------- 記号の書き方 ----------
+   画面は HTML、記録（question_text・答え）は P() で文字にする：
+   ₙPᵣ → 「₈P₃」（下つきの数字）、累乗 → 「2⁵」、補集合 → 文字ごとに上線、{ } → 全角 */
+var SUBD = "₀₁₂₃₄₅₆₇₈₉", SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+function subS(s){ return String(s).replace(/\d/g, function(d){ return SUBD.charAt(+d); }); }
+function supS(s){ return String(s).replace(/\d/g, function(d){ return SUPD.charAt(+d); }); }
+function PC(L,n,r){ return '<span class="pc"><sub>'+n+'</sub>'+L+'<sub>'+r+'</sub></span>'; }
+function PW(b,e){ return b+'<sup>'+e+'</sup>'; }
+function OL(s){ return '<span class="ol">'+s+'</span>'; }
+function FR(n,d){ return '<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>'; }
+function setH(arr){ return arr.length ? "{"+arr.join(", ")+"}" : "∅"; }
+/* 8×7×6（n から r 個）・5×4×3×2×1 */
+function fallStr(n,r){ var a = []; for(var i=0;i<r;i++) a.push(n-i); return a.join("×"); }
+function factStr(n){ return n <= 1 ? "1" : fallStr(n,n); }
+/* ₙPᵣ＝8×7×6＝336 */
+function pExpl(n,r){
+  if(r === 0) return PC("P",n,0)+"＝1";
+  return PC("P",n,r)+"＝"+fallStr(n,r)+"＝"+nP(n,r);
+}
+/* ₙCᵣ＝(8×7×6)/(3×2×1)＝56（r が n の半分より大きいときは ₙCₙ₋ᵣ にしてから） */
+function cExpl(n,r){
+  var h = PC("C",n,r), rr = r;
+  if(r > n-r){ rr = n-r; h += "＝"+PC("C",n,rr); }
+  if(rr === 0) return h+"＝1";
+  if(rr === 1) return h+"＝"+n;
+  return h+"＝"+FR(fallStr(n,rr), factStr(rr))+"＝"+nC(n,r);
+}
+/* 画面の HTML → 記録用の文字 */
+function P(h){
+  return String(h)
+    .replace(/<span class="pc"><sub>([^<]*)<\/sub>([PCH])<sub>([^<]*)<\/sub><\/span>/g, function(m,n,L,r){ return subS(n)+L+subS(r); })
+    .replace(/<span class="ol">([^<]*)<\/span>/g, function(m,s){ return s.split("").map(function(c){ return c+"\u0305"; }).join(""); })
+    .replace(/<sup>(\d+)<\/sup>/g, function(m,d){ return supS(d); })
+    .replace(/<span class="fr"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g, "F($1/$2)")
+    .replace(/<br\s*\/?>/g, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&")
+    .replace(/\{/g,"｛").replace(/\}/g,"｝");
+}
+
+/* ---------- 選択肢 ----------
+   選択肢は {html, plain, key, ok}。key が同じものは同じ選択肢とみなして重ねない。
+   plain は記録用（wrong_answer / correct_answer）。 */
+function optN(v, u){
+  var ok = isInt(v) && v > 0 && v < 1e7;
+  var s = ok ? String(Math.round(v)) : "bad";
+  return { html: s+(u ? '<span class="u">'+esc(u)+'</span>' : ''), plain: s+(u || ""), key: "n"+s, ok: ok };
+}
+/* 式・集合・文字列の選択肢（HTML のまま。記録は P()） */
+function optH(h, cls){ var p = P(h); return { html:h, plain:p, key:"T"+p, ok:true, cls:cls || "" }; }
+
+/* 正解1つ＋まちがい3つ。must（かならず入れるひっかけ）→ cands（ねらったまちがい。
+   この中からランダム）→ 足りなければ fb でうめる */
+function buildChoices(cor, cands, fb, must){
+  var out = [cor], seen = {}, i;
+  seen[cor.key] = 1;
+  function add(c){
+    if(out.length >= 4 || !c || !c.ok || seen[c.key]) return;
+    seen[c.key] = 1; out.push(c);
+  }
+  (must || []).forEach(add);
+  var cs = shuffle(cands);
+  for(i=0;i<cs.length;i++) add(cs[i]);
+  for(i=0;i<fb.length;i++) add(fb[i]);
+  var arr = shuffle(out);
+  return { options: arr, correct: arr.indexOf(cor) };
+}
+
+/* 問題をくみたてる（全種類共通）。o.fig はできあがりの SVG。
+   記録用の問題文は o.plain（無ければ画面の問題文から作る） */
+function mk(o){
+  var ch = o.options ? { options:o.options, correct:o.correct }
+                     : buildChoices(o.cor, o.cands || [], o.fb || [], o.must);
+  var chk = o.chk || {};
+  var plain = o.plain != null ? o.plain : P(o.q);
+  chk.plainBytes = utf8Len(plain);     /* 切る前のバイト数（テストが見る） */
+  return {
+    key:o.key, tag:o.tag,
+    qHtml:o.q, plainQ:capBytes(plain, 255),
+    fig:o.fig || "",
+    printOpts:!!o.printOpts,        /* 印刷で選択肢をア〜エで書き出す（式・集合・文字列で答える問題） */
+    label:o.label || "",
+    u:o.u || "",
+    options:ch.options, correct:ch.correct,
+    ansText:ch.options[ch.correct].plain,
+    chk:chk,                       /* 回帰テスト用の中身（画面では使わない） */
+    expl:'<span class="ttl">解き方</span>' + o.expl
+        + (o.kufu ? '<div class="kufu">💡 ' + o.kufu + '</div>' : "")
+  };
+}
+/* 数で答える問題。ans：書き出して数えた答え、fval：解き方の公式で出した値、f：公式の文字列（テスト用）。
+   candv：ねらったまちがい、mustv：かならず入れるひっかけ */
+function numQ(o){
+  var u = o.u || "", v = o.ans;
+  function f(x){ return optN(x, u); }
+  o.cor = f(v);
+  o.must = (o.mustv || []).map(f);
+  o.cands = (o.candv || []).map(f);
+  o.fb = [v*2, v/2, v+1, v-1, v*3, v/3, v+2, v-2, v*6, v/6, v+6, v+10, v*4, v+20].map(f);
+  o.chk = { num:v, ans:o.cor.plain, fval:o.fval, f:o.f || null, corOk:o.cor.ok,
+            must:o.must.filter(function(c){ return c.ok && c.key !== o.cor.key; }).map(function(c){ return c.key; }) };
+  if(o.label == null) o.label = "答え";
+  o.expl += step("答え　<b>"+v+"</b>"+esc(u));
+  return mk(o);
+}
+/* 式・集合・文字列で答える問題（htmls：選択肢の HTML、corH：正解。fixed：並べかえない）。
+   選択肢が問題の中身なので、印刷はア〜エで書き出し、記録にも question_choices を送る */
+function choiceQ(o, htmls, corH, cls, fixed){
+  var arr = fixed ? htmls.slice() : shuffle(htmls);
+  o.options = arr.map(function(h){ return optH(h, cls); });
+  o.correct = arr.indexOf(corH);
+  o.chk = o.chk || {};
+  o.chk.key = "T"+P(corH);
+  o.printOpts = true;
+  o.expl += step("答え　<b>"+corH+"</b>");
+  return mk(o);
+}
+
+/* ---------- 解き方の部品 ----------
+   書き出し。items：[{s:文字, hit:あてはまるか}]。あてはまるものは朱で囲む */
+function olist(items){
+  return '<span class="olist">' + items.map(function(it){
+    return '<span'+(it.hit ? ' class="hit"' : '')+'>'+esc(it.s)+'</span>';
+  }).join("") + '</span>';
+}
+
+/* ---------- 書き出し（並べ方・選び方・重複あり・同じものを含む） ---------- */
+function perms(arr, k){
+  var out = [], used = [], cur = [];
+  (function rec(){
+    if(cur.length === k){ out.push(cur.slice()); return; }
+    for(var i=0;i<arr.length;i++){
+      if(used[i]) continue;
+      used[i] = 1; cur.push(arr[i]); rec(); cur.pop(); used[i] = 0;
+    }
+  })();
+  return out;
+}
+function combs(arr, k){
+  var out = [], cur = [];
+  (function rec(st){
+    if(cur.length === k){ out.push(cur.slice()); return; }
+    for(var i=st;i<arr.length;i++){ cur.push(arr[i]); rec(i+1); cur.pop(); }
+  })(0);
+  return out;
+}
+function prods(arr, k){
+  var out = [[]];
+  for(var t=0;t<k;t++){
+    var nx = [];
+    out.forEach(function(c){ arr.forEach(function(x){ nx.push(c.concat([x])); }); });
+    out = nx;
+  }
+  return out;
+}
+/* 同じものを含む順列（重なりなく書き出す。並びは辞書順） */
+function mperms(arr){
+  var keys = [], cnt = {}, out = [], cur = [], n = arr.length;
+  arr.forEach(function(x){ var k = String(x); if(!(k in cnt)){ cnt[k] = 0; keys.push(x); } cnt[k]++; });
+  keys.sort(function(a,b){ a = String(a); b = String(b); return a < b ? -1 : a > b ? 1 : 0; });
+  (function rec(){
+    if(cur.length === n){ out.push(cur.slice()); return; }
+    for(var j=0;j<keys.length;j++){
+      var k = String(keys[j]);
+      if(cnt[k] > 0){ cnt[k]--; cur.push(keys[j]); rec(); cur.pop(); cnt[k]++; }
+    }
+  })();
+  return out;
+}
+
+/* =====================================================================
+   SVG の部品（確率マスターと同じ）。図の外わくは中身（文字のはばのめやすも入れる）から決める
+   ＝文字が viewBox の外にはみ出さない。色・線はぜんぶ属性で書く。
+   ===================================================================== */
+var SVGFONT = "Zen Maru Gothic,Hiragino Maru Gothic ProN,HGMaruGothicMPRO,"
+            + "M PLUS Rounded 1c,Yu Gothic,sans-serif";
+var C = {
+  paper:"#FFFDF7", ink:"#33312B", sub:"#8B877C",
+  shu:"#C73E2E", ai:"#2C5F8A", midori:"#3E7A4E", fillA:"#DCE8F3", head:"#F2EFE6", gridL:"#E4E0D4", fillR:"#FDECE9"
+};
+function n2(x){ return Math.round(x*100)/100; }
+/* 文字のはばのめやす */
+function twEst(s,size){
+  var w = 0;
+  for(var i=0;i<s.length;i++) w += (s.charCodeAt(i) < 128 ? 0.6 : 1.0)*size;
+  return w;
+}
+function Cv(){ return { s:"", x0:1e9, y0:1e9, x1:-1e9, y1:-1e9 }; }
+function cvBox(cv,xa,ya,xb,yb){
+  cv.x0 = Math.min(cv.x0, xa, xb); cv.x1 = Math.max(cv.x1, xa, xb);
+  cv.y0 = Math.min(cv.y0, ya, yb); cv.y1 = Math.max(cv.y1, ya, yb);
+}
+function cvLine(cv,a,b,color,sw,dash){
+  cvBox(cv,a[0],a[1],b[0],b[1]);
+  cv.s += '<line x1="'+n2(a[0])+'" y1="'+n2(a[1])+'" x2="'+n2(b[0])+'" y2="'+n2(b[1])+'" stroke="'+color
+        + '" stroke-width="'+(sw||1.5)+'" stroke-linecap="round"'+(dash ? ' stroke-dasharray="'+dash+'"' : '')+'/>';
+}
+function cvRect(cv,x,y,w,h,fill,stroke,sw){
+  cvBox(cv,x,y,x+w,y+h);
+  cv.s += '<rect x="'+n2(x)+'" y="'+n2(y)+'" width="'+n2(w)+'" height="'+n2(h)+'" fill="'+fill+'"'
+        + (stroke ? ' stroke="'+stroke+'" stroke-width="'+(sw||1)+'"' : '')+'/>';
+}
+function cvCirc(cv,p,r,fill,stroke,sw){
+  cvBox(cv,p[0]-r,p[1]-r,p[0]+r,p[1]+r);
+  cv.s += '<circle cx="'+n2(p[0])+'" cy="'+n2(p[1])+'" r="'+n2(r)+'" fill="'+fill+'"'
+        + (stroke ? ' stroke="'+stroke+'" stroke-width="'+(sw||1)+'"' : '')+'/>';
+}
+/* 文字。halo：まわりに紙色のふちをつけて、線の上でも読めるようにする。
+   書体と太さは cvFin が外側の <g> に書く */
+function cvTx(cv,x,y,s,color,anchor,size,halo,it){
+  size = size || 13; anchor = anchor || "middle";
+  var w = twEst(s,size), xl = anchor === "start" ? x : anchor === "end" ? x-w : x-w/2;
+  cvBox(cv, xl-2, y-size*0.68, xl+w+2, y+size*0.68);
+  cv.s += '<text x="'+n2(x)+'" y="'+n2(y)+'" text-anchor="'+anchor+'" dominant-baseline="middle"'
+        + ' font-size="'+size+'" fill="'+color+'"'
+        + (it ? ' font-style="italic"' : '')
+        + (halo === false ? '' : ' paint-order="stroke" stroke="'+C.paper+'" stroke-width="4" stroke-linejoin="round"')
+        + '>'+esc(s)+'</text>';
+}
+/* できあがり。minW よりせまい図は左右に余白を足して中央におく */
+function cvFin(cv,minW,pad,aria,cls){
+  pad = (pad == null) ? 8 : pad;
+  var bw = cv.x1-cv.x0, bh = cv.y1-cv.y0;
+  var W = Math.max(minW || 0, bw+pad*2), H = bh+pad*2;
+  var dx = (W-bw)/2 - cv.x0, dy = pad - cv.y0;
+  return '<svg viewBox="0 0 '+n2(W)+' '+n2(H)+'" xmlns="http://www.w3.org/2000/svg"'
+       + (cls ? ' class="'+cls+'"' : '')+' role="img" aria-label="'+esc(aria || "問題の図")+'">'
+       + '<rect x="0" y="0" width="'+n2(W)+'" height="'+n2(H)+'" fill="'+C.paper+'"/>'
+       + '<g transform="translate('+n2(dx)+' '+n2(dy)+')" font-family="'+SVGFONT+'" font-weight="700">'+cv.s+'</g></svg>';
+}
+
+/* =====================================================================
+   集合と要素の個数（shuugou）
+   ===================================================================== */
+/* 2つの集合の演算。pair はとりちがえやすい相手（かならず選択肢に入れる） */
+var SET_OPS = [
+  { id:"AnB",   h:"A∩B",                    f:function(a,b){ return a && b; },   pair:"AuB" },
+  { id:"AuB",   h:"A∪B",                    f:function(a,b){ return a || b; },   pair:"AnB" },
+  { id:"AcnB",  h:OL("A")+"∩B",             f:function(a,b){ return !a && b; },  pair:"AnBc",  need:["A"] },
+  { id:"AnBc",  h:"A∩"+OL("B"),             f:function(a,b){ return a && !b; },  pair:"AcnB",  need:["B"] },
+  { id:"AcnBc", h:OL("A")+"∩"+OL("B"),      f:function(a,b){ return !a && !b; }, pair:"AcuBc", need:["A","B"], dm:OL("A∪B"), dmSrc:"AuB" },
+  { id:"AcuBc", h:OL("A")+"∪"+OL("B"),      f:function(a,b){ return !a || !b; }, pair:"AcnBc", need:["A","B"], dm:OL("A∩B"), dmSrc:"AnB" },
+  { id:"AcuB",  h:OL("A")+"∪B",             f:function(a,b){ return !a || b; },  pair:"AuBc",  need:["A"] },
+  { id:"AuBc",  h:"A∪"+OL("B"),             f:function(a,b){ return a || !b; },  pair:"AcuB",  need:["B"] }
+];
+function setOp(id){ return SET_OPS.filter(function(o){ return o.id === id; })[0]; }
+
+/* 集合の表し方（∩・∪・補集合・ド・モルガン） */
+function s1(){
+  var N = 10, x = 2, c = 1, y = 2, d = 5, t;
+  for(t=0;t<60;t++){
+    N = ri(8,12); x = ri(1,3); c = ri(1,2); y = ri(1,3); d = N-x-c-y;
+    if(d >= 2) break;
+  }
+  if(d < 2){ x = 1; c = 1; y = 1; d = N-3; }
+  /* 4つの部分（A だけ・A∩B・B だけ・どちらでもない）をどれも空でなくする＝8つの演算の答えがすべてちがう */
+  var U = range(1,N), sh = shuffle(U), mem = {};
+  sh.forEach(function(v,i){ mem[v] = i < x ? [1,0] : i < x+c ? [1,1] : i < x+c+y ? [0,1] : [0,0]; });
+  function ev(o){ return U.filter(function(v){ return o.f(!!mem[v][0], !!mem[v][1]); }); }
+  var A = U.filter(function(v){ return mem[v][0]; }), B = U.filter(function(v){ return mem[v][1]; });
+  var op = wpick([[1,SET_OPS[0]],[1,SET_OPS[1]],[2,SET_OPS[2]],[2,SET_OPS[3]],[3,SET_OPS[4]],[3,SET_OPS[5]],[1,SET_OPS[6]],[1,SET_OPS[7]]]);
+  var ans = ev(op), pairOp = setOp(op.pair);
+  var others = shuffle(SET_OPS.filter(function(o){ return o !== op && o !== pairOp; })).slice(0,2);
+  var htmls = [setH(ans), setH(ev(pairOp))].concat(others.map(function(o){ return setH(ev(o)); }));
+  function part(f){ return U.filter(function(v){ return f(mem[v][0], mem[v][1]); }); }
+  var ex = step("U の要素を、A・B に入るかどうかで分けると")
+         + step("A だけ "+setH(part(function(a,b){ return a && !b; }))+"、A∩B "+setH(part(function(a,b){ return a && b; }))
+              + "、B だけ "+setH(part(function(a,b){ return !a && b; }))+"、どちらにも入らない "+setH(part(function(a,b){ return !a && !b; })));
+  (op.need || []).forEach(function(s){
+    ex += step(OL(s)+"＝"+setH(U.filter(function(v){ return !mem[v][s === "A" ? 0 : 1]; }))+"（U の要素のうち "+s+" に入らないもの）");
+  });
+  if(op.dm) ex += step("ド・モルガンの法則より "+op.h+"＝"+op.dm+"。"+setOp(op.dmSrc).h+"＝"+setH(ev(setOp(op.dmSrc)))+" に入らない要素を集める");
+  ex += step(op.h+"＝"+setH(ans));
+  return choiceQ({
+    key:"shuugou", tag:"集合の表し方",
+    q:"全体集合 U＝{1, 2, 3, …, "+N+"} の部分集合 A＝"+setH(A)+"、B＝"+setH(B)+" について、<b>"+op.h+"</b> を求めなさい。",
+    expl:ex, label:"答え",
+    kufu: op.dm ? "ド・モルガンの法則　"+OL("A∪B")+"＝"+OL("A")+"∩"+OL("B")+"、"+OL("A∩B")+"＝"+OL("A")+"∪"+OL("B")
+                : "補集合 "+OL("A")+" は、全体集合 U の要素のうち A に入らないもの全体"
+  }, htmls, htmls[0], "set");
+}
+
+/* 部分集合の個数 */
+function s1b(){
+  var n = ri(3,5), L = ["a","b","c","d","e"].slice(0,n), kind = wpick([[3,"all"],[2,"has"],[2,"size"]]);
+  var k = ri(2, n-1), masks = range(0, pw(2,n)-1);
+  function bits(m){ var c = 0; for(var i=0;i<n;i++) if((m>>i)&1) c++; return c; }
+  var setT = "{"+L.map(V).join(", ")+"}";
+  var ans, fv, f, ex, q, mustv, candv, kufu;
+  if(kind === "all"){
+    ans = masks.length; fv = pw(2,n); f = "pw(2,"+n+")";
+    q = "集合 A＝"+setT+" の部分集合は、全部で何個あるか。";
+    ex = step("部分集合は、それぞれの要素を「入れる」「入れない」の2通りずつ選んで作る") + step(PW(2,n)+"＝"+fv);
+    mustv = [fv-1]; candv = [fv-2, n*n, fact(n), 2*n];
+    kufu = "空集合 ∅ と A 自身も A の部分集合にふくめる";
+  }else if(kind === "has"){
+    ans = count(masks, function(m){ return m & 1; }); fv = pw(2,n-1); f = "pw(2,"+(n-1)+")";
+    q = "集合 A＝"+setT+" の部分集合のうち、要素 "+V("a")+" をふくむものは何個あるか。";
+    ex = step(V("a")+" はかならず入れる。残りの "+(n-1)+" 個の要素を「入れる」「入れない」で選ぶ") + step(PW(2,n-1)+"＝"+fv);
+    mustv = [pw(2,n)]; candv = [fv-1, n-1, pw(2,n)-1];
+    kufu = V("a")+" をふくむものとふくまないものは同じ数ずつある（全体 "+pw(2,n)+" 個の半分）";
+  }else{
+    ans = count(masks, function(m){ return bits(m) === k; }); fv = nC(n,k); f = "C("+n+","+k+")";
+    q = "集合 A＝"+setT+" の部分集合のうち、要素の個数が "+k+" 個のものは何個あるか。";
+    ex = step(n+" 個の要素から "+k+" 個を選べばよい") + step(cExpl(n,k));
+    mustv = [nP(n,k)]; candv = [pw(2,k), n*k, pw(2,n)];
+    kufu = "集合では要素の並ぶ順番は考えないので、組合せで数える";
+  }
+  return numQ({ key:"shuugou", tag:"部分集合の個数", q:q, ans:ans, fval:fv, f:f, u:"個",
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 倍数の個数 */
+var S2_PAIRS = [[2,3],[3,4],[3,5],[2,5],[4,6],[6,8],[4,10],[5,7],[6,9],[3,7],[4,5],[6,10]];
+function s2(){
+  var N = pick([50,60,100,120,150,200,300]), pq = pick(S2_PAIRS), p = pq[0], q = pq[1], L = lcm(p,q);
+  var kind = wpick([[3,"or"],[3,"nor"],[2,"onlyA"],[1,"and"]]);
+  var nA = 0, nB = 0, nAB = 0, ans = 0, x;
+  for(x=1;x<=N;x++){
+    var a = x % p === 0, b = x % q === 0;
+    if(a) nA++;
+    if(b) nB++;
+    if(a && b) nAB++;
+    if(kind === "or" ? (a || b) : kind === "nor" ? (!a && !b) : kind === "onlyA" ? (a && !b) : (a && b)) ans++;
+  }
+  var nU = nA+nB-nAB, nPQ = Math.floor(N/(p*q));
+  var desc = { or: p+" の倍数または "+q+" の倍数であるもの",
+               nor: p+" でも "+q+" でも割り切れないもの",
+               onlyA: p+" の倍数であるが "+q+" の倍数でないもの",
+               and: p+" の倍数であり、かつ "+q+" の倍数でもあるもの" }[kind];
+  var fA = "fl("+N+"/"+p+")", fB = "fl("+N+"/"+q+")", fL = "fl("+N+"/"+L+")";
+  var ex = step("1 から "+N+" までの整数全体の集合を U、そのうち "+p+" の倍数の集合を A、"+q+" の倍数の集合を B とする")
+         + step("n(A)＝"+nA+"（"+N+"÷"+p+" の商）、n(B)＝"+nB+"（"+N+"÷"+q+" の商）")
+         + step("A∩B は "+p+" と "+q+" の最小公倍数 "+L+" の倍数なので n(A∩B)＝"+nAB+"（"+N+"÷"+L+" の商）");
+  var fv, f, candv, mustv = [];
+  if(kind === "or"){
+    fv = nU; f = fA+"+"+fB+"-"+fL;
+    ex += step("n(A∪B)＝n(A)＋n(B)−n(A∩B)＝"+nA+"＋"+nB+"−"+nAB+"＝"+fv);
+    candv = [nA+nB, N-fv, nAB, nA+nB-1];
+    if(L !== p*q) mustv = [nA+nB-nPQ];
+  }else if(kind === "nor"){
+    fv = N-nU; f = N+"-("+fA+"+"+fB+"-"+fL+")";
+    ex += step("n(A∪B)＝"+nA+"＋"+nB+"−"+nAB+"＝"+nU)
+        + step("求めるのは n("+OL("A")+"∩"+OL("B")+")＝n("+OL("A∪B")+")＝n(U)−n(A∪B)＝"+N+"−"+nU+"＝"+fv);
+    candv = [N-nA-nB, nU, N-nAB, N-nA];
+    if(L !== p*q) mustv = [N-(nA+nB-nPQ)];
+  }else if(kind === "onlyA"){
+    fv = nA-nAB; f = fA+"-"+fL;
+    ex += step("n(A∩"+OL("B")+")＝n(A)−n(A∩B)＝"+nA+"−"+nAB+"＝"+fv);
+    candv = [nA, nA-nB, nB-nAB, N-nA];
+    if(L !== p*q) mustv = [nA-nPQ];
+  }else{
+    fv = nAB; f = fL;
+    ex += step("求めるのは n(A∩B)＝"+fv);
+    candv = [nA+nB-nU+1, Math.min(nA,nB), nAB+1];
+    if(L !== p*q) mustv = [nPQ];
+  }
+  return numQ({ key:"shuugou", tag:"倍数の個数",
+    q:"1 から "+N+" までの整数のうち、<b>"+desc+"</b>は何個あるか。",
+    ans:ans, fval:fv, f:f, u:"個", mustv:mustv, candv:candv, expl:ex,
+    kufu: L !== p*q ? p+" と "+q+" の両方の倍数は "+(p*q)+" の倍数ではなく、最小公倍数 "+L+" の倍数"
+                    : "両方の倍数（A∩B）は "+L+" の倍数。n(A)＋n(B) では2回数えているので1回ぶん引く" });
+}
+
+/* 人数の問題（2つの集合） */
+var S3_CTX = [
+  { a:"数学が好きな人", b:"英語が好きな人", ab:"両方とも好きな人", none:"どちらも好きでない人", onlyA:"数学だけが好きな人", any:"少なくとも一方が好きな人" },
+  { a:"電車を利用する人", b:"バスを利用する人", ab:"両方とも利用する人", none:"どちらも利用しない人", onlyA:"電車だけを利用する人", any:"少なくとも一方を利用する人" },
+  { a:"犬を飼っている人", b:"ねこを飼っている人", ab:"両方とも飼っている人", none:"どちらも飼っていない人", onlyA:"犬だけを飼っている人", any:"少なくとも一方を飼っている人" },
+  { a:"兄がいる人", b:"姉がいる人", ab:"兄と姉の両方がいる人", none:"兄も姉もいない人", onlyA:"兄だけがいる人", any:"兄か姉の少なくとも一方がいる人" }
+];
+function s3(){
+  var cx = pick(S3_CTX), x = ri(5,15), y = ri(4,12), c = ri(2,8), d = ri(2,8);
+  var U = x+y+c+d, a = x+c, b = y+c;
+  var kind = wpick([[3,"none"],[3,"ab"],[2,"onlyA"],[2,"any"]]);
+  /* 1人ずつ作って数える */
+  var people = [], i;
+  for(i=0;i<x;i++) people.push([1,0]);
+  for(i=0;i<c;i++) people.push([1,1]);
+  for(i=0;i<y;i++) people.push([0,1]);
+  for(i=0;i<d;i++) people.push([0,0]);
+  var pred = { none:function(p){ return !p[0] && !p[1]; }, ab:function(p){ return p[0] && p[1]; },
+               onlyA:function(p){ return p[0] && !p[1]; }, any:function(p){ return p[0] || p[1]; } }[kind];
+  var ans = count(people, pred);
+  var giveNone = kind === "ab";
+  var given = giveNone ? cx.none+"は "+d+" 人" : cx.ab+"は "+c+" 人";
+  var givenP = giveNone ? cx.none+" "+d+"人" : cx.ab+" "+c+"人";
+  var askT = cx[kind];
+  var ex = step("全体の集合を U、"+cx.a+"の集合を A、"+cx.b+"の集合を B とする");
+  var fv, f, candv, mustv = [];
+  if(kind === "none"){
+    fv = U-(a+b-c); f = U+"-("+a+"+"+b+"-"+c+")";
+    ex += step("n(A∪B)＝n(A)＋n(B)−n(A∩B)＝"+a+"＋"+b+"−"+c+"＝"+(a+b-c))
+        + step("求める人数は n("+OL("A∪B")+")＝n(U)−n(A∪B)＝"+U+"−"+(a+b-c)+"＝"+fv);
+    mustv = [U-a-b]; candv = [U-c, a+b-c, d+c, U-a];
+  }else if(kind === "ab"){
+    fv = a+b-(U-d); f = a+"+"+b+"-("+U+"-"+d+")";
+    ex += step("n(A∪B)＝n(U)−n("+OL("A∪B")+")＝"+U+"−"+d+"＝"+(U-d))
+        + step("n(A∪B)＝n(A)＋n(B)−n(A∩B) より n(A∩B)＝"+a+"＋"+b+"−"+(U-d)+"＝"+fv);
+    mustv = [a+b-U]; candv = [U-d, d, a+b-d, Math.abs(a-b)];
+  }else if(kind === "onlyA"){
+    fv = a-c; f = a+"-"+c;
+    ex += step("n(A∩"+OL("B")+")＝n(A)−n(A∩B)＝"+a+"−"+c+"＝"+fv);
+    candv = [a, a+c, b-c, U-b, a-b];
+  }else{
+    fv = a+b-c; f = a+"+"+b+"-"+c;
+    ex += step("n(A∪B)＝n(A)＋n(B)−n(A∩B)＝"+a+"＋"+b+"−"+c+"＝"+fv);
+    mustv = [a+b]; candv = [U-c, a+b+c, U-fv];
+  }
+  return numQ({ key:"shuugou", tag:"人数の問題",
+    q:U+" 人について調べたところ、"+cx.a+"は "+a+" 人、"+cx.b+"は "+b+" 人、"+given+"でした。<b>"+askT+"</b>は何人か。",
+    plain:U+"人中、"+cx.a+" "+a+"人、"+cx.b+" "+b+"人、"+givenP+"。"+askT+"は何人？",
+    ans:ans, fval:fv, f:f, u:"人", mustv:mustv, candv:candv, expl:ex,
+    kufu:"ベン図をかいて考える。重なり（両方）の部分を2回数えないように" });
+}
+
+/* ベン図（図の各部分の要素の個数から読む） */
+var VENN2_POS = { 1:[72,90], 3:[133,90], 2:[194,90], 0:[243,163] };          /* bit0＝A, bit1＝B */
+var VENN3_POS = { 1:[75,68], 2:[185,68], 4:[130,178], 3:[130,58], 5:[96,124], 6:[164,124], 7:[130,103], 0:[240,214] };
+var VENN_PART2 = { 1:"A だけ", 3:"A∩B", 2:"B だけ", 0:"どちらにも入らない部分" };
+var VENN_PART3 = { 1:"A だけ", 2:"B だけ", 4:"C だけ", 3:"A と B だけ", 5:"A と C だけ", 6:"B と C だけ", 7:"A∩B∩C", 0:"どれにも入らない部分" };
+function vennFig(three, vals, hit){
+  var cv = Cv(), W = three ? 262 : 268, H = three ? 232 : 180, r = three ? 60 : 62;
+  cvRect(cv, 0, 0, W, H, "#FFFFFF", C.ink, 1.5);
+  cvTx(cv, 13, 14, "U", C.ink, "middle", 14);
+  var cs = three ? [[100,85,"A",44,30,C.ai],[160,85,"B",216,30,C.shu],[130,138,"C",204,206,C.midori]]
+                 : [[100,90,"A",46,30,C.ai],[166,90,"B",220,30,C.shu]];
+  cs.forEach(function(k){ cvCirc(cv, [k[0],k[1]], r, "none", k[5], 1.8); cvTx(cv, k[3], k[4], k[2], k[5], "middle", 15); });
+  var pos = three ? VENN3_POS : VENN2_POS;
+  Object.keys(pos).forEach(function(m){
+    var p = pos[m], h = hit && hit[m];
+    if(h) cvCirc(cv, p, 12, C.fillR, C.shu, 1.4);
+    cvTx(cv, p[0], p[1], String(vals[m]), h ? C.shu : C.ink, "middle", 14);
+  });
+  return cvFin(cv, 0, 4, "ベン図");
+}
+var V2_EX = [
+  { h:"A∪B",               f:function(a,b){ return a || b; } },
+  { h:OL("A"),             f:function(a,b){ return !a; } },
+  { h:OL("B"),             f:function(a,b){ return !b; } },
+  { h:OL("A")+"∩B",        f:function(a,b){ return !a && b; } },
+  { h:OL("A")+"∪"+OL("B"), f:function(a,b){ return !a || !b; } },
+  { h:OL("A")+"∪B",        f:function(a,b){ return !a || b; } },
+  { h:"A∪"+OL("B"),        f:function(a,b){ return a || !b; } },
+  { h:OL("A∪B"),           f:function(a,b){ return !(a || b); } },
+  { h:OL("A∩B"),           f:function(a,b){ return !(a && b); } }
+];
+var V3_EX = [
+  { h:"A∪B∪C",            f:function(a,b,c){ return a || b || c; } },
+  { h:"A∩B",              f:function(a,b,c){ return a && b; } },
+  { h:"(A∪B)∩C",          f:function(a,b,c){ return (a || b) && c; } },
+  { h:"(A∩B)∪C",          f:function(a,b,c){ return (a && b) || c; } },
+  { h:"A∩"+OL("C"),       f:function(a,b,c){ return a && !c; } },
+  { h:OL("A")+"∩(B∪C)",   f:function(a,b,c){ return !a && (b || c); } },
+  { h:"A∪(B∩C)",          f:function(a,b,c){ return a || (b && c); } },
+  { h:OL("A∪B")+"∩C",     f:function(a,b,c){ return !(a || b) && c; } }
+];
+function s4(){
+  var three = ri(1,3) === 1, vals = {}, masks = three ? [0,1,2,3,4,5,6,7] : [0,1,2,3];
+  masks.forEach(function(m){ vals[m] = three ? ri(1,9) : ri(2,15); });
+  var list = three ? V3_EX : V2_EX, e = pick(list);
+  function pred(ex, m){ return three ? ex.f(!!(m&1), !!(m&2), !!(m&4)) : ex.f(!!(m&1), !!(m&2)); }
+  /* 要素を1つずつ作って数える */
+  var elems = [];
+  masks.forEach(function(m){ for(var i=0;i<vals[m];i++) elems.push(m); });
+  var ans = count(elems, function(m){ return pred(e, m); });
+  var hitM = masks.filter(function(m){ return pred(e, m); }), hit = {};
+  hitM.forEach(function(m){ hit[m] = 1; });
+  var fv = sum(hitM.map(function(m){ return vals[m]; }));
+  var candv = list.filter(function(o){ return o !== e; }).map(function(o){
+    return sum(masks.filter(function(m){ return pred(o, m); }).map(function(m){ return vals[m]; }));
+  });
+  var part = three ? VENN_PART3 : VENN_PART2;
+  var ex = step("n("+e.h+") は、図の次の部分の数をたしたもの")
+         + step(hitM.map(function(m){ return part[m]+"（"+vals[m]+"）"; }).join("、"))
+         + '<span class="ex-fig">'+vennFig(three, vals, hit)+'</span>'
+         + step("n("+e.h+")＝"+(hitM.length > 1 ? hitM.map(function(m){ return vals[m]; }).join("＋")+"＝" : "")+fv);
+  return numQ({ key:"shuugou", tag:"ベン図",
+    q:"下の図は、全体集合 U と、その部分集合 A, B"+(three ? ", C" : "")+" について、図の各部分の要素の個数を書きこんだものです。<b>n("+e.h+")</b> を求めなさい。",
+    plain:"図（ベン図）の各部分の数は要素の個数。n("+P(e.h)+") は？",
+    fig:vennFig(three, vals, null),
+    ans:ans, fval:fv, f:hitM.map(function(m){ return String(vals[m]); }).join("+"), u:"", candv:candv, expl:ex,
+    kufu:"補集合 "+OL("A")+" は「A の外側」。ベン図で、あてはまる部分にしるしをつけてからたす" });
+}
+
+/* 3つの集合 */
+var S5_TRI = [[2,3,5],[2,3,7],[2,5,7],[3,5,7]];
+function s5(){
+  if(ri(1,2) === 1){
+    var N = pick([100,120,150,200,210,300]), t = pick(S5_TRI), kind = pick(["any","none"]);
+    var cnt = [0,0,0,0,0,0,0], ans = 0, x;     /* A, B, C, A∩B, B∩C, C∩A, A∩B∩C */
+    for(x=1;x<=N;x++){
+      var a = x % t[0] === 0, b = x % t[1] === 0, c = x % t[2] === 0;
+      if(a) cnt[0]++;
+      if(b) cnt[1]++;
+      if(c) cnt[2]++;
+      if(a && b) cnt[3]++;
+      if(b && c) cnt[4]++;
+      if(c && a) cnt[5]++;
+      if(a && b && c) cnt[6]++;
+      if(kind === "any" ? (a || b || c) : !(a || b || c)) ans++;
+    }
+    var uni = cnt[0]+cnt[1]+cnt[2]-cnt[3]-cnt[4]-cnt[5]+cnt[6];
+    var fv = kind === "any" ? uni : N-uni;
+    var ds = [t[0], t[1], t[2], t[0]*t[1], t[1]*t[2], t[2]*t[0], t[0]*t[1]*t[2]];
+    var fU = ds.map(function(dd, i){ return (i === 0 ? "" : i < 3 || i === 6 ? "+" : "-")+"fl("+N+"/"+dd+")"; }).join("");
+    var ex = step("1 から "+N+" までの整数のうち、"+t[0]+" の倍数の集合を A、"+t[1]+" の倍数の集合を B、"+t[2]+" の倍数の集合を C とする")
+           + step("n(A)＝"+cnt[0]+"、n(B)＝"+cnt[1]+"、n(C)＝"+cnt[2])
+           + step("n(A∩B)＝"+cnt[3]+"（"+ds[3]+" の倍数）、n(B∩C)＝"+cnt[4]+"（"+ds[4]+" の倍数）、n(C∩A)＝"+cnt[5]+"（"+ds[5]+" の倍数）、n(A∩B∩C)＝"+cnt[6]+"（"+ds[6]+" の倍数）")
+           + step("n(A∪B∪C)＝"+cnt[0]+"＋"+cnt[1]+"＋"+cnt[2]+"−"+cnt[3]+"−"+cnt[4]+"−"+cnt[5]+"＋"+cnt[6]+"＝"+uni);
+    if(kind === "none") ex += step("求めるのは n("+OL("A∪B∪C")+")＝"+N+"−"+uni+"＝"+fv);
+    var sum3 = cnt[0]+cnt[1]+cnt[2], noAdd = sum3-cnt[3]-cnt[4]-cnt[5];
+    return numQ({ key:"shuugou", tag:"3つの集合",
+      q:"1 から "+N+" までの整数のうち、<b>"+t.join(", ")+(kind === "any" ? " の少なくとも1つで割り切れる" : " のどれでも割り切れない")+"</b>ものは何個あるか。",
+      ans:ans, fval:fv, f: kind === "any" ? fU : N+"-("+fU+")", u:"個",
+      mustv: kind === "any" ? [sum3, noAdd] : [N-sum3, N-noAdd], candv:[N-fv, uni+cnt[6], fv+cnt[6]],
+      expl:ex, kufu:"n(A∪B∪C)＝n(A)＋n(B)＋n(C)−n(A∩B)−n(B∩C)−n(C∩A)＋n(A∩B∩C)。3つとも重なる部分を引きすぎるので、最後にたしもどす" });
+  }
+  /* 要素の個数をあたえて n(A∪B∪C) または n(A∩B∩C) */
+  var r = {}, m;
+  for(m=1;m<=7;m++) r[m] = ri(1,9);
+  var elems = [];
+  for(m=1;m<=7;m++) for(var i=0;i<r[m];i++) elems.push(m);
+  function n_(f){ return count(elems, f); }
+  var nA = n_(function(e){ return e & 1; }), nB = n_(function(e){ return e & 2; }), nC_ = n_(function(e){ return e & 4; });
+  var nAB = n_(function(e){ return (e & 3) === 3; }), nBC = n_(function(e){ return (e & 6) === 6; }), nCA = n_(function(e){ return (e & 5) === 5; });
+  var nABC = n_(function(e){ return e === 7; }), nU3 = elems.length;
+  var givT = "n(A)＝"+nA+"、n(B)＝"+nB+"、n(C)＝"+nC_+"、n(A∩B)＝"+nAB+"、n(B∩C)＝"+nBC+"、n(C∩A)＝"+nCA;
+  var s3v = nA+nB+nC_-nAB-nBC-nCA;
+  if(ri(1,2) === 1){
+    var fv2 = s3v+nABC;
+    return numQ({ key:"shuugou", tag:"3つの集合",
+      q:"集合 A, B, C について、"+givT+"、n(A∩B∩C)＝"+nABC+" のとき、<b>n(A∪B∪C)</b> を求めなさい。",
+      ans:nU3, fval:fv2, f:nA+"+"+nB+"+"+nC_+"-"+nAB+"-"+nBC+"-"+nCA+"+"+nABC, u:"",
+      mustv:[s3v, nA+nB+nC_], candv:[s3v-nABC, fv2+nABC],
+      expl:step("n(A∪B∪C)＝n(A)＋n(B)＋n(C)−n(A∩B)−n(B∩C)−n(C∩A)＋n(A∩B∩C)")
+          + step("＝"+nA+"＋"+nB+"＋"+nC_+"−"+nAB+"−"+nBC+"−"+nCA+"＋"+nABC+"＝"+fv2),
+      kufu:"3つとも重なる部分は、たして3回・引いて3回で0回になってしまうので、最後に1回たす" });
+  }
+  var fv3 = nU3-s3v;
+  return numQ({ key:"shuugou", tag:"3つの集合",
+    q:"集合 A, B, C について、"+givT+"、n(A∪B∪C)＝"+nU3+" のとき、<b>n(A∩B∩C)</b> を求めなさい。",
+    ans:nABC, fval:fv3, f:nU3+"-("+nA+"+"+nB+"+"+nC_+"-"+nAB+"-"+nBC+"-"+nCA+")", u:"",
+    mustv:[s3v-nU3], candv:[fv3+1, Math.min(nAB,nBC,nCA), nU3-nA-nB-nC_+nAB+nBC+nCA+1],
+    expl:step("n(A∪B∪C)＝n(A)＋n(B)＋n(C)−n(A∩B)−n(B∩C)−n(C∩A)＋n(A∩B∩C) に代入すると")
+        + step(nU3+"＝"+nA+"＋"+nB+"＋"+nC_+"−"+nAB+"−"+nBC+"−"+nCA+"＋n(A∩B∩C)＝"+s3v+"＋n(A∩B∩C)")
+        + step("n(A∩B∩C)＝"+nU3+"−"+s3v+"＝"+fv3),
+    kufu:"3つの集合の要素の個数の公式に、わかっている数を代入して方程式として解く" });
+}
+function gen_shuugou(){
+  return wpick([[3,s1],[2,s1b],[3,s2],[2,s3],[3,s4],[2,s5]])();
+}
+
+/* =====================================================================
+   場合の数（baai）
+   ===================================================================== */
+function pairT(p){ return "("+p[0]+", "+p[1]+")"; }
+/* さいころの目（和の法則） */
+function b1(){
+  if(ri(1,3) <= 2){
+    var m = ri(3,5), K = ri(4,6), K2 = ri(8,10), M = pick([4,6]), D = ri(1,3);
+    var evs = [
+      { t:"目の和が "+m+" の倍数", f:function(a,b){ return (a+b) % m === 0; }, src:"(a+b)%"+m+"===0", by:"sum" },
+      { t:"目の和が "+K+" 以下",   f:function(a,b){ return a+b <= K; },        src:"a+b<="+K,         by:"sum" },
+      { t:"目の和が "+K2+" 以上",  f:function(a,b){ return a+b >= K2; },       src:"a+b>="+K2,        by:"sum" },
+      { t:"目の積が "+M+" の倍数", f:function(a,b){ return (a*b) % M === 0; }, src:"(a*b)%"+M+"===0", by:"a" },
+      { t:"目の差が "+D,           f:function(a,b){ return Math.abs(a-b) === D; }, src:"Math.abs(a-b)==="+D, by:"a" }
+    ];
+    var ev = pick(evs), pairs = prods(range(1,6), 2);
+    var hits = pairs.filter(function(p){ return ev.f(p[0], p[1]); }), ans = hits.length;
+    var ex = "", parts = [], s, a;
+    if(ev.by === "sum"){
+      ex = step("大小のさいころの目を (大, 小) で表す。和の値がちがう場合は同時には起こらないので、和の値ごとに数えてたす（和の法則）");
+      for(s=2;s<=12;s++){
+        var hs = hits.filter(function(p){ return p[0]+p[1] === s; });
+        if(hs.length){ parts.push(hs.length); ex += step("和が "+s+"："+hs.map(pairT).join("")+"　"+hs.length+" 通り"); }
+      }
+    }else{
+      ex = step("大小のさいころの目を (大, 小) で表し、大の目ごとに数えてたす（和の法則）");
+      for(a=1;a<=6;a++){
+        var ha = hits.filter(function(p){ return p[0] === a; });
+        if(ha.length){ parts.push(ha.length); ex += step("大が "+a+" のとき、小は "+ha.map(function(p){ return p[1]; }).join("、")+"　"+ha.length+" 通り"); }
+      }
+    }
+    var fv = sum(parts);
+    ex += step(parts.length > 1 ? "合わせて "+parts.join("＋")+"＝"+fv+"（通り）" : "全部で "+fv+" 通り");
+    var unord = 0, x, y;
+    for(x=1;x<=6;x++) for(y=x;y<=6;y++) if(ev.f(x,y)) unord++;
+    return numQ({ key:"baai", tag:"さいころの目",
+      q:"大小2個のさいころを同時に投げるとき、<b>"+ev.t+"</b>になる場合は何通りあるか。",
+      ans:ans, fval:fv, f:"dice2('"+ev.src+"')", u:"通り",
+      mustv: unord !== ans ? [unord] : [], candv:[36-ans, ans+1, ans-1, ans*2], expl:ex,
+      kufu:"大小のさいころは区別する。(1, 2) と (2, 1) は別の場合" });
+  }
+  /* 3個のさいころ */
+  var tri = prods(range(1,6), 3);
+  if(ri(1,4) === 1){
+    var even = count(tri, function(p){ return (p[0]*p[1]*p[2]) % 2 === 0; });
+    return numQ({ key:"baai", tag:"さいころの目",
+      q:"大中小3個のさいころを同時に投げるとき、<b>出た目の積が偶数</b>になる場合は何通りあるか。",
+      ans:even, fval:216-27, f:"dice3('(a*b*c)%2===0')", u:"通り",
+      mustv:[27, 108], candv:[216, 189-27, 3*36],
+      expl:step("目の出方は全部で 6×6×6＝216 通り")
+          + step("積が奇数になるのは3個とも奇数の目のとき：3×3×3＝27 通り")
+          + step("積が偶数になるのは、それ以外の場合：216−27＝189"),
+      kufu:"「積が偶数」は「少なくとも1個が偶数」。反対の「3個とも奇数」を数えて全体から引くと速い" });
+  }
+  var S = ri(5,10);
+  var hits3 = count(tri, function(p){ return p[0]+p[1]+p[2] === S; });
+  var lines = "", parts3 = [], nuo = 0, i, j, k;
+  for(i=1;i<=6;i++) for(j=i;j<=6;j++){
+    k = S-i-j;
+    if(k < j || k > 6) continue;
+    var ar = (i === j && j === k) ? 1 : (i === j || j === k) ? 3 : 6;
+    nuo++; parts3.push(ar);
+    lines += step("{"+i+", "+j+", "+k+"}："+(ar === 6 ? "3!＝6" : ar === 3 ? "3" : "1")+" 通り");
+  }
+  var fv3 = sum(parts3);
+  return numQ({ key:"baai", tag:"さいころの目",
+    q:"大中小3個のさいころを同時に投げるとき、<b>出た目の和が "+S+"</b> になる場合は何通りあるか。",
+    ans:hits3, fval:fv3, f:"dice3('a+b+c==="+S+"')", u:"通り",
+    mustv:[nuo], candv:[hits3+3, hits3-3, hits3*2],
+    expl:step("まず、和が "+S+" になる3つの目の組（小さい順）を書き出し、それぞれ大中小への並べ方を数える")
+        + step("3つともちがう目なら 3!＝6 通り、2つが同じなら 3 通り、3つとも同じなら 1 通り")
+        + lines
+        + step("合わせて "+parts3.join("＋")+"＝"+fv3+"（通り）"),
+    kufu:"組だけ数えて終わりにしない。大中小のさいころは区別するので、並べ方をかける" });
+}
+
+/* 積の法則 */
+var B2_LET = [["a","b","c","d"],["p","q","r","s"],["x","y","z","w"]];
+function b2(){
+  var kind = wpick([[2,"terms"],[3,"road"],[2,"menu"]]), ans, fv, f, q, ex, mustv = [], candv, kufu, u = "通り";
+  if(kind === "terms"){
+    var kk = ri(2,3), ls = [], i;
+    for(i=0;i<kk;i++) ls.push(ri(2,4));
+    if(kk === 2 && ls[0] === 2 && ls[1] === 2) ls[1] = 3;
+    var facs = ls.map(function(l,j){ return B2_LET[j].slice(0,l); });
+    var all = [[]];
+    facs.forEach(function(fs){ var nx = []; all.forEach(function(c0){ fs.forEach(function(v){ nx.push(c0.concat([v])); }); }); all = nx; });
+    ans = all.length; fv = ls.reduce(function(s0,v){ return s0*v; }, 1); f = ls.join("*"); u = "個";
+    q = "<b>"+facs.map(function(fs){ return "("+fs.map(V).join("＋")+")"; }).join("")+"</b> を展開すると、項は何個できるか。";
+    ex = step("それぞれのかっこから文字を1つずつ選んでかけたものが、展開した式の項になる")
+       + step("項の数は積の法則で "+ls.join("×")+"＝"+fv);
+    mustv = [sum(ls)]; candv = [fv-1, fv*2, pw(2,kk)];
+    kufu = "どのかっこの文字もちがうので、同類項はできない";
+  }else if(kind === "road"){
+    var m = ri(2,4), n = ri(2,4), sub = wpick([[1,"once"],[2,"back"],[3,"noreuse"]]);
+    var cntR = 0, r1, r2, r3, r4;
+    for(r1=0;r1<m;r1++) for(r2=0;r2<n;r2++){
+      if(sub === "once"){ cntR++; continue; }
+      for(r3=0;r3<n;r3++) for(r4=0;r4<m;r4++){
+        if(sub === "noreuse" && (r3 === r2 || r4 === r1)) continue;
+        cntR++;
+      }
+    }
+    ans = cntR;
+    q = "A町から B町へ行く道が "+m+" 本、B町から C町へ行く道が "+n+" 本ある。"
+      + (sub === "once" ? "A町から B町を通って C町へ行く方法は何通りあるか。"
+        : "A町から B町を通って C町へ行き、B町を通って A町へもどるとき、"
+          + (sub === "back" ? "<b>同じ道を通ってもよい</b>とすると、方法は何通りあるか。" : "<b>行きに通った道は帰りに通らない</b>方法は何通りあるか。"));
+    if(sub === "once"){
+      fv = m*n; f = m+"*"+n;
+      ex = step("A→B が "+m+" 通り、そのそれぞれについて B→C が "+n+" 通り") + step("積の法則より "+m+"×"+n+"＝"+fv);
+      mustv = [m+n]; candv = [m*n*2, (m+n)*2];
+    }else if(sub === "back"){
+      fv = m*n*n*m; f = "("+m+"*"+n+")*("+n+"*"+m+")";
+      ex = step("行き（A→B→C）は "+m+"×"+n+"＝"+(m*n)+" 通り、帰り（C→B→A）も "+n+"×"+m+"＝"+(m*n)+" 通り") + step((m*n)+"×"+(m*n)+"＝"+fv);
+      mustv = [m*n*2]; candv = [m*n*(n-1)*(m-1), (m+n)*(m+n), m*n];
+    }else{
+      fv = m*n*(n-1)*(m-1); f = m+"*"+n+"*"+(n-1)+"*"+(m-1);
+      ex = step("行きは "+m+"×"+n+"＝"+(m*n)+" 通り")
+         + step("帰りは、C→B が行きとちがう "+(n-1)+" 通り、B→A が行きとちがう "+(m-1)+" 通り")
+         + step((m*n)+"×"+(n-1)+"×"+(m-1)+"＝"+fv);
+      mustv = [m*n*m*n]; candv = [m*n*(m+n-2), m*n*2, (m-1)*(n-1)];
+    }
+    kufu = "「そのそれぞれについて」と続いて起こるときは、かけ算（積の法則）";
+  }else{
+    var l1 = ri(2,4), l2 = ri(3,5), l3 = ri(2,4), opt = ri(1,2) === 1;
+    var cntM = 0, i1, i2, i3;
+    for(i1=0;i1<l1;i1++) for(i2=0;i2<l2;i2++) for(i3=0;i3<(opt ? l3+1 : l3);i3++) cntM++;
+    ans = cntM;
+    q = "あるお店では、主食が "+l1+" 種類、おかずが "+l2+" 種類、飲み物が "+l3+" 種類ある。"
+      + (opt ? "主食とおかずを1種類ずつ選び、<b>飲み物は1種類選ぶか、選ばない</b>とき、選び方は何通りあるか。"
+             : "それぞれから1種類ずつ選ぶとき、選び方は何通りあるか。");
+    if(opt){
+      fv = l1*l2*(l3+1); f = l1+"*"+l2+"*("+l3+"+1)";
+      ex = step("飲み物は「"+l3+" 種類のどれか」と「選ばない」で "+(l3+1)+" 通り") + step(l1+"×"+l2+"×"+(l3+1)+"＝"+fv);
+      mustv = [l1*l2*l3]; candv = [l1*l2*l3+1, l1+l2+l3+1];
+    }else{
+      fv = l1*l2*l3; f = l1+"*"+l2+"*"+l3;
+      ex = step("主食 "+l1+" 通りのそれぞれに、おかず "+l2+" 通り、さらに飲み物 "+l3+" 通り") + step("積の法則より "+l1+"×"+l2+"×"+l3+"＝"+fv);
+      mustv = [l1+l2+l3]; candv = [l1*l2+l3, fv*2];
+    }
+    kufu = "選ばないという選び方も1通りとして数える";
+  }
+  return numQ({ key:"baai", tag:"積の法則", q:q, ans:ans, fval:fv, f:f, u:u,
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 約数の個数と総和 */
+var B3_N = [72,108,120,144,180,200,216,240,288,360,400,432,500,540,600,720,1000];
+function factorize(N){
+  var out = [], p = 2;
+  while(N > 1){ var e = 0; while(N % p === 0){ N /= p; e++; } if(e) out.push([p,e]); p++; }
+  return out;
+}
+function facH(fac){ return fac.map(function(pe){ return pe[1] === 1 ? String(pe[0]) : PW(pe[0], pe[1]); }).join("×"); }
+function b3(){
+  var N = pick(B3_N), fac = factorize(N), kind = wpick([[3,"count"],[2,"sum"],[2,"even"]]);
+  var divs = range(1,N).filter(function(d){ return N % d === 0; });
+  var ex = step(N+" を素因数分解すると "+N+"＝"+facH(fac));
+  var ans, fv, f, q, mustv = [], candv, kufu, u = "個";
+  var cnt = fac.reduce(function(s,pe){ return s*(pe[1]+1); }, 1);
+  if(kind === "count"){
+    ans = divs.length; fv = cnt;
+    f = fac.map(function(pe){ return "("+pe[1]+"+1)"; }).join("*");
+    q = "<b>"+N+" の正の約数</b>は何個あるか。";
+    ex += step("正の約数は "+fac.map(function(pe){ return pe[0]+"<sup>○</sup>"; }).join("×")+" の形で、"
+             + fac.map(function(pe){ return pe[0]+" の指数は 0〜"+pe[1]+" の "+(pe[1]+1)+" 通り"; }).join("、"))
+        + step(fac.map(function(pe){ return "("+pe[1]+"＋1)"; }).join("×")+"＝"+fv+"（個）");
+    mustv = [fac.reduce(function(s,pe){ return s*pe[1]; }, 1)];
+    candv = [fv-1, fv+1, sum(fac.map(function(pe){ return pe[1]+1; })), fv*2];
+    kufu = "指数が 0 のとき（その素数をふくまない）も1通りに数えるので、指数＋1 をかける";
+  }else if(kind === "sum"){
+    ans = sum(divs); u = "";
+    var sums = fac.map(function(pe){ var s = 0; for(var i=0;i<=pe[1];i++) s += pw(pe[0], i); return s; });
+    fv = sums.reduce(function(s,v){ return s*v; }, 1);
+    f = fac.map(function(pe){ var t = []; for(var i=0;i<=pe[1];i++) t.push(pw(pe[0],i)); return "("+t.join("+")+")"; }).join("*");
+    q = N+" の正の約数の<b>総和</b>を求めなさい。";
+    ex += step("約数の総和は、次の式を展開した項（それぞれが約数）をすべてたしたもの")
+        + step(fac.map(function(pe){ var t = ["1"]; for(var i=1;i<=pe[1];i++) t.push(i === 1 ? String(pe[0]) : PW(pe[0], i)); return "("+t.join("＋")+")"; }).join(""))
+        + step("＝"+sums.join("×")+"＝"+fv);
+    mustv = [ans-N]; candv = [ans-1, ans+N, cnt*N/2, sum(divs.slice(1))];
+    kufu = "(1＋2＋2²＋…)(1＋3＋3²＋…) を展開すると、約数が1つずつ全部出てくる";
+  }else{
+    ans = count(divs, function(d){ return d % 2 === 0; });
+    var e2 = fac[0][1], rest = fac.slice(1);
+    fv = e2*rest.reduce(function(s,pe){ return s*(pe[1]+1); }, 1);
+    f = e2+(rest.length ? "*"+rest.map(function(pe){ return "("+pe[1]+"+1)"; }).join("*") : "");
+    q = N+" の正の約数のうち、<b>偶数</b>は何個あるか。";
+    ex += step("偶数の約数は 2 を少なくとも1個ふくむので、2 の指数は 1〜"+e2+" の "+e2+" 通り"
+             + (rest.length ? "、"+rest.map(function(pe){ return pe[0]+" の指数は 0〜"+pe[1]+" の "+(pe[1]+1)+" 通り"; }).join("、") : ""))
+        + step(e2+(rest.length ? "×"+rest.map(function(pe){ return "("+pe[1]+"＋1)"; }).join("×") : "")+"＝"+fv+"（個）");
+    mustv = [cnt]; candv = [cnt-fv, (e2+1)*Math.max(1, rest.length), fv+1];
+    kufu = "奇数の約数（2 の指数が 0）は "+(cnt-fv)+" 個。全体 "+cnt+" 個から引いても求められる";
+  }
+  return numQ({ key:"baai", tag:"約数の個数と総和", q:q, ans:ans, fval:fv, f:f, u:u,
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 支払い方・支払える金額 */
+function b4(){
+  var ov = ri(1,2) === 1, coins, kind;
+  if(!ov){ coins = [[500, ri(1,2)], [100, ri(1,4)], [10, ri(2,6)]]; kind = "amount"; }
+  else { coins = [[100, ri(1,3)], [50, ri(2,4)], [10, ri(1,4)]]; kind = pick(["pay","amount"]); }
+  var pays = 0, amts = {}, i, j, k;
+  for(i=0;i<=coins[0][1];i++) for(j=0;j<=coins[1][1];j++) for(k=0;k<=coins[2][1];k++){
+    var t = i*coins[0][0]+j*coins[1][0]+k*coins[2][0];
+    if(t > 0){ pays++; amts[t] = 1; }
+  }
+  var nAmt = Object.keys(amts).length, ans = kind === "pay" ? pays : nAmt;
+  var c0 = coins[0][1], c1 = coins[1][1], c2 = coins[2][1];
+  var desc = coins.map(function(c){ return c[0]+"円硬貨が "+c[1]+" 枚"; }).join("、");
+  var pv = (c0+1)*(c1+1)*(c2+1)-1, pf = "("+c0+"+1)*("+c1+"+1)*("+c2+"+1)-1";
+  var payEx = step("それぞれの硬貨を何枚使うかを決める。"+coins.map(function(c){ return c[0]+"円は 0〜"+c[1]+" 枚の "+(c[1]+1)+" 通り"; }).join("、"))
+            + step("("+c0+"＋1)("+c1+"＋1)("+c2+"＋1)＝"+(pv+1)+" 通りから、全部 0 枚（0円）の1通りを除いて "+(pv+1)+"−1＝"+pv);
+  var q = desc+" ある。これらの一部または全部を使って"
+        + (kind === "pay" ? "支払うとき、<b>支払い方</b>は何通りあるか。ただし、0円の支払いは考えない。"
+                          : "ちょうど支払うことのできる<b>金額</b>は何通りあるか。ただし、0円は除く。");
+  var fv, f, ex, kufu, mustv = [ans+1], candv = [(c0+1)*(c1+1)*(c2+1)-2, c0*c1*c2, (c0+c1+c2)*2];
+  if(kind === "pay"){
+    fv = pv; f = pf; ex = payEx;
+    mustv.push(nAmt);
+    kufu = "支払い方は「硬貨の枚数の組」。100円1枚と50円2枚は同じ金額でも、支払い方としては別";
+  }else if(!ov){
+    fv = pv; f = pf;
+    ex = payEx + step("10円硬貨を全部使っても100円に届かず、100円硬貨を全部使っても500円に届かないので、使い方がちがえば金額もちがう。支払える金額も "+fv+" 通り");
+    kufu = "金額が重ならないかを確かめてから、支払い方の数を答えにする";
+  }else{
+    var m50 = 2*c0+c1;
+    fv = (m50+1)*(c2+1)-1; f = "(2*"+c0+"+"+c1+"+1)*("+c2+"+1)-1";
+    ex = step("100円硬貨1枚と50円硬貨2枚は同じ金額になる。100円硬貨をすべて50円硬貨2枚ずつに両替したと考える")
+       + step("50円硬貨が 2×"+c0+"＋"+c1+"＝"+m50+" 枚、10円硬貨が "+c2+" 枚あるとみなすと、金額は重ならない（10円硬貨を全部使っても50円に届かない）")
+       + step("("+m50+"＋1)("+c2+"＋1)−1＝"+fv);
+    mustv.push(pays);
+    kufu = "支払い方の数のままだと、同じ金額を重ねて数えてしまう";
+  }
+  return numQ({ key:"baai", tag:"支払い方", q:q, ans:ans, fval:fv, f:f, u:"通り",
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* じゃんけん（0 グー・1 チョキ・2 パー。x は (x+1)%3 に勝つ） */
+function janWinners(h){
+  var used = [0,0,0];
+  h.forEach(function(x){ used[x] = 1; });
+  if(used[0]+used[1]+used[2] !== 2) return 0;          /* あいこ */
+  var w = used[0] && used[1] ? 0 : used[1] && used[2] ? 1 : 2;
+  return count(h, function(x){ return x === w; });
+}
+function b5(){
+  var n = ri(3,4), kind = wpick(n === 3 ? [[3,"aiko"],[2,"one"],[2,"two"]] : [[3,"aiko"],[2,"one"],[2,"two"],[1,"three"]]);
+  var k = { one:1, two:2, three:3 }[kind] || 0, all = prods([0,1,2], n);
+  var ans = count(all, function(h){ return janWinners(h) === k; });
+  var fv, f, ex, mustv, candv, q;
+  if(kind === "aiko"){
+    q = n+" 人で1回じゃんけんをするとき、<b>あいこ</b>になる手の出し方は何通りあるか。";
+    if(n === 3){
+      fv = 3+fact(3); f = "3+F(3)";
+      ex = step("あいこになるのは「全員が同じ手」か「3人の手がすべてちがう」とき")
+         + step("全員が同じ手：3 通り。3人の手がすべてちがう：3!＝6 通り") + step("3＋6＝"+fv);
+      mustv = [3, 6]; candv = [27-9, 18];
+    }else{
+      fv = pw(3,4)-3*(pw(2,4)-2); f = "pw(3,4)-3*(pw(2,4)-2)";
+      ex = step("勝負がつくのは、出た手がちょうど2種類のとき")
+         + step("2種類の手の選び方 "+PC("C",3,2)+"＝3 通り。4人がその2種類で、両方とも出る出し方 "+PW(2,4)+"−2＝14 通り → 3×14＝42 通り")
+         + step("全体 "+PW(3,4)+"＝81 通りから引いて 81−42＝"+fv);
+      mustv = [3, 3+fact(4)]; candv = [42, 81-36];
+    }
+  }else{
+    q = n+" 人で1回じゃんけんをするとき、<b>"+k+" 人だけが勝つ</b>手の出し方は何通りあるか。";
+    fv = nC(n,k)*3; f = "C("+n+","+k+")*3";
+    ex = step("勝つ "+k+" 人の選び方 "+cExpl(n,k)+" 通り") + step("勝つ手（グー・チョキ・パー）の選び方 3 通り")
+       + step(nC(n,k)+"×3＝"+fv);
+    mustv = [nC(n,k)]; candv = [3*n, nP(n,k)*3, fv*2];
+  }
+  return numQ({ key:"baai", tag:"じゃんけん", q:q, ans:ans, fval:fv, f:f, u:"通り",
+                mustv:mustv, candv:candv, expl:ex,
+                kufu:"だれが勝つか（人の選び方）と、どの手で勝つか（3通り）が決まれば、負ける人の手も1つに決まる" });
+}
+function gen_baai(){
+  return wpick([[3,b1],[2,b2],[3,b3],[2,b4],[2,b5]])();
+}
+
+/* =====================================================================
+   順列（junretsu）
+   ===================================================================== */
+/* 順列の計算・階乗 */
+function j1(){
+  if(ri(1,3) <= 2){
+    var n = ri(5,10), r = ri(2,4);
+    return numQ({ key:"junretsu", tag:"順列の計算",
+      q:"<b>"+PC("P",n,r)+"</b> の値を求めなさい。",
+      ans:perms(range(1,n), r).length, fval:nP(n,r), f:"P("+n+","+r+")", u:"",
+      mustv:[nC(n,r)], candv:[nP(n,r-1), nP(n,r+1), n*r, pw(n,r)],
+      expl:step(PC("P",n,r)+" は、"+n+" から1ずつ小さくしながら "+r+" 個の数をかける")+step(pExpl(n,r)),
+      kufu:PC("P","n","r")+" は「異なる n 個から r 個を取り出して1列に並べる」並べ方の数" });
+  }
+  var m = ri(4,7);
+  return numQ({ key:"junretsu", tag:"順列の計算",
+    q:"<b>"+m+"!</b> の値を求めなさい。",
+    ans:perms(range(1,m), m).length, fval:fact(m), f:"F("+m+")", u:"",
+    mustv:[fact(m-1)], candv:[m*m, sum(range(1,m)), fact(m+1), m*(m-1)],
+    expl:step(m+"!（"+m+" の階乗）は、"+m+" から 1 までのすべての整数の積")+step(m+"!＝"+factStr(m)+"＝"+fact(m)),
+    kufu:"n! は「異なる n 個を全部1列に並べる」並べ方の数。0!＝1 と決めておく" });
+}
+
+/* 人の並べ方 */
+function j2(){
+  var kind = wpick([[3,"pick"],[2,"yaku"],[2,"all"],[2,"fixed"],[2,"ends"]]);
+  var n, r, ans, fv, f, q, ex, mustv = [], candv, kufu, ps;
+  if(kind === "pick"){
+    n = ri(5,8); r = ri(2,4);
+    ans = perms(range(1,n), r).length; fv = nP(n,r); f = "P("+n+","+r+")";
+    q = n+" 人の中から "+r+" 人を選んで、1列に並べる方法は何通りあるか。";
+    ex = step("1番目は "+n+" 通り、2番目は残りの "+(n-1)+" 通り、…と続く") + step(pExpl(n,r));
+    mustv = [nC(n,r)]; candv = [pw(n,r), n*r, nP(n,r-1)];
+    kufu = "並べるので順番がある → 順列";
+  }else if(kind === "yaku"){
+    n = ri(6,10); r = ri(2,3);
+    var yk = r === 2 ? "委員長と副委員長" : "委員長・副委員長・書記";
+    ans = perms(range(1,n), r).length; fv = nP(n,r); f = "P("+n+","+r+")";
+    q = n+" 人の中から、"+yk+"を1人ずつ選ぶ方法は何通りあるか。";
+    ex = step(yk+"は役目がちがうので、選んだ人を役に並べる順列と同じ") + step(pExpl(n,r));
+    mustv = [nC(n,r)]; candv = [pw(n,r), n*r];
+    kufu = "役がちがう＝区別がある → 順列。同じ役（委員を "+r+" 人）なら組合せ";
+  }else if(kind === "all"){
+    n = ri(4,7);
+    ans = perms(range(1,n), n).length; fv = fact(n); f = "F("+n+")";
+    q = n+" 人全員が1列に並ぶ方法は何通りあるか。";
+    ex = step("左から順に "+n+" 通り、"+(n-1)+" 通り、…、1 通り") + step(n+"!＝"+factStr(n)+"＝"+fv);
+    mustv = [fact(n-1)]; candv = [n*n, sum(range(1,n)), pw(2,n)];
+    kufu = "全員を並べる並べ方は "+PC("P",n,n)+"＝"+n+"!";
+  }else if(kind === "fixed"){
+    n = ri(5,7); ps = perms(range(0,n-1), n);
+    ans = count(ps, function(p){ return p[0] === 0; }); fv = fact(n-1); f = "F("+(n-1)+")";
+    q = "A をふくむ "+n+" 人が1列に並ぶとき、<b>A が左端</b>になる並び方は何通りあるか。";
+    ex = step("A を左端に置いて、残りの "+(n-1)+" 人を並べる") + step((n-1)+"!＝"+fv);
+    mustv = [fact(n)]; candv = [fact(n-2), 2*fact(n-1), fact(n)-fact(n-1)];
+    kufu = "場所の決まっている人を先に置き、残りを並べる";
+  }else{
+    n = ri(5,7); ps = perms(range(0,n-1), n);
+    ans = count(ps, function(p){ return (p[0] === 0 && p[n-1] === 1) || (p[0] === 1 && p[n-1] === 0); });
+    fv = 2*fact(n-2); f = "2*F("+(n-2)+")";
+    q = "A, B をふくむ "+n+" 人が1列に並ぶとき、<b>A と B が両端</b>にくる並び方は何通りあるか。";
+    ex = step("両端の A, B の並び方は 2 通り（A が左か B が左か）")
+       + step("間の "+(n-2)+" 人の並び方は "+(n-2)+"!＝"+fact(n-2)+" 通り") + step("2×"+fact(n-2)+"＝"+fv);
+    mustv = [fact(n-2)]; candv = [fact(n-1), 2*fact(n-1), fact(n)-fact(n-2)];
+    kufu = "A と B の左右の入れかえ（2通り）を忘れない";
+  }
+  return numQ({ key:"junretsu", tag:"並べ方", q:q, ans:ans, fval:fv, f:f, u:"通り",
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 数字を並べて整数を作る（一の位の数字で場合分け） */
+function j3(){
+  var zero = ri(1,2) === 1, k, D;
+  if(zero){ k = ri(5,6); D = range(0,k-1); } else { k = ri(4,6); D = range(1,k); }
+  var L = ri(3, Math.min(4,k)), kinds = [[3,"all"],[3,"even"],[2,"odd"]];
+  if(zero || k >= 5) kinds.push([2,"m5"]);
+  var kind = wpick(kinds);
+  var cond = { all:function(d){ return true; }, even:function(d){ return d % 2 === 0; },
+               odd:function(d){ return d % 2 === 1; }, m5:function(d){ return d % 5 === 0; } }[kind];
+  var word = { all:"整数", even:"偶数", odd:"奇数", m5:"5 の倍数" }[kind];
+  var all = perms(D, L);
+  var ans = count(all, function(p){ return p[0] !== 0 && cond(p[L-1]); });
+  var noLead = count(all, function(p){ return cond(p[L-1]); });
+  var ex = "", fv, f, parts = [], fs = [];
+  if(zero) ex += step("いちばん上の位に 0 は使えない");
+  if(kind === "all"){
+    if(zero){
+      fv = (k-1)*nP(k-1,L-1); f = (k-1)+"*P("+(k-1)+","+(L-1)+")";
+      ex += step("いちばん上の位は 0 以外の "+(k-1)+" 通り")
+          + step("残りの "+(L-1)+" けたは、残りの "+(k-1)+" 個から "+(L-1)+" 個を並べて "+pExpl(k-1,L-1)+" 通り")
+          + step((k-1)+"×"+nP(k-1,L-1)+"＝"+fv);
+    }else{
+      fv = nP(k,L); f = "P("+k+","+L+")";
+      ex += step(k+" 個から "+L+" 個を取り出して並べる順列："+pExpl(k,L));
+    }
+  }else{
+    var lastD = D.filter(cond), z0 = lastD.indexOf(0) >= 0, nz = lastD.filter(function(d){ return d !== 0; });
+    ex += step("一の位が "+lastD.join("、")+" のどれかになる。一の位から先に決める");
+    if(z0){
+      parts.push(nP(k-1,L-1)); fs.push("P("+(k-1)+","+(L-1)+")");
+      ex += step("一の位が 0 のとき：残りの "+(k-1)+" 個から "+(L-1)+" 個を並べて "+pExpl(k-1,L-1)+" 通り");
+    }
+    if(nz.length){
+      var each = zero ? (k-2)*nP(k-2,L-2) : nP(k-1,L-1);
+      if(zero){
+        ex += step("一の位が "+nz.join("、")+" のとき：いちばん上の位は 0 と一の位の数字を除いた "+(k-2)+" 通り、"
+                 + "残りの "+(L-2)+" けたは "+pExpl(k-2,L-2)+" 通り。"+(nz.length > 1 ? "それぞれ " : "")+(k-2)+"×"+nP(k-2,L-2)+"＝"+each+" 通り");
+        fs.push(nz.length+"*"+(k-2)+"*P("+(k-2)+","+(L-2)+")");
+      }else{
+        ex += step("一の位が "+nz.join("、")+" のとき：残りの位は "+(k-1)+" 個から "+(L-1)+" 個を並べて "+pExpl(k-1,L-1)+" 通り"+(nz.length > 1 ? "ずつ" : ""));
+        fs.push(nz.length+"*P("+(k-1)+","+(L-1)+")");
+      }
+      parts.push(nz.length > 1 ? nz.length+"×"+each : String(each));
+    }
+    fv = (z0 ? nP(k-1,L-1) : 0) + nz.length*(zero ? (k-2)*nP(k-2,L-2) : nP(k-1,L-1));
+    f = fs.join("+");
+    ex += step((parts.length > 1 || nz.length > 1 ? parts.join("＋")+"＝" : "")+fv);
+  }
+  return numQ({ key:"junretsu", tag:"整数を作る",
+    q:D.join(", ")+" の "+k+" 個の数字から異なる "+L+" 個を使ってできる "+L+" けたの<b>"+word+"</b>は何個あるか。",
+    ans:ans, fval:fv, f:f, u:"個",
+    mustv: zero && noLead !== ans ? [noLead] : [], candv:[nP(k,L), nP(k-1,L-1), fv*2, nP(k,L)-fv],
+    expl:ex,
+    kufu: zero ? "0 はいちばん上の位に置けない。一の位が 0 の場合と 0 でない場合に分けて数える"
+               : (kind === "all" ? "異なる "+k+" 個から "+L+" 個を並べる順列" : "条件のある位（一の位）を先に決める") });
+}
+
+/* 隣り合う・隣り合わない・交互 */
+function j4(){
+  var kind = wpick([[3,"gtog"],[3,"apart"],[2,"ends"],[2,"alt"]]), m, g;
+  if(kind === "alt"){ g = ri(2,3); m = g+ri(0,1); } else { m = ri(3,4); g = ri(2,3); }
+  var n = m+g, all = perms(range(0,n-1), n);
+  function isG(x){ return x >= m; }
+  var test = {
+    gtog: function(p){ var pos = []; p.forEach(function(x,i){ if(isG(x)) pos.push(i); }); return pos[pos.length-1]-pos[0] === g-1; },
+    apart: function(p){ for(var i=0;i<n-1;i++) if(isG(p[i]) && isG(p[i+1])) return false; return true; },
+    ends: function(p){ return !isG(p[0]) && !isG(p[n-1]); },
+    alt: function(p){ for(var i=0;i<n-1;i++) if(isG(p[i]) === isG(p[i+1])) return false; return true; }
+  }[kind];
+  var ans = count(all, test), fv, f, ex, mustv = [], candv, desc, kufu;
+  if(kind === "gtog"){
+    desc = g === 2 ? "女子2人が隣り合う" : "女子3人が続いて並ぶ";
+    fv = fact(m+1)*fact(g); f = "F("+(m+1)+")*F("+g+")";
+    ex = step("女子 "+g+" 人をひとまとめにして1人と考えると、男子 "+m+" 人と合わせて "+(m+1)+" 人の並び方 "+(m+1)+"!＝"+fact(m+1)+" 通り")
+       + step("まとめた中の女子の並び方 "+g+"!＝"+fact(g)+" 通り") + step(fact(m+1)+"×"+fact(g)+"＝"+fv);
+    mustv = [fact(m+1)]; candv = [fact(m)*fact(g), fact(n)-fv, fact(n-1)];
+    kufu = "隣り合うものはひとまとめにする。まとめた中の並び方をかけ忘れない";
+  }else if(kind === "apart"){
+    desc = "女子どうしが隣り合わない";
+    fv = fact(m)*nP(m+1,g); f = "F("+m+")*P("+(m+1)+","+g+")";
+    ex = step("先に男子 "+m+" 人を並べる："+m+"!＝"+fact(m)+" 通り")
+       + step("男子の間と両端の "+(m+1)+" か所から "+g+" か所を選んで女子を並べる："+pExpl(m+1,g)+" 通り")
+       + step(fact(m)+"×"+nP(m+1,g)+"＝"+fv);
+    mustv = g >= 3 ? [fact(n)-fact(m+1)*fact(g)] : [fact(m)*nC(m+1,g)];
+    candv = [fact(m)*nC(m+1,g), fact(m)*fact(g), fact(n)-fact(n-1)];
+    kufu = "隣り合わないものは、ほかを先に並べて、その間か両端に入れる";
+  }else if(kind === "ends"){
+    desc = "両端が男子になる";
+    fv = nP(m,2)*fact(n-2); f = "P("+m+",2)*F("+(n-2)+")";
+    ex = step("両端の男子の並び方："+pExpl(m,2)+" 通り")
+       + step("間の "+(n-2)+" 人の並び方："+(n-2)+"!＝"+fact(n-2)+" 通り") + step(nP(m,2)+"×"+fact(n-2)+"＝"+fv);
+    mustv = [nC(m,2)*fact(n-2)]; candv = [fact(n-2), m*fact(n-1), fact(m)*fact(g)];
+    kufu = "条件のある両端を先に決める";
+  }else{
+    desc = "男子と女子が交互に並ぶ";
+    if(m === g){
+      fv = 2*fact(m)*fact(g); f = "2*F("+m+")*F("+g+")";
+      ex = step("並び方の型は「男女男女…」と「女男女男…」の2通り")
+         + step("それぞれ、男子の並び方 "+m+"!＝"+fact(m)+" 通り、女子の並び方 "+g+"!＝"+fact(g)+" 通り")
+         + step("2×"+fact(m)+"×"+fact(g)+"＝"+fv);
+      mustv = [fact(m)*fact(g)];
+    }else{
+      fv = fact(m)*fact(g); f = "F("+m+")*F("+g+")";
+      ex = step("男子が1人多いので、両端が男子の「男女男…女男」の型だけ")
+         + step("男子の並び方 "+m+"!＝"+fact(m)+" 通り、女子の並び方 "+g+"!＝"+fact(g)+" 通り")
+         + step(fact(m)+"×"+fact(g)+"＝"+fv);
+      mustv = [2*fact(m)*fact(g)];
+    }
+    candv = [fact(n)/2, fact(m)+fact(g), fact(n-1)];
+    kufu = "まず男女の並びの「型」を決めてから、男子どうし・女子どうしの並び方をかける";
+  }
+  return numQ({ key:"junretsu", tag:"隣り合う・隣り合わない",
+    q:"男子 "+m+" 人と女子 "+g+" 人が1列に並ぶとき、<b>"+desc+"</b>並び方は何通りあるか。",
+    ans:ans, fval:fv, f:f, u:"通り", mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 辞書式に並べる */
+function j5(){
+  var n = ri(4,5), L = ["a","b","c","d","e"].slice(0,n);
+  var all = perms(L, n).map(function(p){ return p.join(""); });     /* perms は辞書順に出る */
+  var lead = L.join(", ")+" の "+n+" 文字をすべて使ってできる文字列を、アルファベット順（辞書式）に並べる。";
+  if(ri(1,2) === 1){
+    var w = all[ri(1, all.length-1)], rem = L.slice(), parts = [], fs = [], pre = "", i;
+    var ex = step(w+" より前にある文字列を、前の文字から順に数える");
+    for(i=0;i<n-1;i++){
+      var ch = w.charAt(i), sm = rem.filter(function(c){ return c < ch; }), bl = fact(n-1-i);
+      if(sm.length){
+        parts.push(sm.length*bl); fs.push(sm.length+"*F("+(n-1-i)+")");
+        ex += step((pre ? pre+" で始まり、"+(i+1)+" 文字目が " : "1 文字目が ")+sm.join("、")+" のもの　"
+                 + (sm.length > 1 ? sm.length+"×" : "")+(n-1-i)+"!＝"+(sm.length*bl)+" 個");
+      }
+      rem.splice(rem.indexOf(ch), 1); pre += ch;
+    }
+    var fv = sum(parts)+1;
+    ex += step("その次が "+w+" なので "+(parts.length ? parts.join("＋")+"＋1＝" : "")+fv+" 番目");
+    return numQ({ key:"junretsu", tag:"辞書式に並べる",
+      q:lead+"<b>"+w+"</b> は何番目か。",
+      ans:all.indexOf(w)+1, fval:fv, f:fs.concat(["1"]).join("+"), u:"番目",
+      mustv:[fv-1], candv:[fv+1, all.length-fv+1, fv+fact(n-1)], expl:ex,
+      kufu:"先頭の文字が決まると、残りの並べ方は (残りの文字数)! 個ずつのかたまりになる" });
+  }
+  var k = ri(2, all.length-1), wk = all[k-1], r = k-1, rem2 = L.slice(), j;
+  var ex2 = step(k+" 番目なので、前に "+r+" 個ある。前の文字から、何個ずつのかたまりを飛ばすかを考える");
+  for(j=0;j<n-1;j++){
+    var bl2 = fact(n-1-j), qd = Math.floor(r/bl2), c2 = rem2[qd];
+    ex2 += step((j+1)+" 文字目：残りの "+rem2.join("")+" のうち小さいほうから "+(qd+1)+" 番目の "+c2
+              + "（"+(n-1-j)+"!＝"+bl2+" 個ずつのかたまりを "+qd+" 個飛ばす）");
+    r -= qd*bl2; rem2.splice(qd, 1);
+  }
+  ex2 += step(n+" 文字目：残りの "+rem2[0]);
+  var wrongIdx = shuffle([k-2, k, (k-1+fact(n-1)) % all.length, k-3, k+1].filter(function(x){
+    return x >= 0 && x < all.length && x !== k-1;
+  }));
+  var htmls = [wk], seen = {}; seen[wk] = 1;
+  wrongIdx.forEach(function(x){ if(htmls.length < 4 && !seen[all[x]]){ seen[all[x]] = 1; htmls.push(all[x]); } });
+  return choiceQ({ key:"junretsu", tag:"辞書式に並べる",
+    q:lead+"<b>"+k+" 番目</b>の文字列を答えなさい。", label:"答え",
+    expl:ex2, kufu:"先頭の文字が決まると、残りの並べ方は (残りの文字数)! 個ずつのかたまりになる",
+    chk:{ num:all.indexOf(wk)+1, k:k } }, htmls, wk, "");
+}
+function gen_junretsu(){
+  return wpick([[2,j1],[3,j2],[3,j3],[3,j4],[2,j5]])();
+}
+
+/* =====================================================================
+   円順列・重複順列（junretsu_iroiro）
+   ===================================================================== */
+function i1(){
+  var kind = wpick([[3,"all"],[3,"adj"],[2,"opp"],[2,"alt"],[2,"not"]]), n, ans, fv, f, q, ex, mustv, candv, kufu, arr;
+  if(kind === "alt"){
+    var m = ri(3,4); n = 2*m;
+    arr = perms(range(1,n-1), n-1);            /* 男子 0 の席を固定して、残りを並べる */
+    ans = count(arr, function(p){
+      var s = [0].concat(p);
+      for(var i=0;i<n;i++) if((s[i] < m) === (s[(i+1) % n] < m)) return false;
+      return true;
+    });
+    fv = fact(m-1)*fact(m); f = "F("+(m-1)+")*F("+m+")";
+    q = "男子 "+m+" 人と女子 "+m+" 人が円形のテーブルのまわりに座るとき、<b>男女が交互に</b>座る方法は何通りあるか。";
+    ex = step("まず男子 "+m+" 人が円形に座る：("+m+"−1)!＝"+fact(m-1)+" 通り")
+       + step("男子の間の "+m+" か所に女子 "+m+" 人が座る："+m+"!＝"+fact(m)+" 通り")
+       + step(fact(m-1)+"×"+fact(m)+"＝"+fv);
+    mustv = [fact(m)*fact(m), 2*fact(m-1)*fact(m)]; candv = [fact(n-1), fact(m-1)*fact(m-1)];
+    kufu = "男子を先に円形に並べると、女子の席は男子の間の決まった位置になる（女子は円順列にしない）";
+  }else{
+    n = kind === "opp" ? pick([6,8]) : kind === "not" ? ri(5,7) : ri(4,7);
+    arr = perms(range(1,n-1), n-1);            /* A（0）の席を固定して、残りを並べる。B は 1 */
+    var pred = { all:function(){ return true; },
+                 adj:function(p){ return p[0] === 1 || p[n-2] === 1; },
+                 opp:function(p){ return p[n/2-1] === 1; },
+                 not:function(p){ return p[0] !== 1 && p[n-2] !== 1; } }[kind];
+    ans = count(arr, pred);
+    var lead = kind === "all" ? n+" 人が円形のテーブルのまわりに座る方法は何通りあるか。"
+             : "A, B をふくむ "+n+" 人が円形のテーブルのまわりに座るとき、<b>"
+               + { adj:"A と B が隣り合う", opp:"A と B が向かい合う", not:"A と B が隣り合わない" }[kind]+"</b>座り方は何通りあるか。";
+    q = lead;
+    if(kind === "all"){
+      fv = fact(n-1); f = "F("+(n-1)+")";
+      ex = step("円順列は、回転して同じになるものを同じとみなす。1人の席を固定して、残りの "+(n-1)+" 人を並べる")
+         + step("("+n+"−1)!＝"+(n-1)+"!＝"+fv);
+      mustv = [fact(n)]; candv = [fact(n-1)/2, fact(n-2), n*(n-1)];
+      kufu = "異なる n 個の円順列は (n−1)!";
+    }else if(kind === "adj"){
+      fv = 2*fact(n-2); f = "2*F("+(n-2)+")";
+      ex = step("A と B をひとまとめにして、"+(n-1)+" 人の円順列と考える：("+(n-1)+"−1)!＝"+fact(n-2)+" 通り")
+         + step("まとめた中の A, B の並び方 2 通り") + step(fact(n-2)+"×2＝"+fv);
+      mustv = [fact(n-2), 2*fact(n-1)]; candv = [fact(n-1)-fv, fact(n-3)*2];
+      kufu = "隣り合うものはひとまとめにする（中の並び方 2 通りをかける）";
+    }else if(kind === "opp"){
+      fv = fact(n-2); f = "F("+(n-2)+")";
+      ex = step("A の席を固定すると、B は A の向かいの1か所に決まる")
+         + step("残りの "+(n-2)+" 人を残りの席に並べる："+(n-2)+"!＝"+fv);
+      mustv = [fact(n-1)]; candv = [2*fact(n-2), fact(n-3)];
+      kufu = "1人を固定すると、残りの席は「区別のある席」になる";
+    }else{
+      fv = fact(n-1)-2*fact(n-2); f = "F("+(n-1)+")-2*F("+(n-2)+")";
+      ex = step("全体の座り方：("+n+"−1)!＝"+fact(n-1)+" 通り")
+         + step("A と B が隣り合う座り方：ひとまとめにして ("+(n-1)+"−1)!×2＝"+(2*fact(n-2))+" 通り")
+         + step(fact(n-1)+"−"+(2*fact(n-2))+"＝"+fv);
+      mustv = [fact(n)-2*fact(n-1)]; candv = [2*fact(n-2), fact(n-1)-fact(n-2)];
+      kufu = "「隣り合わない」は、全体から「隣り合う」を引く";
+    }
+  }
+  return numQ({ key:"junretsu_iroiro", tag:"円順列", q:q, ans:ans, fval:fv, f:f, u:"通り",
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* じゅず順列 */
+function i2(){
+  var n = ri(5,7), adj = ri(1,3) === 1;
+  var arr = perms(range(1,n-1), n-1);
+  /* 玉 0 を固定し、裏返したもの（逆の並び）と2つで1組。両どなりの小さいほうが前にくる方だけ数える */
+  var canon = arr.filter(function(p){ return p[0] < p[n-2]; });
+  var ans = adj ? count(canon, function(p){ return p[0] === 1 || p[n-2] === 1; }) : canon.length;
+  var fv, f, ex, mustv, q;
+  if(!adj){
+    fv = fact(n-1)/2; f = "F("+(n-1)+")/2";
+    q = "色の異なる "+n+" 個の玉にひもを通して、首飾り（輪）を作る方法は何通りあるか。";
+    ex = step("円順列と考えると ("+n+"−1)!＝"+fact(n-1)+" 通り")
+       + step("首飾りは裏返すと同じになるものが2つずつあるので 2 でわる："+fact(n-1)+"÷2＝"+fv);
+    mustv = [fact(n-1)];
+  }else{
+    fv = fact(n-2); f = "F("+(n-2)+")";
+    q = "赤と白をふくむ色の異なる "+n+" 個の玉にひもを通して首飾りを作るとき、<b>赤と白の玉が隣り合う</b>ものは何通りあるか。";
+    ex = step("赤と白をひとまとめにして、"+(n-1)+" 個の円順列：("+(n-1)+"−1)!＝"+fact(n-2)+" 通り")
+       + step("まとめた中の赤・白の並び方 2 通り → "+fact(n-2)+"×2＝"+(2*fact(n-2))+" 通り")
+       + step("裏返すと同じになるものが2つずつあるので 2 でわる："+(2*fact(n-2))+"÷2＝"+fv);
+    mustv = [2*fact(n-2)];
+  }
+  return numQ({ key:"junretsu_iroiro", tag:"じゅず順列", q:q, ans:ans, fval:fv, f:f, u:"通り",
+                mustv:mustv, candv:[fact(n)/2, fact(n-2)/2, fact(n-1)*2], expl:ex,
+                kufu:"首飾りは裏返せるので、円順列 (n−1)! をさらに 2 でわる（じゅず順列）" });
+}
+
+/* 重複順列 */
+function i3(){
+  var kind = wpick([[2,"ox"],[3,"digits"],[2,"janken"],[3,"boxes"]]), ans, fv, f, q, ex, mustv = [], candv, kufu, u = "通り";
+  if(kind === "ox"){
+    var n = ri(5,8);
+    ans = prods([0,1], n).length; fv = pw(2,n); f = "pw(2,"+n+")";
+    q = "○ か × で答える問題が "+n+" 問ある。○×のつけ方は全部で何通りあるか。";
+    ex = step("1問ごとに ○, × の 2 通り") + step(PW(2,n)+"＝"+fv);
+    mustv = [n*n, 2*n]; candv = [nC(n,2), fv-1];
+    kufu = "同じものを何回使ってもよい並べ方（重複順列）は 2<sup>n</sup>";
+  }else if(kind === "digits"){
+    var k = ri(3,4), L = ri(3,4), zero = ri(1,3) === 1;
+    var D = zero ? range(0,k-1) : range(1,k), all = prods(D, L);
+    ans = count(all, function(p){ return p[0] !== 0; }); u = "個";
+    q = D.join(", ")+" の "+k+" 個の数字を使ってできる "+L+" けたの整数は何個あるか。ただし、同じ数字を何回使ってもよい。";
+    if(zero){
+      fv = (k-1)*pw(k,L-1); f = (k-1)+"*pw("+k+","+(L-1)+")";
+      ex = step("いちばん上の位は 0 以外の "+(k-1)+" 通り、残りの "+(L-1)+" けたはどれも "+k+" 通り")
+         + step((k-1)+"×"+PW(k,L-1)+"＝"+(k-1)+"×"+pw(k,L-1)+"＝"+fv);
+      mustv = [pw(k,L)];
+    }else{
+      fv = pw(k,L); f = "pw("+k+","+L+")";
+      ex = step("どの位も "+k+" 通り（同じ数字を何回使ってもよい）") + step(PW(k,L)+"＝"+fv);
+      mustv = L <= k ? [nP(k,L)] : [];
+    }
+    if(pw(L,k) !== fv) mustv.push(pw(L,k));
+    candv = [k*L, nP(k+1,L)];
+    kufu = "同じ数字を使ってよいので、どの位も同じ数の選び方がある";
+  }else if(kind === "janken"){
+    var nj = ri(3,5);
+    ans = prods([0,1,2], nj).length; fv = pw(3,nj); f = "pw(3,"+nj+")";
+    q = nj+" 人で1回じゃんけんをするとき、手の出し方は全部で何通りあるか。";
+    ex = step("1人ごとに グー・チョキ・パー の 3 通り") + step(PW(3,nj)+"＝"+fv);
+    mustv = [pw(nj,3)]; candv = [3*nj, nP(nj,3)];
+    kufu = "1人ずつ 3 通りずつ選ぶので 3 を人数の回数だけかける";
+  }else{
+    var nb = ri(3,5), kb = ri(2,4), boxes = ["A","B","C","D"].slice(0,kb);
+    ans = prods(range(1,kb), nb).length; fv = pw(kb,nb); f = "pw("+kb+","+nb+")";
+    q = "異なる "+nb+" 個の玉を、"+boxes.join(", ")+" の "+kb+" つの箱に入れる方法は何通りあるか。ただし、空の箱があってもよい。";
+    ex = step("玉を1個ずつ、どの箱に入れるかを決める。どの玉も "+kb+" 通り") + step(PW(kb,nb)+"＝"+fv);
+    mustv = [pw(nb,kb)]; candv = [nb*kb, nC(nb+kb-1,nb)];
+    kufu = "「玉が箱を選ぶ」と考える。箱が玉を選ぶと考えると "+PW(nb,kb)+" とまちがえる";
+  }
+  return numQ({ key:"junretsu_iroiro", tag:"重複順列", q:q, ans:ans, fval:fv, f:f, u:u,
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 2つの部屋・グループに分ける */
+function i4(){
+  var n = ri(4,6), lab = ri(1,2) === 1, all = prods([0,1], n);
+  var ans = lab ? count(all, function(p){ return p.indexOf(0) >= 0 && p.indexOf(1) >= 0; })
+                : count(all, function(p){ return p[0] === 0 && p.indexOf(1) >= 0; });   /* 1人目のいる方を「0」とよぶ */
+  var tot = pw(2,n), fv = lab ? tot-2 : (tot-2)/2;
+  var ex = step("1人ずつ A, B のどちらに入るかを決めると "+PW(2,n)+"＝"+tot+" 通り")
+         + step("全員が A、全員が B の2通りは空の部屋ができるので除く："+tot+"−2＝"+(tot-2));
+  if(!lab) ex += step("グループには名前（A, B）がないので、A と B を入れかえたものは同じ分け方。2 でわる："+(tot-2)+"÷2＝"+fv);
+  return numQ({ key:"junretsu_iroiro", tag:"部屋分け",
+    q: lab ? n+" 人を A, B の2つの部屋に入れる。どちらの部屋にも少なくとも1人は入るような入れ方は何通りあるか。"
+           : n+" 人を2つのグループに分ける。どちらのグループにも少なくとも1人は入るような分け方は何通りあるか。",
+    ans:ans, fval:fv, f: lab ? "pw(2,"+n+")-2" : "(pw(2,"+n+")-2)/2", u:"通り",
+    mustv: lab ? [tot] : [tot-2], candv:[tot-1, tot/2, nC(n,2), pw(2,n-1)], expl:ex,
+    kufu: lab ? "空の部屋がある場合（全員が同じ部屋）を最後に引く" : "名前のないグループは、名前をつけて数えてから入れかえの数でわる" });
+}
+function gen_junretsu_iroiro(){
+  return wpick([[3,i1],[2,i2],[3,i3],[2,i4]])();
+}
+
+/* =====================================================================
+   組合せ（kumiawase）
+   ===================================================================== */
+function k1(){
+  var n = ri(5,12), r = ri(2, n-2);
+  return numQ({ key:"kumiawase", tag:"組合せの計算",
+    q:"<b>"+PC("C",n,r)+"</b> の値を求めなさい。",
+    ans:combs(range(1,n), r).length, fval:nC(n,r), f:"C("+n+","+r+")", u:"",
+    mustv:[nP(n,r)], candv:[nC(n,r-1), nC(n,r+1), n*r, fact(r)],
+    expl:step(PC("C",n,r)+" は "+PC("P",n,r)+" を "+r+"! でわったもの") + step(cExpl(n,r)),
+    kufu: r > n-r ? PC("C",n,r)+"＝"+PC("C",n,n-r)+"（"+PC("C","n","r")+"＝"+PC("C","n","n−r")+"）を使うと計算が楽"
+                  : PC("C","n","r")+" は「異なる n 個から r 個を選ぶ」選び方の数。順番は考えない" });
+}
+
+/* 委員の選び方 */
+function k2(){
+  var m = ri(4,7), g = ri(3,6), N = m+g, r = ri(3,4);
+  var kind = wpick([[2,"basic"],[3,"mf"],[2,"incA"],[2,"excA"],[3,"atleast"],[2,"AnotB"]]);
+  var cs = combs(range(0,N-1), r);
+  function nb(c){ return count(c, function(x){ return x < m; }); }
+  function has(c, x){ return c.indexOf(x) >= 0; }
+  var ans, fv, f, q, ex, mustv = [], candv, kufu, tag = "選び方";
+  if(kind === "basic"){
+    ans = cs.length; fv = nC(N,r); f = "C("+N+","+r+")";
+    q = N+" 人の中から "+r+" 人の委員を選ぶ方法は何通りあるか。";
+    ex = step("選んだ "+r+" 人に順番はないので組合せ") + step(cExpl(N,r));
+    mustv = [nP(N,r)]; candv = [pw(N,r), N*r, nC(N,r-1)];
+    kufu = "同じ役の委員を選ぶ＝順番を考えない → 組合せ";
+  }else if(kind === "mf"){
+    var a = ri(1, r-1), b = r-a;
+    ans = count(cs, function(c){ return nb(c) === a; }); fv = nC(m,a)*nC(g,b); f = "C("+m+","+a+")*C("+g+","+b+")";
+    q = "男子 "+m+" 人、女子 "+g+" 人の中から、<b>男子 "+a+" 人、女子 "+b+" 人</b>の委員を選ぶ方法は何通りあるか。";
+    ex = step("男子の選び方 "+cExpl(m,a)+" 通り") + step("女子の選び方 "+cExpl(g,b)+" 通り")
+       + step("積の法則より "+nC(m,a)+"×"+nC(g,b)+"＝"+fv);
+    mustv = [nC(m,a)+nC(g,b)]; candv = [nC(N,r), nP(m,a)*nP(g,b)];
+    kufu = "男子を選ぶ、そのそれぞれについて女子を選ぶ → かけ算";
+  }else if(kind === "incA"){
+    ans = count(cs, function(c){ return has(c,0); }); fv = nC(N-1,r-1); f = "C("+(N-1)+","+(r-1)+")";
+    q = "A をふくむ "+N+" 人の中から "+r+" 人を選ぶとき、<b>A が選ばれる</b>選び方は何通りあるか。";
+    ex = step("A はかならず選ぶので、残りの "+(N-1)+" 人から "+(r-1)+" 人を選ぶ") + step(cExpl(N-1,r-1));
+    mustv = [nC(N-1,r)]; candv = [nC(N,r), nC(N,r-1)];
+    kufu = "決まっている人を先に入れて、残りから選ぶ";
+  }else if(kind === "excA"){
+    ans = count(cs, function(c){ return !has(c,0); }); fv = nC(N-1,r); f = "C("+(N-1)+","+r+")";
+    q = "A をふくむ "+N+" 人の中から "+r+" 人を選ぶとき、<b>A が選ばれない</b>選び方は何通りあるか。";
+    ex = step("A を除いた "+(N-1)+" 人から "+r+" 人を選ぶ") + step(cExpl(N-1,r));
+    mustv = [nC(N-1,r-1)]; candv = [nC(N,r), nC(N,r)-1];
+    kufu = "選ばれない人を最初から除いておく";
+  }else if(kind === "atleast"){
+    ans = count(cs, function(c){ return nb(c) < r; }); fv = nC(N,r)-nC(m,r); f = "C("+N+","+r+")-C("+m+","+r+")";
+    q = "男子 "+m+" 人、女子 "+g+" 人の中から "+r+" 人を選ぶとき、<b>女子が少なくとも1人</b>ふくまれる選び方は何通りあるか。";
+    ex = step("全体の選び方 "+cExpl(N,r)+" 通り")
+       + step("女子が1人もふくまれない（男子だけの）選び方 "+cExpl(m,r)+" 通り")
+       + step(nC(N,r)+"−"+nC(m,r)+"＝"+fv);
+    mustv = [g*nC(N-1,r-1)]; candv = [nC(N,r), nC(g,1)*nC(m,r-1)];
+    kufu = "「少なくとも1人」は、全体から「1人もいない」場合を引く（補集合の考え方）。先に女子を1人選んで残りから選ぶと、同じ選び方を重ねて数えてしまう";
+    tag = "少なくとも1人";
+  }else{
+    ans = count(cs, function(c){ return has(c,0) && !has(c,1); }); fv = nC(N-2,r-1); f = "C("+(N-2)+","+(r-1)+")";
+    q = "A, B をふくむ "+N+" 人の中から "+r+" 人を選ぶとき、<b>A は選ばれるが B は選ばれない</b>選び方は何通りあるか。";
+    ex = step("A は入れ、B は除く。残りの "+(N-2)+" 人から "+(r-1)+" 人を選ぶ") + step(cExpl(N-2,r-1));
+    mustv = [nC(N-1,r-1)]; candv = [nC(N-2,r-2), nC(N-2,r)];
+    kufu = "入れる人は先に入れ、入れない人は先に除いてから選ぶ";
+  }
+  return numQ({ key:"kumiawase", tag:tag, q:q, ans:ans, fval:fv, f:f, u:"通り",
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 図形の個数 */
+function polyName(n){ return "正"+KANJI[n]+"角形"; }
+function k3(){
+  var kind = wpick([[3,"diag"],[3,"tri"],[2,"tri1"],[2,"quad"],[3,"para"],[2,"colin"]]);
+  var n, ans, fv, f, q, ex, mustv = [], candv, kufu, tag = "図形の個数";
+  function adj(n0, i, j){ var d = Math.abs(i-j); return d === 1 || d === n0-1; }
+  if(kind === "diag"){
+    n = ri(5,12);
+    ans = count(combs(range(0,n-1),2), function(c){ return !adj(n,c[0],c[1]); });
+    fv = nC(n,2)-n; f = "C("+n+",2)-"+n;
+    q = "<b>"+polyName(n)+"の対角線</b>は何本あるか。";
+    ex = step("頂点 "+n+" 個から2個を選んで結ぶ線分は "+cExpl(n,2)+" 本")
+       + step("そのうち "+n+" 本は辺なので "+nC(n,2)+"−"+n+"＝"+fv);
+    mustv = [nC(n,2)]; candv = [n*(n-3), n*(n-2)/2];
+    kufu = "2頂点を結ぶ線分は、辺か対角線のどちらか";
+  }else if(kind === "tri" || kind === "quad"){
+    var kk = kind === "tri" ? 3 : 4;
+    n = kind === "tri" ? ri(5,10) : ri(6,10);
+    ans = combs(range(0,n-1), kk).length; fv = nC(n,kk); f = "C("+n+","+kk+")";
+    q = polyName(n)+"の頂点のうち "+kk+" 個を結んでできる<b>"+(kk === 3 ? "三角形" : "四角形")+"</b>は何個あるか。";
+    ex = step("どの3点も一直線上にないので、頂点を "+kk+" 個選ぶと"+(kk === 3 ? "三角形" : "四角形")+"が1つ決まる") + step(cExpl(n,kk));
+    mustv = [nP(n,kk)]; candv = [nC(n,kk-1), n*(n-kk)];
+    kufu = "頂点の選び方に順番はない → 組合せ";
+  }else if(kind === "tri1"){
+    n = ri(6,10);
+    ans = count(combs(range(0,n-1),3), function(c){
+      return (adj(n,c[0],c[1]) ? 1 : 0)+(adj(n,c[1],c[2]) ? 1 : 0)+(adj(n,c[0],c[2]) ? 1 : 0) === 1;
+    });
+    fv = n*(n-4); f = n+"*("+n+"-4)";
+    q = polyName(n)+"の頂点のうち3個を結んでできる三角形のうち、<b>"+polyName(n)+"と1辺だけを共有する</b>ものは何個あるか。";
+    ex = step("共有する1辺の選び方 "+n+" 通り")
+       + step("残りの1頂点は、その辺の両はしと、そのとなりの2頂点を除いた "+(n-4)+" 個から選ぶ")
+       + step(n+"×"+(n-4)+"＝"+fv);
+    mustv = [n*(n-2)]; candv = [n*(n-3), nC(n,3)-n];
+    kufu = "となりの頂点を選ぶと、2辺を共有する三角形になってしまう";
+  }else if(kind === "para"){
+    var a = ri(3,6), b = ri(3,6);
+    ans = combs(range(1,a),2).length*combs(range(1,b),2).length;
+    fv = nC(a,2)*nC(b,2); f = "C("+a+",2)*C("+b+",2)";
+    q = "平行な "+a+" 本の直線と、それらと交わる平行な "+b+" 本の直線がある。これらの直線で囲まれる<b>平行四辺形</b>は何個あるか。";
+    ex = step("平行四辺形は、"+a+" 本から2本、"+b+" 本から2本を選ぶと1つ決まる")
+       + step(cExpl(a,2)+"、"+cExpl(b,2)) + step(nC(a,2)+"×"+nC(b,2)+"＝"+fv);
+    mustv = [nC(a+b,4)]; candv = [nC(a,2)+nC(b,2), a*b, (a-1)*(b-1)];
+    kufu = "小さい平行四辺形だけを数えない。向かい合う辺の組を選ぶと考える";
+  }else{
+    n = ri(7,10); var kc = ri(3,4), lines = ri(1,2) === 1;
+    /* 点 0〜kc−1 が一直線上にある */
+    if(lines){
+      var prs = combs(range(0,n-1),2);
+      ans = count(prs, function(c){ return !(c[1] < kc); })+1;
+      fv = nC(n,2)-nC(kc,2)+1; f = "C("+n+",2)-C("+kc+",2)+1";
+      q = "平面上に "+n+" 個の点があり、そのうち "+kc+" 個だけが一直線上にある（ほかのどの3点も一直線上にない）。2点を通る<b>直線</b>は何本引けるか。";
+      ex = step("2点の選び方は "+cExpl(n,2)+" 通り")
+         + step("一直線上の "+kc+" 点から2点を選ぶ "+cExpl(kc,2)+" 通りは、どれも同じ1本の直線になる")
+         + step(nC(n,2)+"−"+nC(kc,2)+"＋1＝"+fv);
+      mustv = [nC(n,2), nC(n,2)-nC(kc,2)]; candv = [nC(n,2)-kc];
+      kufu = "一直線上の点からできる直線は1本だけ。引きすぎた分を1本もどす";
+    }else{
+      ans = count(combs(range(0,n-1),3), function(c){ return !(c[2] < kc); });
+      fv = nC(n,3)-nC(kc,3); f = "C("+n+",3)-C("+kc+",3)";
+      q = "平面上に "+n+" 個の点があり、そのうち "+kc+" 個だけが一直線上にある（ほかのどの3点も一直線上にない）。3点を頂点とする<b>三角形</b>は何個できるか。";
+      ex = step("3点の選び方は "+cExpl(n,3)+" 通り")
+         + step("一直線上の "+kc+" 点から3点を選ぶ "+cExpl(kc,3)+" 通りは三角形にならない")
+         + step(nC(n,3)+"−"+nC(kc,3)+"＝"+fv);
+      mustv = [nC(n,3)]; candv = [nC(n,3)-kc, nC(n-kc,3)];
+      kufu = "一直線上の3点は三角形にならないので除く";
+    }
+  }
+  return numQ({ key:"kumiawase", tag:tag, q:q, ans:ans, fval:fv, f:f, u: kind === "diag" || (kind === "colin" && lines) ? "本" : "個",
+                mustv:mustv, candv:candv, expl:ex, kufu:kufu });
+}
+
+/* 組分け */
+var K4_CFG = [[9,[3,3,3]],[6,[2,2,2]],[8,[4,4]],[6,[3,3]],[10,[5,5]],[7,[3,4]],[6,[1,2,3]],[8,[2,2,4]],[9,[2,3,4]],[8,[3,3,2]]];
+function k4(){
+  var cfg = pick(K4_CFG), N = cfg[0], sz = cfg[1], k = sz.length;
+  var mult = {}, i;
+  sz.forEach(function(s){ mult[s] = (mult[s] || 0)+1; });
+  var eqDiv = 1; Object.keys(mult).forEach(function(s){ eqDiv *= fact(mult[s]); });
+  var hasEq = eqDiv > 1, lab = hasEq ? ri(1,2) === 1 : false;
+  /* 書き出し：1組目から順に選ぶ。区別のない組は、同じ人数の組どうしで「いちばん小さい番号」が増える順のものだけ数える */
+  var cntL = 0, cntU = 0;
+  (function rec(gi, rest, mins){
+    if(gi === k){
+      cntL++;
+      var okU = true;
+      for(var t=1;t<k;t++) for(var u0=0;u0<t;u0++) if(sz[t] === sz[u0] && mins[t] < mins[u0]) okU = false;
+      if(okU) cntU++;
+      return;
+    }
+    combs(rest, sz[gi]).forEach(function(c){
+      rec(gi+1, rest.filter(function(x){ return c.indexOf(x) < 0; }), mins.concat([c[0]]));
+    });
+  })(0, range(1,N), []);
+  var ans = lab ? cntL : cntU;
+  var GN = ["A","B","C"], rem = N, prod = 1, fs = [], es = [];
+  for(i=0;i<k-1;i++){
+    prod *= nC(rem, sz[i]); fs.push("C("+rem+","+sz[i]+")");
+    es.push((lab ? GN[i]+" 組の" : (i+1)+" つ目の組の")+" "+sz[i]+" 人を "+rem+" 人から選ぶ "+cExpl(rem, sz[i]));
+    rem -= sz[i];
+  }
+  var fv = lab ? prod : prod/eqDiv, f = fs.join("*")+(lab || !hasEq ? "" : "/"+eqDiv);
+  var allSame = Object.keys(mult).length === 1, s0 = sz[0];
+  var q;
+  if(allSame) q = N+" 人を "+s0+" 人ずつ"+(lab ? " "+GN.slice(0,k).join(", ")+" の" : "")+" "+k+" つの組に分ける方法は何通りあるか。";
+  else if(lab) q = N+" 人を、"+sz.map(function(s,j){ return GN[j]+" 組に "+s+" 人"; }).join("、")+"に分ける方法は何通りあるか。";
+  else q = N+" 人を "+sz.map(function(s){ return s+" 人"; }).join("、")+"の "+k+" つの組に分ける方法は何通りあるか。";
+  var ex = es.map(step).join("") + step("残りの "+sz[k-1]+" 人は最後の組に決まる");
+  var prodStr = [];
+  rem = N;
+  for(i=0;i<k-1;i++){ prodStr.push(nC(rem, sz[i])); rem -= sz[i]; }
+  ex += step((prodStr.length > 1 ? prodStr.join("×")+"＝" : "")+prod+(lab || !hasEq ? "" : "（組に名前をつけた場合）"));
+  if(!lab && hasEq){
+    var eqS = Object.keys(mult).filter(function(s){ return mult[s] > 1; })[0], t = mult[eqS];
+    ex += step("組には名前がないので、人数が同じ "+t+" つの組を入れかえた "+t+"!＝"+fact(t)+" 通りは同じ分け方になる")
+        + step(prod+"÷"+fact(t)+"＝"+fv);
+  }
+  var mustv = [];
+  if(hasEq) mustv.push(lab ? prod/eqDiv : prod);
+  else if(prod % fact(k) === 0) mustv.push(prod/fact(k));
+  return numQ({ key:"kumiawase", tag:"組分け", q:q, ans:ans, fval:fv, f:f, u:"通り",
+    mustv:mustv, candv:[nC(N,s0), prod*fact(k), fv+1], expl:ex,
+    kufu: hasEq ? "同じ人数の組に名前がないときは、名前をつけて数えてから、その組の入れかえの数（"+(lab ? "今回は名前があるのでわらない" : "t!")+"）でわる"
+                : "人数がすべてちがう組は、名前がなくても区別できるのでわらない" });
+}
+
+/* 順列か組合せか（式を選ぶ） */
+var K5_SIT = [
+  { k:"P",  t:function(n){ return n+" 人の中から、委員長と副委員長を1人ずつ選ぶ方法の数"; }, ex:"選んだ2人に「委員長」「副委員長」の区別がある → 順列" },
+  { k:"C",  t:function(n){ return n+" 人の中から、2人の委員を選ぶ方法の数"; }, ex:"選んだ2人に区別がない → 組合せ" },
+  { k:"C",  t:function(n){ return n+" 人が、ほかの人全員と1回ずつ握手をするときの握手の回数"; }, ex:"握手は2人の組で1回。A と B、B と A は同じ握手 → 組合せ" },
+  { k:"C",  t:function(n){ return n+" チームが、どのチームとも1回ずつ試合をする（総当たり戦）ときの試合の数"; }, ex:"試合は2チームの組で1回 → 組合せ" },
+  { k:"P",  t:function(n){ return n+" 人が、ほかの人全員に1通ずつ年賀状を出すときの年賀状の枚数"; }, ex:"A→B と B→A は別の年賀状（出す人と受け取る人の区別がある） → 順列" },
+  { k:"P",  t:function(n){ return "異なる "+n+" 枚のカードから2枚を取り出して、左右に並べる方法の数"; }, ex:"左右の区別がある → 順列" },
+  { k:"2n", t:function(n){ return n+" 人がそれぞれ、A, B のどちらかの部屋に入る方法の数（空の部屋があってもよい）"; }, ex:"1人ずつ 2 通り → 重複順列 2ⁿ" },
+  { k:"2n", t:function(n){ return "異なる "+n+" 個の玉から何個かを選ぶ方法の数（1個も選ばない場合もふくむ）"; }, ex:"1個ずつ「選ぶ」「選ばない」の 2 通り → 2ⁿ" },
+  { k:"n2", t:function(n){ return "1 から "+n+" までの数字を使ってできる2けたの整数の個数（同じ数字を2回使ってもよい）"; }, ex:"十の位も一の位も "+"それぞれ選べる数字の数だけある → 重複順列 n²" },
+  { k:"n2", t:function(n){ return n+" 人の中から、1等と2等を1人ずつ決める方法の数（同じ人が両方に当たってもよい）"; }, ex:"1等も2等も、それぞれ全員から選べる → 重複順列 n²" }
+];
+function k5(){
+  var sit = pick(K5_SIT), n = ri(5,8);
+  var cnt = sit.k === "P" ? perms(range(1,n),2).length : sit.k === "C" ? combs(range(1,n),2).length
+          : sit.k === "2n" ? prods([0,1], n).length : prods(range(1,n), 2).length;
+  var ex = { P:PC("P",n,2), C:PC("C",n,2), "2n":PW(2,n), n2:PW(n,2) };
+  var val = { P:nP(n,2), C:nC(n,2), "2n":pw(2,n), n2:n*n };
+  var htmls = [ex.P, ex.C, ex.n2, ex["2n"]];
+  var others = ["P","C","n2","2n"].filter(function(x){ return x !== sit.k; }).map(function(x){ return val[x]; });
+  return choiceQ({ key:"kumiawase", tag:"順列か組合せか",
+    q:"次の数を表す式として正しいものを選びなさい。<br>「"+sit.t(n)+"」",
+    plain:"次の数を表す式は？「"+sit.t(n)+"」",
+    label:"答え",
+    expl:step(sit.ex) + step(ex[sit.k]+"＝"+val[sit.k]),
+    kufu:"選んだものに順番（区別）があれば順列 "+PC("P","n","r")+"、なければ組合せ "+PC("C","n","r")+"。同じものを何回も選べるなら重複順列",
+    chk:{ num:cnt, fval:val[sit.k], others:others } }, htmls, ex[sit.k], "");
+}
+function gen_kumiawase(){
+  return wpick([[2,k1],[3,k2],[3,k3],[3,k4],[2,k5]])();
+}
+
+/* =====================================================================
+   同じものを含む順列（onaji）
+   ===================================================================== */
+function letterCnt(list){
+  var c = {}, keys = [];
+  list.forEach(function(ch){ var k = String(ch); if(!(k in c)){ c[k] = 0; keys.push(k); } c[k]++; });
+  return { c:c, keys:keys };
+}
+/* n!/(p!q!…)：値・HTML・式（テスト用） */
+function multi(list){
+  var n = list.length, lc = letterCnt(list), dens = lc.keys.filter(function(k){ return lc.c[k] >= 2; }).map(function(k){ return lc.c[k]; });
+  var v = fact(n); dens.forEach(function(d){ v /= fact(d); });
+  var h = dens.length ? FR(n+"!", dens.map(function(d){ return d+"!"; }).join("×"))+"＝"+v : n+"!＝"+v;
+  var f = dens.length ? "F("+n+")/("+dens.map(function(d){ return "F("+d+")"; }).join("*")+")" : "F("+n+")";
+  return { v:v, h:h, f:f };
+}
+function without(list, x){ var a = list.slice(), i = a.indexOf(x); if(i >= 0) a.splice(i,1); return a; }
+
+var O1_WORDS = ["NAGOYA","AICHI","TOYOTA","BANANA","COFFEE","SUCCESS","APPLE","COOKIE","OKAYAMA","TOMATO","LETTER","KANAZAWA"];
+function o1(){
+  var w = pick(O1_WORDS), L = w.split(""), n = L.length, lc = letterCnt(L);
+  var dup = lc.keys.filter(function(k){ return lc.c[k] >= 2; }), x = pick(dup), cx = lc.c[x];
+  var kind = wpick([[3,"all"],[2,"adj"],[2,"ends"]]);
+  var strs = mperms(L).map(function(p){ return p.join(""); });
+  var blk = rep(x, cx).join(""), ans, fv, f, ex, mustv = [], desc, kufu;
+  var info = dup.map(function(k){ return k+" が "+lc.c[k]+" 個"; }).join("、");
+  if(kind === "all"){
+    var M = multi(L);
+    ans = strs.length; fv = M.v; f = M.f; desc = "";
+    ex = step(w+" の "+n+" 文字のうち、"+info+" ある") + step(M.h);
+    mustv = [fact(n)];
+    kufu = "同じ文字どうしの入れかえは区別できないので、その並べ方の数でわる";
+  }else if(kind === "adj"){
+    var rest = L.filter(function(c){ return c !== x; }).concat([blk]), M2 = multi(rest);
+    ans = count(strs, function(s){ return s.indexOf(blk) >= 0; }); fv = M2.v; f = M2.f;
+    desc = cx === 2 ? "2つの "+x+" が隣り合う" : cx+" つの "+x+" がすべて続いて並ぶ";
+    ex = step(blk+" をひとまとめにして1文字と考えると、"+(n-cx+1)+" 文字の並べ方になる") + step(M2.h);
+    mustv = fact(n-cx+1) !== fv ? [fact(n-cx+1)] : [];
+    kufu = "同じ文字のかたまりは、中の並べ方が1通りしかない（かけなくてよい）";
+  }else{
+    var rest2 = without(without(L, x), x), M3 = multi(rest2);
+    ans = count(strs, function(s){ return s.charAt(0) === x && s.charAt(n-1) === x; }); fv = M3.v; f = M3.f;
+    desc = "両端が "+x+" になる";
+    ex = step("両端に "+x+" を置き、残りの "+(n-2)+" 文字 "+rest2.join("")+" を並べる") + step(M3.h);
+    mustv = fact(n-2) !== fv ? [fact(n-2)] : [];
+    kufu = "両端を先に決めてから、残りを同じものを含む順列で並べる";
+  }
+  return numQ({ key:"onaji", tag:"文字の並べ方",
+    q:w+" の "+n+" 文字を1列に並べる"+(desc ? "とき、<b>"+desc+"</b>並べ方" : "方法")+"は何通りあるか。",
+    ans:ans, fval:fv, f:f, u:"通り", mustv:mustv, candv:[fv*2, fv/2, fact(n)/fact(cx), fv*cx], expl:ex, kufu:kufu });
+}
+
+/* 最短経路（図） */
+function gridFig(W, H, o){
+  var cv = Cv(), s = 34;
+  function pt(x,y){ return [x*s, (H-y)*s]; }
+  var i;
+  for(i=0;i<=W;i++) cvLine(cv, pt(i,0), pt(i,H), C.ink, 1.6);
+  for(i=0;i<=H;i++) cvLine(cv, pt(0,i), pt(W,i), C.ink, 1.6);
+  var a = pt(0,0), b = pt(W,H);
+  cvCirc(cv, a, 4, C.ink); cvCirc(cv, b, 4, C.ink);
+  cvTx(cv, a[0]-13, a[1]+13, "A", C.ink, "middle", 16);
+  cvTx(cv, b[0]+13, b[1]-13, "B", C.ink, "middle", 16);
+  if(o.P){
+    var p = pt(o.P[0], o.P[1]);
+    cvCirc(cv, p, 5.5, C.shu);
+    cvTx(cv, p[0]+11, p[1]-11, "P", C.shu, "middle", 15);
+  }
+  if(o.blk){
+    var m0 = pt(o.blk[0][0], o.blk[0][1]), m1 = pt(o.blk[1][0], o.blk[1][1]);
+    var mx = (m0[0]+m1[0])/2, my = (m0[1]+m1[1])/2;
+    cvLine(cv, [mx-7,my-7], [mx+7,my+7], C.shu, 2.8);
+    cvLine(cv, [mx-7,my+7], [mx+7,my-7], C.shu, 2.8);
+  }
+  if(o.QR){
+    var q = pt(o.QR[0][0], o.QR[0][1]), r = pt(o.QR[1][0], o.QR[1][1]);
+    cvCirc(cv, q, 4.5, C.ai); cvCirc(cv, r, 4.5, C.ai);
+    var horiz = o.QR[0][1] === o.QR[1][1];
+    cvTx(cv, q[0]+(horiz ? -9 : -11), q[1]+(horiz ? 13 : 9), "Q", C.ai, "middle", 14);
+    cvTx(cv, r[0]+(horiz ? 9 : -11), r[1]+(horiz ? 13 : -9), "R", C.ai, "middle", 14);
+  }
+  return cvFin(cv, 0, 6, "碁盤の目の道の図");
+}
+function o2(){
+  var W = ri(4,6), H = ri(3,4), kind = wpick([[2,"all"],[3,"viaP"],[3,"avoid"],[2,"notP"]]);
+  var paths = mperms(rep("R",W).concat(rep("U",H)));
+  function walk(p){ var x = 0, y = 0, pts = [[0,0]]; p.forEach(function(d){ if(d === "R") x++; else y++; pts.push([x,y]); }); return pts; }
+  function through(pts, P0){ return pts.some(function(q){ return q[0] === P0[0] && q[1] === P0[1]; }); }
+  function uses(pts, sg){
+    for(var i=0;i<pts.length-1;i++) if(pts[i][0] === sg[0][0] && pts[i][1] === sg[0][1] && pts[i+1][0] === sg[1][0] && pts[i+1][1] === sg[1][1]) return true;
+    return false;
+  }
+  function ways(x,y){ return nC(x+y, Math.min(x,y)); }
+  function waysF(x,y){ return "C("+(x+y)+","+Math.min(x,y)+")"; }
+  function waysH(x,y){ return cExpl(x+y, Math.min(x,y)); }
+  var tot = ways(W,H), Pp = null, blk = null, ans, fv, f, ex, mustv = [], ask, kufu;
+  ex = step("右へ "+W+" 回、上へ "+H+" 回、合わせて "+(W+H)+" 回進む。どの回で上へ進むかを選べば道順が1つ決まる");
+  if(kind === "viaP" || kind === "notP") Pp = [ri(1,W-1), ri(1,H-1)];
+  if(kind === "avoid"){
+    if(ri(1,2) === 1){ var bx = ri(1,W-2), by = ri(1,H-1); blk = [[bx,by],[bx+1,by]]; }
+    else { var vx = ri(1,W-1), vy = ri(1,H-2); blk = [[vx,vy],[vx,vy+1]]; }
+  }
+  var pl = paths.map(walk);
+  if(kind === "all"){
+    ans = pl.length; fv = tot; f = waysF(W,H);
+    ex += step(waysH(W,H));
+    ask = ""; mustv = [W*H]; kufu = "右を →、上を ↑ として、→ "+W+" 個と ↑ "+H+" 個の並べ方（同じものを含む順列）と考えてもよい";
+  }else if(kind === "viaP" || kind === "notP"){
+    var a1 = ways(Pp[0],Pp[1]), a2 = ways(W-Pp[0], H-Pp[1]), via = a1*a2;
+    ex += step("A→P：右 "+Pp[0]+" 回・上 "+Pp[1]+" 回 → "+waysH(Pp[0],Pp[1])+" 通り")
+        + step("P→B：右 "+(W-Pp[0])+" 回・上 "+(H-Pp[1])+" 回 → "+waysH(W-Pp[0],H-Pp[1])+" 通り")
+        + step("P を通る道順は "+a1+"×"+a2+"＝"+via+" 通り");
+    if(kind === "viaP"){
+      ans = count(pl, function(pts){ return through(pts, Pp); }); fv = via; f = waysF(Pp[0],Pp[1])+"*"+waysF(W-Pp[0],H-Pp[1]);
+      ask = "<b>P を通る</b>もの"; mustv = [a1+a2]; kufu = "A→P と P→B に分けて、かけ算（積の法則）";
+    }else{
+      ans = count(pl, function(pts){ return !through(pts, Pp); }); fv = tot-via; f = waysF(W,H)+"-"+waysF(Pp[0],Pp[1])+"*"+waysF(W-Pp[0],H-Pp[1]);
+      ex += step("全体の道順は "+waysH(W,H)+" 通りなので、P を通らない道順は "+tot+"−"+via+"＝"+fv);
+      ask = "<b>P を通らない</b>もの"; mustv = [via, tot-a1-a2]; kufu = "通らない道順は、全体から通る道順を引く";
+    }
+  }else{
+    var Q = blk[0], R = blk[1], b1v = ways(Q[0],Q[1]), b2v = ways(W-R[0], H-R[1]), thr = b1v*b2v;
+    ans = count(pl, function(pts){ return !uses(pts, blk); }); fv = tot-thr;
+    f = waysF(W,H)+"-"+waysF(Q[0],Q[1])+"*"+waysF(W-R[0],H-R[1]);
+    ex = step("全体の道順："+waysH(W,H)+" 通り")
+       + step("×の道の両はしを Q, R とすると、×の道を通る道順は A→Q→R→B")
+       + '<span class="ex-fig">'+gridFig(W, H, { blk:blk, QR:[Q,R] })+'</span>'
+       + step("A→Q："+waysH(Q[0],Q[1])+" 通り、R→B："+waysH(W-R[0],H-R[1])+" 通り → "+b1v+"×"+b2v+"＝"+thr+" 通り")
+       + step(tot+"−"+thr+"＝"+fv);
+    ask = "<b>×印の道を通らない</b>もの"; mustv = [thr, tot-b1v-b2v]; kufu = "通れない道の両はしを Q, R として、Q→R を通る道順を全体から引く";
+  }
+  return numQ({ key:"onaji", tag:"最短経路",
+    q:"下の図のような碁盤の目の道がある。A 地点から B 地点まで遠回りしないで行く道順"+(ask ? "のうち、"+ask+"は" : "は")+"何通りあるか。",
+    plain:"図の道で、AからBへ遠回りしない道順"+(ask ? "のうち、"+P(ask)+"は" : "は")+"何通り？",
+    fig:gridFig(W, H, { P:Pp, blk:blk }),
+    ans:ans, fval:fv, f:f, u:"通り", mustv:mustv, candv:[tot, (W+1)*(H+1), nP(W+H,H)/fact(H)+1, fv+1], expl:ex, kufu:kufu });
+}
+
+/* 同じ数字をふくむ整数 */
+var O3_SETS = [[1,1,2,2,3],[1,1,1,2,3],[1,1,2,3,3,3],[0,1,1,2,2],[0,0,1,2,3],[0,1,1,1,2],[1,1,2,2,3,3],[0,1,1,2,3]];
+function o3(){
+  var D = pick(O3_SETS), n = D.length, hasZ = D.indexOf(0) >= 0, kind = wpick([[3,"all"],[2,"even"],[2,"odd"]]);
+  var cond = { all:function(){ return true; }, even:function(d){ return d % 2 === 0; }, odd:function(d){ return d % 2 === 1; } }[kind];
+  var word = { all:"整数", even:"偶数", odd:"奇数" }[kind];
+  var all = mperms(D);
+  var ans = count(all, function(p){ return p[0] !== 0 && cond(p[n-1]); });
+  var noLead = count(all, function(p){ return cond(p[n-1]); });
+  /* lead(list)：list を全部並べて、いちばん上が 0 でないもの */
+  function lead(list){
+    var M = multi(list);
+    if(list.indexOf(0) < 0) return { v:M.v, f:M.f, h:list.join(", ")+" の並べ方 "+M.h };
+    var Z = multi(without(list, 0));
+    return { v:M.v-Z.v, f:"("+M.f+"-"+Z.f+")",
+             h:list.join(", ")+" の並べ方 "+M.h+" から、いちばん上が 0 のもの（残り "+without(list,0).join(", ")+" の並べ方）"+Z.h+" を引いて "+M.v+"−"+Z.v+"＝"+(M.v-Z.v) };
+  }
+  var fv, f, ex = "";
+  if(hasZ) ex += step("いちばん上の位に 0 は使えない");
+  if(kind === "all"){
+    var Lw = lead(D); fv = Lw.v; f = Lw.f; ex += step(Lw.h);
+  }else{
+    var ds = letterCnt(D).keys.map(Number).filter(cond), parts = [], fs = [];
+    ex += step("一の位が "+ds.join("、")+" のどれかになる");
+    ds.forEach(function(d){
+      var Ld = lead(without(D, d));
+      parts.push(Ld.v); fs.push(Ld.f);
+      ex += step("一の位が "+d+" のとき："+Ld.h+(without(D,d).indexOf(0) >= 0 ? "" : " 通り"));
+    });
+    fv = sum(parts); f = fs.join("+");
+    if(parts.length > 1) ex += step(parts.join("＋")+"＝"+fv);
+  }
+  return numQ({ key:"onaji", tag:"同じ数字をふくむ整数",
+    q:"<b>"+D.join(", ")+"</b> の "+n+" 個の数字をすべて使ってできる "+n+" けたの<b>"+word+"</b>は何個あるか。",
+    ans:ans, fval:fv, f:f, u:"個",
+    mustv: noLead !== ans ? [noLead] : [], candv:[fact(n), multi(D).v*2, fv*2], expl:ex,
+    kufu: hasZ ? "0 がいちばん上にくる並べ方を引く" : "同じ数字があるので n!÷(同じ数字の個数)! の形" });
+}
+
+/* 順序が決まっている並べ方 */
+function o4(){
+  var n = ri(5,7), k = ri(2,3), L = NAMES.slice(0,n), ord = L.slice(0,k);
+  var ps = perms(range(0,n-1), n);
+  var ans = count(ps, function(p){
+    var pos = []; p.forEach(function(x,i){ if(x < k) pos[x] = i; });
+    for(var t=1;t<k;t++) if(pos[t] < pos[t-1]) return false;
+    return true;
+  });
+  var fv = fact(n)/fact(k);
+  var desc = k === 2 ? "A が B より左にある" : "A, B, C が左からこの順に並ぶ";
+  return numQ({ key:"onaji", tag:"順序の決まった並べ方",
+    q:L.join(", ")+" の "+n+" 文字を1列に並べるとき、<b>"+desc+"</b>並べ方は何通りあるか。"+(k === 3 ? "（間にほかの文字が入ってもよい）" : ""),
+    ans:ans, fval:fv, f:"F("+n+")/F("+k+")", u:"通り",
+    mustv:[fact(n-k+1)], candv:[fact(n)-fv, nP(n,k), fact(n)/2],
+    expl:step(ord.join(", ")+" を同じ文字 ○ と考えて、"+rep("○",k).join("")+" と残りの "+(n-k)+" 文字を並べる："+FR(n+"!", k+"!")+"＝"+fv)
+        + step("できた並びの ○ に、左から "+ord.join(", ")+" を順に入れれば1通りに決まる"),
+    kufu:"順番が決まっているものは「同じもの」とみなす（同じものを含む順列）" });
+}
+function gen_onaji(){
+  return wpick([[3,o1],[4,o2],[2,o3],[2,o4]])();
+}
+
+/* =====================================================================
+   重複組合せ（chofuku・発展）
+   ===================================================================== */
+var H1_FRUIT = ["りんご","みかん","かき","なし"];
+function h1(){
+  var k = ri(3,4), n = ri(4,8), each = ri(1,3) === 1;
+  if(each && n < k+1) n = k+2;
+  var fr = H1_FRUIT.slice(0,k);
+  var ans = count(prods(range(0,n), k), function(t){ return sum(t) === n && (!each || t.indexOf(0) < 0); });
+  var fv, f, ex, mustv, candv, ex0;
+  if(!each){
+    var eg = [2,1].concat(rep(0,k-2)); eg[k-1] = n-3;
+    ex0 = eg.map(function(c){ return rep("○",c).join(""); }).join("｜");
+    fv = nC(n+k-1,k-1); f = "H("+k+","+n+")";
+    ex = step(n+" 個の ○ と、種類を区切る "+(k-1)+" 本の ｜ を1列に並べる。たとえば "+ex0+" は "
+            + fr.map(function(s,i){ return s+" "+eg[i]+" 個"; }).join("・"))
+       + step("○ と ｜ の合わせて "+(n+k-1)+" か所のうち、｜ を置く "+(k-1)+" か所を選ぶ："+cExpl(n+k-1,k-1))
+       + step("これを "+PC("H",k,n)+"＝"+PC("C",k+n-1,n)+" と書く（重複組合せ）");
+    mustv = pw(k,n) < 1e7 ? [pw(k,n)] : []; candv = [nC(n+k-1,k), nC(n,k-1), nC(n+k,k-1)];
+  }else{
+    fv = nC(n-1,k-1); f = "C("+(n-1)+","+(k-1)+")";
+    ex = step("○ を "+n+" 個1列に並べ、○ と ○ の間の "+(n-1)+" か所から "+(k-1)+" か所を選んで ｜ を入れる（どの種類も1個以上になる）")
+       + step(cExpl(n-1,k-1))
+       + step("先に1個ずつ買っておき、残りの "+(n-k)+" 個を自由に買うと考えても "+PC("H",k,n-k)+"＝"+PC("C",n-1,n-k)+"＝"+fv);
+    mustv = [nC(n+k-1,k-1)]; candv = [nC(n,k-1), nC(n-1,k), nC(n,k)];
+  }
+  return numQ({ key:"chofuku", tag:"重複組合せ",
+    q:fr.join("、")+"の "+k+" 種類の果物の中から、合わせて "+n+" 個を買う。"
+     + (each ? "<b>どの種類も少なくとも1個は買う</b>とき、" : "買わない種類があってもよいとき、")
+     + "買い方は何通りあるか。ただし、同じ種類の果物は区別しない。",
+    ans:ans, fval:fv, f:f, u:"通り", mustv:mustv, candv:candv, expl:ex,
+    kufu:"種類（区別のあるもの）から、同じものをくり返し選ぶ → ○ と ｜ の並べ方に置きかえる" });
+}
+
+/* 方程式・不等式の整数解 */
+function h2(){
+  var kind = wpick([[3,"nn"],[3,"pos"],[2,"le"],[2,"four"]]), n = kind === "four" ? ri(4,7) : ri(5,10);
+  var x = V("x"), y = V("y"), z = V("z"), w = V("w"), ans = 0, a, b, c, fv, f, q, ex, mustv;
+  if(kind === "four"){
+    for(a=0;a<=n;a++) for(b=0;a+b<=n;b++) for(c=0;a+b+c<=n;c++) ans++;     /* w は決まる */
+  }else{
+    for(a=0;a<=n;a++) for(b=0;b<=n;b++) for(c=0;c<=n;c++){
+      if(kind === "nn" && a+b+c === n) ans++;
+      if(kind === "pos" && a+b+c === n && a > 0 && b > 0 && c > 0) ans++;
+      if(kind === "le" && a+b+c <= n) ans++;
+    }
+  }
+  if(kind === "nn"){
+    fv = nC(n+2,2); f = "H(3,"+n+")";
+    q = "方程式 "+x+"＋"+y+"＋"+z+"＝"+n+" を満たす <b>0 以上の整数</b>の組 ("+x+", "+y+", "+z+") は何個あるか。";
+    ex = step("○ "+n+" 個と ｜ 2本を1列に並べ、｜ で区切られた ○ の個数を順に "+x+", "+y+", "+z+" とする（○ が0個のところがあってもよい）")
+       + step("○ と ｜ の "+(n+2)+" か所から ｜ の2か所を選ぶ："+cExpl(n+2,2));
+    mustv = [nC(n-1,2), nC(n+2,3)];
+  }else if(kind === "pos"){
+    fv = nC(n-1,2); f = "C("+(n-1)+",2)";
+    q = "方程式 "+x+"＋"+y+"＋"+z+"＝"+n+" を満たす <b>正の整数</b>の組 ("+x+", "+y+", "+z+") は何個あるか。";
+    ex = step("○ を "+n+" 個並べ、○ と ○ の間の "+(n-1)+" か所から2か所を選んで ｜ を入れる（どれも1個以上になる）")
+       + step(cExpl(n-1,2));
+    mustv = [nC(n+2,2)];
+  }else if(kind === "le"){
+    fv = nC(n+3,3); f = "H(4,"+n+")";
+    q = "不等式 "+x+"＋"+y+"＋"+z+"≦"+n+" を満たす 0 以上の整数の組 ("+x+", "+y+", "+z+") は何個あるか。";
+    ex = step(w+"＝"+n+"−("+x+"＋"+y+"＋"+z+") とおくと、"+x+"＋"+y+"＋"+z+"＋"+w+"＝"+n+"（"+w+" も 0 以上の整数）")
+       + step("○ "+n+" 個と ｜ 3本の並べ方："+cExpl(n+3,3));
+    mustv = [nC(n+2,2)];
+  }else{
+    fv = nC(n+3,3); f = "H(4,"+n+")";
+    q = "方程式 "+x+"＋"+y+"＋"+z+"＋"+w+"＝"+n+" を満たす 0 以上の整数の組 ("+x+", "+y+", "+z+", "+w+") は何個あるか。";
+    ex = step("○ "+n+" 個と ｜ 3本を1列に並べ、区切られた ○ の個数を順に "+x+", "+y+", "+z+", "+w+" とする")
+       + step("○ と ｜ の "+(n+3)+" か所から ｜ の3か所を選ぶ："+cExpl(n+3,3));
+    mustv = [nC(n+3,4), nC(n-1,3)];
+  }
+  return numQ({ key:"chofuku", tag:"整数解の個数", q:q, ans:ans, fval:fv, f:f, u:"個",
+    mustv:mustv, candv:[fv+1, nC(n+1,2), nC(n+3,2)], expl:ex,
+    kufu:"「0 以上」なら ○ と ｜ の並べ方、「1 以上（正）」なら ○ の間に ｜ を入れる" });
+}
+
+/* 展開式の項の数 */
+function h3(){
+  var four = ri(1,3) === 1, n = four ? ri(3,5) : ri(3,8), k = four ? 4 : 3;
+  var vars = ["a","b","c","d"].slice(0,k);
+  var ans = count(prods(range(0,n), k), function(t){ return sum(t) === n; });
+  var fv = nC(n+k-1,k-1);
+  return numQ({ key:"chofuku", tag:"展開式の項の数",
+    q:"<b>"+PW("("+vars.map(V).join("＋")+")", n)+"</b> を展開して同類項をまとめると、項は何個あるか。",
+    ans:ans, fval:fv, f:"H("+k+","+n+")", u:"個",
+    mustv: pw(k,n) < 1e7 ? [pw(k,n)] : [], candv:[nC(n+k-1,k), n*k, nC(n+k,k-1), (n+1)*k],
+    expl:step("項は "+vars.map(function(v){ return V(v)+"<sup>●</sup>"; }).join("")+" の形で、指数の和が "+n)
+        + step("つまり、"+k+" 種類の文字から、くり返しを許して "+n+" 個を選ぶ選び方（たとえば "+V(vars[0])+V(vars[0])+V(vars[1])+"… は "+V(vars[0])+"²"+V(vars[1])+"…）")
+        + step(PC("H",k,n)+"＝"+cExpl(n+k-1,n)),
+    kufu:"展開してすぐの "+PW(k,n)+" 個の積には同じ項が何回も出てくる。同類項をまとめた数は重複組合せ" });
+}
+
+/* 大小関係が決まった組 */
+function h4(){
+  var dice = ri(1,2) === 1, m = dice ? 6 : ri(4,9), strict = ri(1,2) === 1;
+  var a = V("a"), b = V("b"), c = V("c");
+  var ans = count(prods(range(1,m),3), function(t){ return strict ? (t[0] < t[1] && t[1] < t[2]) : (t[0] <= t[1] && t[1] <= t[2]); });
+  var rel = strict ? a+"＜"+b+"＜"+c : a+"≦"+b+"≦"+c;
+  var q = dice ? "さいころを3回投げ、出た目を順に "+a+", "+b+", "+c+" とする。<b>"+rel+"</b> となる目の出方は何通りあるか。"
+               : "1 以上 "+m+" 以下の整数 "+a+", "+b+", "+c+" で、<b>"+rel+"</b> を満たす組 ("+a+", "+b+", "+c+") は何個あるか。";
+  var fv = strict ? nC(m,3) : nC(m+2,3), ex;
+  if(strict){
+    ex = step("1〜"+m+" から異なる3つの数を選べば、小さい順に "+a+", "+b+", "+c+" と1通りに決まる") + step(cExpl(m,3));
+  }else{
+    ex = step("1〜"+m+" の "+m+" 種類から、くり返しを許して3つ選べば、小さい順に "+a+", "+b+", "+c+" と1通りに決まる")
+       + step(PC("H",m,3)+"＝"+cExpl(m+2,3));
+  }
+  return numQ({ key:"chofuku", tag:"大小関係の決まった組", q:q, ans:ans, fval:fv,
+    f: strict ? "C("+m+",3)" : "H("+m+",3)", u: dice ? "通り" : "個",
+    mustv: strict ? [nP(m,3)] : [nC(m,3), pw(m,3)], candv:[nC(m+1,3), fv*2, fact(3)*fv], expl:ex,
+    kufu: strict ? "数を選ぶと並び順は1通り → 順列ではなく組合せ"
+                 : "等号があるときは同じ数をくり返し選べる → 重複組合せ。"+a+", "+b+"＋1, "+c+"＋2 と置きかえると、1〜"+(m+2)+" から異なる3つを選ぶ組合せと同じになる" });
+}
+function gen_chofuku(){
+  return wpick([[3,h1],[3,h2],[2,h3],[2,h4]])();
+}
+
+/* =====================================================================
+   場合の数の応用（hatten・発展）
+   ===================================================================== */
+/* 完全順列 */
+function derange(n){ var d = [1,0]; for(var i=2;i<=n;i++) d[i] = (i-1)*(d[i-1]+d[i-2]); return d[n]; }
+var A1_CTX = [
+  { lead:function(n){ return n+" 人がプレゼントを1つずつ持ちよって交換する。"; },
+    all:"全員が自分以外の人のプレゼントを受け取る", one:function(k){ return "ちょうど "+k+" 人が自分のプレゼントを受け取る"; },
+    noun:"受け取り方", who:"人" },
+  { lead:function(n){ return "1 から "+n+" までの番号のついた玉を、1 から "+n+" までの番号のついた箱に1個ずつ入れる。"; },
+    all:"どの玉も、玉と箱の番号が一致しない", one:function(k){ return "玉と箱の番号が一致するものがちょうど "+k+" 個になる"; },
+    noun:"入れ方", who:"玉" },
+  { lead:function(n){ return n+" 通の手紙と、そのあて名を書いた "+n+" 枚の封筒がある。手紙を1通ずつ封筒に入れる。"; },
+    all:"どの手紙もまちがった封筒に入る", one:function(k){ return "ちょうど "+k+" 通だけ正しい封筒に入る"; },
+    noun:"入れ方", who:"手紙" }
+];
+function a1(){
+  var cx = pick(A1_CTX), n = ri(4,5), k = ri(1,3) === 1 ? ri(1,2) : 0;
+  var ps = perms(range(0,n-1), n);
+  var ans = count(ps, function(p){ return count(range(0,n-1), function(i){ return p[i] === i; }) === k; });
+  var dm = derange(n-k), fv = nC(n,k)*dm, ex = "";
+  function dlist(m){
+    return perms(range(0,m-1), m).filter(function(p){ return p[0] === 1 && p.every(function(x,i){ return x !== i; }); })
+      .map(function(p){ return { s:p.map(function(x){ return x+1; }).join(""), hit:false }; });
+  }
+  if(k === 0){
+    var l = dlist(n);
+    ex = step("1 番の"+cx.who+"の行き先は、自分以外の "+(n-1)+" 通り。どれを選んでも、残りの数え方は同じ")
+       + step("1 番の行き先が 2 番のとき（"+n+" けたの数で、左から順に 1 番, 2 番, … の行き先を表す）：")
+       + olist(l) + step(l.length+" 通り")
+       + step((n-1)+"×"+l.length+"＝"+fv);
+  }else{
+    ex = step("番号が一致する "+k+" 個の選び方："+cExpl(n,k)+" 通り")
+       + step("残りの "+(n-k)+" 個は、どれも一致しない並べ方："+dm+" 通り"
+            + (n-k === 3 ? "（231 と 312 の2通り）" : "（1 番の行き先 3 通り × それぞれ 3 通り）"))
+       + step(nC(n,k)+"×"+dm+"＝"+fv);
+  }
+  return numQ({ key:"hatten", tag:"完全順列",
+    q:cx.lead(n)+"<b>"+(k ? cx.one(k) : cx.all)+"</b>"+cx.noun+"は何通りあるか。",
+    ans:ans, fval:fv, f: k ? "C("+n+","+k+")*D("+(n-k)+")" : "D("+n+")", u:"通り",
+    mustv: k ? [nC(n,k)*fact(n-k)] : [fact(n-1)], candv:[fv+1, fv-1, nC(n,k)+dm, fact(n)-fv], expl:ex,
+    kufu:"どれも元の場所にこない並べ方を完全順列（かく乱順列）という。2個→1、3個→2、4個→9、5個→44 通り" });
+}
+
+/* 3つの部屋（空き部屋なし） */
+function a2(){
+  var n = ri(4,6), kind = wpick([[3,"lab"],[2,"unl"],[2,"two"]]), all = prods([0,1,2], n);
+  function used(p){ return (p.indexOf(0) >= 0 ? 1 : 0)+(p.indexOf(1) >= 0 ? 1 : 0)+(p.indexOf(2) >= 0 ? 1 : 0); }
+  var t3 = pw(3,n), t2 = pw(2,n)-2, lab = t3-3*t2-3, ans, fv, f, q, ex, mustv;
+  var base = step("1人ずつ部屋を選ぶと "+PW(3,n)+"＝"+t3+" 通り")
+           + step("1つの部屋だけに全員が入る：3 通り")
+           + step("ちょうど2つの部屋を使う：使う2部屋の選び方 "+PC("C",3,2)+"＝3 通り、その2部屋のどちらにも1人以上入る入れ方 "+PW(2,n)+"−2＝"+t2+" 通り → 3×"+t2+"＝"+(3*t2)+" 通り");
+  if(kind === "lab"){
+    ans = count(all, function(p){ return used(p) === 3; }); fv = lab; f = "pw(3,"+n+")-3*(pw(2,"+n+")-2)-3";
+    q = n+" 人を A, B, C の3つの部屋に入れる。<b>どの部屋にも少なくとも1人は入る</b>入れ方は何通りあるか。";
+    ex = base + step(t3+"−"+(3*t2)+"−3＝"+fv);
+    mustv = [t3-3*pw(2,n), t3-3];
+  }else if(kind === "unl"){
+    ans = count(all, function(p){ return used(p) === 3 && p[0] === 0 && p.indexOf(1) < p.indexOf(2); });
+    fv = lab/6; f = "(pw(3,"+n+")-3*(pw(2,"+n+")-2)-3)/6";
+    q = n+" 人を<b>3つのグループ</b>に分ける。どのグループにも少なくとも1人は入るような分け方は何通りあるか。";
+    ex = step("グループに A, B, C と名前をつけて考える") + base + step("名前つきでは "+t3+"−"+(3*t2)+"−3＝"+lab+" 通り")
+       + step("実際のグループには名前がないので、A, B, C の入れかえ 3!＝6 通りで同じ分け方になる："+lab+"÷6＝"+fv);
+    mustv = [lab, lab/3];
+  }else{
+    ans = count(all, function(p){ return used(p) === 2; }); fv = 3*t2; f = "3*(pw(2,"+n+")-2)";
+    q = n+" 人を A, B, C の3つの部屋に入れるとき、<b>ちょうど1つの部屋が空になる</b>入れ方は何通りあるか。";
+    ex = step("空になる部屋の選び方 3 通り")
+       + step("残りの2部屋のどちらにも1人以上入る入れ方："+PW(2,n)+"−2＝"+t2+" 通り")
+       + step("3×"+t2+"＝"+fv);
+    mustv = [3*pw(2,n), t2];
+  }
+  return numQ({ key:"hatten", tag:"空き部屋のない部屋分け", q:q, ans:ans, fval:fv, f:f, u:"通り",
+    mustv:mustv, candv:[t3, fv+3, fv*2], expl:ex,
+    kufu:"全体 "+PW(3,"n")+" から、空き部屋ができる入れ方を「2部屋だけ使う」「1部屋だけ使う」に分けて引く" });
+}
+
+/* 塗り分け（図） */
+function cvPoly(cv, pts, fill, stroke, sw){
+  pts.forEach(function(p){ cvBox(cv, p[0], p[1], p[0], p[1]); });
+  cv.s += '<polygon points="'+pts.map(function(p){ return n2(p[0])+","+n2(p[1]); }).join(" ")+'" fill="'+fill+'"'
+        + ' stroke="'+stroke+'" stroke-width="'+(sw || 1.8)+'" stroke-linejoin="round"/>';
+}
+function rectP(x0,y0,x1,y1){ return [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]; }
+var A3_LAY = [
+  { id:"L1", kmin:3, kmax:5,
+    reg:[["A",rectP(0,0,1,2),[0.5,1]],["B",rectP(1,0,2,2),[1.5,1]],["C",rectP(2,0,3,2),[2.5,1]],["D",rectP(3,0,4,2),[3.5,1]]],
+    adj:[["A","B"],["B","C"],["C","D"]],
+    fv:function(k){ return k*pw(k-1,3); }, f:function(k){ return k+"*pw("+(k-1)+",3)"; },
+    ex:function(k){ return step("A → B → C → D の順にぬる")
+      + step("A は "+k+" 通り、B は A 以外の "+(k-1)+" 通り、C は B 以外の "+(k-1)+" 通り、D は C 以外の "+(k-1)+" 通り")
+      + step(k+"×"+(k-1)+"×"+(k-1)+"×"+(k-1)+"＝"+(k*pw(k-1,3))); },
+    naive:function(k){ return k*(k-1)*(k-2)*(k-3); } },
+  { id:"L2", kmin:3, kmax:5,
+    reg:[["A",rectP(0,0,3,1),[1.5,0.5]],["B",rectP(0,1,1,2),[0.5,1.5]],["C",rectP(1,1,2,2),[1.5,1.5]],["D",rectP(2,1,3,2),[2.5,1.5]]],
+    adj:[["A","B"],["A","C"],["A","D"],["B","C"],["C","D"]],
+    fv:function(k){ return k*(k-1)*pw(k-2,2); }, f:function(k){ return k+"*"+(k-1)+"*pw("+(k-2)+",2)"; },
+    ex:function(k){ return step("となり合う部分が多い A → C → B → D の順にぬる")
+      + step("A は "+k+" 通り、C は A 以外の "+(k-1)+" 通り")
+      + step("B は A, C 以外の "+(k-2)+" 通り、D も A, C 以外の "+(k-2)+" 通り（B と D はとなり合わないので同じ色でもよい）")
+      + step(k+"×"+(k-1)+"×"+(k-2)+"×"+(k-2)+"＝"+(k*(k-1)*pw(k-2,2))); },
+    naive:function(k){ return k*(k-1)*(k-2)*(k-3); } },
+  { id:"L3", kmin:3, kmax:5,
+    reg:[["A",rectP(0,0,1,1),[0.5,0.5]],["B",rectP(1,0,2,1),[1.5,0.5]],["C",rectP(0,1,1,2),[0.5,1.5]],["D",rectP(1,1,2,2),[1.5,1.5]]],
+    adj:[["A","B"],["A","C"],["B","D"],["C","D"]],
+    fv:function(k){ return k*(k-1)*((k-1)+pw(k-2,2)); }, f:function(k){ return k+"*"+(k-1)+"*("+(k-1)+"+pw("+(k-2)+",2))"; },
+    ex:function(k){ var s1 = k*(k-1)*(k-1), s2 = k*(k-1)*pw(k-2,2);
+      return step("A と D（ななめの位置）はとなり合わないので、同じ色か、ちがう色かで場合分けする")
+      + step("A と D が同じ色：A は "+k+" 通り、D は1通り、B, C はそれぞれ A 以外の "+(k-1)+" 通り → "+k+"×"+(k-1)+"×"+(k-1)+"＝"+s1)
+      + step("A と D がちがう色：A は "+k+" 通り、D は "+(k-1)+" 通り、B, C はそれぞれ A, D 以外の "+(k-2)+" 通り → "+k+"×"+(k-1)+"×"+(k-2)+"×"+(k-2)+"＝"+s2)
+      + step(s1+"＋"+s2+"＝"+(s1+s2)); },
+    naive:function(k){ return k*(k-1)*(k-2)*(k-2); } },
+  { id:"L4", kmin:4, kmax:5,
+    reg:[["A",[[0,0],[3,0],[2,1],[1,1]],[1.5,0.42]],["B",[[3,0],[3,3],[2,2],[2,1]],[2.58,1.5]],
+         ["C",[[3,3],[0,3],[1,2],[2,2]],[1.5,2.58]],["D",[[0,3],[0,0],[1,1],[1,2]],[0.42,1.5]],["E",rectP(1,1,2,2),[1.5,1.5]]],
+    adj:[["E","A"],["E","B"],["E","C"],["E","D"],["A","B"],["B","C"],["C","D"],["D","A"]],
+    fv:function(k){ return k*(k-1)*(k-2)*((k-2)+pw(k-3,2)); }, f:function(k){ return k+"*"+(k-1)+"*"+(k-2)+"*("+(k-2)+"+pw("+(k-3)+",2))"; },
+    ex:function(k){ var s1 = k*(k-1)*(k-2)*(k-2), s2 = k*(k-1)*(k-2)*pw(k-3,2);
+      return step("まん中の E は "+k+" 通り。まわりの A, B, C, D は E 以外の "+(k-1)+" 色でぬる")
+      + step("A と C（向かい合う位置）が同じ色かどうかで場合分けする")
+      + step("A と C が同じ色：A は "+(k-1)+" 通り、C は1通り、B, D はそれぞれ E, A 以外の "+(k-2)+" 通り → "+k+"×"+(k-1)+"×"+(k-2)+"×"+(k-2)+"＝"+s1)
+      + step("A と C がちがう色：A は "+(k-1)+" 通り、C は "+(k-2)+" 通り、B, D はそれぞれ E, A, C 以外の "+(k-3)+" 通り → "+k+"×"+(k-1)+"×"+(k-2)+"×"+(k-3)+"×"+(k-3)+"＝"+s2)
+      + step(s1+"＋"+s2+"＝"+(s1+s2)); },
+    naive:function(k){ return k*(k-1)*(k-2)*(k-2)*(k-3); } },
+  { id:"L5", kmin:3, kmax:5,
+    reg:[["A",rectP(0,0,1.5,1),[0.75,0.5]],["B",rectP(1.5,0,3,1),[2.25,0.5]],
+         ["C",rectP(0,1,1,2),[0.5,1.5]],["D",rectP(1,1,2,2),[1.5,1.5]],["E",rectP(2,1,3,2),[2.5,1.5]]],
+    adj:[["A","B"],["A","C"],["A","D"],["B","D"],["B","E"],["C","D"],["D","E"]],
+    fv:function(k){ return k*(k-1)*pw(k-2,3); }, f:function(k){ return k+"*"+(k-1)+"*pw("+(k-2)+",3)"; },
+    ex:function(k){ return step("となり合う部分がいちばん多い D から、D → A → B → C → E の順にぬる")
+      + step("D は "+k+" 通り、A は D 以外の "+(k-1)+" 通り、B は A, D 以外の "+(k-2)+" 通り")
+      + step("C は A, D 以外の "+(k-2)+" 通り、E は B, D 以外の "+(k-2)+" 通り")
+      + step(k+"×"+(k-1)+"×"+(k-2)+"×"+(k-2)+"×"+(k-2)+"＝"+(k*(k-1)*pw(k-2,3))); },
+    naive:function(k){ return k*(k-1)*(k-2)*(k-3)*(k-3); } }
+];
+function mapFig(lay){
+  var cv = Cv(), s = 46;
+  lay.reg.forEach(function(r){ cvPoly(cv, r[1].map(function(p){ return [p[0]*s, p[1]*s]; }), "#FFFFFF", C.ink, 2); });
+  lay.reg.forEach(function(r){ cvTx(cv, r[2][0]*s, r[2][1]*s, r[0], C.ink, "middle", 17, false); });
+  return cvFin(cv, 0, 6, "ぬり分ける図");
+}
+function a3(){
+  var lay = pick(A3_LAY), k = ri(lay.kmin, lay.kmax), names = lay.reg.map(function(r){ return r[0]; }), N = names.length;
+  var idx = {}; names.forEach(function(nm,i){ idx[nm] = i; });
+  var ans = count(prods(range(1,k), N), function(c){
+    return lay.adj.every(function(e){ return c[idx[e[0]]] !== c[idx[e[1]]]; });
+  });
+  var fv = lay.fv(k), nv = lay.naive(k);
+  return numQ({ key:"hatten", tag:"ぬり分け",
+    q:"下の図の "+names.join(", ")+" の "+N+" つの部分を、異なる "+k+" 色の中から色を選んでぬり分ける。同じ色を何回使ってもよいが、<b>となり合う部分は異なる色</b>にする。ぬり分け方は何通りあるか。",
+    plain:"図の"+names[0]+"〜"+names[N-1]+"を"+k+"色以内でぬり分ける（同じ色を何回使ってもよい・となり合う部分は異なる色）。何通り？",
+    fig:mapFig(lay),
+    ans:ans, fval:fv, f:lay.f(k), u:"通り",
+    mustv: nv > 0 && nv !== fv ? [nv] : [], candv:[pw(k,N), k*pw(k-1,N-1), nP(k,Math.min(k,N))], expl:lay.ex(k),
+    kufu:"となり合う部分の多いところから先にぬる。となり合わない2か所は「同じ色」「ちがう色」で場合分け" });
+}
+
+/* 立体のぬり分け（回転して同じものは同じとみなす） */
+function closure(gens){
+  var n = gens[0].length, G = [range(0,n-1)], seen = {};
+  seen[G[0].join(",")] = 1;
+  for(var i=0;i<G.length;i++){
+    gens.forEach(function(g){
+      var h = G[i].map(function(x){ return g[x]; }), key = h.join(",");
+      if(!seen[key]){ seen[key] = 1; G.push(h); }
+    });
+  }
+  return G;
+}
+function orbits(colorings, G){
+  var seen = {}, cnt = 0;
+  colorings.forEach(function(c){
+    var best = null;
+    G.forEach(function(g){
+      var r = []; c.forEach(function(col,i){ r[g[i]] = col; });
+      var s = r.join(","); if(best === null || s < best) best = s;
+    });
+    if(!seen[best]){ seen[best] = 1; cnt++; }
+  });
+  return cnt;
+}
+/* 立方体の面：0上 1下 2前 3後 4左 5右 */
+var CUBE_G = [[0,1,5,4,2,3],[2,3,1,0,4,5]];
+var TETRA_G = [[1,2,0,3],[1,0,3,2]];
+var PRISM_G = [[0,1,3,4,2],[1,0,2,4,3]];         /* 0上 1下 2〜4側面 */
+function a4(){
+  var kind = pick(["cube6","cube6opp","cube5","tetra4","prism5"]), ans, fv, f, q, ex, mustv, candv;
+  var cubeAdj = function(i,j){ return Math.floor(i/2) !== Math.floor(j/2); };
+  if(kind === "cube6"){
+    ans = orbits(perms(range(0,5),6), closure(CUBE_G)); fv = 5*fact(3); f = "5*F(3)";
+    q = "立方体の6つの面を、異なる6色をすべて使ってぬる方法は何通りあるか。";
+    ex = step("ある1色（たとえば赤）の面を上に固定する") + step("下の面の色は残りの5色から 5 通り")
+       + step("側面の4面は、残りの4色の円順列 (4−1)!＝6 通り") + step("5×6＝"+fv);
+    mustv = [720, 120]; candv = [24, 60, 15];
+  }else if(kind === "cube6opp"){
+    ans = orbits(perms(range(0,5),6).filter(function(c){ return Math.floor(c.indexOf(0)/2) === Math.floor(c.indexOf(1)/2); }), closure(CUBE_G));
+    fv = fact(3); f = "F(3)";
+    q = "立方体の6つの面を、赤・青をふくむ異なる6色をすべて使ってぬるとき、<b>赤と青の面が向かい合う</b>ぬり方は何通りあるか。";
+    ex = step("赤の面を上に固定すると、青は下の面に決まる") + step("側面の4面は、残りの4色の円順列 (4−1)!＝"+fv+" 通り");
+    mustv = [24]; candv = [12, 3, 30];
+  }else if(kind === "cube5"){
+    var cs = prods(range(0,4),6).filter(function(c){
+      for(var col=0;col<5;col++) if(c.indexOf(col) < 0) return false;
+      for(var i=0;i<6;i++) for(var j=i+1;j<6;j++) if(cubeAdj(i,j) && c[i] === c[j]) return false;
+      return true;
+    });
+    ans = orbits(cs, closure(CUBE_G)); fv = 5*fact(3)/2; f = "5*F(3)/2";
+    q = "立方体の6つの面を、異なる5色をすべて使ってぬる。<b>となり合う面は異なる色</b>にするとき、ぬり方は何通りあるか。";
+    ex = step("5色で6面をぬるので、1色だけ2面に使う。となり合う面は異なる色なので、その2面は向かい合う")
+       + step("2面に使う色の選び方 5 通り。その2面を上と下に置く")
+       + step("側面の4面に残りの4色をぬる。円順列 (4−1)!＝6 通りだが、上下をひっくり返すと同じになるものが2つずつあるので 6÷2＝3 通り")
+       + step("5×3＝"+fv);
+    mustv = [30]; candv = [60, 10, 20];
+  }else if(kind === "tetra4"){
+    ans = orbits(perms(range(0,3),4), closure(TETRA_G)); fv = fact(3)/3; f = "F(3)/3";
+    q = "正四面体の4つの面を、異なる4色をすべて使ってぬる方法は何通りあるか。";
+    ex = step("ある1色の面を下に固定する") + step("残りの3面（側面）に3色をぬる。上から見ると円順列なので (3−1)!＝"+fv+" 通り");
+    mustv = [24]; candv = [6, 4, 12];
+  }else{
+    ans = orbits(perms(range(0,4),5), closure(PRISM_G)); fv = nC(5,2)*fact(2); f = "C(5,2)*F(2)";
+    q = "正三角柱の5つの面（上下の正三角形2面と、側面の長方形3面）を、異なる5色をすべて使ってぬる方法は何通りあるか。";
+    ex = step("上下の2面の色の選び方：5色から2色で "+cExpl(5,2)+" 通り（ひっくり返すと上下が入れかわるので、どちらが上かは区別しない）")
+       + step("側面の3面に残りの3色：円順列 (3−1)!＝2 通り") + step("10×2＝"+fv);
+    mustv = [120]; candv = [40, 60, 12];
+  }
+  return numQ({ key:"hatten", tag:"立体のぬり分け", q:q+"ただし、回転させて一致するぬり方は同じものとみなす。",
+    plain:capBytes(P(q), 200)+"（回転して一致するものは同じ）",
+    ans:ans, fval:fv, f:f, u:"通り", mustv:mustv, candv:candv, expl:ex,
+    kufu:"1つの面（色）を固定して、回転で同じになるものを数えないようにする。側面は円順列" });
+}
+
+/* 区別のない玉と区別のない箱 */
+function a5(){
+  var n = ri(6,12), empty = ri(1,3) === 1, sumCtx = !empty && ri(1,2) === 1;
+  var parts = [], a, b, c;
+  for(a=n;a>=0;a--) for(b=Math.min(a,n-a);b>=0;b--){
+    c = n-a-b;
+    if(c < 0 || c > b) continue;
+    if(!empty && c < 1) continue;
+    parts.push([a,b,c]);
+  }
+  var ans = parts.length, fv = empty ? Math.round((n+3)*(n+3)/12) : Math.round(n*n/12);
+  var groups = {}, order = [];
+  parts.forEach(function(p){ if(!(p[0] in groups)){ groups[p[0]] = []; order.push(p[0]); } groups[p[0]].push(p); });
+  var ex = step(sumCtx ? "和の順番は考えないので、大きい順に書き出す" : "箱に区別がないので、玉の個数の組を大きい順に書き出す");
+  order.forEach(function(m){
+    ex += step("いちばん多いのが "+m+" 個："+groups[m].map(function(p){
+      var pp = empty ? p : p; return sumCtx ? pp.join("＋") : "("+pp.join(", ")+")"; }).join("、"));
+  });
+  ex += step("全部で "+ans+" 通り");
+  var q = sumCtx ? "<b>"+n+" を3つの正の整数の和</b>で表す方法は何通りあるか。ただし、和の順番だけがちがうもの（たとえば 1＋2＋3 と 3＋2＋1）は同じとみなす。"
+                 : "区別のない "+n+" 個の玉を、<b>区別のない3つの箱</b>に入れる方法は何通りあるか。ただし、"+(empty ? "空の箱があってもよい。" : "どの箱にも少なくとも1個は入れる。");
+  return numQ({ key:"hatten", tag:"区別のない箱",
+    q:q, ans:ans, fval:fv, f: empty ? "Math.round("+((n+3)*(n+3))+"/12)" : "Math.round("+(n*n)+"/12)", u:"通り",
+    mustv: empty ? [nC(n+2,2)] : [nC(n-1,2)], candv:[ans+1, ans-1, ans+2], expl:ex,
+    kufu:"箱（和の順番）に区別があれば重複組合せで数えられるが、区別がないときは大きい順に書き出してもれなく数える" });
+}
+
+/* 隣り合わない選び方 */
+function a6(){
+  if(ri(1,3) === 1){
+    var n = ri(7,10);
+    var adj = function(i,j){ var d = Math.abs(i-j); return d === 1 || d === n-1; };
+    var ans = count(combs(range(0,n-1),3), function(c){ return !adj(c[0],c[1]) && !adj(c[1],c[2]) && !adj(c[0],c[2]); });
+    var fv = nC(n,3)-n-n*(n-4);
+    return numQ({ key:"hatten", tag:"辺を共有しない三角形",
+      q:polyName(n)+"の3つの頂点を結んでできる三角形のうち、<b>"+polyName(n)+"と辺を共有しない</b>ものは何個あるか。",
+      ans:ans, fval:fv, f:"C("+n+",3)-"+n+"-"+n+"*("+n+"-4)", u:"個",
+      mustv:[nC(n,3)-n*(n-4), nC(n,3)-n], candv:[n*(n-4), nC(n-3,3)],
+      expl:step("三角形は全部で "+cExpl(n,3)+" 個")
+          + step(polyName(n)+"と2辺を共有するもの：となり合う3頂点を選ぶので "+n+" 個")
+          + step("1辺だけを共有するもの：共有する辺の選び方 "+n+" 通り × 残りの頂点 "+(n-4)+" 通り＝"+(n*(n-4))+" 個")
+          + step(nC(n,3)+"−"+n+"−"+(n*(n-4))+"＝"+fv),
+      kufu:"「辺を共有しない」は、全体から「2辺を共有」「1辺だけ共有」を引く" });
+  }
+  var m = ri(7,10), r = ri(2,4), seat = ri(1,2) === 1;
+  var ans2 = count(combs(range(1,m), r), function(c){ for(var i=1;i<c.length;i++) if(c[i]-c[i-1] === 1) return false; return true; });
+  var fv2 = nC(m-r+1, r);
+  var q2 = seat ? "1列に並んだ "+m+" 個の席から "+r+" 個の席を選ぶ。<b>選んだ席どうしが隣り合わない</b>選び方は何通りあるか。"
+                : "1 から "+m+" までの整数から異なる "+r+" 個を選ぶとき、<b>どの2つも連続しない</b>選び方は何通りあるか。";
+  var it = seat ? "席" : "数";
+  return numQ({ key:"hatten", tag:"隣り合わない選び方", q:q2,
+    ans:ans2, fval:fv2, f:"C("+(m-r+1)+","+r+")", u:"通り",
+    mustv: nC(m,r)-(m-1) !== fv2 ? [nC(m,r)-(m-1)] : [], candv:[nC(m,r), nC(m-r,r), nC(m-r+1,r-1)],
+    expl:step("選ばない "+(m-r)+" 個の"+it+"を先に並べる。その間と両はしの "+(m-r+1)+" か所から "+r+" か所を選んで、選ぶ"+it+"を1つずつ入れれば隣り合わない")
+        + step(cExpl(m-r+1, r)),
+    kufu:"隣り合わないものは、ほかのものの「間と両はし」に入れる（順列の「隣り合わない」と同じ考え方）" });
+}
+function gen_hatten(){
+  return wpick([[3,a1],[3,a2],[3,a3],[2,a4],[2,a5],[2,a6]])();
+}
+
+/* =====================================================================
+   出題の台帳
+   ===================================================================== */
+var GENS = {
+  shuugou:         gen_shuugou,
+  baai:            gen_baai,
+  junretsu:        gen_junretsu,
+  junretsu_iroiro: gen_junretsu_iroiro,
+  kumiawase:       gen_kumiawase,
+  onaji:           gen_onaji,
+  chofuku:         gen_chofuku,
+  hatten:          gen_hatten
+};
+/* モード → 出す question_key。同じキーをならべたぶんだけ出やすくなる。
+   発展（chofuku・hatten）はランダムに入れない */
+var MODE_KEYS = {
+  shuugou:         ["shuugou"],
+  baai:            ["baai"],
+  junretsu:        ["junretsu"],
+  junretsu_iroiro: ["junretsu_iroiro"],
+  kumiawase:       ["kumiawase"],
+  onaji:           ["onaji"],
+  chofuku:         ["chofuku"],
+  hatten:          ["hatten"],
+  mix:             ["shuugou","baai","junretsu","junretsu","junretsu_iroiro","kumiawase","kumiawase","onaji"]
+};
+/* 印刷シート（1枚）に出す種類。8問 */
+var PRINT_KEYS = {
+  shuugou:         rep("shuugou",8),
+  baai:            rep("baai",8),
+  junretsu:        rep("junretsu",8),
+  junretsu_iroiro: rep("junretsu_iroiro",8),
+  kumiawase:       rep("kumiawase",8),
+  onaji:           rep("onaji",8),
+  chofuku:         rep("chofuku",8),
+  hatten:          rep("hatten",8),
+  mix:             ["shuugou","baai","junretsu","junretsu_iroiro","kumiawase","onaji","junretsu","kumiawase"]
+};
+/* 画面の見出し（印刷の題名にも使う） */
+var MODE_LABEL = {
+  shuugou:"集合と要素の個数", baai:"場合の数（和の法則・積の法則）", junretsu:"順列",
+  junretsu_iroiro:"円順列・重複順列", kumiawase:"組合せ", onaji:"同じものを含む順列",
+  chofuku:"重複組合せ（発展）", hatten:"場合の数の応用（発展）", mix:"ランダム"
+};
+function printInst(m){
+  return "次の問題に答えなさい。ア〜エがある問題は、記号で答えなさい。";
+}
+
+/* =====================================================================
+   出題エンジン（展開と因数分解マスター（数学Ⅰ）と同じ）
+   ===================================================================== */
+var MODE = "shuugou";
+var cur = null, curKey = "", curSeed = 0;
+var sel = -1, graded = false;
+var score = 0, total = 0, streak = 0, qStart = 0;
+
+/* 解き直し（?retry=1） */
+var retryQ = null, retryTotal = 0, retryDone = 0;
+/* 10問ごとの評価（divp-result.js）。結果画面の「まちがえた N 問を解き直す」は同じ種で出し直す */
+var ROUND_N = 10;
+var roundMarks = [], roundTotal = ROUND_N, roundRetry = false;
+var wrongQ = null, wrongTotal = 0, wrongDone = 0;
+
+function $(id){ return document.getElementById(id); }
+
+function makeQ(key, seed){
+  rngSeed(seed);                       /* ここから先の乱数は種で決まる */
+  return GENS[key]();
+}
+
+/* 前の問題の「正解」はんこ（divp-correct-jh）が残っていたら消す
+   （カードを作り直さないツールなので、自分で片づける） */
+function clearStamp(){
+  document.querySelectorAll("#qcard .divp-hanko, #qcard .divp-nice").forEach(function(e){ e.remove(); });
+}
+
+function newQuestion(){
+  safeDivp("resultClose");
+  graded = false; sel = -1;
+  clearStamp();
+  $("feedback").classList.remove("show");
+  $("toast").textContent = "";
+  $("checkBtn").style.display = "block";
+  $("nextBtn").style.display = "none";
+  $("nextBtn").textContent = "次の問題 ➜";
+
+  var useKey = null, seed = 0, tagHead = "";
+  if(retryQ){
+    /* 解き直しを1周した。モード選択にもどって、案内帯をそこに出す */
+    if(!retryQ.length){
+      retryQ = null;
+      backHome();
+      showRetryBanner("解き直しおつかれさま！ 同じ問題に2回続けて正解すると、リストから消えます。");
+      return;
+    }
+    var it = retryQ.shift();
+    retryDone++;
+    useKey = it.question_params.m;
+    seed = it.question_params.s>>>0;
+    tagHead = "解き直し " + retryDone + " / " + retryTotal + " ・ ";
+  }else if(wrongQ){
+    if(wrongQ.length){
+      var w = wrongQ.shift();
+      wrongDone++;
+      useKey = w.m; seed = w.s>>>0;
+      tagHead = "まちがえた問題 " + wrongDone + " / " + wrongTotal + " ・ ";
+    }else{
+      wrongQ = null;
+      roundStart(ROUND_N, false);
+    }
+  }
+  if(!useKey){
+    useKey = pick(MODE_KEYS[MODE] || MODE_KEYS.mix);
+    seed = rngPick();
+  }
+
+  curKey = useKey;
+  curSeed = seed;
+  cur = makeQ(useKey, seed);
+
+  /* 種類バッジ。ランダムは種類名がそのままヒントになるので出さない */
+  var tagText = tagHead ? tagHead + cur.tag : (MODE === "mix" ? "" : cur.tag);
+  $("qTag").textContent = tagText;
+  $("qTag").style.display = tagText ? "" : "none";
+  $("qNo").textContent = retryQ ? "" : ("第 "+(total+1)+" 問");
+  $("qText").innerHTML = cur.qHtml;
+  $("figArea").innerHTML = cur.fig || "";
+  renderOptions();
+  qStart = nowMs();
+  try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0,0); }
+}
+
+/* 選択肢がボタンからはみ出すときは1列にし、それでも入らなければ文字を小さくする */
+function fitOptions(box){
+  var bs = box.querySelectorAll(".optBtn:not(.txt)");
+  function over(){
+    for(var i=0;i<bs.length;i++){
+      var s = bs[i].firstChild;
+      if(s && s.getBoundingClientRect().width > bs[i].clientWidth - 20) return true;   /* 左右の padding 10px ずつ */
+    }
+    return false;
+  }
+  if(over()){ box.classList.add("w1"); if(over()) box.classList.add("sm"); }
+}
+
+function renderOptions(){
+  var host = $("partArea");
+  host.innerHTML = "";
+  var wrap = document.createElement("div");
+  wrap.className = "part";
+
+  if(cur.label){                   /* 空なら見出しの行ごと出さない */
+    var lab = document.createElement("div");
+    lab.className = "p-label";
+    lab.textContent = cur.label;
+    wrap.appendChild(lab);
+  }
+
+  var opts = document.createElement("div");
+  opts.className = "opts";
+  cur.options.forEach(function(o, oi){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "optBtn" + (o.cls ? " "+o.cls : "");
+    b.dataset.idx = oi;
+    /* 中身はこの画面で組み立てた数・式・集合だけ（文字は esc 済み）。
+       ボタンは flex なので span 1つに包む（包まないと下つきの数と単位がばらばらの flex アイテムになる） */
+    b.innerHTML = '<span class="ov">' + o.html + '</span>';
+    b.addEventListener("click", function(){ tapOption(oi); });
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  host.appendChild(wrap);
+  fitOptions(opts);
+}
+
+function tapOption(oi){
+  if(graded) return;
+  sel = oi;
+  $("toast").textContent = "";
+  document.querySelectorAll(".optBtn").forEach(function(b){
+    b.classList.toggle("on", Number(b.dataset.idx) === oi);
+  });
+}
+
+/* ---------- 答え合わせ ---------- */
+function check(){
+  if(graded || !cur) return;
+  if(sel < 0){ $("toast").textContent = "答えを選んでください"; return; }
+
+  graded = true;
+  var ok = (sel === cur.correct);
+  var btns = document.querySelectorAll(".optBtn");
+  safeDivp("markChoices", btns, { correct:cur.correct, selected:sel,
+                                  dimOthers:true, label:"正解" });
+  btns.forEach(function(b){ b.disabled = true; });
+
+  total++;
+  if(ok){ score++; streak++; } else { streak = 0; }
+  renderScore();
+
+  var sec = Math.round((nowMs()-qStart)/1000);
+  /* 学習記録（未ログイン・ローカルでは黙ってスキップされる）。
+     図（ベン図・最短経路・塗り分け）は question_figure、式・集合・文字列で答える問題は question_choices も渡す
+     （どちらも誤答のときだけ保存され、teacher.php の解き直しプリントに出る）。
+     答えは100バイトで切られるので、文字の境目で切ってから送る */
+  safeDivp("answer", ok, {
+    question_key: curKey,
+    question_params: { m: curKey, s: curSeed },     /* 種方式：この2つで同じ問題を作り直せる */
+    question_text: cur.plainQ,
+    question_figure: cur.fig || null,
+    question_choices: cur.printOpts
+      ? cur.options.map(function(o){ return { t:"tex", v:capBytes(o.plain, 300) }; }) : null,
+    correct_answer: capBytes(cur.ansText, 100),
+    wrong_answer: ok ? null : capBytes(cur.options[sel].plain, 100),
+    time_taken_sec: (sec > 0 && sec < 600) ? sec : null
+  });
+
+  $("fbMsg").className = "fb-msg " + (ok ? "good" : "bad");
+  $("fbMsg").textContent = ok ? "正解！ よくできました" : "おしい！ 解き方を確認しよう";
+  $("expl").innerHTML = cur.expl;
+  $("feedback").classList.add("show");
+  $("checkBtn").style.display = "none";
+  $("nextBtn").style.display = "block";
+  $("toast").textContent = "";
+
+  /* 10問ごとの評価。?retry=1 の解き直しは数えない */
+  if(MODE !== "retry"){
+    roundMarks.push({ ok:ok, item:{ m:curKey, s:curSeed } });
+    if(roundMarks.length >= roundTotal && hasResult()) $("nextBtn").textContent = "結果を見る ➜";
+  }
+
+  /* 正解エフェクト（中学・高校用の「正解」はんこ）。第1引数のカードの中に出る。
+     カードを作り直さないので自動で引っこめる（次の問題でも clearStamp で消す） */
+  if(ok) safeDivp("correct", "#qcard", { fadeMs:1200 });
+}
+
+function renderScore(){
+  $("scoreOk").textContent = score;
+  $("scoreAll").textContent = total;
+  $("scoreStreak").textContent = streak;
+}
+
+/* ---------- 10問ごとの評価（divp-result.js） ---------- */
+function hasResult(){ return !!(window.Divp && typeof Divp.resultPush === "function"); }
+function roundStart(n, retry){
+  roundMarks = [];
+  roundTotal = n > 0 ? n : ROUND_N;
+  roundRetry = !!retry;
+}
+function roundInit(){
+  safeDivp("resultInit", {
+    total: ROUND_N,
+    questionKey: MODE,
+    masterLabel: "場合の数マスター",
+    labels: { next:"つぎの%d問へ", wrong:"↻ まちがえた %n 問を解き直す",
+              modes:"モード選択にもどる", home:"学習ツール一覧へ" },
+    onNext: function(){ newQuestion(); },
+    onRetryWrong: startWrongRound,
+    onModes: backHome,
+    home: "/learning/"
+  });
+  roundStart(ROUND_N, false);
+}
+function nextQ(){
+  if(MODE !== "retry" && roundMarks.length >= roundTotal && hasResult()){
+    var marks = roundMarks.slice();
+    safeDivp("resultStart", { total:marks.length, retry:roundRetry, questionKey:MODE });
+    marks.forEach(function(m){ safeDivp("resultPush", m.ok, m.item); });
+    roundStart(ROUND_N, false);
+    return;
+  }
+  newQuestion();
+}
+/* 「まちがえた N 問を解き直す」。10問の中の誤答を同じ種で出し直す */
+function startWrongRound(items){
+  var use = (items || []).filter(function(it){ return it && GENS[it.m]; });
+  if(!use.length){ wrongQ = null; newQuestion(); return; }
+  wrongQ = use.map(function(it){ return { m:it.m, s:it.s }; });
+  wrongTotal = wrongQ.length; wrongDone = 0;
+  roundStart(wrongTotal, true);
+  newQuestion();
+}
+
+/* ---------- モード選択 ---------- */
+function startMode(m){
+  if(!MODE_KEYS[m]) return;
+  MODE = m;
+  retryQ = null; wrongQ = null;
+  score = 0; total = 0; streak = 0;
+  roundStart(ROUND_N, false);
+  renderScore();
+  $("modeLabel").textContent = MODE_LABEL[m] || "";
+  document.body.classList.remove("choosing");
+  newQuestion();
+}
+function backHome(){
+  safeDivp("resultClose");
+  document.body.classList.add("choosing");
+  retryQ = null; wrongQ = null;
+  cur = null;
+  clearStamp();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ---------- 解き直し（?retry=1） ---------- */
+function showRetryBanner(msg){
+  var slot = $("retryBannerSlot");
+  var e = $("retryBanner");
+  if(!e){
+    e = document.createElement("div");
+    e.id = "retryBanner";
+    slot.appendChild(e);
+  }
+  e.textContent = msg;
+}
+function initRetry(){
+  if(!(window.Divp && typeof Divp.getRetries === "function")) return;
+  Divp.getRetries().then(function(items){
+    var use = (items||[]).filter(function(it){
+      var p = it && it.question_params;
+      return p && GENS[p.m] && typeof p.s === "number";
+    });
+    if(!use.length){
+      showRetryBanner("解き直せる問題はまだありません。まちがえた問題がここにたまっていきます。");
+      return;
+    }
+    retryQ = use.slice();
+    retryTotal = retryQ.length;
+    retryDone = 0;
+    MODE = "retry";
+    score = 0; total = 0; streak = 0;
+    renderScore();
+    $("modeLabel").textContent = "まちがえた問題の解き直し";
+    document.body.classList.remove("choosing");
+    newQuestion();
+  }).catch(function(){});
+}
+
+/* =====================================================================
+   印刷（A4・問題＋答え）。紙は毎回ちがう問題でよいので1問ごとに種を引く。
+   画面の問題と同じ生成関数を使うので、問題の中身・図・答え・解き方は画面と一致する。
+   ⚠ makeQ() は乱数の状態を書きかえるが、画面の問題(cur)は作り終わっているので影響しない。
+   ===================================================================== */
+function printItems(mode){
+  var keys = PRINT_KEYS[mode] || PRINT_KEYS.mix, seen = {}, seenTag = {}, out = [];
+  keys.forEach(function(k){
+    /* 同じ問題は2つ並べない。できれば同じ種類（タグ）もさけて、いろいろな型を出す */
+    var q = null;
+    for(var t=0; t<30; t++){
+      q = makeQ(k, rngPick());
+      if(!seen[q.plainQ] && ((seenTag[q.tag] || 0) < 2 || t >= 12)) break;
+    }
+    seen[q.plainQ] = 1;
+    seenTag[q.tag] = (seenTag[q.tag] || 0) + 1;
+    out.push(q);
+  });
+  return out;
+}
+/* 答えのページに出す「解き方」＝画面の解説の手順だけ（書き出し・図・ポイントはのぞく） */
+function printHow(q){
+  var box = document.createElement("div");
+  box.innerHTML = q.expl;
+  var rm = box.querySelectorAll(".ttl, .kufu, .olist, .ex-fig");
+  for(var i=0;i<rm.length;i++) if(rm[i].parentNode) rm[i].parentNode.removeChild(rm[i]);
+  var steps = box.querySelectorAll(".step"), s = [];
+  for(i=0;i<steps.length;i++){
+    var h = steps[i].innerHTML.replace(/<br>/g, "").replace(/<\/?b>/g, "");
+    if(/^答え/.test(steps[i].textContent)) continue;
+    if(h) s.push(h);
+  }
+  return s.join(" → ");
+}
+function printAns(q){
+  var o = q.options[q.correct];
+  return q.printOpts ? KANA4[q.correct]+"　"+o.html : o.html;
+}
+function buildPrint(mode){
+  var items = printItems(mode);
+  var d = new Date();
+  var dateStr = d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  var label = MODE_LABEL[mode] || MODE_LABEL.mix;
+  function head(sub){
+    return '<div class="p-head"><div><div class="p-school">中京個別指導学院</div>'
+      + '<div class="p-title">場合の数マスター（数学A）<small>'+esc(label)+'　'+sub+'</small></div></div>'
+      + '<div class="p-name">'+dateStr+'　名前<span></span></div></div>';
+  }
+  var qh = items.map(function(q,i){
+    var opts = q.printOpts
+      ? '<div class="p-opts">'+q.options.map(function(o,k){ return '<span class="sit"><span class="sl">'+KANA4[k]+'</span>'+o.html+'</span>'; }).join("")+'</div>'
+      : '';
+    return '<div class="p-item"><span class="p-no">'+(i+1)+'</span><span class="p-tag">'+esc(q.tag)+'</span>'
+      + '<div class="p-q">'+q.qHtml+'</div>'
+      + (q.fig ? '<div class="p-fig">'+q.fig+'</div>' : '')
+      + opts
+      + '<div class="p-ans">答え<i></i>'+esc(q.u)+'</div></div>';
+  }).join("");
+  var ah = items.map(function(q,i){
+    return '<div class="a-item"><span class="p-no">'+(i+1)+'</span>'
+      + '<span class="a-v">'+printAns(q)+'</span>'
+      + '<span class="a-how">'+printHow(q)+'</span></div>';
+  }).join("");
+  var wm = window.ChukyoPrint ? ChukyoPrint.img() : "";
+  return wm
+    + '<div class="sheet">'+head("問題")+'<p class="p-inst">'+esc(printInst(mode))+'</p>'
+    + '<div class="p-grid">'+qh+'</div></div>'
+    + '<div class="sheet">'+head("答え")+'<div class="a-grid">'+ah+'</div></div>';
+}
+function printSheet(mode){
+  if(!PRINT_KEYS[mode]) mode = "mix";
+  var area = $("printArea");
+  /* 透かしは position:fixed で1枚だけ置く＝印刷ではどのページにも同じ位置に出る */
+  var wmCss = window.ChukyoPrint ? '<style>'+ChukyoPrint.css({ zIndex:0 })+'.wm{position:fixed;}</style>' : "";
+  area.innerHTML = wmCss + buildPrint(mode);
+  /* 透かし画像のデコードを待ってから印刷する（直後に print() するとロゴが抜けることがある） */
+  if(window.ChukyoPrint && ChukyoPrint.print) ChukyoPrint.print(area);
+  else window.print();
+}
+
+/* ---------- イベント ---------- */
+document.querySelectorAll(".m-print-btns button").forEach(function(b){
+  b.addEventListener("click", function(){ printSheet(b.dataset.mode); });
+});
+$("printBtn").addEventListener("click", function(){ printSheet(MODE === "retry" ? "mix" : MODE); });
+document.querySelectorAll(".m-card[data-mode]").forEach(function(b){
+  b.addEventListener("click", function(){ startMode(b.dataset.mode); });
+});
+$("homeBtn").addEventListener("click", backHome);
+$("checkBtn").addEventListener("click", check);
+$("nextBtn").addEventListener("click", nextQ);
+
+/* divp-core は defer で読まれるので、DOM構築後に初期化する */
+window.addEventListener("DOMContentLoaded", function(){
+  safeDivp("init", UNIT_KEY);
+  roundInit();
+  if(/[?&]retry=1/.test(location.search)){
+    try{ initRetry(); }catch(e){}
+  }
+});
+</script>
+</body>
+</html>

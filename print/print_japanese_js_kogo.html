@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>高校入試によく出る古語（重要古語・敬語・本文演習・確認テスト／A4縦）｜中京個別指導学院</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 生徒配布用のテキスト（A4縦）。学習記録などの共通モジュールは読まない。
+   構成: 1枚目＝使い方と古文を読む決まり（歴史的仮名遣い・係り結び・敬語）／古語の一覧（WORDS から JS で組む。
+   紙からあふれた行は次の紙へ送る）／本文で確かめよう（枕草子・徒然草。縦書き）／確認テスト／解答。
+   例文の出典『』は教科書・入試の定番の文（本文は教科書で一般的な形）。出典の無い例文は作例。
+   ⚠ 確認テストと「本文で確かめよう」は HTML に直書きで、答えは解答ページに直書き。問題を変えたら解答も直すこと。
+   紙は 210×291mm（A4より6mm低い）。ぴったりにすると端数で白紙のページが出るため。
+   書体: 古文の本文と古語は教科書体。Chrome(Windows)では「UD Digi Kyokasho NK」の名前でしか当たらない。 */
+  :root{
+    --ink:#33312B; --sub:#6F6B61; --line:#DAD5C8; --paper:#FBFAF6;
+    --shu:#C73E2E; --shu-bg:#FBEDEA;
+    --ai:#2C5F8A;  --ai-bg:#EAF1F7;
+    --midori:#3E8E5A; --midori-bg:#EAF4EC;
+    --kin:#C9A227; --kin-bg:#FBF5E1;
+    --murasaki:#6B5B95; --murasaki-bg:#F1EEF7;
+    --aka:#F5A04A;               /* 意味の文字色（薄いオレンジ＝赤シートで消える。濃くすると透けて読める）。黒モードで上書き */
+    --maru:"Zen Maru Gothic","Yu Gothic","Meiryo",sans-serif;
+    --kyoka:"UD Digi Kyokasho NK","UD デジタル 教科書体 NK","UD Digi Kyokasho NK-R","UD デジタル 教科書体 NK-R",
+            "UD Digi Kyokasho N-R","Zen Old Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;
+  }
+  body.ink-black{ --aka:var(--ink); }
+  @page{ size:A4 portrait; margin:0; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:#E9E6DE; color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Yu Gothic","Meiryo",sans-serif;
+    font-size:9pt; line-height:1.5;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  b,strong{ font-weight:700; }
+
+  /* ── 画面用ツールバー ── */
+  .noprint{ position:sticky; top:0; z-index:5; background:#33312B; color:#fff; padding:10px 16px;
+    display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; font-size:13px; }
+  .noprint button{ font:700 14px/1 var(--maru); background:var(--shu); color:#fff; border:0; border-radius:6px;
+    padding:9px 20px; cursor:pointer; }
+  .noprint label{ display:inline-flex; align-items:center; gap:4px; cursor:pointer; }
+  .noprint .grp{ display:inline-flex; gap:4px 12px; align-items:center; flex-wrap:wrap; }
+  .noprint .tip{ flex-basis:100%; font-size:12px; color:#ddd8cc; line-height:1.6; }
+  .noprint .tip b{ color:#ffd98a; }
+
+  .sheet{ width:210mm; height:291mm; margin:8mm auto; background:#fff;
+    padding:8mm 11mm 6mm; position:relative; overflow:hidden;
+    box-shadow:0 2px 12px rgba(0,0,0,.18); display:flex; flex-direction:column; }
+  body.no-ans .sheet.ans{ display:none; }
+
+  /* ── 見出し ── */
+  .head{ display:flex; align-items:flex-end; justify-content:space-between; gap:4mm;
+    border-bottom:1.1mm solid var(--shu); padding-bottom:1.6mm; flex:none; }
+  .head .for{ font-family:var(--maru); font-size:9.5pt; color:var(--shu); font-weight:700; letter-spacing:.06em; }
+  .head .for .tag{ display:inline-block; background:var(--shu); color:#fff; border-radius:1.2mm;
+    padding:.2mm 2.2mm; margin-right:2mm; }
+  .head h1{ font-family:var(--maru); font-weight:900; font-size:23pt; letter-spacing:.06em; line-height:1.25; }
+  .head h1 .em{ color:var(--shu); }
+  .head h1 small{ font-size:11pt; letter-spacing:.02em; margin-left:2mm; color:var(--sub); font-weight:700; }
+  .head .lead{ font-size:9.6pt; font-weight:700; margin-top:.4mm; }
+  .head .lead .hl{ color:var(--shu); }
+  .head.sm h1{ font-size:16pt; }
+  .head .nm{ font-size:9pt; white-space:nowrap; padding-bottom:.6mm; }
+  .head .nm span{ display:inline-block; border-bottom:.3mm solid var(--ink); width:42mm; margin-left:1mm; }
+  .brand{ text-align:center; flex:none; }
+  .brand img{ height:12mm; display:block; margin:0 auto; }
+  .brand span{ font-family:var(--maru); font-weight:700; font-size:7.5pt; color:var(--sub); display:block; margin-top:.6mm; }
+  .head.sm .brand img{ height:9mm; }
+
+  .sec{ margin-top:2.6mm; }
+  #cover > .sec{ margin-top:auto; padding-top:2mm; }
+  .sec-title{ display:flex; align-items:center; gap:2mm; margin-bottom:1.4mm; }
+  .sec-title .no{ font-family:var(--maru); font-weight:900; color:#fff; background:var(--ai);
+    font-size:9pt; padding:.3mm 2.2mm; border-radius:1.2mm; white-space:nowrap; }
+  .sec-title h2{ font-family:var(--maru); font-weight:900; font-size:12.5pt; letter-spacing:.05em; }
+  .sec-title h2 small{ font-size:8.5pt; color:var(--sub); font-weight:700; margin-left:1.5mm; letter-spacing:.02em; }
+  .sec-title .rule{ flex:1; height:.35mm; background:var(--line); }
+  .shu .no{ background:var(--shu); } .mid .no{ background:var(--midori); } .mur .no{ background:var(--murasaki); }
+
+  .kogo{ font-family:var(--kyoka); font-weight:700; }
+
+  /* ── 1枚目 ── */
+  .howto{ list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:1.2mm 4mm; font-size:9pt; }
+  .howto li{ background:var(--paper); border:.3mm solid var(--line); border-radius:2mm; padding:1.2mm 2.4mm 1.2mm 7.5mm; position:relative; line-height:1.45; }
+  .howto li b.n{ position:absolute; left:2mm; top:1.1mm; font-family:var(--maru); font-weight:900; color:var(--shu); }
+  .howto .aka{ color:var(--aka); font-weight:700; }
+  .grp3{ display:grid; grid-template-columns:repeat(3,1fr); gap:2.4mm; }
+  .grp3 .c{ border:.4mm solid var(--line); border-radius:2.5mm; padding:1.6mm 2.4mm; }
+  .grp3 .c > b{ display:block; font-family:var(--maru); font-weight:900; font-size:10pt; line-height:1.35; }
+  .grp3 .c > b small{ display:block; font-size:7.8pt; color:var(--sub); font-weight:700; }
+  .grp3 .c p{ font-size:8.4pt; line-height:1.45; margin-top:.6mm; }
+  .grp3 .c.top{ border-color:var(--shu); background:var(--shu-bg); }
+  .grp3 .c.top > b{ color:var(--shu); }
+  .grp3 .c.g2 > b{ color:var(--ai); }
+  .grp3 .c.g3 > b{ color:var(--murasaki); }
+  .kana{ width:100%; border-collapse:collapse; font-size:8.8pt; }
+  .kana th,.kana td{ border-bottom:.3mm solid var(--line); padding:.7mm 2mm; text-align:left; vertical-align:middle; line-height:1.4; }
+  .kana thead th{ background:var(--ai); color:#fff; font-family:var(--maru); font-size:8.2pt; border:0; }
+  .kana td.r{ font-weight:700; white-space:nowrap; }
+  .kana td.r .to{ color:var(--shu); }
+  .kana td.ex .kogo{ font-size:9.6pt; }
+  .kana td.ex .arw{ color:var(--sub); margin:0 .8mm; }
+  .kana td.ex .mod{ color:var(--shu); font-weight:700; }
+  .kana td.ex .sp{ display:inline-block; margin-right:4mm; white-space:nowrap; }
+  .rule2{ display:grid; grid-template-columns:1.05fr 1fr; gap:3mm; }
+  .box{ border:.4mm solid var(--line); border-radius:2.5mm; padding:1.6mm 2.6mm; background:var(--paper); font-size:8.8pt; line-height:1.5; }
+  .box h3{ font-family:var(--maru); font-weight:900; font-size:10pt; color:var(--ai); margin-bottom:.6mm; }
+  .box .kogo{ font-size:9.8pt; }
+  .box .mark{ color:var(--shu); }
+  .box table{ border-collapse:collapse; margin:.8mm 0; font-size:8.6pt; }
+  .box table td{ border:.3mm solid var(--line); padding:.3mm 2mm; background:#fff; }
+  .box table td.h{ font-weight:700; background:var(--ai-bg); }
+  .stars{ color:var(--kin); letter-spacing:-.05em; font-size:8pt; }
+
+  /* ── 古語の一覧 ── */
+  .body{ flex:1; min-height:0; overflow:hidden; }
+  table.voc{ width:100%; border-collapse:collapse; table-layout:fixed; }
+  table.voc col.c-no{ width:6.5mm; } table.voc col.c-w{ width:34mm; } table.voc col.c-m{ width:47mm; }
+  table.voc col.c-ck{ width:10mm; }
+  table.voc thead th{ background:var(--ink); color:#fff; font-family:var(--maru); font-weight:700; font-size:7.8pt;
+    padding:.6mm 1.4mm; text-align:left; }
+  table.voc thead th.ck{ text-align:center; font-size:6.8pt; padding:.6mm 0; }
+  table.voc td{ border-bottom:.3mm solid var(--line); padding:1.2mm 1.4mm 1.1mm; vertical-align:top; line-height:1.42; }
+  table.voc td.no{ font-family:var(--maru); font-weight:900; color:var(--sub); font-size:8pt; text-align:right; padding-right:1.2mm; }
+  table.voc td.w .kogo{ font-size:12.2pt; line-height:1.25; display:block; letter-spacing:.02em; }
+  table.voc td.w .yomi{ font-size:7.6pt; color:var(--sub); display:block; }
+  table.voc td.w .stars{ display:block; line-height:1.2; }
+  table.voc td.w .kind{ display:inline-block; font-size:7pt; font-weight:700; color:#fff; border-radius:1mm; padding:0 1.2mm; margin-left:.5mm; vertical-align:1px; }
+  .kind.sonkei{ background:var(--shu); } .kind.kenjo{ background:var(--ai); } .kind.teinei{ background:var(--midori); }
+  table.voc td.m{ color:var(--aka); font-weight:700; font-size:9.4pt; line-height:1.4; }
+  body.blank table.voc td.m .mt{ visibility:hidden; }
+  body.blank table.voc td.m{ background-image:linear-gradient(transparent calc(100% - .3mm), #bbb 0); background-size:100% 5.2mm; background-position:0 -1.1mm; }
+  table.voc td.m .now{ display:block; color:var(--sub); font-weight:500; font-size:7.6pt; margin-top:.3mm; }
+  body.blank table.voc td.m .now{ visibility:visible; }
+  table.voc td.e{ font-size:8.4pt; }
+  table.voc td.e .pt{ display:block; color:var(--ink); font-size:8pt; }
+  table.voc td.e .pt::before{ content:"▶"; color:var(--shu); font-size:.75em; margin-right:.8mm; vertical-align:1px; }
+  table.voc td.e .ex{ display:block; font-family:var(--kyoka); font-size:9.4pt; line-height:1.45; }
+  table.voc td.e .ex b{ color:var(--ink); text-decoration:underline; text-underline-offset:.6mm; text-decoration-thickness:.25mm; }
+  table.voc td.e .src{ font-family:"Zen Kaku Gothic New",sans-serif; font-size:7.4pt; color:var(--sub); margin-left:1mm; white-space:nowrap; }
+  table.voc td.e .tr{ display:block; font-size:7.8pt; color:var(--sub); }
+  table.voc td.e .tr::before{ content:"訳 "; font-weight:700; color:var(--ai); }
+  table.voc td.ck{ text-align:center; padding:1.4mm 0 0; }
+  table.voc td.ck i{ display:inline-block; width:2.4mm; height:2.4mm; border:.25mm solid #9a958a; border-radius:.4mm; margin:0 .2mm; }
+  table.voc tr.chap td{ border-bottom:0; padding:2.2mm 0 1mm; }
+  table.voc tr.chap .ch{ display:flex; align-items:center; gap:2mm; }
+  table.voc tr.chap .ch .no{ font-family:var(--maru); font-weight:900; color:#fff; background:var(--shu); font-size:8.6pt; padding:.2mm 2.2mm; border-radius:1.2mm; }
+  table.voc tr.chap .ch h2{ font-family:var(--maru); font-weight:900; font-size:12pt; letter-spacing:.04em; }
+  table.voc tr.chap .ch h2 small{ font-size:8.2pt; color:var(--sub); font-weight:700; margin-left:1.5mm; }
+  table.voc tr.chap .ch .rule{ flex:1; height:.35mm; background:var(--line); }
+  table.voc tr.chap.c2 .ch .no{ background:var(--ai); }
+  table.voc tr.chap.c3 .ch .no{ background:var(--murasaki); }
+  table.voc tr.chap.c4 .ch .no{ background:var(--midori); }
+  table.voc table.works{ margin-top:.6mm; }
+  table.voc table.works th, table.voc table.works td{ padding:.5mm 2mm; font-size:8.4pt; border-bottom:.3mm solid var(--line); vertical-align:middle; line-height:1.4; }
+  table.voc table.works thead th{ background:var(--midori); color:#fff; font-size:7.8pt; }
+  table.voc table.works td.r{ font-weight:700; white-space:nowrap; }
+  table.voc tr.note td{ border-bottom:0; padding:0 0 1.2mm; font-size:8.2pt; color:var(--ink); }
+  table.voc tr.note td .nb{ background:var(--kin-bg); border-left:1mm solid var(--kin); border-radius:0 1.5mm 1.5mm 0; padding:.8mm 2.4mm; line-height:1.5; }
+  table.voc tr.note td .nb b{ color:var(--shu); }
+
+  /* ── 本文で確かめよう ── */
+  .tate{ writing-mode:vertical-rl; font-family:var(--kyoka); font-size:11.6pt; line-height:2.15; letter-spacing:.04em;
+    border:.4mm solid var(--line); border-radius:2.5mm; background:var(--paper); padding:4mm 4.5mm; margin:0 auto;
+    text-orientation:mixed; }
+  .tate p{ text-indent:1em; }
+  .tate p.noind{ text-indent:0; }
+  .tate .bs{ text-decoration:underline; text-underline-position:right; text-decoration-thickness:.3mm; text-underline-offset:1.2mm; }
+  .tate .n{ font-family:var(--maru); font-weight:900; color:var(--shu); font-size:8.6pt; margin:0 .3mm; }
+  .tate .ttl{ font-family:var(--maru); font-weight:900; color:var(--ai); font-size:10pt; margin-left:3mm; text-indent:0; }
+  .tate .ttl small{ font-weight:700; color:var(--sub); font-size:8pt; }
+  .chu{ font-size:7.8pt; color:var(--sub); line-height:1.5; margin-top:1mm; text-align:center; }
+  .qs{ font-size:9pt; line-height:1.5; }
+  .qs .q{ margin-top:2mm; }
+  .qs .q > b.qn{ font-family:var(--maru); font-weight:900; color:#fff; background:var(--ai); border-radius:1mm; padding:0 1.8mm; margin-right:1.5mm; }
+  .qs .q > .qt{ font-weight:700; }
+  .qs .grid{ display:grid; gap:1.2mm 3mm; margin-top:1mm; }
+  .qs .grid.g3{ grid-template-columns:repeat(3,1fr); }
+  .qs .grid.g4{ grid-template-columns:repeat(4,1fr); }
+  .qs .grid.g2{ grid-template-columns:repeat(2,1fr); }
+  .qs .it{ display:flex; align-items:flex-end; gap:1mm; min-height:7mm; }
+  .qs .it .lb{ white-space:nowrap; }
+  .qs .it .lb .kogo{ font-size:10pt; }
+  .qs .it .ln{ flex:1; border-bottom:.3mm solid var(--ink); min-width:10mm; height:6mm; }
+  .qs .wide .ln{ height:7mm; }
+  .qs .long{ border-bottom:.3mm solid var(--ink); height:7.5mm; margin-top:.5mm; }
+  .qs .chs{ display:grid; grid-template-columns:repeat(4,1fr); gap:.4mm 3mm; font-size:8.6pt; margin:.4mm 0 0 4mm; }
+  .qs .chs.c2{ grid-template-columns:repeat(2,1fr); }
+  .qs .paren{ display:inline-block; width:12mm; border:.3mm solid var(--ink); height:5.5mm; vertical-align:middle; border-radius:.5mm; margin-left:1mm; }
+
+  /* ── 確認テスト ── */
+  .choicebox{ display:grid; grid-template-columns:repeat(5,1fr); gap:.6mm 2mm; border:.35mm solid var(--line); border-radius:2mm;
+    padding:1.2mm 2.4mm; background:var(--paper); font-size:8.6pt; margin-top:1.2mm; }
+  .score{ font-family:var(--maru); font-weight:900; font-size:10pt; white-space:nowrap; padding-bottom:.6mm; }
+  .score span{ display:inline-block; border-bottom:.3mm solid var(--ink); width:14mm; }
+
+  /* ── 解答 ── */
+  .ans-sec{ margin-top:2.4mm; }
+  .ans-sec h3{ font-family:var(--maru); font-weight:900; font-size:10pt; color:var(--ai); border-bottom:.3mm solid var(--line); margin-bottom:1mm; }
+  .ans-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:.3mm 5mm; font-size:8.8pt; line-height:1.55; }
+  .ans-grid.g3{ grid-template-columns:repeat(3,1fr); }
+  .ans-grid .a b{ color:var(--shu); }
+  .ans-grid .a .kogo{ font-size:9.6pt; }
+  .kaisetsu{ font-size:8.4pt; line-height:1.55; background:var(--paper); border-left:1mm solid var(--ai); padding:1mm 2.4mm; margin-top:1mm; border-radius:0 1.5mm 1.5mm 0; }
+  .kaisetsu b{ color:var(--shu); }
+  .yaku{ font-size:8.4pt; line-height:1.6; background:var(--ai-bg); border-radius:2mm; padding:1.4mm 2.6mm; }
+  .yaku b.t{ font-family:var(--maru); color:var(--ai); margin-right:1mm; }
+
+  .foot{ margin-top:auto; padding-top:1.2mm; display:flex; justify-content:space-between; align-items:flex-end;
+    font-size:7.3pt; color:var(--sub); border-top:.3mm solid var(--line); flex:none; }
+  .foot .pg{ font-family:var(--maru); font-weight:900; color:var(--shu); font-size:8.5pt; white-space:nowrap; }
+
+  @media print{
+    html,body{ background:#fff; }
+    .sheet{ margin:0; box-shadow:none; break-after:page; page-break-after:always; }
+    .sheet.lastp{ break-after:auto; page-break-after:auto; }
+    .noprint{ display:none; }
+    .divp-header{ display:none!important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noprint">
+  <button id="btnPrint">印刷する（A4縦）</button>
+  <span class="grp">意味の色：
+    <label><input type="radio" name="ink" value="red" checked>オレンジ（赤シートで隠せる）</label>
+    <label><input type="radio" name="ink" value="black">黒</label></span>
+  <label><input type="checkbox" id="optBlank">意味を空らんにする（書きこみテスト用）</label>
+  <label><input type="checkbox" id="optAns" checked>解答ページも印刷する</label>
+  <div class="tip">プリンターの設定で <b>「背景のグラフィック」</b> をオンにしてください（見出しの色・赤シート用の色が出ます）。
+  両面なら <b>「両面印刷（長辺とじ）」</b>。<span id="pgInfo"></span></div>
+</div>
+
+<!-- ============ 1枚目：使い方と古文を読む決まり ============ -->
+<section class="sheet" id="cover">
+  <header class="head">
+    <div>
+      <div class="for"><span class="tag">高校入試 国語</span>古文の単語</div>
+      <h1>入試に<span class="em">よく出る古語</span><small id="cntTitle"></small></h1>
+      <div class="lead">「今と意味が違う古語」が<span class="hl">一番狙われる</span>。教科書でおなじみの名文といっしょに覚えよう。</div>
+    </div>
+    <div class="brand"><img src="data:image/png;base64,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" alt="中京個別指導学院"><span>中京個別指導学院</span></div>
+  </header>
+
+  <div class="sec">
+    <div class="sec-title shu"><span class="no">使い方</span><h2>このテキストの進め方</h2><span class="rule"></span></div>
+    <ol class="howto">
+      <li><b class="n">1</b><span class="stars">★★★</span> の語から覚える。★の数は入試での出やすさの目安です。</li>
+      <li><b class="n">2</b><span class="aka">オレンジの文字（意味）</span>を赤シートで隠して、言えるか確かめる。言えたら右の□にチェック（3回分）。</li>
+      <li><b class="n">3</b>例文は声に出して読む。<b>本文の中でどう使われているか</b>まで覚えると、入試の文章で気づけます。</li>
+      <li><b class="n">4</b>最後に「本文で確かめよう」（枕草子・徒然草）と「確認テスト」で仕上げる。</li>
+    </ol>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title"><span class="no">まず知る</span><h2>古語は3つのグループに分かれる</h2><span class="rule"></span></div>
+    <div class="grp3">
+      <div class="c top"><b>① 今と意味が違う古語<small>入試で一番狙われる！</small></b>
+        <p>今も使う言葉なので、<b>今の意味で読むと間違える</b>。<br>例）<span class="kogo">うつくし</span>＝かわいらしい／<span class="kogo">ありがたし</span>＝めったにない</p></div>
+      <div class="c g2"><b>② 今は使わない古語<small>知らないと読めない</small></b>
+        <p>見たことがない形なので、<b>覚えていればすぐ分かる</b>。<br>例）<span class="kogo">いと</span>＝とても／<span class="kogo">やうやう</span>＝だんだん</p></div>
+      <div class="c g3"><b>③ 敬語<small>「だれが」を見抜くカギ</small></b>
+        <p>古文は主語がよく省かれる。<b>敬語があれば、偉い人の動作</b>だと分かる。<br>例）<span class="kogo">のたまふ</span>＝おっしゃる</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title"><span class="no">決まり 1</span><h2>歴史的仮名遣いの読み方<small>入試でほぼ毎年出る</small></h2><span class="rule"></span></div>
+    <table class="kana">
+      <thead><tr><th style="width:62mm">決まり</th><th>例（歴史的仮名遣い → 現代仮名遣い）</th></tr></thead>
+      <tbody>
+        <tr><td class="r">言葉の頭以外の「は・ひ・ふ・へ・ほ」<br>→ <span class="to">「わ・い・う・え・お」</span></td>
+          <td class="ex"><span class="sp"><span class="kogo">あはれ</span><span class="arw">→</span>あ<span class="mod">わ</span>れ</span><span class="sp"><span class="kogo">いふ</span><span class="arw">→</span>い<span class="mod">う</span></span><span class="sp"><span class="kogo">にほひ</span><span class="arw">→</span>に<span class="mod">お</span><span class="mod">い</span></span></td></tr>
+        <tr><td class="r">「ゐ・ゑ・を」→ <span class="to">「い・え・お」</span></td>
+          <td class="ex"><span class="sp"><span class="kogo">ゐる</span><span class="arw">→</span><span class="mod">い</span>る</span><span class="sp"><span class="kogo">こゑ</span><span class="arw">→</span>こ<span class="mod">え</span></span><span class="sp"><span class="kogo">をかし</span><span class="arw">→</span><span class="mod">お</span>かし</span></td></tr>
+        <tr><td class="r">「ぢ・づ」→ <span class="to">「じ・ず」</span></td>
+          <td class="ex"><span class="sp"><span class="kogo">はづかし</span><span class="arw">→</span>は<span class="mod">ず</span>かし</span><span class="sp"><span class="kogo">もみぢ</span><span class="arw">→</span>もみ<span class="mod">じ</span></span></td></tr>
+        <tr><td class="r">「あう・いう・えう」<br>→ <span class="to">「おう・ゆう・よう」</span>（伸ばす音）</td>
+          <td class="ex"><span class="sp"><span class="kogo">やうやう</span><span class="arw">→</span><span class="mod">よ</span>う<span class="mod">よ</span>う</span><span class="sp"><span class="kogo">まうづ</span><span class="arw">→</span><span class="mod">も</span>う<span class="mod">ず</span></span><span class="sp"><span class="kogo">うつくしう</span><span class="arw">→</span>うつく<span class="mod">しゅ</span>う</span><span class="sp"><span class="kogo">けふ</span><span class="arw">→</span><span class="mod">きょう</span></span></td></tr>
+        <tr><td class="r">「くわ・ぐわ」→ <span class="to">「か・が」</span></td>
+          <td class="ex"><span class="sp"><span class="kogo">くわじ</span>（火事）<span class="arw">→</span><span class="mod">か</span>じ</span><span class="sp"><span class="kogo">ぐわんじつ</span>（元日）<span class="arw">→</span><span class="mod">が</span>んじつ</span></td></tr>
+        <tr><td class="r">助動詞などの「む」→ <span class="to">「ん」</span></td>
+          <td class="ex"><span class="sp"><span class="kogo">行かむ</span><span class="arw">→</span>行か<span class="mod">ん</span></span><span class="sp"><span class="kogo">ありけむ</span><span class="arw">→</span>ありけ<span class="mod">ん</span></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec rule2">
+    <div class="box">
+      <h3>決まり 2　係り結び（かかりむすび）</h3>
+      文の中に「<b class="mark">ぞ・なむ・や・か・こそ</b>」があると、<b>文の終わりの形が変わる</b>。
+      <table><tr><td class="h" style="white-space:nowrap">ぞ・なむ・や・か</td><td style="white-space:nowrap">→ 文末が<b>連体形</b></td><td>強める（や・か＝疑問・反語）</td></tr>
+        <tr><td class="h">こそ</td><td style="white-space:nowrap">→ 文末が<b>已然形</b></td><td>強める</td></tr></table>
+      例）<span class="kogo">あやしう<b class="mark">こそ</b>ものぐるほし<b class="mark">けれ</b></span>（『徒然草』）<br>
+      　　<span class="kogo">名をば、さぬきのみやつこと<b class="mark">なむ</b>いひ<b class="mark">ける</b></span>（『竹取物語』）<br>
+      <span style="font-size:8pt;color:var(--sub)">※「こそ」で「ものぐるほし」が「ものぐるほし<b>けれ</b>」に、「なむ」で「けり」が「<b>ける</b>」に変わっている。入試では「ぞ」「こそ」を探す問題が多い。</span>
+    </div>
+    <div class="box">
+      <h3>決まり 3　主語は敬語で見抜く</h3>
+      古文は「<b>だれが</b>」がよく省かれる。そのときは<b>敬語</b>を見る。<br>
+      ・<b class="mark">尊敬語</b>（おっしゃる・いらっしゃる）→ 動作をする人が偉い人<br>
+      ・<b class="mark">謙譲語</b>（申し上げる・参上する）→ 動作を受ける人が偉い人<br>
+      ・<b class="mark">丁寧語</b>（はべり・さぶらふ）→ 会話の相手に対する丁寧さ<br>
+      <span style="font-size:8pt;color:var(--sub)">※「」の中（会話）は、話している人と相手を先にはっきりさせると読みやすい。</span>
+    </div>
+  </div>
+
+  <div class="foot"><span>※ 例文の『』は出典（教科書でよく使われる本文の形）。出典の無い例文は意味を覚えるための作例です。</span><span class="pg"></span></div>
+</section>
+
+<div id="vocabPages"></div>
+
+<!-- ============ 本文で確かめよう① 枕草子 ============ -->
+<section class="sheet">
+  <header class="head sm">
+    <div>
+      <div class="for"><span class="tag">本文で確かめよう ①</span>随筆・平安時代</div>
+      <h1>『枕草子』<small>清少納言　「春はあけぼの」（第一段）</small></h1>
+    </div>
+    <div class="nm">名前<span></span></div>
+  </header>
+
+  <div style="margin-top:3mm">
+  <div class="tate" style="height:150mm;font-size:13pt">
+    <p>春はあけぼの。<span class="n">①</span><span class="bs">やうやう</span>白くなりゆく山ぎは、少し明かりて、紫だちたる雲の細くたなびきたる。</p>
+    <p>夏は夜。月のころは<span class="n">②</span><span class="bs">さらなり</span>、闇も<span class="n">③</span><span class="bs">なほ</span>、蛍の多く飛びちがひたる。また、ただ一つ二つなど、ほのかにうち光りて行くも<span class="n">④</span><span class="bs">をかし</span>。雨など降るもをかし。</p>
+    <p>秋は夕暮れ。夕日のさして山の端いと近うなりたるに、烏の寝どころへ行くとて、三つ四つ、二つ三つなど、飛び急ぐさへ<span class="n">⑤</span><span class="bs">あはれなり</span>。まいて雁などのつらねたるが、<span class="n">⑥</span><span class="bs">いと</span>小さく見ゆるは、いとをかし。日入り果てて、風の音、虫の音など、はた言ふべきにあらず。</p>
+    <p>冬は<span class="n">⑦</span><span class="bs">つとめて</span>。雪の降りたるは言ふべきにもあらず、霜のいと白きも、またさらでもいと寒きに、火など急ぎおこして、炭持て渡るも、いと<span class="n">⑧</span><span class="bs">つきづきし</span>。昼になりて、ぬるくゆるびもていけば、火桶の火も白き灰がちになりて<span class="n">⑨</span><span class="bs">わろし</span>。</p>
+  </div>
+  </div>
+  <div class="chu">（注）山ぎは＝空の、山に接するあたり　　火桶＝木製の丸い火ばち　　はた＝また</div>
+
+  <div class="qs">
+    <div class="q"><b class="qn">問1</b><span class="qt">傍線部①〜⑨の意味を書きなさい。</span>
+      <div class="grid g3">
+        <div class="it"><span class="lb">① やうやう</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">② さらなり</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">③ なほ</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">④ をかし</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑤ あはれなり</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑥ いと</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑦ つとめて</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑧ つきづきし</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑨ わろし</span><span class="ln"></span></div>
+      </div></div>
+    <div class="q"><b class="qn">問2</b><span class="qt">次の言葉を現代仮名遣いに直し、すべてひらがなで書きなさい。</span>
+      <div class="grid g4">
+        <div class="it"><span class="lb">(1) やうやう</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(2) 山ぎは</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(3) 飛びちがひたる</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(4) 言ふべき</span><span class="ln"></span></div>
+      </div></div>
+    <div class="q"><b class="qn">問3</b><span class="qt">作者が、秋の夕暮れに「あはれなり」と感じているのは、何がどうしている様子ですか。</span>
+      <div class="long"></div></div>
+    <div class="q"><b class="qn">問4</b><span class="qt">冬の昼の「わろし」と、冬の早朝の「つきづきし」は、それぞれ何の様子について言っていますか。</span>
+      <div class="grid g2" style="margin-top:.6mm">
+        <div class="it wide"><span class="lb">つきづきし：</span><span class="ln"></span></div>
+        <div class="it wide"><span class="lb">わろし：</span><span class="ln"></span></div>
+      </div></div>
+  </div>
+  <div class="foot"><span>答えは最後の「解答」のページ。</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 本文で確かめよう② 徒然草 ============ -->
+<section class="sheet">
+  <header class="head sm">
+    <div>
+      <div class="for"><span class="tag">本文で確かめよう ②</span>随筆・鎌倉時代</div>
+      <h1>『徒然草』<small>兼好法師　「仁和寺にある法師」（第五十二段）</small></h1>
+    </div>
+    <div class="nm">名前<span></span></div>
+  </header>
+
+  <div style="margin-top:3mm">
+  <div class="tate" style="height:134mm;font-size:12.4pt">
+    <p>仁和寺にある法師、年寄るまで石清水を拝まざりければ、<span class="n">①</span><span class="bs">心うく</span>覚えて、ある時思ひ立ちて、ただひとり、<span class="n">②</span><span class="bs">徒歩より</span><span class="n">③</span><span class="bs">まうでけり</span>。極楽寺・高良などを拝みて、かばかりと心得て帰りにけり。</p>
+    <p>さて、<span class="n">④</span><span class="bs">かたへの人</span>にあひて、「<span class="n">⑤</span><span class="bs">年ごろ</span>思ひつること、果たしはべりぬ。聞きしにも過ぎて尊く<span class="n">ア</span><span class="bs">こそ</span>おはし<span class="n">イ</span><span class="bs">けれ</span>。そも、参りたる人ごとに山へ登りしは、何事かありけん、<span class="n">⑥</span><span class="bs">ゆかしかりしかど</span>、神へ参るこそ<span class="n">⑦</span><span class="bs">本意</span>なれと思ひて、山までは見ず。」とぞ言ひける。</p>
+    <p>少しのことにも、先達は<span class="n">⑧</span><span class="bs">あらまほしき</span>事なり。</p>
+  </div>
+  </div>
+  <div class="chu">（注）仁和寺＝京都にある寺　　石清水＝石清水八幡宮。男山という山の上にある　　極楽寺・高良＝男山のふもとにある寺と神社　　かばかり＝これだけ　　先達＝案内をする人</div>
+
+  <div class="qs">
+    <div class="q"><b class="qn">問1</b><span class="qt">傍線部①〜⑧の意味を書きなさい。</span>
+      <div class="grid g2">
+        <div class="it"><span class="lb">① 心うく</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">② 徒歩より</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">③ まうでけり</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">④ かたへの人</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑤ 年ごろ</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑥ ゆかしかりしかど</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑦ 本意</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">⑧ あらまほしき</span><span class="ln"></span></div>
+      </div></div>
+    <div class="q"><b class="qn">問2</b><span class="qt">次の言葉を現代仮名遣いに直し、すべてひらがなで書きなさい。</span>
+      <div class="grid g3">
+        <div class="it"><span class="lb">(1) 思ひ立ちて</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(2) まうでけり</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(3) 言ひける</span><span class="ln"></span></div>
+      </div></div>
+    <div class="q"><b class="qn">問3</b><span class="qt">傍線部アの「こそ」があるため、イは「けり」ではなく「けれ」になっています。この決まりを何といいますか。</span>
+      <span class="paren" style="width:30mm"></span></div>
+    <div class="q"><b class="qn">問4</b><span class="qt">法師が山の上まで登らなかったのはなぜですか。本文の言葉を使って書きなさい。</span>
+      <div class="long"></div></div>
+    <div class="q"><b class="qn">問5</b><span class="qt">作者が「先達はあらまほしき事なり」と言ったのは、法師がどんな失敗をしたからですか。</span>
+      <div class="long"></div><div class="long"></div></div>
+  </div>
+  <div class="foot"><span>答えは最後の「解答」のページ。</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 確認テスト ============ -->
+<section class="sheet">
+  <header class="head sm">
+    <div>
+      <div class="for"><span class="tag">確認テスト</span>よく出る古語</div>
+      <h1>確認テスト<small>50点満点</small></h1>
+    </div>
+    <div class="nm">名前<span></span></div>
+    <div class="score"><span></span>／50</div>
+  </header>
+
+  <div class="qs">
+    <div class="q"><b class="qn">一</b><span class="qt">次の古語の意味を、下のア〜コから選び、記号で答えなさい。（各1点）</span>
+      <div class="grid g4" style="margin-top:1.4mm">
+        <div class="it"><span class="lb">(1) <span class="kogo">ありがたし</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(2) <span class="kogo">ゆかし</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(3) <span class="kogo">つれづれなり</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(4) <span class="kogo">やうやう</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(5) <span class="kogo">年ごろ</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(6) <span class="kogo">おどろく</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(7) <span class="kogo">ののしる</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(8) <span class="kogo">あまた</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(9) <span class="kogo">いらふ</span></span><span class="paren"></span></div>
+        <div class="it"><span class="lb">(10) <span class="kogo">わびし</span></span><span class="paren"></span></div>
+      </div>
+      <div class="choicebox">
+        <span>ア　たくさん</span><span>イ　大声で騒ぐ</span><span>ウ　だんだん</span><span>エ　めったにない</span><span>オ　長年</span>
+        <span>カ　見たい・知りたい</span><span>キ　退屈だ</span><span>ク　目を覚ます</span><span>ケ　答える</span><span>コ　つらい</span>
+      </div></div>
+
+    <div class="q"><b class="qn">二</b><span class="qt">次の古語は、今とは意味が違います。古文での意味を書きなさい。（各1点）</span>
+      <div class="grid g2" style="margin-top:.6mm">
+        <div class="it"><span class="lb">(1) <span class="kogo">あはれなり</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(2) <span class="kogo">をかし</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(3) <span class="kogo">うつくし</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(4) <span class="kogo">めでたし</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(5) <span class="kogo">やがて</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(6) <span class="kogo">わろし</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(7) <span class="kogo">つとめて</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(8) <span class="kogo">おとなし</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(9) <span class="kogo">あさまし</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(10) <span class="kogo">かなし</span>（「愛し」と書くとき）</span><span class="ln"></span></div>
+      </div></div>
+
+    <div class="q"><b class="qn">三</b><span class="qt">傍線部の意味として正しいものを、ア〜エから選びなさい。（各2点）</span>
+      <div style="margin-top:.8mm">(1) 「や、<u class="kogo">な起こしたてまつりそ</u>。」<span class="paren"></span>
+        <div class="chs"><span>ア 起こし申し上げよう</span><span>イ 起こし申し上げるな</span><span>ウ 起こすことができない</span><span>エ 起こしてもよい</span></div></div>
+      <div style="margin-top:.8mm">(2) 「いとど悲しくて、<u class="kogo">え言はず</u>。」<span class="paren"></span>
+        <div class="chs"><span>ア 言わなかった</span><span>イ 言ってしまった</span><span>ウ 言うことができない</span><span>エ 言ってはいけない</span></div></div>
+      <div style="margin-top:.8mm">(3) 「<u class="kogo">いかで</u>このかぐや姫を得てしがな」<span class="paren"></span>
+        <div class="chs"><span>ア どうにかして</span><span>イ どうして〜か</span><span>ウ いつまでも</span><span>エ まさか</span></div></div>
+      <div style="margin-top:.8mm">(4) 「そのことは<u class="kogo">さらに知らず</u>。」<span class="paren"></span>
+        <div class="chs"><span>ア もっと知りたい</span><span>イ 再び知った</span><span>ウ 全く知らない</span><span>エ 少し知っている</span></div></div>
+      <div style="margin-top:.8mm">(5) 「<u class="kogo">のたまふ</u>」は、だれの、どんな動作を表す言葉ですか。<span class="paren"></span>
+        <div class="chs c2"><span>ア 偉い人が「言う」動作（おっしゃる）</span><span>イ 偉い人に「言う」動作（申し上げる）</span><span>ウ 偉い人が「行く」動作（いらっしゃる）</span><span>エ 偉い人の所へ「行く」動作（参上する）</span></div></div>
+    </div>
+
+    <div class="q"><b class="qn">四</b><span class="qt">次の言葉を現代仮名遣いに直し、すべてひらがなで書きなさい。（各1点）</span>
+      <div class="grid g4" style="margin-top:.6mm">
+        <div class="it"><span class="lb">(1) <span class="kogo">をとこ</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(2) <span class="kogo">いはく</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(3) <span class="kogo">ゐなか</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(4) <span class="kogo">けふ</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(5) <span class="kogo">まうす</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(6) <span class="kogo">くわし</span>（菓子）</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(7) <span class="kogo">よろづ</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(8) <span class="kogo">にほふ</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(9) <span class="kogo">あふぎ</span>（扇）</span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(10) <span class="kogo">行かむ</span></span><span class="ln"></span></div>
+      </div></div>
+
+    <div class="q"><b class="qn">五</b><span class="qt">（　）の言葉を、係り結びの決まりに合う形に直して書きなさい。（各2点）</span>
+      <div class="grid g2" style="margin-top:.6mm">
+        <div class="it"><span class="lb">(1) <span class="kogo">花ぞ昔の香ににほひ（けり）</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(2) <span class="kogo">聞きしにも過ぎて尊くこそおはし（けり）</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(3) <span class="kogo">もと光る竹なむ一筋あり（けり）</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(4) <span class="kogo">神へ参るこそ本意（なり）</span></span><span class="ln"></span></div>
+        <div class="it"><span class="lb">(5) <span class="kogo">名をば、さぬきのみやつことなむいひ（けり）</span></span><span class="ln"></span></div>
+      </div></div>
+  </div>
+  <div class="foot"><span>一・二・四＝各1点（30点）／三・五＝各2点（20点）</span><span class="pg"></span></div>
+</section>
+
+<!-- ============ 解答 ============ -->
+<section class="sheet ans">
+  <header class="head sm">
+    <div>
+      <div class="for"><span class="tag">解答</span>本文で確かめよう・確認テスト</div>
+      <h1>解答と解説</h1>
+    </div>
+    <div class="brand"><img src="data:image/png;base64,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" alt="中京個別指導学院"><span>中京個別指導学院</span></div>
+  </header>
+
+  <div class="ans-sec"><h3>本文で確かめよう ①『枕草子』</h3>
+    <div class="ans-grid g3">
+      <div class="a">① <b>だんだん</b>・次第に</div>
+      <div class="a">② <b>言うまでもない</b></div>
+      <div class="a">③ <b>やはり</b>・一層</div>
+      <div class="a">④ <b>趣がある</b>・風情がある</div>
+      <div class="a">⑤ <b>しみじみとした趣がある</b></div>
+      <div class="a">⑥ <b>とても</b>・大層</div>
+      <div class="a">⑦ <b>早朝</b></div>
+      <div class="a">⑧ <b>ふさわしい</b>・似つかわしい</div>
+      <div class="a">⑨ <b>よくない</b>・見劣りがする</div>
+    </div>
+    <div class="ans-grid g3" style="margin-top:.6mm">
+      <div class="a">問2 (1) <b>ようよう</b>　(2) <b>やまぎわ</b></div>
+      <div class="a">(3) <b>とびちがいたる</b>　(4) <b>いうべき</b></div>
+      <div class="a"></div>
+    </div>
+    <div class="kaisetsu">問3 <b>烏（からす）が、ねぐらへ帰ろうとして、三羽四羽、二羽三羽と急いで飛んでいく様子。</b><br>
+      問4 つきづきし＝<b>寒い朝に、火を急いで起こして炭を持って（部屋から部屋へ）運ぶ様子</b>。
+      わろし＝<b>昼になって寒さが緩み、火桶の火も白い灰ばかりになってしまう様子</b>。<br>
+      ※「春はあけぼの」「冬はつとめて」のあとには「をかし（趣がある）」などの言葉が省かれている。</div>
+    <div class="yaku" style="margin-top:1mm"><b class="t">現代語訳</b>春は明け方（がよい）。だんだん白くなっていく山ぎわの空が、少し明るくなって、紫がかった雲が細くたなびいている（のがよい）。
+      夏は夜（がよい）。月の頃は言うまでもない、闇夜もやはり、蛍がたくさん飛びかっている（のがよい）。また、ただ一匹二匹と、ほのかに光って飛んでいくのも趣がある。雨などが降るのも趣がある。
+      秋は夕暮れ（がよい）。夕日が差して山の端にとても近くなった頃に、烏がねぐらへ行こうとして、三羽四羽、二羽三羽と急いで飛んでいく様子までしみじみとした趣がある。まして雁などが列を作っているのが、とても小さく見えるのは、とても趣がある。日がすっかり沈んで、風の音や虫の音などが聞こえるのは、また言うまでもない。
+      冬は早朝（がよい）。雪が降っているのは言うまでもなく、霜がとても白いのも、またそうでなくてもとても寒いときに、火などを急いで起こして、炭を持って運んでいくのも、とてもふさわしい。昼になって、寒さがだんだん緩んでいくと、火桶の火も白い灰が多くなってよくない。</div>
+  </div>
+
+  <div class="ans-sec"><h3>本文で確かめよう ②『徒然草』</h3>
+    <div class="ans-grid">
+      <div class="a">① <b>残念で情けなく</b>・つらく</div>
+      <div class="a">② <b>歩いて</b></div>
+      <div class="a">③ <b>お参りした</b>（参詣した）</div>
+      <div class="a">④ <b>仲間</b>・そばにいた人</div>
+      <div class="a">⑤ <b>長年</b>・何年も前から</div>
+      <div class="a">⑥ <b>知りたかったけれど</b></div>
+      <div class="a">⑦ <b>本来の目的</b>・かねての願い</div>
+      <div class="a">⑧ <b>あってほしい</b></div>
+    </div>
+    <div class="ans-grid g3" style="margin-top:.6mm">
+      <div class="a">問2 (1) <b>おもいたちて</b></div><div class="a">(2) <b>もうでけり</b></div><div class="a">(3) <b>いいける</b></div>
+    </div>
+    <div class="kaisetsu">問3 <b>係り結び</b>（「こそ」→ 已然形「けれ」。文の最後「とぞ言ひける」も「ぞ」→ 連体形「ける」の係り結び）<br>
+      問4 <b>神へ参ることこそが本来の目的だと思ったから。</b>（「神へ参るこそ本意なれと思ひて」）<br>
+      問5 <b>石清水八幡宮は山の上にあるのに、ふもとの極楽寺・高良だけを拝んで、それが石清水だと思いこんで帰ってきてしまったから。</b>
+      案内をする人がいれば、このような失敗はしなかった。</div>
+  </div>
+
+  <div class="ans-sec"><h3>確認テスト</h3>
+    <div class="ans-grid g3" style="grid-template-columns:repeat(5,1fr)">
+      <div class="a">一 (1) <b>エ</b></div><div class="a">(2) <b>カ</b></div><div class="a">(3) <b>キ</b></div><div class="a">(4) <b>ウ</b></div><div class="a">(5) <b>オ</b></div>
+      <div class="a">　 (6) <b>ク</b></div><div class="a">(7) <b>イ</b></div><div class="a">(8) <b>ア</b></div><div class="a">(9) <b>ケ</b></div><div class="a">(10) <b>コ</b></div>
+    </div>
+    <div class="ans-grid" style="margin-top:.6mm">
+      <div class="a">二 (1) <b>しみじみとした趣がある</b>（しみじみと心を動かされる）</div>
+      <div class="a">(2) <b>趣がある</b>（興味深い・かわいらしい）</div>
+      <div class="a">(3) <b>かわいらしい</b></div>
+      <div class="a">(4) <b>素晴らしい</b>・立派だ</div>
+      <div class="a">(5) <b>すぐに</b>・そのまま</div>
+      <div class="a">(6) <b>よくない</b>・見劣りがする</div>
+      <div class="a">(7) <b>早朝</b>・翌朝</div>
+      <div class="a">(8) <b>大人びている</b>・分別がある</div>
+      <div class="a">(9) <b>（意外で）驚きあきれる</b></div>
+      <div class="a">(10) <b>いとしい</b>・かわいい</div>
+    </div>
+    <div class="ans-grid g3" style="grid-template-columns:repeat(5,1fr);margin-top:.6mm">
+      <div class="a">三 (1) <b>イ</b></div><div class="a">(2) <b>ウ</b></div><div class="a">(3) <b>ア</b></div><div class="a">(4) <b>ウ</b></div><div class="a">(5) <b>ア</b></div>
+    </div>
+    <div class="ans-grid g3" style="grid-template-columns:repeat(5,1fr);margin-top:.6mm">
+      <div class="a">四 (1) <b>おとこ</b></div><div class="a">(2) <b>いわく</b></div><div class="a">(3) <b>いなか</b></div><div class="a">(4) <b>きょう</b></div><div class="a">(5) <b>もうす</b></div>
+      <div class="a">　 (6) <b>かし</b></div><div class="a">(7) <b>よろず</b></div><div class="a">(8) <b>におう</b></div><div class="a">(9) <b>おうぎ</b></div><div class="a">(10) <b>いかん</b></div>
+    </div>
+    <div class="ans-grid g3" style="grid-template-columns:repeat(5,1fr);margin-top:.6mm">
+      <div class="a">五 (1) <b>ける</b></div><div class="a">(2) <b>けれ</b></div><div class="a">(3) <b>ける</b></div><div class="a">(4) <b>なれ</b></div><div class="a">(5) <b>ける</b></div>
+    </div>
+    <div class="kaisetsu">三(1)「な〜そ」＝〜するな。「たてまつる」は「〜申し上げる」。（2）「え〜ず」＝〜できない。
+      （3）「いかで〜てしがな」＝どうにかして〜したい。（4）「さらに〜ず」＝全く〜ない。（5）「のたまふ」は「言ふ」の尊敬語。イは「申す・聞こゆ」、ウは「おはす」、エは「参る・まうづ」。<br>
+      四(4)「けふ」→「けう」→「きょう」（えう→よう）。(5)「まうす」→「もうす」（あう→おう）。(9)「あふぎ」→「あうぎ」→「おうぎ」。2つの決まりを順に使う。<br>
+      五　ぞ・なむ → 連体形（けり→<b>ける</b>／なり→なる）、こそ → 已然形（けり→<b>けれ</b>／なり→<b>なれ</b>）。(1)『古今和歌集』紀貫之、(2)(4)『徒然草』、(3)(5)『竹取物語』。</div>
+  </div>
+  <div class="foot"><span>中京個別指導学院</span><span class="pg"></span></div>
+</section>
+
+<script>
+/* ========== 古語の台帳 ==========
+   r=★の数 / w=古語（歴史的仮名遣い）/ y=読み（現代仮名遣い。wと同じなら省略）/ m=意味（赤シートで隠す）/
+   now=今の意味との違い（意味の欄の下に小さく。隠さない）/ pt=覚え方のポイント /
+   ex=例文 / hl=例文の中で強調する部分 / src=出典（無ければ作例）/ tr=訳 / k=敬語の種類 */
+var CHAPTERS=[
+ {id:1, cls:'c1', title:'今とは意味が違う古語', sub:'入試で一番狙われる', words:[
+  {r:3,w:'あはれなり',y:'あわれなり',m:'しみじみとした趣がある・しみじみと心を動かされる',now:'今の「かわいそう」だけではない',
+   ex:'烏の寝どころへ行くとて、三つ四つ、二つ三つなど、飛び急ぐさへあはれなり。',hl:'あはれなり',src:'枕草子',tr:'烏がねぐらへ行こうとして…急いで飛んでいく様子までしみじみとした趣がある。'},
+  {r:3,w:'をかし',y:'おかし',m:'趣がある・興味深い・かわいらしい',now:'今の「滑稽だ」ではない',pt:'あはれ＝しみじみ／をかし＝明るく心ひかれる',
+   ex:'ただ一つ二つなど、ほのかにうち光りて行くもをかし。',hl:'をかし',src:'枕草子',tr:'ただ一匹二匹と、ほのかに光って飛んでいくのも趣がある。'},
+  {r:3,w:'うつくし',m:'かわいらしい',now:'今の「きれい」ではない',
+   ex:'三寸ばかりなる人、いとうつくしうてゐたり。',hl:'うつくしう',src:'竹取物語',tr:'三寸ほどの人が、とてもかわいらしい様子で座っていた。'},
+  {r:3,w:'あやし',m:'①不思議だ・変だ　②身分が低い・粗末だ',pt:'漢字で ①怪し ②賤し',
+   ex:'あやしがりて、寄りて見るに、筒の中光りたり。',hl:'あやしがりて',src:'竹取物語',tr:'不思議に思って、近寄って見ると、筒の中が光っている。'},
+  {r:3,w:'ありがたし',m:'めったにない・珍しい',now:'今の「感謝」ではない',pt:'「有り難し」＝あることが難しい',
+   ex:'ありがたきもの。舅にほめらるる婿。',hl:'ありがたきもの',src:'枕草子',tr:'めったにないもの。しゅうとに褒められる婿。'},
+  {r:3,w:'おどろく',m:'①はっと気づく　②目を覚ます',now:'「びっくりする」だけではない',pt:'おどろかす＝起こす・気づかせる',
+   ex:'秋来ぬと目にはさやかに見えねども風の音にぞおどろかれぬる',hl:'おどろかれぬる',src:'古今和歌集',tr:'秋が来たと目にははっきり見えないが、風の音で（秋だと）はっと気づかされた。'},
+  {r:3,w:'ゆかし',m:'見たい・聞きたい・知りたい',pt:'心が「行かし（行きたい）」→ 見たい・知りたい',
+   ex:'何事かありけん、ゆかしかりしかど',hl:'ゆかしかりしかど',src:'徒然草',tr:'何事があったのだろうか、知りたかったけれど'},
+  {r:3,w:'いみじ',m:'①とても・甚だしい　②素晴らしい　③ひどい',pt:'程度が普通でない。よい意味にも悪い意味にもなる',
+   ex:'いみじううれしきこと。／いみじき雨',hl:'いみじう',tr:'とてもうれしいこと。／ひどい雨'},
+  {r:2,w:'めでたし',m:'素晴らしい・立派だ',now:'今の「おめでたい」ではない',
+   ex:'桜の花、いとめでたし。',hl:'めでたし',tr:'桜の花は、とても素晴らしい。'},
+  {r:2,w:'かなし',m:'①いとしい・かわいい　②悲しい',pt:'①は漢字で「愛し」',
+   ex:'ひとつ子にさへありければ、いとかなしうしたまひけり。',hl:'かなしう',src:'伊勢物語',tr:'一人っ子でもあったので、（母は）とてもかわいがっていらっしゃった。'},
+  {r:2,w:'ののしる',m:'大声で騒ぐ・評判になる',now:'今の「悪口を言う」ではない',
+   ex:'日しきりにとかくしつつ、ののしるうちに夜ふけぬ。',hl:'ののしる',src:'土佐日記',tr:'一日中あれこれとしながら、大騒ぎするうちに夜がふけた。'},
+  {r:2,w:'年ごろ',y:'としごろ',m:'長年・何年も前から',now:'今の「年齢」ではない',pt:'月ごろ＝何か月も前から／日ごろ＝何日も前から',
+   ex:'年ごろ思ひつること、果たしはべりぬ。',hl:'年ごろ',src:'徒然草',tr:'長年思っていたことを、果たしました。'},
+  {r:2,w:'つとめて',m:'①早朝　②（何かあった）翌朝',now:'「努めて」ではない',
+   ex:'冬はつとめて。',hl:'つとめて',src:'枕草子',tr:'冬は早朝（がよい）。'},
+  {r:2,w:'わろし',m:'よくない・見劣りがする',pt:'よし＞よろし＞わろし＞あし の順に悪くなる',
+   ex:'火桶の火も白き灰がちになりてわろし。',hl:'わろし',src:'枕草子',tr:'火桶の火も白い灰が多くなってよくない。'},
+  {r:2,w:'さらなり',m:'言うまでもない',pt:'「言へばさらなり」「言ふもさらなり」の形でも',
+   ex:'夏は夜。月のころはさらなり。',hl:'さらなり',src:'枕草子',tr:'夏は夜（がよい）。月の頃は言うまでもない。'},
+  {r:2,w:'なほ',y:'なお',m:'やはり・一層',
+   ex:'闇もなほ、蛍の多く飛びちがひたる。',hl:'なほ',src:'枕草子',tr:'闇夜もやはり、蛍がたくさん飛びかっている（のがよい）。'},
+  {r:2,w:'やがて',m:'①すぐに　②そのまま',now:'今の「そのうちに」ではない',
+   ex:'文を見て、やがて出でぬ。',hl:'やがて',tr:'手紙を見て、すぐに出かけた。'},
+  {r:2,w:'あさまし',m:'（意外で）驚きあきれる',now:'今の「みっともない」だけではない',
+   ex:'あさましきことかな。',hl:'あさましき',tr:'驚きあきれることだなあ。'},
+  {r:2,w:'ことわり',m:'道理・理由',now:'今の「断る」ではない',
+   ex:'沙羅双樹の花の色、盛者必衰のことわりをあらはす。',hl:'ことわり',src:'平家物語',tr:'沙羅双樹の花の色は、勢いの盛んな者も必ず衰えるという道理を表している。'},
+  {r:2,w:'つたなし',m:'①下手だ・劣っている　②運が悪い・不運だ',now:'今の「拙い（下手だ）」だけではない',pt:'②の「運が悪い」は今の意味から想像しにくいので狙われる',
+   ex:'つたなき身の上を嘆く。',hl:'つたなき',tr:'運の悪い身の上を嘆く。'},
+  {r:1,w:'おとなし',m:'大人びている・分別がある',now:'今の「静かだ」ではない',
+   ex:'年のほどよりはおとなしき子なり。',hl:'おとなしき',tr:'年齢の割には大人びた子である。'},
+  {r:1,w:'はづかし',y:'はずかし',m:'（相手が立派で）こちらが気おくれするほどだ',pt:'自分が恥ずかしくなるほど、相手が優れている',
+   ex:'はづかしき人の歌の本末問ひたるに',hl:'はづかしき',tr:'立派な人が（ある）歌の上の句や下の句を尋ねたときに'},
+  {r:1,w:'いとほし',y:'いとおし',m:'気の毒だ・かわいそうだ',now:'今の「いとしい」の意味は少ない',
+   ex:'泣く泣く帰るさま、いといとほし。',hl:'いとほし',tr:'泣きながら帰っていく様子は、とても気の毒だ。'},
+  {r:1,w:'なかなか',m:'かえって・なまじっか',now:'今の「かなり」ではない',
+   ex:'なかなかに人とあらずは酒壺になりにてしかも酒に染みなむ',hl:'なかなかに',src:'万葉集',tr:'なまじっか人間でいるよりは、酒つぼになってしまいたい。そうすれば酒に浸っていられるだろう。'},
+  {r:1,w:'すさまじ',m:'興ざめだ・つまらない',now:'今の「ものすごい」ではない',
+   ex:'すさまじきもの。昼ほゆる犬。',hl:'すさまじきもの',src:'枕草子',tr:'興ざめなもの。昼にほえる犬。'},
+  {r:1,w:'にほふ',y:'におう',m:'（色が）美しく照り映える',now:'においだけでなく、目に見える美しさにも使う',
+   ex:'あをによし奈良の都は咲く花のにほふがごとく今盛りなり',hl:'にほふ',src:'万葉集',tr:'奈良の都は、咲く花が美しく照り映えるように、今が真っ盛りだ。'},
+  {r:1,w:'心もとなし',y:'こころもとなし',m:'待ち遠しい・じれったい・不安だ',
+   ex:'文の返りごと、心もとなし。',hl:'心もとなし',tr:'手紙の返事が待ち遠しい。'},
+  {r:1,w:'かしこし',m:'①恐れ多い　②優れている',pt:'①は「畏し」、②は「賢し」',
+   ex:'かしこき仰せごとなり。',hl:'かしこき',tr:'恐れ多いご命令である。'}
+ ]},
+ {id:2, cls:'c2', title:'今は使わない古語', sub:'知っていればすぐ読める', words:[
+  {r:3,w:'いと',m:'とても・大層',pt:'「いと〜ず」は「それほど〜ない」',
+   ex:'霜のいと白きも',hl:'いと',src:'枕草子',tr:'霜がとても白いのも'},
+  {r:3,w:'やうやう',y:'ようよう',m:'だんだん・次第に',
+   ex:'やうやう白くなりゆく山ぎは、少し明かりて',hl:'やうやう',src:'枕草子',tr:'だんだん白くなっていく山ぎわの空が、少し明るくなって'},
+  {r:3,w:'つれづれなり',m:'退屈だ・手持ち無沙汰だ',pt:'『徒然草』の書名の由来',
+   ex:'つれづれなるままに、日暮らし、硯にむかひて',hl:'つれづれなる',src:'徒然草',tr:'退屈なのにまかせて、一日中、硯に向かって'},
+  {r:2,w:'日暮らし',y:'ひぐらし',m:'一日中',pt:'夜もすがら＝一晩中',
+   ex:'つれづれなるままに、日暮らし、硯にむかひて',hl:'日暮らし',src:'徒然草',tr:'退屈なのにまかせて、一日中、硯に向かって'},
+  {r:2,w:'よしなしごと',m:'つまらないこと・とりとめのないこと',
+   ex:'心にうつりゆくよしなしごとを、そこはかとなく書きつくれば',hl:'よしなしごと',src:'徒然草',tr:'心に浮かんでは消えていくとりとめのないことを、なんとなく書きつけていると'},
+  {r:2,w:'よろづ',y:'よろず',m:'いろいろなこと・全て',
+   ex:'野山にまじりて竹を取りつつ、よろづのことに使ひけり。',hl:'よろづ',src:'竹取物語',tr:'野や山に分け入って竹を取っては、いろいろなことに使っていた。'},
+  {r:2,w:'あまた',m:'たくさん',
+   ex:'女御、更衣あまたさぶらひたまひける中に',hl:'あまた',src:'源氏物語',tr:'女御や更衣がたくさんお仕えしていらっしゃった中に'},
+  {r:2,w:'やむごとなし',m:'身分が高い・尊い',
+   ex:'いとやむごとなき際にはあらぬが',hl:'やむごとなき',src:'源氏物語',tr:'それほど高い身分ではない方で'},
+  {r:2,w:'げに',m:'本当に・なるほど',
+   ex:'げに、言ふかひなし。',hl:'げに',tr:'本当に、どうしようもない。'},
+  {r:2,w:'いかで',m:'①どうにかして（〜たい）　②どうして（〜か）',pt:'後ろに「む・ばや・てしがな（〜たい）」があれば①',
+   ex:'いかでこのかぐや姫を得てしがな、見てしがな',hl:'いかで',src:'竹取物語',tr:'どうにかしてこのかぐや姫を妻にしたい、見たいものだ'},
+  {r:2,w:'いづれ',y:'いずれ',m:'どれ・どちら',pt:'いづこ＝どこ／いづち＝どちらの方へ',
+   ex:'いづれの御時にか',hl:'いづれ',src:'源氏物語',tr:'どの帝の御代であったか'},
+  {r:2,w:'など',m:'どうして',pt:'「など〜ぞ」の形が多い。「などか」も同じ',
+   ex:'など、かくは言ふぞ。',hl:'など',tr:'どうして、このように言うのか。'},
+  {r:2,w:'わびし',m:'つらい・やりきれない・がっかりだ',
+   ex:'あな、わびしと思ひて',hl:'わびし',src:'宇治拾遺物語',tr:'ああ、がっかりだと思って'},
+  {r:2,w:'いらふ',y:'いらう',m:'答える・返事をする',
+   ex:'無期ののちに、「えい。」といらへたりければ',hl:'いらへたりければ',src:'宇治拾遺物語',tr:'ずいぶんたってから、「はい。」と返事をしたので'},
+  {r:2,w:'あらまほし',m:'①あってほしい　②理想的だ',pt:'「まほし」＝〜たい',
+   ex:'少しのことにも、先達はあらまほしき事なり。',hl:'あらまほしき',src:'徒然草',tr:'ちょっとしたことにも、案内をする人はあってほしいものだ。'},
+  {r:1,w:'念ず',y:'ねんず',m:'我慢する・こらえる',pt:'「祈る」の意味もある',
+   ex:'いま一声呼ばれていらへんと、念じて寝たるほどに',hl:'念じて',src:'宇治拾遺物語',tr:'もう一度呼ばれてから返事をしようと、我慢して寝ていたところ'},
+  {r:1,w:'心憂し',y:'こころうし',m:'つらい・残念で情けない',
+   ex:'年寄るまで石清水を拝まざりければ、心うく覚えて',hl:'心うく',src:'徒然草',tr:'年をとるまで石清水八幡宮を拝んだことがなかったので、残念で情けなく思って'},
+  {r:1,w:'かたへ',y:'かたえ',m:'①仲間・そばにいる人　②一部分',
+   ex:'かたへの人にあひて',hl:'かたへの人',src:'徒然草',tr:'仲間に会って'},
+  {r:1,w:'本意',y:'ほい',m:'本来の目的・かねての願い',
+   ex:'神へ参るこそ本意なれと思ひて',hl:'本意',src:'徒然草',tr:'神にお参りすることこそが本来の目的だと思って'},
+  {r:1,w:'徒歩',y:'かち',m:'歩いて行くこと',pt:'「徒歩より」＝歩いて',
+   ex:'ただひとり、徒歩よりまうでけり。',hl:'徒歩より',src:'徒然草',tr:'たったひとりで、歩いてお参りした。'},
+  {r:1,w:'つきづきし',m:'ふさわしい・似つかわしい',pt:'反対は「つきなし」（ふさわしくない）',
+   ex:'炭持て渡るも、いとつきづきし。',hl:'つきづきし',src:'枕草子',tr:'炭を持って運んでいくのも、とてもふさわしい。'},
+  {r:1,w:'らうたし',y:'ろうたし',m:'かわいらしい・いとしい',
+   ex:'雀の子の、いとらうたきさま。',hl:'らうたき',tr:'雀の子の、とてもかわいらしい様子。'},
+  {r:1,w:'ゆゆし',m:'①恐れ多い・不吉だ　②甚だしい',
+   ex:'ゆゆしき大事なり。',hl:'ゆゆしき',tr:'たいへんな大事件だ。'},
+  {r:1,w:'とく',m:'早く・すぐに',pt:'「疾く」。とし＝速い',
+   ex:'とく参れ。',hl:'とく',tr:'早く参上せよ。'},
+  {r:1,w:'例の',y:'れいの',m:'いつもの・いつものように',
+   ex:'例の所に集まりぬ。',hl:'例の',tr:'いつもの所に集まった。'},
+  {r:1,w:'文',y:'ふみ',m:'①手紙　②書物・漢詩',
+   ex:'京より文来たり。',hl:'文',tr:'京から手紙が来た。'}
+ ]},
+ {id:3, cls:'c3', title:'敬語', sub:'「だれの動作か」を見抜くカギ', words:[
+  {r:3,w:'のたまふ',y:'のたまう',k:'sonkei',m:'おっしゃる',pt:'「言ふ」の尊敬語',
+   ex:'翁ののたまふやう',hl:'のたまふ',tr:'翁がおっしゃることには'},
+  {r:3,w:'おはす',y:'おわす',k:'sonkei',m:'いらっしゃる・おいでになる',pt:'「あり・行く・来」の尊敬語。おはします も同じ',
+   ex:'聞きしにも過ぎて尊くこそおはしけれ。',hl:'おはしけれ',src:'徒然草',tr:'聞いていた以上に尊くいらっしゃった。'},
+  {r:3,w:'たまふ',y:'たまう',k:'sonkei',m:'①お与えになる　②お〜になる・〜なさる',pt:'動詞の後ろにつくと②',
+   ex:'をさなき人は寝入りたまひにけり。',hl:'たまひ',src:'宇治拾遺物語',tr:'幼い人はお眠りになってしまった。'},
+  {r:2,w:'御覧ず',y:'ごらんず',k:'sonkei',m:'ご覧になる',pt:'「見る」の尊敬語',
+   ex:'帝、この文を御覧ず。',hl:'御覧ず',tr:'帝が、この手紙をご覧になる。'},
+  {r:2,w:'思す',y:'おぼす',k:'sonkei',m:'お思いになる',pt:'思しめす も同じ',
+   ex:'いとあはれと思す。',hl:'思す',tr:'とても気の毒だとお思いになる。'},
+  {r:3,w:'申す',y:'もうす',k:'kenjo',m:'申し上げる',pt:'「言ふ」の謙譲語。聞こゆ も同じ',
+   ex:'もの申しさぶらはん。おどろかせたまへ。',hl:'申し',src:'宇治拾遺物語',tr:'もしもし（申し上げます）。お目覚めください。'},
+  {r:3,w:'まうづ',y:'もうず',k:'kenjo',m:'参上する・お参りする',pt:'「行く・来」の謙譲語。参る も同じ',
+   ex:'ただひとり、徒歩よりまうでけり。',hl:'まうでけり',src:'徒然草',tr:'たったひとりで、歩いてお参りした。'},
+  {r:2,w:'奉る',y:'たてまつる',k:'kenjo',m:'①差し上げる　②お〜申し上げる',pt:'動詞の後ろにつくと②',
+   ex:'や、な起こしたてまつりそ。',hl:'たてまつり',src:'宇治拾遺物語',tr:'これ、お起こし申し上げるな。'},
+  {r:2,w:'給はる',y:'たまわる',k:'kenjo',m:'いただく',pt:'「受く」の謙譲語。「たまふ」と区別',
+   ex:'帝より御文を給はる。',hl:'給はる',tr:'帝からお手紙をいただく。'},
+  {r:1,w:'仕うまつる',y:'つかうまつる',k:'kenjo',m:'①お仕えする　②いたす・して差し上げる',
+   ex:'あやまちは、やすき所になりて、必ず仕る事に候ふ。',hl:'仕る',src:'徒然草',tr:'失敗は、簡単な所になって、必ずするものでございます。'},
+  {r:3,w:'はべり',k:'teinei',m:'あります・おります・〜です・〜ます',pt:'会話文の中によく出る',
+   ex:'年ごろ思ひつること、果たしはべりぬ。',hl:'はべりぬ',src:'徒然草',tr:'長年思っていたことを、果たしました。'},
+  {r:2,w:'さぶらふ',y:'さぶらう',k:'teinei',m:'あります・おります・〜です・〜ます',pt:'「お仕えする」（謙譲）の意味もある。候ふ と書く',
+   ex:'もの申しさぶらはん。',hl:'さぶらはん',src:'宇治拾遺物語',tr:'申し上げます（もしもし）。'}
+ ]},
+ {id:4, cls:'c4', title:'セットで覚える言い方', sub:'下の言葉とセットで意味が決まる', words:[
+  {r:3,w:'え〜ず',m:'〜できない',pt:'「え」を見たら下の打ち消しを探す',
+   ex:'しばしばえまうでず。',hl:'え',src:'伊勢物語',tr:'たびたびは参上できない。'},
+  {r:3,w:'な〜そ',m:'〜しないでくれ・〜するな',pt:'やわらかい禁止',
+   ex:'や、な起こしたてまつりそ。',hl:'な',src:'宇治拾遺物語',tr:'これ、お起こし申し上げるな。'},
+  {r:2,w:'さらに〜ず',m:'全く〜ない・決して〜ない',pt:'つゆ〜ず＝少しも〜ない／をさをさ〜ず＝ほとんど〜ない',
+   ex:'さらに知らず。',hl:'さらに',tr:'全く知らない。'},
+  {r:2,w:'よも〜じ',m:'まさか〜ないだろう',
+   ex:'よも負けじ。',hl:'よも',tr:'まさか負けないだろう。'},
+  {r:2,w:'いざ',m:'さあ（誘う言葉）',pt:'「いざ〜む」＝さあ〜しよう',
+   ex:'「いざ、かいもちひせん。」',hl:'いざ',src:'宇治拾遺物語',tr:'「さあ、ぼたもちを作ろう。」'},
+  {r:1,w:'あな',m:'ああ（感動・嘆き）',pt:'「あな〜（形容詞の語幹）」の形が多い',
+   ex:'あな、わびしと思ひて',hl:'あな',src:'宇治拾遺物語',tr:'ああ、がっかりだと思って'}
+ ]}
+];
+var KIND={sonkei:'尊敬',kenjo:'謙譲',teinei:'丁寧'};
+var CHAP_NOTE={
+ 3:'<b>尊敬語</b>＝動作をする人を高める（主語が偉い人）　<b>謙譲語</b>＝動作を受ける人を高める　<b>丁寧語</b>＝話し相手に丁寧に言う',
+ 4:'「<b>え</b>」「<b>な</b>」「<b>さらに</b>」「<b>よも</b>」を見たら、<b>下の言葉（ず・そ・じ）</b>を探す。入試の現代語訳でよく狙われる。'
+};
+
+/* 一覧の最後に置く「出てくる作品」（文学史）。あふれたら次の紙へ送られる */
+var WORKS=[['万葉集','和歌集','奈良','大伴家持ら'],['枕草子','随筆','平安','清少納言'],
+  ['竹取物語','物語','平安','不明'],['源氏物語','物語','平安','紫式部'],
+  ['伊勢物語','歌物語','平安','不明'],['平家物語','軍記物語','鎌倉','不明（琵琶法師が語った）'],
+  ['古今和歌集','和歌集','平安','紀貫之ら'],['徒然草','随筆','鎌倉','兼好法師'],
+  ['土佐日記','日記','平安','紀貫之'],['宇治拾遺物語','説話','鎌倉','不明']];
+var WORKS_ROW=(function(){
+  var h='<tr class="chap c4"><td colspan="5"><div class="ch"><span class="no">知っておく</span><h2>例文に出てきた作品<small>文学史として問われることもある</small></h2><span class="rule"></span></div>'+
+    '<table class="kana works"><thead><tr><th>作品</th><th>ジャンル</th><th>時代</th><th>作者・編者</th><th>作品</th><th>ジャンル</th><th>時代</th><th>作者・編者</th></tr></thead><tbody>';
+  for(var i=0;i<WORKS.length;i+=2){
+    h+='<tr>'+[WORKS[i],WORKS[i+1]].map(function(w){ return '<td class="r">'+w[0]+'</td><td>'+w[1]+'</td><td>'+w[2]+'</td><td>'+w[3]+'</td>'; }).join('')+'</tr>';
+  }
+  return h+'</tbody></table><div style="font-size:8pt;color:var(--sub);margin-top:.6mm;font-weight:normal">※『枕草子』『方丈記』（鴨長明・鎌倉）『徒然草』を「三大随筆」という。</div></td></tr>';
+})();
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function stars(n){ return '★★★'.slice(0,n)+'<span style="color:#E3DCC6">'+'★★★'.slice(n)+'</span>'; }
+function exHtml(w){
+  var ex=esc(w.ex), hl=w.hl?esc(w.hl):'';
+  var i=hl?ex.indexOf(hl):-1;
+  if(i>=0) ex=ex.slice(0,i)+'<b>'+hl+'</b>'+ex.slice(i+hl.length);
+  return ex;
+}
+function rowHtml(w,no){
+  var yomi=w.y?'<span class="yomi">〔'+esc(w.y)+'〕</span>':'';
+  var kind=w.k?'<span class="kind '+w.k+'">'+KIND[w.k]+'</span>':'';
+  var now=w.now?'<span class="now">※'+esc(w.now)+'</span>':'';
+  var pt=w.pt?'<span class="pt">'+esc(w.pt)+'</span>':'';
+  var src=w.src?'<span class="src">『'+esc(w.src)+'』</span>':'';
+  return '<tr class="wd"><td class="no">'+no+'</td>'+
+    '<td class="w"><span class="stars">'+stars(w.r)+'</span><span class="kogo">'+esc(w.w)+kind+'</span>'+yomi+'</td>'+
+    '<td class="m"><span class="mt">'+esc(w.m).split('　').join('<br>')+'</span>'+now+'</td>'+
+    '<td class="e">'+pt+'<span class="ex">'+exHtml(w)+src+'</span><span class="tr">'+esc(w.tr)+'</span></td>'+
+    '<td class="ck"><i></i><i></i><i></i></td></tr>';
+}
+var LOGO=document.querySelector('#cover .brand img').getAttribute('src');
+function newVocabSheet(){
+  var s=document.createElement('section'); s.className='sheet vocab';
+  s.innerHTML='<header class="head sm"><div><div class="for"><span class="tag">古語の一覧</span>オレンジの文字を赤シートで隠して覚えよう</div>'+
+    '<h1>よく出る古語<small class="rng"></small></h1></div>'+
+    '<div class="brand"><img src="'+LOGO+'" alt="中京個別指導学院"><span>中京個別指導学院</span></div></header>'+
+    '<div class="body"><table class="voc"><colgroup><col class="c-no"><col class="c-w"><col class="c-m"><col><col class="c-ck"></colgroup>'+
+    '<thead><tr><th></th><th>古語〔読み〕</th><th>意味</th><th>ポイント・例文</th><th class="ck">チェック</th></tr></thead><tbody></tbody></table></div>'+
+    '<div class="foot"><span>★★★＝特によく出る　★★＝よく出る　★＝出ることがある</span><span class="pg"></span></div>';
+  document.getElementById('vocabPages').appendChild(s);
+  return s;
+}
+function fits(sheet){ var b=sheet.querySelector('.body'); return b.scrollHeight<=b.clientHeight+1; }
+function buildVocab(){
+  var host=document.getElementById('vocabPages'); host.innerHTML='';
+  var sheet=newVocabSheet(), tb=sheet.querySelector('tbody'), no=0, first=0, total=0, pages=[];
+  CHAPTERS.forEach(function(c){ total+=c.words.length; });
+  /* last＝今の紙に載った最後の番号（あふれて次へ送る語は入れない） */
+  function startNew(last){
+    pages.push([sheet,first,last]);
+    sheet=newVocabSheet(); tb=sheet.querySelector('tbody'); first=0;
+  }
+  function add(html,notWord){
+    tb.insertAdjacentHTML('beforeend',html);
+    if(!fits(sheet)){
+      tb.lastElementChild.remove(); startNew(notWord?no:no-1); tb.insertAdjacentHTML('beforeend',html);
+    }
+    if(!notWord && !first) first=no;
+  }
+  CHAPTERS.forEach(function(c){
+    var head='<tr class="chap '+c.cls+'"><td colspan="5"><div class="ch"><span class="no">第'+c.id+'章</span><h2>'+c.title+'<small>'+c.sub+'</small></h2><span class="rule"></span></div></td></tr>';
+    var note=CHAP_NOTE[c.id]?'<tr class="note"><td colspan="5"><div class="nb">'+CHAP_NOTE[c.id]+'</div></td></tr>':'';
+    /* 章見出し（＋注）と最初の1語は同じ紙に置く */
+    var firstRow=rowHtml(c.words[0],no+1);
+    tb.insertAdjacentHTML('beforeend',head+note+firstRow);
+    if(!fits(sheet)){
+      var n=(note?3:2); while(n--) tb.lastElementChild.remove();
+      startNew(no); tb.insertAdjacentHTML('beforeend',head+note+firstRow);
+    }
+    no++; if(!first) first=no;
+    for(var i=1;i<c.words.length;i++){ no++; add(rowHtml(c.words[i],no)); }
+  });
+  add(WORKS_ROW,true);
+  pages.push([sheet,first,no]);
+  pages.forEach(function(p){ p[0].querySelector('.rng').textContent=p[1]?'（'+p[1]+'〜'+p[2]+'）':''; });
+  document.getElementById('cntTitle').textContent=total+'語＋読み方の決まり';
+}
+function paginate(){
+  var all=[].slice.call(document.querySelectorAll('.sheet')).filter(function(s){ return getComputedStyle(s).display!=='none'; });
+  all.forEach(function(s,i){
+    s.classList.toggle('lastp',i===all.length-1);
+    var pg=s.querySelector('.foot .pg'); if(pg) pg.textContent=(i+1)+' / '+all.length;
+  });
+  document.getElementById('pgInfo').textContent='いまの設定で '+all.length+' ページ（両面なら '+Math.ceil(all.length/2)+' 枚）。';
+}
+function applyOpts(){
+  var ink=document.querySelector('input[name=ink]:checked').value;
+  document.body.classList.toggle('ink-black',ink==='black');
+  document.body.classList.toggle('blank',document.getElementById('optBlank').checked);
+  document.body.classList.toggle('no-ans',!document.getElementById('optAns').checked);
+  paginate();
+}
+[].forEach.call(document.querySelectorAll('input[name=ink],#optBlank,#optAns'),function(el){ el.addEventListener('change',applyOpts); });
+document.getElementById('btnPrint').addEventListener('click',function(){ window.print(); });
+function init(){ buildVocab(); applyOpts(); }
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(init); } else { window.addEventListener('load',init); }
+</script>
+</body>
+</html>

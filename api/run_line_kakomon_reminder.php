@@ -1,3 +1,4 @@
+#!/usr/local/php/8.3/bin/php
 <?php
 declare(strict_types=1);
 
@@ -5,19 +6,26 @@ declare(strict_types=1);
 // 過去問の記録の催促を、公式LINEで生徒に送る（週1回）。
 // Heteml の cron で毎週1回実行する（例: 日曜 19:00 → 「0 19 * * 0」）。
 //
+// ⚠ **1行目の「#!/usr/local/php/8.3/bin/php」を消さないこと**。
+//   Heteml の cron 設定は「実行ファイルのパス」しか書けず、ファイルを直接実行する。
+//   何で動かすかは1行目で決まるので、この行が無いと PHP として動かず、何も送られない
+//   （エラーは cron のメールにしか出ない。2026-12 に保守会社のテストで判明し、本番に入れてもらった）。
+//   条件はほかに2つ: パーミッション 700 ／ 改行は LF（.gitattributes で固定。CRLF だと1行目が
+//   「…php\r」と読まれて動かない）。本番の PHP のバージョンを上げたら、この行の 8.3 も合わせる。
+//
 // 送る相手: LINE連携をした、在籍中（is_active=1）の中3の生徒全員。
 //   中3かどうかは students.grade で見る（kakomon_is_js3。卒塾・進級したら届かなくなる）。
 // 文面は api/line_common.php の LINE_KAKOMON_TEXT。
 // 1人に1通＝月の通数を「人数」ぶん使う（無料プランは月200通。塾の一斉配信と同じ枠）。
 //
-// cron の例（run_deactivation.php と同じ書き方）:
-//   /usr/local/bin/php /home/sites/heteml/users/xxxx/web/chukyokobetsu.com/api/run_line_kakomon_reminder.php
-//   もしくは curl -s "https://chukyokobetsu.com/api/run_line_kakomon_reminder.php?token=..."
+// cron の登録（保守会社に設定してもらう。Heteml は実行ファイルのパスだけを書く）:
+//   /web/…/api/run_line_kakomon_reminder.php （それより前のパスは Heteml が補う）
+// Web からも動かせるが（curl -s "https://chukyokobetsu.com/api/run_line_kakomon_reminder.php?token=..."）、
 // 直接URLで叩かれないよう、Web経由は ?token=... が config の batch_token（無ければ xp_batch_token）と
 // 一致した時だけ動く。
 // 二重に送らない: 6日以内に同じおしらせを送れた生徒は飛ばす（cron が2回動いても1通）。
 //   同時に2本動いたときは GET_LOCK で後から来た方が何もせず終わる。
-// ⚠ cron は上の php（CLI）の書き方で頼むこと。curl の ?token= はトークンがアクセスログに平文で残る。
+// ⚠ cron は上のファイル直接実行（CLI）で頼むこと。curl の ?token= はトークンがアクセスログに平文で残る。
 // 送れなかった理由は line_push_logs.error と、このバッチの出力（cron のメール）に残る。
 // ============================================================
 

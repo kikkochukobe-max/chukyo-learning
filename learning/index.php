@@ -74,17 +74,17 @@ $unitOrder = [
     'math_js1_houteishiki_master', 'math_js1_houteishiki_riyou', '方程式対策',
     'math_js1_hirei_hanpirei', 'math_js1_heimen_zukei', 'math_js1_hyomenseki_taiseki',
     'math_js1_data_katsuyou',
-    // 中2: 式の計算 → 連立方程式 → 一次関数 → 平行と合同（角度） → 三角形と四角形（証明） → 確率
+    // 中2: 式の計算 → 連立方程式 → 一次関数 → 平行と合同（角度） → 三角形と四角形（証明） → 確率 → データの比較（箱ひげ図）
     'math_js2_keisan', '式の計算対策', '連立方程式対策', 'math_js2_renritsu_riyou',
     'math_js2_ichijikansu', 'math_js2_ichijikansu_riyou', '一次関数対策', 'math_js2_kakudo',
-    'math_js2_shoumei', 'math_js2_kakuritsu',
+    'math_js2_shoumei', 'math_js2_kakuritsu', 'math_js2_hakohige',
     // 中3: 展開と因数分解 → 平方根 → 二次方程式 → 関数y=ax² → 相似 → 円周角 → 三平方 → 標本調査 →（入試演習）
     'math_js3_tenkai_inbunkai', '展開因数分解対策', 'math_js3_heihokonmaster', '平方根対策',
     'math_js3_nijihoteishiki', 'math_js3_nijihoteishiki_riyou', '二次方程式対策',
     'math_js3_nijikansu', 'math_js3_souji', 'math_js3_enshuukaku', 'math_js3_sanheihou', 'math_js3_hyouhon_chousa',
     'math_js3_aichi_daimon1',
-    // 高校: 数I（展開と因数分解・2次関数・2次不等式）→ 数II（円と方程式）→ 数B（数列・漸化式）
-    'math_hs_tenkai_inbunkai', 'math_hs_nijikansu', 'math_hs_niji_futoushiki', 'math_hs_en_houteishiki', 'math_hs_suuretsu', 'math_hs_zenkashiki',
+    // 高校: 数I（展開と因数分解・2次関数・2次不等式）→ 数A（場合の数）→ 数II（円と方程式）→ 数B（数列・漸化式）
+    'math_hs_tenkai_inbunkai', 'math_hs_nijikansu', 'math_hs_niji_futoushiki', 'math_hs_baai_no_kazu', 'math_hs_en_houteishiki', 'math_hs_suuretsu', 'math_hs_zenkashiki',
 
     // ---- 理科 ----
     // 中1: 生物 → 物質 → 光・音・力 → 大地
@@ -92,8 +92,8 @@ $unitOrder = [
     'science_js1_daichi',
     // 中2: 生物のからだ → 電流 → 気象
     'science_js2_seibutsu', 'science_js2_denryu_jikai', 'science_js2_jikaivisual', 'science_js2_kishou',
-    // 中3
-    'science_js3_ionlab',
+    // 中3: イオン → 地球と宇宙 → 自然と人間
+    'science_js3_ionlab', 'science_js3_tentai', 'science_js3_shizen_ningen',
 
     // ---- 社会（中学は 地理 → 歴史 → 公民）----
     'social_es4_todofuken',

@@ -95,6 +95,14 @@ return [
         'sub'   => '数学・高校（数学I 2次不等式）',
         'url'   => '/learning/math/math_hs_niji_futoushiki.html',
     ],
+    // 数学A「場合の数」（集合・場合の数・順列・円順列と重複順列・組合せ・同じものを含む順列＋発展の重複組合せ・応用）。
+    // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）。
+    // ベン図・最短経路・ぬり分けの図は question_figure に入る
+    'math_hs_baai_no_kazu' => [
+        'title' => '場合の数マスター（数学A）',
+        'sub'   => '数学・高校（数学A 場合の数と確率）',
+        'url'   => '/learning/math/math_hs_baai_no_kazu.html',
+    ],
     // 解き直しは question_params の {m:サブモード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
     'math_es5_baisu_yakusu' => [
         'title' => '倍数・約数マスター',
@@ -330,10 +338,14 @@ return [
         'sub'   => '算数・小学生',
         'url'   => '/learning/math/math_es_hyakumasu.html',
     ],
+    // 'retry' => false ＝ 解き直しの対象にしない（誤答を retry_queue に入れない。save_answer.php が見る）。
+    // 計算どぅする？は問題を乱数で作るが種を持たず、同じ問題を作り直す経路が無い
+    // （?retry=1 にも対応していない）。入れるとリストが永久に減らないので数えない。
     'math_es6_keisan_dousuru' => [
         'title' => '計算どぅする？',
         'sub'   => '算数・小6',
         'url'   => '/learning/math/math_es6_keisan_dousuru.html',
+        'retry' => false,
     ],
     'math_es6_en_menseki' => [
         'title' => '円の面積マスター',
@@ -509,5 +521,13 @@ return [
         'title' => '天体マスター',
         'sub'   => '理科・中3',
         'url'   => '/learning/science/science_js3_tentai.html',
+    ],
+    // 中3「自然と人間」。question_key はモード（tsuriai/bunkai/junkan/sozai/gijutsu/kankyo/jizoku）。
+    // 解き直しは静的問題が {id}、生成問題（食物連鎖・数量ピラミッド・炭素の循環・水質・放射線・発電・標本調査・気孔・プラスチック）が
+    // {gen,…} で、どちらもツール側で同じ問題を作り直す（天体マスターと同じ作り）
+    'science_js3_shizen_ningen' => [
+        'title' => '自然と人間マスター',
+        'sub'   => '理科・中3',
+        'url'   => '/learning/science/science_js3_shizen_ningen.html',
     ],
 ];

@@ -292,7 +292,14 @@ try {
 
     // retry_queue: 誤答はキュー投入/更新、正答は連続正解数を進めて2連続でmastered
     $retryStatus = 'none';
-    if (!$isCorrect) {
+    // 解き直しの対象にしない単元（api/units.php の 'retry' => false）は retry_queue に一切触らない。
+    // 同じ問題を作り直せないツールの誤答を pending にすると、2連続正解の機会が来ないので
+    // 生徒の解き直しリストが永久に減らない（answer_logs・XP・学習時間は普通に記録する）。
+    $unitMetaAll = require __DIR__ . '/units.php';
+    $noRetry = (($unitMetaAll[$unitKey]['retry'] ?? true) === false);
+    if ($noRetry) {
+        // 何もしない（retry_status は 'none' のまま返す）
+    } elseif (!$isCorrect) {
         // replay_json は列がある環境でだけ触る（migrate_retry_replay.sql 未適用でも壊れない）。
         // 既存行の replay_json は COALESCE で「新しい値があれば差し替え、無ければ現状維持」。
         // これで、列を足す前にたまった pending 行も、同じ問題をもう一度まちがえた

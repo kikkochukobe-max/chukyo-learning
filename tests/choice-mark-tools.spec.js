@@ -351,6 +351,16 @@ const TOOLS = [
     next: '#nextBtn',
   },
   {
+    name: '場合の数マスター（数学A）',
+    url: '/learning/math/math_hs_baai_no_kazu.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
     name: '関係を表す式マスター',
     url: '/learning/math/math_js1_kankeishiki.html',
     start: async (page) => {
@@ -409,6 +419,14 @@ const TOOLS = [
   {
     name: '天体マスター',
     url: '/learning/science/science_js3_tentai.html',
+    start: async (page) => { await page.locator('#startMix').click(); },
+    choices: '#choices .ch',
+    grade: '#grade',
+    next: '#next',
+  },
+  {
+    name: '自然と人間マスター',
+    url: '/learning/science/science_js3_shizen_ningen.html',
     start: async (page) => { await page.locator('#startMix').click(); },
     choices: '#choices .ch',
     grade: '#grade',
