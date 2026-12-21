@@ -341,6 +341,16 @@ const TOOLS = [
     next: '#nextBtn',
   },
   {
+    name: '規則性マスター',
+    url: '/learning/math/math_js3_kisokusei.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="mix"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
     name: '確率マスター',
     url: '/learning/math/math_js2_kakuritsu.html',
     start: async (page) => {

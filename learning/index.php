@@ -78,11 +78,11 @@ $unitOrder = [
     'math_js2_keisan', '式の計算対策', '連立方程式対策', 'math_js2_renritsu_riyou',
     'math_js2_ichijikansu', 'math_js2_ichijikansu_riyou', '一次関数対策', 'math_js2_kakudo',
     'math_js2_shoumei', 'math_js2_kakuritsu', 'math_js2_hakohige',
-    // 中3: 展開と因数分解 → 平方根 → 二次方程式 → 関数y=ax² → 相似 → 円周角 → 三平方 → 標本調査 →（入試演習）
+    // 中3: 展開と因数分解 → 平方根 → 二次方程式 → 関数y=ax² → 相似 → 円周角 → 三平方 → 標本調査 →（入試演習：規則性・大問1）
     'math_js3_tenkai_inbunkai', '展開因数分解対策', 'math_js3_heihokonmaster', '平方根対策',
     'math_js3_nijihoteishiki', 'math_js3_nijihoteishiki_riyou', '二次方程式対策',
     'math_js3_nijikansu', 'math_js3_souji', 'math_js3_enshuukaku', 'math_js3_sanheihou', 'math_js3_hyouhon_chousa',
-    'math_js3_aichi_daimon1',
+    'math_js3_kisokusei', 'math_js3_aichi_daimon1',
     // 高校: 数I（展開と因数分解・2次関数・2次不等式）→ 数A（場合の数）→ 数II（円と方程式）→ 数B（数列・漸化式）
     'math_hs_tenkai_inbunkai', 'math_hs_nijikansu', 'math_hs_niji_futoushiki', 'math_hs_baai_no_kazu', 'math_hs_en_houteishiki', 'math_hs_suuretsu', 'math_hs_zenkashiki',
 

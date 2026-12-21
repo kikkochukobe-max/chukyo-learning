@@ -43,6 +43,13 @@ return [
         'url'   => '/learning/math/math_js3_hyouhon_chousa.html',
     ],
     // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    // 図（図形の並び・表・カレンダー・タイル・紙テープ・カード）は question_figure で保存する
+    'math_js3_kisokusei' => [
+        'title' => '規則性マスター',
+        'sub'   => '数学・高校入試',
+        'url'   => '/learning/math/math_js3_kisokusei.html',
+    ],
+    // 解き直しは question_params の {m:question_key, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
     'math_js3_nijikansu' => [
         'title' => '関数y=ax²マスター',
         'sub'   => '数学・中3',
