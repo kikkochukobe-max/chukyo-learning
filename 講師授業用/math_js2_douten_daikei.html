@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動く点と面積（台形の辺を往復する点P）｜中京個別指導学院</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media="print" → 読めたら all：フォントの読み込みを待たずに動かす（オームの法則（すべり台）と同じ） -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!--
+  電子黒板（MAXHUB）で授業に使う解説。生徒用の学習ツールではない（learning/ に置かない＝一覧に出ない・記録もしない）。
+  ・1920×1080 の舞台を画面いっぱいに拡大して映す（4K の MAXHUB でもフルHDでも同じ見た目）
+  ・ボタンは高さ 72px 以上、線は太く、文字は 28px 以上（教室のうしろの席から読める大きさ）
+  ・ホバーにたよらない。長押しのメニュー・ピンチの拡大・文字の選択を止めてある
+  ・図の上やグラフの上を指でなぞると、その場所まで点が動く（x を指で決められる）
+  ・「つぎへ」で説明が1行ずつ出る（答えをいきなり見せない）。リモコン（PageDown/→）・スペースでも進む
+-->
+<style>
+:root{--bg:#f6f1e6;--ink:#1f2d4a;--sub:#6b7280;--line:#d9cfbb;--card:#fffdf8;--p:#e8743b;--q:#1f9e95;--y:#7a4fd0;--ans:#C73E2E;--gold:#FEB342}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#222;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:var(--bg);transform-origin:0 0;overflow:hidden}
+button{font-family:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.3;cursor:default;transform:none}
+
+header{position:absolute;left:0;top:0;width:1920px;height:100px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#fff;border-bottom:4px solid var(--gold)}
+header h1{font-size:32px;line-height:1.15;white-space:nowrap}
+header h1 small{display:block;font-size:19px;color:var(--sub);font-weight:500}
+#tabs{display:flex;gap:10px;flex:1;justify-content:center}
+#tabs button{min-width:128px;height:74px;padding:0 16px;font-size:28px;font-weight:700;border-radius:16px;border:3px solid var(--line);background:#fff}
+#tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#fs{width:74px;height:74px;font-size:34px;border-radius:16px;border:3px solid var(--line);background:#fff}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px}
+#left{position:absolute;left:24px;top:114px;width:1124px;height:804px;display:flex;flex-direction:column;gap:10px}
+#side{width:300px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 18px 14px 0;font-weight:700}
+#ix{font-size:40px;white-space:nowrap}
+.chip{display:inline-block;padding:4px 18px;border-radius:30px;font-size:28px}
+.ph1{background:#fde3d3}.ph2{background:#e5dcf7}.ph0{background:#ece6d8}
+#ip{align-self:flex-start;font-size:26px;white-space:nowrap}
+#iq{color:var(--q);font-size:28px;white-space:nowrap}
+#figwrap{height:340px;flex:none;overflow:hidden;display:flex}
+#fsvg{flex:1;min-width:0;height:100%;display:block;touch-action:none}
+#yread{padding:4px 18px;border:4px solid var(--y);border-radius:16px;background:#fff;color:var(--y);font-size:40px;font-weight:700;text-align:center;white-space:nowrap}
+#yread b{font-size:54px}
+#formula{height:70px;flex:none;display:flex;align-items:center;justify-content:center;gap:12px;font-size:36px;font-weight:700;white-space:nowrap}
+#formula.off{display:none}
+#expl{flex:1;min-height:0;padding:14px 24px 10px;font-size:30px;line-height:1.42;overflow:hidden;position:relative}
+#cnt{position:absolute;right:16px;bottom:8px;font-size:20px;color:var(--sub)}
+.ln{padding-left:14px;border-left:7px solid transparent;margin-bottom:6px}
+.ln.last{border-left-color:var(--gold)}
+.ln.new{animation:fin .45s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ans{display:inline-block;border:4px solid var(--ans);color:var(--ans);border-radius:14px;padding:0 22px;font-weight:700;font-size:36px;background:#fff}
+.cP{color:var(--p);font-weight:700}.cQ{color:var(--q);font-weight:700}.cY{color:var(--y);font-weight:700}
+.v{font-family:"Times New Roman",serif;font-style:italic;font-size:1.15em;font-weight:normal;padding:0 .04em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.02;font-size:.78em;margin:0 .12em}
+.fr>span:first-child{border-bottom:3px solid currentColor;padding:0 .14em}
+.prob{font-size:30px;line-height:1.5}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-top:8px;font-size:29px;list-style:none}
+.qs li{background:#f3ede0;border-radius:12px;padding:2px 14px}
+table.cases{border-collapse:collapse;font-size:28px;width:100%;margin:2px 0 6px}
+table.cases th,table.cases td{border:2px solid var(--line);padding:1px 10px;text-align:center;white-space:nowrap}
+table.cases th{background:#efe8d8;font-size:24px}
+table.cases tr.cur td{background:#fff1c9}
+table.cases td.y{color:var(--y);font-weight:700}
+
+#right{position:absolute;left:1168px;top:114px;width:728px;height:804px}
+#gsvg{width:100%;height:100%;display:block;touch-action:none}
+
+#bar{position:absolute;left:24px;top:932px;width:1872px;height:128px;display:flex;align-items:center;gap:14px;padding:0 16px}
+.b{height:96px;padding:0 22px;font-size:30px;font-weight:700;border-radius:18px;border:3px solid var(--line);background:#fff;white-space:nowrap}
+#bPlay{min-width:220px;background:var(--p);border-color:var(--p);color:#fff}
+#bPlay.on{background:#fff;color:var(--p)}
+.sl{display:flex;align-items:center;gap:10px;flex:1}
+.sl button{width:80px;height:80px;font-size:40px;font-weight:700;border-radius:16px;border:3px solid var(--line);background:#f3ede0}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:80px;background:transparent;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:#e3d9c4}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:60px;height:60px;border-radius:50%;background:var(--q);margin-top:-22px;border:6px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:#e3d9c4}
+input[type=range]::-moz-range-thumb{width:50px;height:50px;border-radius:50%;background:var(--q);border:6px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.spd{display:flex;gap:8px}
+.spd button{height:80px;padding:0 16px;font-size:26px;font-weight:700;border-radius:16px;border:3px solid var(--line);background:#fff}
+.spd button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#bNext{background:var(--ink);border-color:var(--ink);color:#fff;min-width:230px}
+#bPrev{min-width:170px}
+
+/* 折り返しの瞬間に P のまわりで輪が広がる */
+#pRing{transform-box:fill-box;transform-origin:center;animation:ring 1s ease-out infinite}
+@keyframes ring{from{transform:scale(.6);opacity:.9}to{transform:scale(1.8);opacity:0}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <h1>動く点と面積<small>中2 一次関数の利用｜台形の辺を往復する点P</small></h1>
+    <div id="tabs"></div>
+    <button id="fs" title="全画面">⛶</button>
+  </header>
+
+  <div id="left">
+    <div id="figwrap" class="card">
+      <svg id="fsvg" viewBox="20 0 920 410" font-family='"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic",sans-serif'>
+        <!-- 寸法（変わらない長さ） -->
+        <g stroke="#a39d8e" stroke-width="2.5" fill="none">
+          <path d="M150 48 V40 H380 V48"/>
+          <path d="M120 86 H112 V316 H120"/>
+          <path d="M150 366 V374 H840 V366"/>
+        </g>
+        <g font-size="28" fill="#8b877c" font-weight="700" text-anchor="middle">
+          <text x="265" y="30">2cm</text>
+          <text x="66" y="210">2cm</text>
+          <text x="495" y="404">6cm</text>
+        </g>
+        <!-- 四角形DPQC（面積 y） -->
+        <polygon id="area" fill="#FEB342" fill-opacity=".55" stroke="#e0951a" stroke-width="3" stroke-linejoin="round"/>
+        <!-- 台形ABCD -->
+        <polygon points="150,86 380,86 840,316 150,316" fill="none" stroke="#1f2d4a" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M150 292 H174 V316" fill="none" stroke="#1f2d4a" stroke-width="3"/>
+        <!-- DP と QC（台形の上底・下底） -->
+        <line id="segDP" y1="86" y2="86" stroke="#e8743b" stroke-width="13" stroke-linecap="round"/>
+        <line id="segQC" y1="316" y2="316" stroke="#1f9e95" stroke-width="13" stroke-linecap="round"/>
+        <!-- 高さ -->
+        <g id="hline">
+          <line id="hl" y1="86" y2="316" stroke="#7a4fd0" stroke-width="4" stroke-dasharray="12 9"/>
+          <text id="ht" y="232" font-size="28" font-weight="700" fill="#7a4fd0" stroke="#fffdf8" stroke-width="7" paint-order="stroke">高さ 2cm</text>
+        </g>
+        <!-- 頂点の名前 -->
+        <g font-size="40" font-weight="700" fill="#1f2d4a">
+          <text x="138" y="78" text-anchor="end">A</text>
+          <text x="392" y="70">D</text>
+          <text x="138" y="346" text-anchor="end">B</text>
+          <text x="856" y="330">C</text>
+        </g>
+        <!-- 長さの表示（動く） -->
+        <g font-size="31" font-weight="700" text-anchor="middle" stroke="#fffdf8" stroke-width="7" paint-order="stroke">
+          <text id="lDP" y="72" fill="#e8743b"></text>
+          <text id="lBQ" y="358" fill="#6b7280"></text>
+          <text id="lQC" y="358" fill="#1f9e95"></text>
+        </g>
+        <!-- P と Q -->
+        <circle id="pRing" r="22" cy="86" fill="none" stroke="#e8743b" stroke-width="5"/>
+        <g id="pArr"><line x1="0" y1="0" x2="34" y2="0" stroke="#e8743b" stroke-width="7" stroke-linecap="round"/><polygon points="28,-13 52,0 28,13" fill="#e8743b"/></g>
+        <circle id="pDot" r="17" cy="86" fill="#e8743b" stroke="#fff" stroke-width="5"/>
+        <text id="pLab" y="160" font-size="40" font-weight="700" fill="#e8743b" text-anchor="middle" stroke="#fffdf8" stroke-width="8" paint-order="stroke">P</text>
+        <circle id="qDot" r="17" cy="316" fill="#1f9e95" stroke="#fff" stroke-width="5"/>
+        <text id="qLab" y="292" font-size="40" font-weight="700" fill="#1f9e95" text-anchor="middle" stroke="#fffdf8" stroke-width="8" paint-order="stroke">Q</text>
+      </svg>
+      <div id="side"><div id="ix"></div><div id="ip" class="chip"></div><div id="iq"></div><div id="yread"></div></div>
+    </div>
+    <div id="formula" class="card"></div>
+    <div id="expl" class="card"><div id="lines"></div><div id="cnt"></div></div>
+  </div>
+
+  <div id="right" class="card">
+    <svg id="gsvg" viewBox="0 0 728 800" font-family='"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic",sans-serif'></svg>
+  </div>
+
+  <div id="bar" class="card">
+    <button id="bReset" class="b">⏮ 0秒</button>
+    <button id="bPlay" class="b">▶ 動かす</button>
+    <div class="sl"><button id="bMinus">−</button><input id="sx" type="range" min="0" max="6" step="any" value="0"><button id="bPlus">＋</button></div>
+    <div class="spd"><button data-sp="0.5">ゆっくり</button><button data-sp="1" class="on">ふつう</button><button data-sp="2">はやい</button></div>
+    <button id="bPrev" class="b">◀ もどる</button>
+    <button id="bNext" class="b">つぎへ ▶</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var st=$('stage');
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);
+  st.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')';}
+addEventListener('resize',fit);fit();
+/* 電子黒板の長押し＝右クリックのメニューを出さない */
+document.addEventListener('contextmenu',function(e){e.preventDefault();});
+
+/* ---------- 問題の数 ---------- */
+/* 図：1cm = K px。A(150,86) D(380,86) B(150,316) C(840,316) */
+var K=115,AX=150,DX=AX+2*K,CX=AX+6*K,TY=86,BY=316;
+var EPS=1e-7;
+function dpOf(x){return x<=2?x:(x<=4?4-x:x-4);}          /* P は D→A→D→A：DP の長さ */
+function yOf(x){return dpOf(x)+(6-x);}                    /* y = (DP+QC)×2÷2 = DP+QC */
+/* P の向き：-1＝A のほう（左）、+1＝D のほう（右）、0＝止まった */
+function dirOf(x){if(x>6-EPS)return 0;if(x<2-EPS)return -1;if(x<4-EPS)return 1;return -1;}
+function near(a,b){return Math.abs(a-b)<EPS;}
+function pStatus(x){
+  if(near(x,0))return {t:'P：D を出発',c:'ph1'};
+  if(x<2-EPS)return {t:'P：D → A（行き）',c:'ph1'};
+  if(near(x,2))return {t:'P：A で折り返し！',c:'ph2'};
+  if(x<4-EPS)return {t:'P：A → D（もどり）',c:'ph2'};
+  if(near(x,4))return {t:'P：D で折り返し！',c:'ph1'};
+  if(x<6-EPS)return {t:'P：D → A（2回目の行き）',c:'ph1'};
+  return {t:'P：A に着いて終わり',c:'ph0'};}
+
+/* 数の書き方：整数／3分の□（11/3 など）／それ以外は小数第1位 */
+function F(n,d){return '<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>';}
+function q3(v){var r=Math.round(v);if(Math.abs(v-r)<EPS)return {s:String(r)};
+  var n=Math.round(v*3);if(Math.abs(v*3-n)<EPS)return {n:n,d:3};
+  return {s:(Math.round(v*10)/10).toFixed(1)};}
+function fH(v){var o=q3(v);return o.s!=null?o.s:F(o.n,o.d);}
+function fT(v){var o=q3(v);return o.s!=null?o.s:o.n+'/'+o.d;}
+function nice(x){return Math.abs(x-Math.round(x))<EPS||Math.abs(x*3-Math.round(x*3))<EPS;}
+/* 表示に使う x：動いている途中は 0.1 きざみにそろえる（DP・QC・y の表示が食いちがわないように） */
+function dispX(x){return nice(x)?x:Math.round(x*10)/10;}
+var V=function(s){return '<span class="v">'+s+'</span>';},X=V('x'),Y=V('y');
+
+/* ---------- 説明（1行ずつ出す） ----------
+   go：その行で x をここまで動かす（from があればそこから）。set：表示の切りかえ
+   f＝式の帯 h＝高さの線 b＝グラフの①②③ full＝答えのグラフ l83＝y=8/3 の線 ix＝その交点 */
+var DA='<span class="chip ph1">D→A</span>',AD='<span class="chip ph2">A→D</span>';
+var steps=[
+ {tab:'問題',x0:0,base:{},lines:[
+  {h:'<div class="prob">台形ABCDで、点Pは点Dを出発し、毎秒1cmの速さで辺DA上を<b>往復</b>する（D→A→D→A）。'+
+     '点Qは点Bを出発し、毎秒1cmの速さで辺BC上を点Cまで動く。2点が同時に出発して'+X+'秒後の四角形DPQC'+
+     '（PがDにあるときは三角形DQC）の面積を'+Y+'cm²とする。</div>'+
+     '<ol class="qs"><li>(1) '+X+'＝2 のときの '+Y+'</li><li>(2) '+X+'＝3 のときの '+Y+'</li>'+
+     '<li>(3) 0≦'+X+'≦6 のグラフをかく</li><li>(4) 台形ABCDの '+F(1,3)+' になる '+X+'</li></ol>'}]},
+ {tab:'動き',x0:0,base:{},lines:[
+  {h:'<span class="cP">P</span> も <span class="cQ">Q</span> も 毎秒 1cm。0秒から6秒まで動かしてみよう。',go:6,from:0},
+  {h:'<span class="cQ">Q</span>：B→C の 6cm を 6秒で進む。'+X+'秒後は BQ＝'+X+'cm、<span class="cQ">QC＝(6−'+X+')cm</span>'},
+  {h:'<span class="cP">P</span>：2cm の辺を行ったり来たり（往復）。<br>0〜2秒 '+DA+'　2〜4秒 '+AD+'　4〜6秒 '+DA}]},
+ {tab:'面積の式',x0:1,base:{},lines:[
+  {h:'AD と BC は平行 → 四角形DPQC は <b>台形</b>（上底 <span class="cP">DP</span>、下底 <span class="cQ">QC</span>）'},
+  {h:'高さは AB と同じ <span class="cY">2cm</span>',set:{h:1}},
+  {h:Y+'＝(<span class="cP">DP</span>＋<span class="cQ">QC</span>)×2÷2＝<span class="cP">DP</span>＋<span class="cQ">QC</span>'+
+     '<br><span style="font-size:26px;color:#6b7280">P が D にあるとき（DP＝0）は三角形DQC。この式でそのまま求められる。</span>',set:{f:1}}]},
+ {tab:'(1)',x0:0,base:{f:1,h:1},lines:[
+  {h:X+'＝2 のとき（2秒後）',go:2,from:0},
+  {h:'<span class="cP">P</span> は 2cm 進んで、ちょうど A に着く → <span class="cP">DP＝2cm</span>'},
+  {h:'BQ＝2cm → <span class="cQ">QC＝6−2＝4cm</span>'},
+  {h:Y+'＝(2＋4)×2÷2＝6'},
+  {h:'<span class="ans">答え　'+Y+'＝6</span>'}]},
+ {tab:'(2)',x0:0,base:{f:1,h:1},lines:[
+  {h:X+'＝3 のとき（3秒後）',go:3,from:0},
+  {h:'<span class="cP">P</span> は 2秒で A に着き、A で<b>折り返して</b> 1秒もどる → AP＝1cm'},
+  {h:'<span class="cP">DP＝2−1＝1cm</span>、<span class="cQ">QC＝6−3＝3cm</span>'},
+  {h:Y+'＝(1＋3)×2÷2＝4'},
+  {h:'<span class="ans">答え　'+Y+'＝4</span>'}]},
+ {tab:'(3)',x0:0,base:{f:1,h:1},lines:[
+  {h:'<span class="cP">P</span> の向きが変わる '+X+'＝2、'+X+'＝4 で <b>3つに分けて</b>考える',set:{b:1}},
+  {h:'<table class="cases"><tr><th></th><th>'+X+' のはんい</th><th>P</th><th>DP</th><th>QC</th><th>'+Y+'＝DP＋QC</th></tr>'+
+     '<tr data-a="0" data-b="2"><td>①</td><td>0≦'+X+'≦2</td><td>'+DA+'</td><td class="cP">'+X+'</td><td class="cQ">6−'+X+'</td><td class="y">6</td></tr>'+
+     '<tr data-a="2" data-b="4"><td>②</td><td>2≦'+X+'≦4</td><td>'+AD+'</td><td class="cP">4−'+X+'</td><td class="cQ">6−'+X+'</td><td class="y">−2'+X+'＋10</td></tr>'+
+     '<tr data-a="4" data-b="6"><td>③</td><td>4≦'+X+'≦6</td><td>'+DA+'</td><td class="cP">'+X+'−4</td><td class="cQ">6−'+X+'</td><td class="y">2</td></tr></table>',go:6,from:0},
+  {h:'<span class="ans">答え　右のグラフ</span>　<span style="font-size:26px">(0,6)→(2,6)→(4,2)→(6,2) を結ぶ</span>',set:{full:1}}]},
+ {tab:'(4)',x0:0,base:{f:1,h:1,b:1,full:1},lines:[
+  {h:'台形ABCD＝(2＋6)×2÷2＝8cm²'},
+  {h:'その '+F(1,3)+' は 8×'+F(1,3)+'＝'+F(8,3)+'cm²（約2.7cm²）',set:{l83:1}},
+  {h:Y+'＝6、'+Y+'＝2 のところは '+F(8,3)+' にならない → ② の '+Y+'＝−2'+X+'＋10 を使う'},
+  {h:'−2'+X+'＋10＝'+F(8,3)+' → 2'+X+'＝'+F(22,3)+' → '+X+'＝'+F(11,3),go:11/3,from:0,set:{ix:1}},
+  {h:'<span class="ans">答え　'+X+'＝'+F(11,3)+'</span>　<span style="font-size:26px">（2≦'+X+'≦4 に入っている）</span>'}]}
+];
+
+/* ---------- グラフ ---------- */
+var NS='http://www.w3.org/2000/svg',gs=$('gsvg');
+var OX=95,OY=690,GX=95,GY=75;
+function gx(x){return OX+x*GX;}function gy(y){return OY-y*GY;}
+function el(tag,at,parent,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;(parent||gs).appendChild(e);return e;}
+function sFrac(p,cx,cy,n,d,fs,col){var g=el('g',{fill:col,'font-size':fs,'font-weight':700,'text-anchor':'middle'},p);
+  el('text',{x:cx,y:cy-6},g,n);el('line',{x1:cx-fs*.5*String(n).length-4,x2:cx+fs*.5*String(n).length+4,y1:cy,y2:cy,stroke:col,'stroke-width':3},g);
+  el('text',{x:cx,y:cy+fs*.88},g,d);return g;}
+(function build(){var i,g;
+  /* ①②③ の帯 */
+  g=el('g',{id:'gBands'});
+  [[0,2,'#fde3d3','① D→A'],[2,4,'#e5dcf7','② A→D'],[4,6,'#fde3d3','③ D→A']].forEach(function(b){
+    el('rect',{x:gx(b[0]),y:gy(8),width:GX*2,height:GY*8,fill:b[2]},g);
+    el('text',{x:gx(b[0]+1),y:gy(7.3),'text-anchor':'middle','font-size':28,'font-weight':700,fill:'#6b5a48'},g,b[3]);});
+  for(i=0;i<=6;i++)el('line',{x1:gx(i),x2:gx(i),y1:gy(0),y2:gy(8),stroke:'#e2dac8','stroke-width':2});
+  for(i=0;i<=8;i++)el('line',{x1:gx(0),x2:gx(6),y1:gy(i),y2:gy(i),stroke:'#e2dac8','stroke-width':2});
+  el('line',{x1:OX-10,x2:705,y1:OY,y2:OY,stroke:'#1f2d4a','stroke-width':3.5});
+  el('polygon',{points:'716,'+OY+' 698,'+(OY-9)+' 698,'+(OY+9),fill:'#1f2d4a'});
+  el('line',{x1:OX,x2:OX,y1:OY+10,y2:42,stroke:'#1f2d4a','stroke-width':3.5});
+  el('polygon',{points:OX+',30 '+(OX-9)+',48 '+(OX+9)+',48',fill:'#1f2d4a'});
+  g=el('g',{'font-size':30,'font-weight':700,fill:'#1f2d4a','text-anchor':'middle'});
+  for(i=1;i<=6;i++)el('text',{x:gx(i),y:OY+38},g,i);
+  for(i=1;i<=8;i++)el('text',{x:OX-22,y:gy(i)+10},g,i);
+  el('text',{x:OX-24,y:OY+36},g,'O');
+  el('text',{x:706,y:OY+44,'font-family':'Times New Roman,serif','font-style':'italic','font-size':40,'font-weight':'normal'},g,'x');
+  el('text',{x:OX+30,y:44,'font-family':'Times New Roman,serif','font-style':'italic','font-size':40,'font-weight':'normal'},g,'y');
+  el('text',{x:668,y:OY+80,'font-size':22,fill:'#6b7280'},g,'（秒）');
+  el('text',{x:OX+96,y:42,'font-size':22,fill:'#6b7280'},g,'（cm²）');
+  /* y＝8/3 の線とその交点 */
+  g=el('g',{id:'gL83'});
+  el('line',{x1:OX,x2:gx(6.25),y1:gy(8/3),y2:gy(8/3),stroke:'#C73E2E','stroke-width':4,'stroke-dasharray':'14 9'},g);
+  sFrac(g,gx(6)+44,gy(8/3)+2,8,3,28,'#C73E2E');
+  g=el('g',{id:'gIx'});
+  el('line',{x1:gx(11/3),x2:gx(11/3),y1:gy(8/3),y2:OY,stroke:'#C73E2E','stroke-width':4,'stroke-dasharray':'10 8'},g);
+  sFrac(g,gx(11/3),OY+72,11,3,28,'#C73E2E');
+  el('circle',{cx:gx(11/3),cy:gy(8/3),r:15,fill:'none',stroke:'#C73E2E','stroke-width':5},g);
+  /* 答えのグラフ（全体）・いままでの軌跡・いまの点 */
+  el('polyline',{id:'gFull',points:[[0,6],[2,6],[4,2],[6,2]].map(function(p){return gx(p[0])+','+gy(p[1]);}).join(' '),
+    fill:'none',stroke:'#7a4fd0','stroke-width':7,'stroke-opacity':.3,'stroke-linejoin':'round'});
+  el('polyline',{id:'gTrace',fill:'none',stroke:'#7a4fd0','stroke-width':8,'stroke-linejoin':'round','stroke-linecap':'round'});
+  g=el('g',{id:'gEnds'});
+  [[0,6],[2,6],[4,2],[6,2]].forEach(function(p){el('circle',{cx:gx(p[0]),cy:gy(p[1]),r:8,fill:'#7a4fd0'},g);});
+  el('line',{id:'gDx',stroke:'#7a4fd0','stroke-width':3,'stroke-dasharray':'8 7'});
+  el('line',{id:'gDy',stroke:'#7a4fd0','stroke-width':3,'stroke-dasharray':'8 7'});
+  el('circle',{id:'gDot',r:14,fill:'#7a4fd0',stroke:'#fff','stroke-width':5});
+})();
+
+/* ---------- 状態 ---------- */
+var S={x:0,si:0,n:0,fl:{},mul:1};
+var anim=null,dirty=true;
+
+function startAnim(to){anim={to:to,hold:0};updPlay();}
+function stopAnim(){anim=null;updPlay();}
+function updPlay(){var b=$('bPlay');b.textContent=anim?'⏸ 止める':'▶ 動かす';b.classList.toggle('on',!!anim);}
+
+function enter(si,n,play){
+  var stp=steps[si],fl={},k,i,xt=stp.x0,ln=stp.lines[n];
+  for(k in stp.base)fl[k]=stp.base[k];
+  for(i=0;i<=n;i++){var L=stp.lines[i];if(L.set)for(k in L.set)fl[k]=L.set[k];if(L.go!=null)xt=L.go;}
+  var sameStep=si===S.si;
+  S.si=si;S.n=n;S.fl=fl;
+  if(play&&ln.go!=null){stopAnim();if(ln.from!=null)S.x=ln.from;startAnim(ln.go);}
+  else if(play&&sameStep&&anim&&anim.to===xt){/* 動いている途中で次の行を出した：止めずにそのまま */}
+  else{stopAnim();S.x=xt;}
+  renderExpl(play);dirty=true;}
+
+function renderExpl(play){
+  var stp=steps[S.si],h='';
+  for(var i=0;i<=S.n;i++)h+='<div class="ln'+(i===S.n&&S.n>0?' last':'')+(i===S.n&&play?' new':'')+'">'+stp.lines[i].h+'</div>';
+  $('lines').innerHTML=h;
+  $('cnt').textContent=stp.lines.length>1?(S.n+1)+' / '+stp.lines.length:'';
+  [].forEach.call($('tabs').children,function(b,i){b.classList.toggle('on',i===S.si);});
+  $('bPrev').disabled=S.si===0&&S.n===0;
+  var atEnd=S.n===stp.lines.length-1;
+  $('bNext').disabled=atEnd&&S.si===steps.length-1;
+  $('bNext').textContent=atEnd&&S.si<steps.length-1?steps[S.si+1].tab+' へ ▶':'つぎへ ▶';
+  $('formula').classList.toggle('off',!S.fl.f);}
+
+function next(){var stp=steps[S.si];if(S.n<stp.lines.length-1)enter(S.si,S.n+1,true);else if(S.si<steps.length-1)enter(S.si+1,0,true);}
+function prev(){if(S.n>0)enter(S.si,S.n-1,false);else if(S.si>0)enter(S.si-1,steps[S.si-1].lines.length-1,false);}
+
+/* ---------- 描く ---------- */
+function A(id,o){var e=$(id);for(var k in o)e.setAttribute(k,o[k]);}
+function show(id,on){$(id).style.display=on?'':'none';}
+function render(){
+  var x=S.x,Xd=dispX(x),dp=dpOf(Xd),qc=6-Xd,y=dp+qc;
+  var px=DX-dpOf(x)*K,qx=AX+x*K;
+  A('area',{points:DX+','+TY+' '+px+','+TY+' '+qx+','+BY+' '+CX+','+BY});
+  A('segDP',{x1:px,x2:DX});A('segQC',{x1:qx,x2:CX});
+  A('pDot',{cx:px});A('pRing',{cx:px});A('pLab',{x:px});A('qDot',{cx:qx});A('qLab',{x:qx});
+  show('pRing',near(x,2)||near(x,4));
+  var d=dirOf(x);show('pArr',d!==0);$('pArr').setAttribute('transform','translate('+px+','+(TY+34)+') scale('+(d||1)+',1)');
+  show('hline',!!S.fl.h);A('hl',{x1:px,x2:px});A('ht',{x:px+14});
+  /* 長さの文字：線分のまん中。はしに寄りすぎたら止める */
+  A('lDP',{x:Math.min(DX-72,Math.max(AX+80,(px+DX)/2))});$('lDP').textContent='DP＝'+fT(dp)+'cm';
+  A('lBQ',{x:Math.max(AX+92,(AX+qx)/2)});$('lBQ').textContent='BQ＝'+fT(Xd)+'cm';
+  A('lQC',{x:Math.min(CX-70,(qx+CX)/2)});$('lQC').textContent='QC＝'+fT(qc)+'cm';
+  $('yread').innerHTML=Y+' ＝ <b>'+fH(y)+'</b>';
+  $('ix').innerHTML=X+' ＝ '+fH(Xd)+' 秒後';
+  var ps=pStatus(x);$('ip').className='chip '+ps.c;$('ip').textContent=ps.t;
+  $('iq').innerHTML='Q：BQ＝'+fH(Xd)+'cm';
+  $('formula').innerHTML='<div>'+Y+'＝(<span class="cP">DP</span>＋<span class="cQ">QC</span>)×2÷2'+
+    '<span style="margin:0 6px">＝</span>(<span class="cP">'+fH(dp)+'</span>＋<span class="cQ">'+fH(qc)+'</span>)×2÷2＝<span class="cY">'+fH(y)+'</span></div>';
+  /* グラフ */
+  var pts=[[0,6]];[2,4].forEach(function(b){if(x>b)pts.push([b,yOf(b)]);});pts.push([x,yOf(x)]);
+  A('gTrace',{points:pts.map(function(p){return gx(p[0])+','+gy(p[1]);}).join(' ')});
+  A('gDot',{cx:gx(x),cy:gy(yOf(x))});
+  A('gDx',{x1:gx(x),x2:gx(x),y1:gy(yOf(x)),y2:OY});A('gDy',{x1:OX,x2:gx(x),y1:gy(yOf(x)),y2:gy(yOf(x))});
+  show('gBands',!!S.fl.b);show('gFull',!!S.fl.full);show('gEnds',!!S.fl.full);show('gL83',!!S.fl.l83);show('gIx',!!S.fl.ix&&near(x,11/3));
+  /* (3) の表：いまの x の行に色 */
+  [].forEach.call(document.querySelectorAll('table.cases tr[data-a]'),function(tr){
+    tr.classList.toggle('cur',x>=+tr.dataset.a-EPS&&x<=+tr.dataset.b+EPS);});
+  if(!dragging)$('sx').value=x;}
+
+/* ---------- アニメーション ---------- */
+var last=0;
+function frame(t){var dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+  if(anim){
+    if(anim.hold>0){anim.hold-=dt;}
+    else{var to=anim.to,s=S.mul*dt,from=S.x,nx=to>from?Math.min(to,from+s):Math.max(to,from-s);
+      /* 折り返し（x＝2、4）でひと呼吸おく */
+      [2,4].forEach(function(b){if(!near(to,b)&&((from<b-EPS&&nx>=b)||(from>b+EPS&&nx<=b))){nx=b;anim.hold=.8/Math.max(1,S.mul);}});
+      S.x=nx;if(nx===to)stopAnim();}
+    dirty=true;}
+  if(dirty){dirty=false;render();}
+  requestAnimationFrame(frame);}
+
+/* ---------- 操作 ---------- */
+function setX(v){stopAnim();S.x=Math.max(0,Math.min(6,v));dirty=true;}
+/* 指で動かすとき：整数と 11/3 には吸いつく。それ以外は 0.1 きざみ */
+function snap(v){v=Math.max(0,Math.min(6,v));
+  var r=Math.round(v);if(Math.abs(v-r)<.07)return r;
+  if(Math.abs(v-11/3)<.04)return 11/3;
+  return Math.round(v*10)/10;}
+var dragging=false;
+function svgX(svg,e){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse()).x;}
+function dragOn(svg,toX){
+  svg.addEventListener('pointerdown',function(e){dragging=true;svg.setPointerCapture(e.pointerId);setX(snap(toX(svgX(svg,e))));e.preventDefault();});
+  svg.addEventListener('pointermove',function(e){if(dragging)setX(snap(toX(svgX(svg,e))));});
+  ['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(){dragging=false;dirty=true;});});}
+dragOn($('fsvg'),function(sx){return (sx-AX)/K;});
+dragOn($('gsvg'),function(sx){return (sx-OX)/GX;});
+$('sx').addEventListener('input',function(){dragging=true;setX(snap(parseFloat(this.value)));});
+$('sx').addEventListener('change',function(){dragging=false;dirty=true;});
+$('bMinus').addEventListener('click',function(){setX(Math.ceil(S.x*2-1-EPS)/2);});
+$('bPlus').addEventListener('click',function(){setX(Math.floor(S.x*2+1+EPS)/2);});
+$('bReset').addEventListener('click',function(){setX(0);});
+$('bPlay').addEventListener('click',function(){if(anim){stopAnim();return;}if(S.x>6-EPS)S.x=0;startAnim(6);});
+[].forEach.call(document.querySelectorAll('[data-sp]'),function(b){b.addEventListener('click',function(){
+  [].forEach.call(document.querySelectorAll('[data-sp]'),function(o){o.classList.toggle('on',o===b);});S.mul=parseFloat(b.dataset.sp);});});
+$('bNext').addEventListener('click',next);$('bPrev').addEventListener('click',prev);
+steps.forEach(function(s,i){var b=document.createElement('button');b.textContent=s.tab;b.addEventListener('click',function(){enter(i,0,true);});$('tabs').appendChild(b);});
+/* キーボード・プレゼン用リモコン（PageDown/PageUp を送るものが多い） */
+addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key==='Enter'){next();e.preventDefault();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){prev();e.preventDefault();}
+  else if(e.key===' '){$('bPlay').click();e.preventDefault();}});
+/* 全画面（MAXHUB のブラウザのアドレスバー・タスクバーを消す） */
+$('fs').addEventListener('click',function(){var d=document,r=d.documentElement;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
+  else{(r.requestFullscreen||r.webkitRequestFullscreen).call(r);}});
+
+enter(0,0,false);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
