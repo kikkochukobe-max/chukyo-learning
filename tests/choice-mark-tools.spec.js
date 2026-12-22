@@ -443,6 +443,30 @@ const TOOLS = [
     next: '#next',
   },
   {
+    name: '化学変化マスター',
+    url: '/learning/science/science_js2_kagaku_henka.html',
+    start: async (page) => { await page.locator('#startMix').click(); },
+    choices: '#choices .ch',
+    grade: '#grade',
+    next: '#next',
+  },
+  {
+    name: 'イオンマスター',
+    url: '/learning/science/science_js3_ion.html',
+    start: async (page) => { await page.locator('#startMix').click(); },
+    choices: '#choices .ch',
+    grade: '#grade',
+    next: '#next',
+  },
+  {
+    name: '運動とエネルギーマスター',
+    url: '/learning/science/science_js3_undou_energy.html',
+    start: async (page) => { await page.locator('#startMix').click(); },
+    choices: '#choices .ch',
+    grade: '#grade',
+    next: '#next',
+  },
+  {
     name: '現代文 文法四択問題',
     url: '/learning/japanese/japanese_js_bunpou_yontaku.html',
     start: async (page) => {

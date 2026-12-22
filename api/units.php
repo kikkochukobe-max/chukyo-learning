@@ -537,4 +537,30 @@ return [
         'sub'   => '理科・中3',
         'url'   => '/learning/science/science_js3_shizen_ningen.html',
     ],
+    // 中2「化学変化と原子・分子」。question_key はモード（bunkai/ryuushi/kigou/hannou/musubi/sanka/netsu/hozon/wariai）。
+    // 解き直しは静的問題が {id}、生成問題（電気分解の装置・分子と化学変化のモデル・化学反応式・金属と酸素の質量・グラフ・
+    // 加熱の回数・酸化銅の還元・炭酸カルシウムと塩酸）が {gen,…} で、どちらもツール側で同じ問題を作り直す（自然と人間マスターと同じ作り）
+    'science_js2_kagaku_henka' => [
+        'title' => '化学変化マスター',
+        'sub'   => '理科・中2',
+        'url'   => '/learning/science/science_js2_kagaku_henka.html',
+    ],
+    // 中3「化学変化とイオン」。question_key はモード（denkai/ion/denri/naru/denchi/seishitsu/shoutai/chuwa）。
+    // 解き直しは静的問題が {id}、生成問題（電気分解の装置・原子核と電子・イオンの化学式・電離の式・ビーカーのイオン・
+    // 金属の組み合わせの表・電池のモデル図・pH試験紙・指示薬・pH・中和のグラフとイオンの数・中和の計算）が {gen,…} で、
+    // どちらもツール側で同じ問題を作り直す（化学変化マスターと同じ作り）
+    'science_js3_ion' => [
+        'title' => 'イオンマスター',
+        'sub'   => '理科・中3',
+        'url'   => '/learning/science/science_js3_ion.html',
+    ],
+    // 中3「運動とエネルギー」。question_key はモード（suichuu/gousei/hayasa/undou/shigoto/energy/utsuri/shigen）。
+    // 解き直しは静的問題が {id}、生成問題（ばねばかりと浮力・方眼の力の合成と分解・記録タイマーのテープ・運動のグラフ・
+    // つり合いと作用反作用の図・斜面・滑車と斜面とてこ・仕事率・くいの実験の表・ジェットコースター・変換効率・発電）が
+    // {gen,…} で、どちらもツール側で同じ問題を作り直す（イオンマスターと同じ作り）
+    'science_js3_undou_energy' => [
+        'title' => '運動とエネルギーマスター',
+        'sub'   => '理科・中3',
+        'url'   => '/learning/science/science_js3_undou_energy.html',
+    ],
 ];

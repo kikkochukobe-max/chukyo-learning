@@ -90,10 +90,10 @@ $unitOrder = [
     // 中1: 生物 → 物質 → 光・音・力 → 大地
     'science_js1_seibutsu', 'science_js1_busshitsu', 'science_js1_hikari_oto_chikara', 'science_js1_lens3d',
     'science_js1_daichi',
-    // 中2: 生物のからだ → 電流 → 気象
-    'science_js2_seibutsu', 'science_js2_denryu_jikai', 'science_js2_jikaivisual', 'science_js2_kishou',
-    // 中3: イオン → 地球と宇宙 → 自然と人間
-    'science_js3_ionlab', 'science_js3_tentai', 'science_js3_shizen_ningen',
+    // 中2: 化学変化 → 生物のからだ → 電流 → 気象
+    'science_js2_kagaku_henka', 'science_js2_seibutsu', 'science_js2_denryu_jikai', 'science_js2_jikaivisual', 'science_js2_kishou',
+    // 中3: イオン → 運動とエネルギー → 地球と宇宙 → 自然と人間
+    'science_js3_ion', 'science_js3_ionlab', 'science_js3_undou_energy', 'science_js3_tentai', 'science_js3_shizen_ningen',
 
     // ---- 社会（中学は 地理 → 歴史 → 公民）----
     'social_es4_todofuken',
