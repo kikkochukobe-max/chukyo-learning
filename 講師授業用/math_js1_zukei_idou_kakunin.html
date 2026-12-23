@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>図形の移動 確認問題（アニメーション解説）｜中京個別指導学院</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- media="print" → 読めたら all：フォントの読み込みを待たずに動かす（オームの法則（すべり台）と同じ） -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!--
+  電子黒板（MAXHUB）で授業に使う解説。生徒用の学習ツールではない（learning/ に置かない＝一覧に出ない・記録もしない）。
+  中1 平面図形「直線と図形／図形の移動」の確認問題 1〜8 を、問題ごとのタブで1問ずつアニメーションで解く。
+  ・1920×1080 の舞台を画面いっぱいに拡大して映す（動く点と面積・オームの法則と同じ作り）
+  ・「つぎへ」で説明が1行ずつ出て、その行の動き（点を数えて動かす・回す・折り返す）が始まる。
+    リモコン（PageDown/→）でも進む。「もう一度」でその行の動きをやり直す
+  ・方眼の図の点の位置は教科書の図を読みとったもの。下の DATA の座標を書きかえれば図も答えも動きもそろって変わる
+-->
+<style>
+:root{--bg:#f6f1e6;--ink:#1f2d4a;--sub:#6b7280;--line:#d9cfbb;--card:#fffdf8;--ans:#C73E2E;--gold:#FEB342}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#222;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;background:var(--bg);transform-origin:0 0;overflow:hidden}
+button{font-family:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.3;cursor:default;transform:none}
+
+header{position:absolute;left:0;top:0;width:1920px;height:100px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#fff;border-bottom:4px solid var(--gold)}
+header h1{font-size:32px;line-height:1.15;white-space:nowrap}
+header h1 small{display:block;font-size:19px;color:var(--sub);font-weight:500}
+#tabs{display:flex;gap:10px;flex:1;justify-content:center}
+#tabs button{min-width:128px;height:74px;padding:0 14px;font-size:28px;font-weight:700;border-radius:16px;border:3px solid var(--line);background:#fff}
+#tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#fs{width:74px;height:74px;font-size:34px;border-radius:16px;border:3px solid var(--line);background:#fff}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px}
+#fig{position:absolute;left:24px;top:114px;width:1130px;height:804px;overflow:hidden}
+#fsvg{width:100%;height:100%;display:block}
+#panel{position:absolute;left:1170px;top:114px;width:726px;height:804px;padding:16px 22px 12px;display:flex;flex-direction:column;gap:10px}
+#pq{font-size:27px;line-height:1.5;flex:none}
+#pq .no{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:0 14px;margin-right:10px;font-weight:700}
+#subs{display:flex;gap:10px;flex:none}
+#subs button{height:66px;min-width:92px;font-size:30px;font-weight:700;border-radius:14px;border:3px solid var(--line);background:#fff}
+#subs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#qbox{flex:none;background:#fff1c9;border-radius:12px;padding:6px 16px;font-size:27px;line-height:1.45;font-weight:700}
+#qbox.all{font-size:24px;font-weight:500;background:#f3ede0}
+#lines{flex:1;min-height:0;overflow-y:auto;font-size:28px;line-height:1.4;padding-top:4px}
+#cnt{flex:none;text-align:right;font-size:20px;color:var(--sub);height:22px}
+.ln{padding-left:14px;border-left:7px solid transparent;margin-bottom:10px}
+.ln.last{border-left-color:var(--gold)}
+.ln.new{animation:fin .45s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ans{display:inline-block;border:4px solid var(--ans);color:var(--ans);border-radius:14px;padding:0 20px;font-weight:700;font-size:34px;background:#fff;margin:2px 0}
+.note{display:inline-block;font-size:25px;color:var(--sub);margin-top:4px}
+.v{font-family:"Times New Roman",serif;font-style:italic;font-size:1.15em;padding:0 .04em}
+.cR{color:#C73E2E;font-weight:700}.cB{color:#2C5F8A;font-weight:700}.cO{color:#d9622b;font-weight:700}
+.cT{color:#178a82;font-weight:700}.cP{color:#7a4fd0;font-weight:700}
+
+#bar{position:absolute;left:24px;top:932px;width:1872px;height:128px;display:flex;align-items:center;gap:14px;padding:0 16px}
+.b{height:96px;padding:0 24px;font-size:30px;font-weight:700;border-radius:18px;border:3px solid var(--line);background:#fff;white-space:nowrap}
+#bAgain{background:#e8743b;border-color:#e8743b;color:#fff;min-width:230px}
+.spd{display:flex;gap:8px}
+.spd button{height:80px;padding:0 16px;font-size:26px;font-weight:700;border-radius:16px;border:3px solid var(--line);background:#fff}
+.spd button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#bNext{background:var(--ink);border-color:var(--ink);color:#fff;min-width:250px}
+#bPrev{min-width:170px}
+.grow{flex:1}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <h1>図形の移動 確認問題<small>中1 平面図形｜直線と図形・図形の移動　アニメーション解説</small></h1>
+    <div id="tabs"></div>
+    <button id="fs" title="全画面">⛶</button>
+  </header>
+  <div id="fig" class="card">
+    <svg id="fsvg" viewBox="0 0 1130 804" font-family='"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDGothic",sans-serif'></svg>
+  </div>
+  <div id="panel" class="card">
+    <div id="pq"></div>
+    <div id="subs"></div>
+    <div id="qbox"></div>
+    <div id="lines"></div>
+    <div id="cnt"></div>
+  </div>
+  <div id="bar" class="card">
+    <button id="bTop" class="b">⏮ 問題のはじめ</button>
+    <button id="bAgain" class="b">↻ もう一度</button>
+    <div class="spd"><button data-sp="0.5">ゆっくり</button><button data-sp="1" class="on">ふつう</button><button data-sp="2">はやい</button></div>
+    <div class="grow"></div>
+    <button id="bPrev" class="b">◀ もどる</button>
+    <button id="bNext" class="b">つぎへ ▶</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var st=$('stage');
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);
+  st.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')';}
+addEventListener('resize',fit);fit();
+document.addEventListener('contextmenu',function(e){e.preventDefault();});
+
+/* =====================================================================
+   図の座標（方眼の1目もり＝1。y は上が正）。教科書の図とちがうときはここを直す
+   ===================================================================== */
+var DATA={
+  p2:{A:[4,6],B:[2,3],C:[7,2],D:[7,6],M:[4,8],N:[12,9],grid:[0,17,0,10]},
+  p3a:{O:[0,0],A:[-6,5],B:[-7,0],C:[-2,0],D:[-3,4],grid:[-8,7,-1,8]},
+  p3b:{O:[0,0],A:[-6,2],B:[-5,-2],C:[-2,-3],D:[-3,1],grid:[-7,7,-4,4]},
+  p4:{rA:6.2,degA:33,rB:4,turn:100},
+  p5:{A:[-6,7],B:[-7,3],C:[-3,1],D:[-2,6],lx:0,grid:[-8,8,0,8]},
+  p6:{O:[0,0],A:[-4,4],B:[-5,2],C:[-2,0],D:[-1,4],M:[4,6],N:[7,0],lx:1,grid:[-6,8,-6,7]}
+};
+
+/* ---------- 共通の道具 ---------- */
+var NS='http://www.w3.org/2000/svg',svg=$('fsvg'),D2R=Math.PI/180;
+var C={ink:'#1f2d4a',red:'#C73E2E',blue:'#2C5F8A',or:'#e8743b',teal:'#1f9e95',pur:'#7a4fd0',gold:'#e0951a',sub:'#8b877c'};
+function el(tag,at,par,txt){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;(par||svg).appendChild(e);return e;}
+function A(e,o){for(var k in o)e.setAttribute(k,o[k]);return e;}
+function lerp(a,b,p){return a+(b-a)*p;}
+function r1(v){return Math.round(v*10)/10;}
+function pts(arr){return arr.map(function(p){return r1(p[0])+','+r1(p[1]);}).join(' ');}
+function ease(p){return p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;}
+function cent(ps){var x=0,y=0;ps.forEach(function(p){x+=p[0];y+=p[1];});return [x/ps.length,y/ps.length];}
+function outward(p,cn,d){var vx=p[0]-cn[0],vy=p[1]-cn[1],L=Math.sqrt(vx*vx+vy*vy)||1;return [p[0]+vx/L*d,p[1]+vy/L*d];}
+function unit(a,b){var vx=b[0]-a[0],vy=b[1]-a[1],L=Math.sqrt(vx*vx+vy*vy)||1;return [vx/L,vy/L];}
+function perim(sp){var s=0;for(var i=0;i<sp.length;i++){var a=sp[i],b=sp[(i+1)%sp.length];s+=Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]));}return s;}
+/* 画面上の円弧の点列（o＝画面の点、r＝px、角度は数学の向き＝反時計まわりが正） */
+function sArc(o,r,a0,a1){var ps=[],n=Math.max(2,Math.ceil(Math.abs(a1-a0)/3));
+  for(var i=0;i<=n;i++){var a=(a0+(a1-a0)*i/n)*D2R;ps.push([o[0]+r*Math.cos(a),o[1]-r*Math.sin(a)]);}return ps;}
+function rmark(o,u,w,s){return [[o[0]+u[0]*s,o[1]+u[1]*s],[o[0]+u[0]*s+w[0]*s,o[1]+u[1]*s+w[1]*s],[o[0]+w[0]*s,o[1]+w[1]*s]];}
+function txt(layer,p,s,o){o=o||{};return el('text',{x:r1(p[0]),y:r1(p[1]),'font-size':o.fs||40,'font-weight':700,fill:o.col||C.ink,
+  'text-anchor':o.anc||'middle','dominant-baseline':'central',stroke:'#fffdf8','stroke-width':o.sw!=null?o.sw:8,'paint-order':'stroke','stroke-linejoin':'round'},layer,s);}
+function itxt(layer,p,s,col,fs){var t=txt(layer,p,s,{col:col||C.ink,fs:fs||44});A(t,{'font-family':'"Times New Roman",serif','font-style':'italic','font-weight':'normal'});return t;}
+
+/* ---------- タイムライン：その行の動きを時刻つきで並べる ----------
+   instant（もどる・開き直し）のときは最後の形だけを順にあてる＝動かした結果と同じになる */
+function TL(){this.items=[];this.t=0;}
+TL.prototype.at=function(t0,dur,fn,lin){this.items.push({t0:t0,dur:dur,fn:fn,lin:!!lin,done:false,k:this.items.length});return t0+dur;};
+TL.prototype.sort=function(){this.items.sort(function(a,b){return a.t0-b.t0||a.k-b.k;});};
+TL.prototype.flush=function(){this.sort();this.items.forEach(function(it){if(!it.done){it.done=true;it.fn(1);}});};
+TL.prototype.tick=function(dt){this.t+=dt;var t=this.t,busy=false;
+  this.items.forEach(function(it){if(it.done)return;if(t<it.t0){busy=true;return;}
+    var p=it.dur>0?Math.min(1,(t-it.t0)/it.dur):1;it.fn(it.lin?p:ease(p));if(p>=1)it.done=true;else busy=true;});
+  return busy;};
+
+/* ---------- 図の土台 ---------- */
+function newCtx(){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var c={E:{}};
+  ['gGrid','gHL','gBase','gMain','gAux','gGhost','gTop'].forEach(function(n){c[n]=el('g',{},svg);});
+  return c;}
+/* 数学の座標→画面。nogrid でなければ方眼もかく */
+function mkGrid(c,x0,x1,y0,y1,o){o=o||{};var W=1130,H=804,pd=o.pad||46;
+  var cell=Math.min((W-2*pd)/(x1-x0),(H-2*pd)/(y1-y0));if(o.max)cell=Math.min(cell,o.max);
+  var ox=(W-cell*(x1-x0))/2-x0*cell,oy=(H-cell*(y1-y0))/2+y1*cell;
+  c.cell=cell;c.P=function(p){return [ox+p[0]*cell,oy-p[1]*cell];};
+  if(o.nogrid)return;
+  var a=c.P([x0,y1]),g,x,y,b;
+  el('rect',{x:a[0],y:a[1],width:cell*(x1-x0),height:cell*(y1-y0),fill:'#fff'},c.gGrid);
+  g=el('g',{stroke:'#ddd5c3','stroke-width':2},c.gGrid);
+  for(x=x0;x<=x1;x++){a=c.P([x,y0]);b=c.P([x,y1]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1]},g);}
+  for(y=y0;y<=y1;y++){a=c.P([x0,y]);b=c.P([x1,y]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1]},g);}
+  a=c.P([x0,y1]);el('rect',{x:a[0],y:a[1],width:cell*(x1-x0),height:cell*(y1-y0),fill:'none',stroke:'#c9bfa8','stroke-width':3},c.gGrid);}
+/* 多角形（頂点の名前つき）。名前は重心から外へ */
+function poly(c,layer,mp,names,col,o){o=o||{};var sp=mp.map(c.P),cn=cent(sp),r={sp:sp,dots:[],labs:[]};
+  r.pg=el('polygon',{points:pts(sp),fill:o.fill||'none','fill-opacity':o.fo!=null?o.fo:.12,stroke:col,'stroke-width':o.sw||5,'stroke-linejoin':'round'},layer);
+  if(names)sp.forEach(function(p,i){r.dots.push(el('circle',{cx:p[0],cy:p[1],r:7,fill:col},layer));
+    r.labs.push(txt(c.gTop,outward(p,cn,o.ld||36),names[i],{col:col}));});
+  return r;}
+function dotLab(c,mp,name,col,off){var p=c.P(mp);el('circle',{cx:p[0],cy:p[1],r:8,fill:col||C.ink},c.gBase);
+  return txt(c.gTop,[p[0]+off[0],p[1]+off[1]],name,{col:col||C.ink});}
+function arrow(layer,p1,p2,col,sw){var u=unit(p1,p2),n=[-u[1],u[0]],L=22,Wd=11;
+  var b=[p2[0]-u[0]*L,p2[1]-u[1]*L];
+  el('line',{x1:p1[0],y1:p1[1],x2:b[0],y2:b[1],stroke:col,'stroke-width':sw||4},layer);
+  return el('polygon',{points:pts([p2,[b[0]+n[0]*Wd,b[1]+n[1]*Wd],[b[0]-n[0]*Wd,b[1]-n[1]*Wd]]),fill:col},layer);}
+/* 回る向きの矢印（o＝画面の中心、角度は数学の向き。a1<a0 なら時計まわり） */
+function turnArrow(layer,o,r,a0,a1,col){var ps=sArc(o,r,a0,a1),e=ps[ps.length-1],a=a1*D2R,sg=a1>a0?1:-1;
+  var t=[sg*-Math.sin(a),sg*-Math.cos(a)],n=[-t[1],t[0]];
+  var g=el('g',{},layer);
+  el('polyline',{points:pts(ps),fill:'none',stroke:col,'stroke-width':5,'stroke-linecap':'round'},g);
+  el('polygon',{points:pts([[e[0]+t[0]*18,e[1]+t[1]*18],[e[0]-t[0]*6+n[0]*12,e[1]-t[1]*6+n[1]*12],[e[0]-t[0]*6-n[0]*12,e[1]-t[1]*6-n[1]*12]]),fill:col},g);
+  return g;}
+
+/* ---------- 動きの部品 ---------- */
+function fadeIn(tl,t,els,dur){els=[].concat(els);els.forEach(function(e){e.setAttribute('opacity',0);});
+  return tl.at(t,dur||.4,function(p){els.forEach(function(e){e.setAttribute('opacity',p);});});}
+function fadeOut(tl,t,els,dur){els=[].concat(els);return tl.at(t,dur||.4,function(p){els.forEach(function(e){e.setAttribute('opacity',1-p);});});}
+/* 点めつ（3回）。終わると opacity 1 にもどる */
+function flash(tl,t,els,dur){els=[].concat(els);return tl.at(t,dur||1.5,function(p){var o=(.6+.4*Math.cos(p*Math.PI*6)).toFixed(2);els.forEach(function(e){e.setAttribute('opacity',o);});},true);}
+/* 太い色の線を p1 から p2 へのばす（画面の点） */
+function hl(c,tl,t,p1,p2,col,dur){var e=el('line',{x1:p1[0],y1:p1[1],x2:p1[0],y2:p1[1],stroke:col,'stroke-width':16,'stroke-linecap':'round','stroke-opacity':.45},c.gHL);
+  return tl.at(t,dur||.6,function(p){A(e,{x2:lerp(p1[0],p2[0],p),y2:lerp(p1[1],p2[1],p)});});}
+function emph(tl,t,lab,col){return tl.at(t,.35,function(p){A(lab,{fill:col,'font-size':40+14*p});});}
+function fillTo(tl,t,e,op,dur){e.setAttribute('fill-opacity',0);return tl.at(t,dur||.5,function(p){e.setAttribute('fill-opacity',op*p);});}
+/* 答えの点（ぽんと出る）。cen＝その図形の重心（数学の座標）。名前はそこから外へ */
+function mark(c,tl,t,mp,name,col,cen,ld){var p=c.P(mp),d=el('circle',{cx:p[0],cy:p[1],r:9,fill:col,opacity:0},c.gMain);
+  var lp=cen?outward(p,c.P(cen),ld||38):[p[0]+26,p[1]-28];var l=txt(c.gTop,lp,name,{col:col});l.setAttribute('opacity',0);
+  return tl.at(t,.45,function(q){A(d,{opacity:q,r:9+12*(1-q)});l.setAttribute('opacity',q);});}
+/* 答えの図形を一筆でかく（頂点の点と名前は mark でかき終わっている前提） */
+function drawAns(c,tl,t,mp,col){var r=poly(c,c.gMain,mp,null,col,{fill:col,fo:0}),len=perim(r.sp);
+  A(r.pg,{'stroke-dasharray':len.toFixed(1),'stroke-dashoffset':len.toFixed(1)});
+  var e=tl.at(t,1.3,function(p){r.pg.setAttribute('stroke-dashoffset',(len*(1-p)).toFixed(1));if(p>=1)r.pg.removeAttribute('stroke-dasharray');});
+  return tl.at(e,.4,function(p){r.pg.setAttribute('fill-opacity',.13*p);});}
+function dirWord(v){return v[0]>0?'右へ':v[0]<0?'左へ':v[1]>0?'上へ':'下へ';}
+/* 方眼の目もりを数えながら点を動かす（legs＝[[右左,0],[0,上下]]…）。ラベルは「右へ1、2、…8」と数が増える */
+function lPath(c,tl,t,a,legs,col,o){o=o||{};var cur=a.slice(),T=t,sp=o.fast?.06:.13;
+  var dot=el('circle',{r:12,fill:col,stroke:'#fff','stroke-width':4,opacity:0},c.gTop);
+  var made=[];
+  legs.forEach(function(v,i){var n=Math.abs(v[0])+Math.abs(v[1]);if(!n)return;
+    var s=cur.slice(),e=[cur[0]+v[0],cur[1]+v[1]],S0=c.P(s),E0=c.P(e);
+    var ln=el('line',{x1:S0[0],y1:S0[1],x2:S0[0],y2:S0[1],stroke:col,'stroke-width':o.sw||7,'stroke-linecap':'round',opacity:0},c.gAux);made.push(ln);
+    var lab=null,w=(o.words&&o.words[i]!=null)?o.words[i]:dirWord(v);
+    if(!o.nolab){var hz=v[0]!==0,side=(o.side&&o.side[i])||1,m=[(S0[0]+E0[0])/2,(S0[1]+E0[1])/2];
+      lab=txt(c.gTop,hz?[m[0],m[1]-side*30]:[m[0]+side*18,m[1]],'',{col:col,fs:30,anc:hz?'middle':(side>0?'start':'end'),sw:7});}
+    var dur=.2+n*sp;
+    tl.at(T,dur,function(p){A(ln,{opacity:1,x2:lerp(S0[0],E0[0],p),y2:lerp(S0[1],E0[1],p)});A(dot,{opacity:1,cx:lerp(S0[0],E0[0],p),cy:lerp(S0[1],E0[1],p)});
+      if(lab)lab.textContent=w+Math.min(n,Math.floor(p*n+1e-6));},true);
+    T+=dur+(o.fast?.05:.2);cur=e;});
+  tl.at(T,.25,function(p){dot.setAttribute('opacity',1-p);});
+  /* まとめて動かす点（fast）の補助線は、かき終わったら薄くする（図が線だらけにならないように） */
+  if(o.fade!=null?o.fade:o.fast)tl.at(T+.2,.5,function(p){made.forEach(function(e){e.setAttribute('opacity',1-.75*p);});});
+  return {end:T,p:cur};}
+/* 時計まわりに deg 度まわしたベクトル（方眼の目もり） */
+function rotV(v,deg){var r=deg*D2R,cs=Math.cos(r),sn=Math.sin(r);return [Math.round(v[0]*cs+v[1]*sn),Math.round(-v[0]*sn+v[1]*cs)];}
+/* O から a へのカギ形（横→たて）を、O を中心に時計まわりに deg 度まわして、行き先に点をうつ */
+function rotL(c,tl,t,O,a,deg,col,name,cen,o){o=o||{};
+  var v=[a[0]-O[0],a[1]-O[1]],legs=[[v[0],0],[0,v[1]]],T=t;
+  if(!o.noL)T=lPath(c,tl,T,O,legs,col,o).end;
+  var Os=c.P(O),g=el('g',{opacity:0},c.gAux),cur=O.slice();
+  legs.forEach(function(l){if(!l[0]&&!l[1])return;var s=c.P(cur);cur=[cur[0]+l[0],cur[1]+l[1]];var e=c.P(cur);
+    el('line',{x1:s[0],y1:s[1],x2:e[0],y2:e[1],stroke:col,'stroke-width':o.sw||7,'stroke-linecap':'round','stroke-opacity':.85},g);});
+  var as=c.P(a);el('line',{x1:Os[0],y1:Os[1],x2:as[0],y2:as[1],stroke:col,'stroke-width':3,'stroke-dasharray':'8 7'},g);
+  el('circle',{cx:as[0],cy:as[1],r:10,fill:col},g);
+  var arc=el('polyline',{fill:'none',stroke:col,'stroke-width':3,'stroke-dasharray':'6 8'},c.gAux);
+  var R=Math.sqrt(v[0]*v[0]+v[1]*v[1])*c.cell,a0=Math.atan2(v[1],v[0])/D2R,dur=o.fast?.9:1.8;
+  tl.at(T,dur,function(p){A(g,{opacity:1,transform:'rotate('+(deg*p).toFixed(2)+' '+r1(Os[0])+' '+r1(Os[1])+')'});
+    arc.setAttribute('points',pts(sArc(Os,R,a0,a0-deg*p)));});
+  T+=dur;
+  if(!o.nolab){var L1=rotV([v[0],0],deg),L2=rotV([0,v[1]],deg),p0=O,p1=[O[0]+L1[0],O[1]+L1[1]],p2=[p1[0]+L2[0],p1[1]+L2[1]],labs=[];
+    [[p0,p1,L1],[p1,p2,L2]].forEach(function(s,i){var n=Math.abs(s[2][0])+Math.abs(s[2][1]);if(!n)return;
+      var S0=c.P(s[0]),E0=c.P(s[1]),m=[(S0[0]+E0[0])/2,(S0[1]+E0[1])/2],hz=s[2][0]!==0,sd=(o.side2&&o.side2[i])||1;
+      labs.push(txt(c.gTop,hz?[m[0],m[1]-sd*30]:[m[0]+sd*18,m[1]],dirWord(s[2])+n,{col:col,fs:30,anc:hz?'middle':(sd>0?'start':'end'),sw:7}));});
+    fadeIn(tl,T-.2,labs);}
+  var b=rotV(v,deg);
+  if(o.fast)tl.at(T+.3,.5,function(p){var q=1-.75*p;g.setAttribute('opacity',q);arc.setAttribute('opacity',q);});
+  return mark(c,tl,T,[O[0]+b[0],O[1]+b[1]],name,o.ansCol||C.red,cen);}
+/* たての直線 x＝lx で線対称：ℓ まで数えて、同じ数だけ向こうへ */
+function reflV(c,tl,t,a,lx,col,name,cen,o){o=o||{};var d=lx-a[0];
+  var r=lPath(c,tl,t,a,[[d,0]],col,{words:['ℓまで'],nolab:o.nolab,fast:o.fast});
+  var axs=c.P([lx,a[1]]),sg=d>0?1:-1,sz=15;
+  var ra=el('polyline',{points:pts([[axs[0]-sg*sz,axs[1]],[axs[0]-sg*sz,axs[1]-sz],[axs[0],axs[1]-sz]]),fill:'none',stroke:col,'stroke-width':3,opacity:0},c.gAux);
+  var T=tl.at(r.end-.15,.3,function(p){ra.setAttribute('opacity',p);});
+  var r2=lPath(c,tl,T,[lx,a[1]],[[d,0]],col,{words:['さらに'],nolab:o.nolab,fast:o.fast});
+  if(o.fast)tl.at(r2.end+.2,.5,function(p){ra.setAttribute('opacity',1-.75*p);});
+  return mark(c,tl,r2.end,[lx+d,a[1]],name,o.ansCol||C.red,cen);}
+/* 点線の「影」の図形を動かして、答えに重なることを見せる */
+function ghost(c,mp,col){var g=el('g',{opacity:0},c.gGhost);
+  el('polygon',{points:pts(mp.map(c.P)),fill:col,'fill-opacity':.22,stroke:col,'stroke-width':5,'stroke-dasharray':'12 8','stroke-linejoin':'round'},g);return g;}
+function ghostRun(tl,t,g,dur,tf,keep){g.setAttribute('opacity',0);tl.at(t,.3,function(p){g.setAttribute('opacity',p);});
+  var e=tl.at(t+.3,dur,function(p){g.setAttribute('transform',tf(p));});
+  return keep?e:tl.at(e+.5,.5,function(p){g.setAttribute('opacity',1-p);});}
+function tfMove(dx,dy){return function(p){return 'translate('+r1(dx*p)+','+r1(dy*p)+')';};}
+function tfRot(deg,o,from){from=from||0;return function(p){return 'rotate('+(from+deg*p).toFixed(2)+' '+r1(o[0])+' '+r1(o[1])+')';};}
+function tfFlipV(lx){return function(p){return 'translate('+r1(lx)+',0) scale('+Math.cos(Math.PI*p).toFixed(3)+',1) translate('+r1(-lx)+',0)';};}
+function tfFlipH(ly){return function(p){return 'translate(0,'+r1(ly)+') scale(1,'+Math.cos(Math.PI*p).toFixed(3)+') translate(0,'+r1(-ly)+')';};}
+function addV(a,v){return [a[0]+v[0],a[1]+v[1]];}
+function refl(a,lx){return [2*lx-a[0],a[1]];}
+function sym(a,o){return [2*o[0]-a[0],2*o[1]-a[1]];}
+
+var V=function(s){return '<span class="v">'+s+'</span>';},X=V('x'),Y=V('y');
+function ANS(s,note){return '<span class="ans">答え　'+s+'</span>'+(note?'<br><span class="note">'+note+'</span>':'');}
+
+/* =====================================================================
+   問題1　平行四辺形と角・位置関係
+   ===================================================================== */
+var P1={tab:'問題1',
+ stmt:'図の四角形ABCDは平行四辺形です。この図について、次の問いに答えなさい。',
+ subs:[X+' の角を記号で表しなさい。',Y+' の角と大きさの等しい角を記号で表しなさい。',X+' の角と '+Y+' の角をふくむ三角形を記号で表しなさい。',
+   '辺ABとDCの位置関係を記号で表しなさい。','線分ACとBEの位置関係を記号で表しなさい。','直線ADと直線BCとの距離を表す線分をいいなさい。'],
+ build:function(c){
+  mkGrid(c,-14,139,-18,92,{nogrid:true});
+  var M={A:[25,75],B:[0,0],C:[100,0],D:[125,75],E:[75,75],H:[25,0],K:[50,50],O:[62.5,37.5]},s={},k;
+  for(k in M)s[k]=c.P(M[k]);c.s=s;
+  el('polygon',{points:pts([s.A,s.D,s.C,s.B]),fill:'none',stroke:C.ink,'stroke-width':5,'stroke-linejoin':'round'},c.gBase);
+  [['A','C'],['B','E'],['A','H']].forEach(function(e){el('line',{x1:s[e[0]][0],y1:s[e[0]][1],x2:s[e[1]][0],y2:s[e[1]][1],stroke:C.ink,'stroke-width':4},c.gBase);});
+  c.raH=el('polyline',{points:pts(rmark(s.H,unit(s.H,s.A),unit(s.H,s.C),24)),fill:'none',stroke:C.ink,'stroke-width':3},c.gBase);
+  c.raK=el('polyline',{points:pts(rmark(s.K,unit(s.K,s.E),unit(s.K,s.C),22)),fill:'none',stroke:C.ink,'stroke-width':3},c.gBase);
+  c.arcX=el('polyline',{points:pts(sArc(s.D,48,180,251.57)),fill:'none',stroke:C.ink,'stroke-width':3},c.gBase);
+  c.arcY=el('polyline',{points:pts(sArc(s.A,58,-45,0)),fill:'none',stroke:C.ink,'stroke-width':3},c.gBase);
+  c.tX=itxt(c.gTop,sArc(s.D,84,214,214)[0],'x');
+  c.tY=itxt(c.gTop,sArc(s.A,94,-22.5,-22.5)[0],'y');
+  c.L={A:txt(c.gTop,[s.A[0]-8,s.A[1]-36],'A'),E:txt(c.gTop,[s.E[0],s.E[1]-36],'E'),D:txt(c.gTop,[s.D[0]+18,s.D[1]-32],'D'),
+       B:txt(c.gTop,[s.B[0]-24,s.B[1]+30],'B'),H:txt(c.gTop,[s.H[0],s.H[1]+38],'H'),C:txt(c.gTop,[s.C[0]+22,s.C[1]+30],'C')};
+ },
+ steps:[
+  {q:-1,h:'AD∥BC、AB∥DC の平行四辺形。'+X+'・'+Y+' の角と、2つの直角の印を図でたしかめよう。',
+   act:function(c,tl){flash(tl,0,[c.arcX,c.tX]);flash(tl,.6,[c.arcY,c.tY]);flash(tl,1.2,[c.raH,c.raK]);}},
+  /* (1) */
+  {q:0,h:X+' は <b>頂点 D</b> の角。D から出る 2本の辺 <span class="cO">DA・DC</span> ではさまれている',
+   act:function(c,tl){var s=c.s;hl(c,tl,0,s.D,s.A,C.or);hl(c,tl,.3,s.D,s.C,C.or);
+     c.E.wx=el('polygon',{points:pts([s.D].concat(sArc(s.D,48,180,251.57))),fill:C.or,'fill-opacity':0},c.gHL);fillTo(tl,.6,c.E.wx,.4);}},
+  {q:0,h:'角は「∠」と 3つの文字で書く。<b>頂点 D をまん中</b>にして A→D→C と読む → <b>∠ADC</b>',
+   act:function(c,tl){var s=c.s,dot=el('circle',{r:13,fill:C.or,stroke:'#fff','stroke-width':4,opacity:0},c.gTop);
+     tl.at(0,2,function(p){var q=p<.5?p/.5:(p-.5)/.5,a=p<.5?s.A:s.D,b=p<.5?s.D:s.C;A(dot,{opacity:p<1?1:0,cx:lerp(a[0],b[0],q),cy:lerp(a[1],b[1],q)});},true);
+     emph(tl,0,c.L.A,C.or);emph(tl,1,c.L.D,C.or);emph(tl,2,c.L.C,C.or);}},
+  {q:0,h:ANS('∠ADC','∠CDA と書いてもよい（D がまん中なら OK）'),act:function(c,tl){flash(tl,0,[c.arcX,c.tX]);}},
+  /* (2) */
+  {q:1,h:Y+' は <b>頂点 A</b> の角。辺 AD と 線分 AC ではさまれている → <span class="cP">∠DAC</span>',
+   act:function(c,tl){var s=c.s;hl(c,tl,0,s.A,s.D,C.pur);hl(c,tl,.3,s.A,s.C,C.pur);
+     c.E.wy=el('polygon',{points:pts([s.A].concat(sArc(s.A,58,-45,0))),fill:C.pur,'fill-opacity':0},c.gHL);fillTo(tl,.6,c.E.wy,.4);}},
+  {q:1,h:'平行四辺形は、<b>対角線の交点を中心に 180° 回す</b>と もとの形にぴったり重なる（点対称な図形）',
+   act:function(c,tl){var s=c.s;
+     var bd=el('line',{x1:s.B[0],y1:s.B[1],x2:s.D[0],y2:s.D[1],stroke:C.teal,'stroke-width':3,'stroke-dasharray':'10 8'},c.gAux);fadeIn(tl,0,bd);
+     var o=el('circle',{cx:s.O[0],cy:s.O[1],r:10,fill:C.teal},c.gTop);fadeIn(tl,.2,o);
+     var g=el('g',{opacity:0},c.gGhost);
+     el('polygon',{points:pts([s.A,s.D,s.C,s.B]),fill:C.teal,'fill-opacity':.12,stroke:C.teal,'stroke-width':5,'stroke-dasharray':'12 8'},g);
+     el('polygon',{points:pts([s.A].concat(sArc(s.A,58,-45,0))),fill:C.pur,'fill-opacity':.6},g);
+     c.E.g=g;ghostRun(tl,.6,g,2.2,tfRot(180,s.O),true);}},
+  {q:1,h:'A は C へ、D は B へ移る → <span class="cP">∠DAC</span> は <span class="cP">∠BCA</span> にぴったり重なる',
+   act:function(c,tl){var s=c.s;fadeOut(tl,0,c.E.g,.6);
+     var w=el('polygon',{points:pts([s.C].concat(sArc(s.C,58,135,180))),fill:C.pur,'fill-opacity':0},c.gHL);fillTo(tl,.3,w,.45);
+     hl(c,tl,.3,s.C,s.B,C.pur);hl(c,tl,.5,s.C,s.A,C.pur);emph(tl,.8,c.L.B,C.pur);emph(tl,1,c.L.C,C.pur);emph(tl,1.2,c.L.A,C.pur);}},
+  {q:1,h:ANS('∠BCA','∠ACB でもよい。中2 で「平行線の錯角は等しい」として もう一度習う')},
+  /* (3) */
+  {q:2,h:X+'＝∠ADC、'+Y+'＝∠DAC。どちらの角も <b>A・C・D の 3つの点</b> でできている',
+   act:function(c,tl){var s=c.s;
+     var wx=el('polygon',{points:pts([s.D].concat(sArc(s.D,48,180,251.57))),fill:C.or,'fill-opacity':0},c.gHL);fillTo(tl,0,wx,.4);
+     var wy=el('polygon',{points:pts([s.A].concat(sArc(s.A,58,-45,0))),fill:C.pur,'fill-opacity':0},c.gHL);fillTo(tl,.3,wy,.4);
+     emph(tl,.6,c.L.A,C.red);emph(tl,.8,c.L.C,C.red);emph(tl,1,c.L.D,C.red);}},
+  {q:2,h:'A・C・D を結んだ三角形の中に、'+X+' も '+Y+' も入っている',
+   act:function(c,tl){var s=c.s;var t=el('polygon',{points:pts([s.A,s.C,s.D]),fill:'#FEB342','fill-opacity':0,stroke:C.red,'stroke-width':6,'stroke-linejoin':'round',opacity:0},c.gHL);
+     tl.at(0,.8,function(p){A(t,{opacity:1,'fill-opacity':.4*p,'stroke-opacity':p});});}},
+  {q:2,h:ANS('△ACD','頂点の順は △ADC・△CAD などでもよい')},
+  /* (4) */
+  {q:3,h:'平行四辺形は、<b>向かい合う辺が平行</b>',
+   act:function(c,tl){var s=c.s;hl(c,tl,0,s.A,s.B,C.teal);hl(c,tl,.3,s.D,s.C,C.teal);}},
+  {q:3,h:'辺AB を 右へ平行移動すると、辺DC にぴったり重なる → 向きが同じ＝<b>平行</b>',
+   act:function(c,tl){var s=c.s,g=el('g',{opacity:0},c.gGhost);
+     el('line',{x1:s.A[0],y1:s.A[1],x2:s.B[0],y2:s.B[1],stroke:C.teal,'stroke-width':8,'stroke-dasharray':'14 8','stroke-linecap':'round'},g);
+     ghostRun(tl,0,g,1.8,tfMove(s.C[0]-s.B[0],0));}},
+  {q:3,h:ANS('AB∥DC','「∥」は 平行 を表す記号')},
+  /* (5) */
+  {q:4,h:'AC と BE が交わるところに <b>直角の印</b> → 垂直に交わっている',
+   act:function(c,tl){var s=c.s;hl(c,tl,0,s.A,s.C,C.blue);hl(c,tl,.3,s.B,s.E,C.blue);flash(tl,.8,c.raK);
+     var sq=el('polygon',{points:pts([s.K].concat(rmark(s.K,unit(s.K,s.E),unit(s.K,s.C),22))),fill:C.red,'fill-opacity':0},c.gHL);fillTo(tl,.8,sq,.5);}},
+  {q:4,h:ANS('AC⊥BE','「⊥」は 垂直 を表す記号')},
+  /* (6) */
+  {q:5,h:'平行な2直線の <b>距離</b>＝一方の直線上の点から、もう一方の直線にひいた <b>垂線の長さ</b>。どこではかっても同じ長さ',
+   act:function(c,tl){var s=c.s,P=c.P;hl(c,tl,0,s.A,s.D,C.teal,.4);hl(c,tl,0,s.B,s.C,C.teal,.4);
+     var g=el('g',{opacity:0},c.gAux),ln=el('line',{y1:s.A[1],y2:s.B[1],stroke:C.teal,'stroke-width':6,'stroke-dasharray':'12 8'},g);
+     var t1=el('line',{y1:s.A[1],y2:s.A[1],stroke:C.teal,'stroke-width':5},g),t2=el('line',{y1:s.B[1],y2:s.B[1],stroke:C.teal,'stroke-width':5},g);
+     var lb=txt(g,[0,(s.A[1]+s.B[1])/2],'どこでも同じ長さ',{col:'#178a82',fs:28,anc:'start'});
+     fadeIn(tl,.5,g,.3);
+     tl.at(.6,3,function(p){var x=lerp(92,25,p),sx=P([x,0])[0];A(ln,{x1:sx,x2:sx});A(t1,{x1:sx-14,x2:sx+14});A(t2,{x1:sx-14,x2:sx+14});A(lb,{x:sx+16,opacity:p<1?1:0});});}},
+  {q:5,h:'図で AD から BC へ <b>垂直にひかれている線分</b>は AH（H に直角の印）',
+   act:function(c,tl){var s=c.s;hl(c,tl,0,s.A,s.H,C.red,.8);flash(tl,.6,c.raH);emph(tl,.6,c.L.A,C.red);emph(tl,.8,c.L.H,C.red);}},
+  {q:5,h:ANS('線分AH','AH の長さが、直線ADと直線BCとの距離')}
+ ]};
+
+/* =====================================================================
+   問題2　平行移動（矢印MN）
+   ===================================================================== */
+var D2=DATA.p2,V2=[D2.N[0]-D2.M[0],D2.N[1]-D2.M[1]];
+var P2={tab:'問題2',stmt:'四角形ABCDを矢印MNの方向に、その長さだけ平行移動した四角形EFGHをかきなさい。',subs:[],
+ build:function(c){var g=D2.grid;mkGrid(c,g[0],g[1],g[2],g[3]);
+  poly(c,c.gBase,[D2.A,D2.B,D2.C,D2.D],['A','B','C','D'],C.ink);
+  var m=c.P(D2.M),n=c.P(D2.N);c.E.mn=el('g',{},c.gBase);arrow(c.E.mn,m,n,C.ink,4);
+  el('circle',{cx:m[0],cy:m[1],r:6,fill:C.ink},c.E.mn);
+  txt(c.gTop,[m[0]-32,m[1]],'M');txt(c.gTop,[n[0],n[1]-36],'N');
+  c.T=[D2.A,D2.B,D2.C,D2.D].map(function(p){return addV(p,V2);});c.cen=cent(c.T);},
+ steps:[
+  {q:0,h:'<b>平行移動</b>：図形を、決まった方向に 決まった長さだけ ずらす移動。どの点も <b>矢印MN と同じだけ</b> 動く',
+   act:function(c,tl){flash(tl,0,c.E.mn);}},
+  {q:0,h:'まず 矢印MN を方眼で読む → M から <span class="cB">'+dirWord([V2[0],0])+Math.abs(V2[0])+'、'+dirWord([0,V2[1]])+Math.abs(V2[1])+'</span>',
+   act:function(c,tl){lPath(c,tl,0,D2.M,[[V2[0],0],[0,V2[1]]],C.blue);}},
+  {q:0,h:'点A を 同じだけ動かした点が <span class="cR">E</span>',
+   act:function(c,tl){var r=lPath(c,tl,0,D2.A,[[V2[0],0],[0,V2[1]]],C.or,{side:[-1,1]});mark(c,tl,r.end,c.T[0],'E',C.red,c.cen);}},
+  {q:0,h:'B・C・D も 同じだけ動かす → <span class="cR">F・G・H</span>',
+   act:function(c,tl){[1,2,3].forEach(function(i,k){var r=lPath(c,tl,k*.6,[D2.A,D2.B,D2.C,D2.D][i],[[V2[0],0],[0,V2[1]]],C.or,{fast:true,nolab:true});
+     mark(c,tl,r.end,c.T[i],'EFGH'.charAt(i),C.red,c.cen);});}},
+  {q:0,h:'E→F→G→H→E の順に結ぶ',act:function(c,tl){drawAns(c,tl,0,c.T,C.red);}},
+  {q:0,h:'たしかめ：ABCD を MN の方向にすべらせると EFGH に重なる。<span class="cT">AE・BF・CG・DH</span> は MN と平行で 長さも等しい',
+   act:function(c,tl){[D2.A,D2.B,D2.C,D2.D].forEach(function(p,i){var a=c.P(p),b=c.P(c.T[i]);
+       var l=el('line',{x1:a[0],y1:a[1],x2:a[0],y2:a[1],stroke:C.teal,'stroke-width':4,'stroke-dasharray':'10 7'},c.gAux);
+       tl.at(i*.15,.8,function(q){A(l,{x2:lerp(a[0],b[0],q),y2:lerp(a[1],b[1],q)});});});
+     var a=c.P(D2.A),b=c.P(c.T[0]);ghostRun(tl,1.1,ghost(c,[D2.A,D2.B,D2.C,D2.D],C.teal),2,tfMove(b[0]-a[0],b[1]-a[1]));}},
+  {q:0,h:ANS('赤い四角形EFGH')}
+ ]};
+
+/* =====================================================================
+   問題3　回転移動（90°）・点対称移動
+   ===================================================================== */
+function quadSteps(D,deg,q,o){ /* 回転移動の手順（問題3・6で共通） */
+  var src=[D.A,D.B,D.C,D.D],O=D.O,T=src.map(function(p){var v=rotV([p[0]-O[0],p[1]-O[1]],deg);return [O[0]+v[0],O[1]+v[1]];}),cen=cent(T);
+  var va=[D.A[0]-O[0],D.A[1]-O[1]],w1=rotV([va[0],0],deg),w2=rotV([0,va[1]],deg);
+  var leg=function(v){return dirWord(v)+(Math.abs(v[0])+Math.abs(v[1]));};
+  var turn=deg===180?'180° 回す':'時計まわりに 90° 回す';
+  var nm=o.names||'EFGH';
+  return {T:T,steps:[
+   {q:q,h:'O から A へ：<span class="cB">'+leg([va[0],0])+'・'+leg([0,va[1]])+'</span>',
+    act:function(c,tl){lPath(c,tl,0,O,[[va[0],0],[0,va[1]]],C.blue,{side:o.side});}},
+   {q:q,h:'このカギ形を O を中心に '+turn+' → <span class="cB">'+leg(w1)+'・'+leg(w2)+'</span> の点が <span class="cR">'+nm.charAt(0)+'</span>'+(deg===180?'。A・O・'+nm.charAt(0)+' は一直線で、AO＝O'+nm.charAt(0):''),
+    act:function(c,tl){var e=rotL(c,tl,0,O,D.A,deg,C.blue,nm.charAt(0),cen,{noL:true,side2:o.side2});
+      if(deg===180){var a=c.P(D.A),b=c.P(T[0]),l=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.red,'stroke-width':3,'stroke-dasharray':'4 6'},c.gAux);fadeIn(tl,e,l);}}},
+   {q:q,h:'B・C・D も 同じように回す → <span class="cR">'+nm.slice(1).split('').join('・')+'</span>',
+    act:function(c,tl){[1,2,3].forEach(function(i,k){rotL(c,tl,k*.7,O,src[i],deg,C.or,nm.charAt(i),cen,{fast:true,nolab:true});});}},
+   {q:q,h:nm.split('').join('→')+'→'+nm.charAt(0)+' の順に結ぶ',act:function(c,tl){drawAns(c,tl,0,T,C.red);}},
+   {q:q,h:'たしかめ：四角形ABCD ごと O を中心に '+turn+'と、'+nm+' にぴったり重なる',
+    act:function(c,tl){ghostRun(tl,0,ghost(c,src,C.teal),2.4,tfRot(deg,c.P(O)));}},
+   {q:q,h:ANS('赤い四角形'+nm)}
+  ]};}
+var Q3a=quadSteps(DATA.p3a,90,0,{side:[-1,1],side2:[1,1]}),Q3b=quadSteps(DATA.p3b,180,1,{side:[-1,-1],side2:[1,1]});
+var P3={tab:'問題3',stmt:'四角形ABCDを次の方法で移動した四角形EFGHをそれぞれかきなさい。',
+ subs:['点Oを回転の中心として、時計まわりに90°だけ回転移動','点Oを回転の中心として、点対称移動'],
+ build:function(c,q){var D=q===1?DATA.p3b:DATA.p3a,g=D.grid;mkGrid(c,g[0],g[1],g[2],g[3]);
+  poly(c,c.gBase,[D.A,D.B,D.C,D.D],['A','B','C','D'],C.ink);
+  var o=c.P(D.O);c.E.o=el('circle',{cx:o[0],cy:o[1],r:8,fill:C.ink},c.gBase);txt(c.gTop,[o[0]+24,o[1]+28],'O');c.Os=o;},
+ steps:[
+  {q:-1,h:'(1) も (2) も、点O を中心に 図形を回す移動。どの点も O からの距離は変わらない'},
+  {q:0,h:'<b>回転移動</b>：点O を中心に、すべての点を 同じ向きに 同じ角度だけ回す',
+   act:function(c,tl){flash(tl,0,c.E.o);var a=turnArrow(c.gAux,c.Os,70,150,40,C.red);fadeIn(tl,.3,a,.6);}}]
+  .concat(Q3a.steps).concat([
+  {q:1,h:'<b>点対称移動</b>：点O を中心に <b>180°</b> 回す回転移動。対応する点を結ぶ線分は O を通り、O で 2等分される',
+   act:function(c,tl){flash(tl,0,c.E.o);var a=turnArrow(c.gAux,c.Os,64,120,-60,C.red);fadeIn(tl,.3,a,.6);}}])
+  .concat(Q3b.steps)};
+
+/* =====================================================================
+   問題4　反時計まわりに100°（分度器とコンパス）
+   ===================================================================== */
+var D4=DATA.p4,O4=[0,0],B4=[D4.rB,0],A4=[D4.rA*Math.cos(D4.degA*D2R),D4.rA*Math.sin(D4.degA*D2R)];
+var B4r=[D4.rB*Math.cos(D4.turn*D2R),D4.rB*Math.sin(D4.turn*D2R)],A4r=[D4.rA*Math.cos((D4.degA+D4.turn)*D2R),D4.rA*Math.sin((D4.degA+D4.turn)*D2R)];
+function makeProt(c,R){var o=c.P(O4),g=el('g',{opacity:0,transform:'translate('+r1(o[0])+','+r1(o[1])+') rotate(0)'},c.gAux);
+  el('path',{d:'M'+(-R)+' 0 A'+R+' '+R+' 0 0 1 '+R+' 0 Z',fill:'#cfe8f7','fill-opacity':.6,stroke:C.blue,'stroke-width':3},g);
+  for(var k=0;k<=180;k+=5){var a=k*D2R,cs=Math.cos(a),sn=Math.sin(a),l=k%10?12:(k%30?20:28);
+    el('line',{x1:r1(R*cs),y1:r1(-R*sn),x2:r1((R-l)*cs),y2:r1(-(R-l)*sn),stroke:C.blue,'stroke-width':k%10?1.5:2.5},g);
+    if(k%10===0)el('text',{x:r1((R-46)*cs),y:r1(-(R-46)*sn),'font-size':17,'font-weight':700,fill:C.blue,'text-anchor':'middle','dominant-baseline':'central'},g,k);}
+  el('line',{x1:-R,y1:0,x2:R,y2:0,stroke:C.blue,'stroke-width':2.5},g);
+  el('circle',{r:6,fill:C.blue},g);
+  var a1=D4.turn*D2R;
+  g.mk=el('circle',{cx:r1(R*Math.cos(a1)),cy:r1(-R*Math.sin(a1)),r:12,fill:C.red,opacity:0},g);
+  g.nm=el('text',{x:r1((R-46)*Math.cos(a1)),y:r1(-(R-46)*Math.sin(a1)),'font-size':24,'font-weight':700,fill:C.red,'text-anchor':'middle','dominant-baseline':'central',opacity:0,stroke:'#fff','stroke-width':5,'paint-order':'stroke'},g,D4.turn);
+  return g;}
+function ray(c,tl,t,deg,len,col){var o=c.P(O4),e=c.P([len*Math.cos(deg*D2R),len*Math.sin(deg*D2R)]);
+  var l=el('line',{x1:o[0],y1:o[1],x2:o[0],y2:o[1],stroke:col,'stroke-width':3},c.gAux);
+  return tl.at(t,.8,function(p){A(l,{x2:lerp(o[0],e[0],p),y2:lerp(o[1],e[1],p)});});}
+function compass(c,tl,t,r,a0,a1,col){var o=c.P(O4),l=el('polyline',{fill:'none',stroke:col,'stroke-width':3.5},c.gAux);
+  return tl.at(t,1.4,function(p){l.setAttribute('points',pts(sArc(o,r*c.cell,a0-6,a0+(a1-a0+12)*p)));});}
+var P4={tab:'問題4',stmt:'△AOBを、点Oを回転の中心として、反時計まわりに100°回転移動した△A′OB′をかきなさい。また、∠BOB′は何度ですか。',
+ subs:['△A′OB′ をかく','∠BOB′ は何度？'],
+ build:function(c,q){mkGrid(c,-5.3,6.7,-1.9,5.6,{nogrid:true});
+  var o=c.P(O4);c.Os=o;
+  poly(c,c.gBase,[A4,O4,B4],null,C.ink);
+  el('circle',{cx:o[0],cy:o[1],r:8,fill:C.ink},c.gBase);
+  txt(c.gTop,[o[0]-30,o[1]+20],'O');var b=c.P(B4),a=c.P(A4);txt(c.gTop,[b[0]+8,b[1]+36],'B');txt(c.gTop,[a[0]+30,a[1]-14],'A');
+  if(q===1){poly(c,c.gMain,[A4r,O4,B4r],null,C.red);var b2=c.P(B4r),a2=c.P(A4r);
+    txt(c.gTop,[b2[0]-6,b2[1]-36],'B′',{col:C.red});txt(c.gTop,[a2[0]-34,a2[1]-14],'A′',{col:C.red});}},
+ steps:[
+  {q:0,h:'<b>反時計まわり</b>＝時計の針と反対の向き。A も B も O を中心に 100° 回す。<b>OA′＝OA、OB′＝OB</b>',
+   act:function(c,tl){var a=turnArrow(c.gAux,c.Os,80,10,110,C.red);fadeIn(tl,0,a,.8);}},
+  {q:0,h:'<span class="cB">分度器</span>の中心を O に、0° の線を OB に合わせ、100° の目もりに しるし → O から 半直線をひく',
+   act:function(c,tl){var g=makeProt(c,3.2*c.cell);c.E.prot=g;fadeIn(tl,0,g,.6);
+     fadeIn(tl,.8,[g.mk,g.nm]);flash(tl,1.2,[g.mk,g.nm],1.2);ray(c,tl,2.4,D4.turn,D4.rB+1.3,C.red);}},
+  {q:0,h:'<span class="cT">コンパス</span>で OB の長さをとり、O を中心に B から回す → 半直線との交点が <span class="cR">B′</span>',
+   act:function(c,tl){var e=compass(c,tl,0,D4.rB,0,D4.turn,C.teal);mark(c,tl,e,B4r,'B′',C.red,[0,0],40);}},
+  {q:0,h:'A も同じ。分度器の 0° を OA に合わせて 100° → コンパスで OA の長さをとって <span class="cR">A′</span>',
+   act:function(c,tl){var g=c.E.prot,o=c.Os;
+     tl.at(0,1.2,function(p){g.setAttribute('transform','translate('+r1(o[0])+','+r1(o[1])+') rotate('+(-D4.degA*p).toFixed(2)+')');});
+     flash(tl,1.3,[g.mk,g.nm],1);var e=ray(c,tl,2.3,D4.degA+D4.turn,D4.rA+.8,C.red);
+     e=compass(c,tl,e,D4.rA,D4.degA,D4.degA+D4.turn,C.teal);mark(c,tl,e,A4r,'A′',C.red,[0,0],40);}},
+  {q:0,h:'O・A′・B′ を結ぶ → <span class="cR">△A′OB′</span>',
+   act:function(c,tl){fadeOut(tl,0,c.E.prot,.6);drawAns(c,tl,.4,[A4r,O4,B4r],C.red);}},
+  {q:0,h:'たしかめ：△AOB ごと O を中心に 反時計まわりに 100° 回すと 重なる',
+   act:function(c,tl){ghostRun(tl,0,ghost(c,[A4,O4,B4],C.teal),2.4,tfRot(-D4.turn,c.Os));}},
+  {q:0,h:ANS('赤い △A′OB′')},
+  {q:1,h:'B は O を中心に <b>100°</b> 回って B′ に移った',
+   act:function(c,tl){var o=c.Os;hl(c,tl,0,o,c.P(B4),C.pur);hl(c,tl,.2,o,c.P(B4r),C.pur);
+     var w=el('polygon',{points:pts([o].concat(sArc(o,70,0,D4.turn))),fill:C.pur,'fill-opacity':0},c.gHL);fillTo(tl,.6,w,.35);
+     var t=txt(c.gTop,sArc(o,108,50,50)[0],D4.turn+'°',{col:C.pur,fs:36});fadeIn(tl,.8,t);}},
+  {q:1,h:ANS('100°','回転移動では どの点も 回した角度と同じだけ回る（∠AOA′＝∠BOB′＝100°）'),
+   act:function(c,tl){var o=c.Os,w=el('polyline',{points:pts(sArc(o,150,D4.degA,D4.degA+D4.turn)),fill:'none',stroke:C.teal,'stroke-width':4,'stroke-dasharray':'8 7'},c.gAux);fadeIn(tl,0,w,.6);
+     var t=txt(c.gTop,sArc(o,186,D4.degA+70,D4.degA+70)[0],D4.turn+'°',{col:C.teal,fs:32});fadeIn(tl,.3,t);}}
+ ]};
+
+/* =====================================================================
+   問題5　線対称移動（直線ℓ）
+   ===================================================================== */
+var D5=DATA.p5;
+var P5={tab:'問題5',stmt:'四角形ABCDを直線ℓを対称の軸として、対称移動した四角形EFGHをかきなさい。',subs:[],
+ build:function(c){var g=D5.grid;mkGrid(c,g[0],g[1],g[2],g[3]);
+  poly(c,c.gBase,[D5.A,D5.B,D5.C,D5.D],['A','B','C','D'],C.ink);
+  var a=c.P([D5.lx,g[3]+.4]),b=c.P([D5.lx,g[2]]);c.E.l=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.ink,'stroke-width':5},c.gBase);
+  itxt(c.gTop,[a[0]+22,a[1]+6],'ℓ',C.ink,46);c.lx=a[0];
+  c.T=[D5.A,D5.B,D5.C,D5.D].map(function(p){return refl(p,D5.lx);});c.cen=cent(c.T);},
+ steps:[
+  {q:0,h:'<b>対称移動</b>：直線ℓ を折り目にして、図形を 裏返す移動。対応する点を結ぶ線分は <b>ℓ と垂直に交わり、ℓ で 2等分</b>される',
+   act:function(c,tl){flash(tl,0,c.E.l);}},
+  {q:0,h:'点A：ℓ まで 横に数える → ℓ をこえて <b>同じ数だけ</b> → 点 <span class="cR">E</span>',
+   act:function(c,tl){reflV(c,tl,0,D5.A,D5.lx,C.or,'E',c.cen);}},
+  {q:0,h:'B・C・D も 同じように → <span class="cR">F・G・H</span>',
+   act:function(c,tl){[D5.B,D5.C,D5.D].forEach(function(p,k){reflV(c,tl,k*.7,p,D5.lx,C.or,'FGH'.charAt(k),c.cen,{fast:true,nolab:true});});}},
+  {q:0,h:'E→F→G→H→E の順に結ぶ',act:function(c,tl){drawAns(c,tl,0,c.T,C.red);}},
+  {q:0,h:'たしかめ：ℓ で 折り返すと ぴったり重なる',
+   act:function(c,tl){ghostRun(tl,0,ghost(c,[D5.A,D5.B,D5.C,D5.D],C.teal),2.4,tfFlipV(c.lx));}},
+  {q:0,h:ANS('赤い四角形EFGH')}
+ ]};
+
+/* =====================================================================
+   問題6　回転 → 平行 → 対称 の順に移動
+   ===================================================================== */
+var D6=DATA.p6,V6=[D6.N[0]-D6.M[0],D6.N[1]-D6.M[1]];
+var Q6=quadSteps(D6,90,0,{side:[1,1],side2:[1,1]}),T6a=Q6.T,T6b=T6a.map(function(p){return addV(p,V6);}),T6c=T6b.map(function(p){return refl(p,D6.lx);});
+var P6={tab:'問題6',stmt:'四角形ABCDを次の順に移動した四角形をそれぞれ図の中にかきなさい。',
+ subs:['四角形ABCDを、点Oを回転の中心として、時計まわりに90°だけ回転移動した四角形EFGH',
+   '四角形EFGHを、矢印MNの方向に、その長さだけ平行移動した四角形IJKL','四角形IJKLを、直線ℓを対称の軸として、対称移動させた四角形PQRS'],
+ build:function(c,q){var g=D6.grid;mkGrid(c,g[0],g[1],g[2],g[3]);
+  poly(c,c.gBase,[D6.A,D6.B,D6.C,D6.D],['A','B','C','D'],C.ink);
+  var o=c.P(D6.O);c.Os=o;c.E.o=el('circle',{cx:o[0],cy:o[1],r:8,fill:C.ink},c.gBase);txt(c.gTop,[o[0]+20,o[1]+30],'O');
+  var m=c.P(D6.M),n=c.P(D6.N);c.E.mn=el('g',{},c.gBase);arrow(c.E.mn,m,n,C.ink,4);el('circle',{cx:m[0],cy:m[1],r:6,fill:C.ink},c.E.mn);
+  txt(c.gTop,[m[0]-30,m[1]-8],'M');txt(c.gTop,[n[0]+30,n[1]+6],'N');
+  var a=c.P([D6.lx,D6.O[1]-.2]),b=c.P([D6.lx,g[2]]);c.E.l=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.ink,'stroke-width':5},c.gBase);
+  itxt(c.gTop,[a[0]+20,a[1]-4],'ℓ',C.ink,44);c.lx=a[0];
+  if(q>=1)poly(c,c.gMain,T6a,['E','F','G','H'],C.red,{fill:C.red,fo:.1});
+  if(q>=2)poly(c,c.gMain,T6b,['I','J','K','L'],C.teal,{fill:C.teal,fo:.1});},
+ steps:[{q:-1,h:'(1) → (2) → (3) の順に、<b>前の答えの四角形</b>を使って 次をかいていく'}]
+  .concat(Q6.steps).concat([
+  {q:1,h:'矢印MN を方眼で読む → <span class="cB">'+dirWord([V6[0],0])+Math.abs(V6[0])+'・'+dirWord([0,V6[1]])+Math.abs(V6[1])+'</span>',
+   act:function(c,tl){lPath(c,tl,0,D6.M,[[V6[0],0],[0,V6[1]]],C.blue);}},
+  {q:1,h:'E を 同じだけ動かす → <span class="cT">I</span>',
+   act:function(c,tl){var r=lPath(c,tl,0,T6a[0],[[V6[0],0],[0,V6[1]]],C.or,{side:[1,-1]});mark(c,tl,r.end,T6b[0],'I',C.teal,cent(T6b));}},
+  {q:1,h:'F・G・H も 同じだけ → <span class="cT">J・K・L</span>',
+   act:function(c,tl){[1,2,3].forEach(function(i,k){var r=lPath(c,tl,k*.6,T6a[i],[[V6[0],0],[0,V6[1]]],C.or,{fast:true,nolab:true});mark(c,tl,r.end,T6b[i],'IJKL'.charAt(i),C.teal,cent(T6b));});}},
+  {q:1,h:'I→J→K→L→I と結ぶ。EFGH ごと すべらせると重なる',
+   act:function(c,tl){var e=drawAns(c,tl,0,T6b,C.teal),a=c.P(T6a[0]),b=c.P(T6b[0]);ghostRun(tl,e,ghost(c,T6a,C.red),2,tfMove(b[0]-a[0],b[1]-a[1]));}},
+  {q:1,h:ANS('青緑の四角形IJKL')},
+  {q:2,h:'ℓ は O の右 1目もりの たての直線。<b>直線</b>なので 上にも のばして考える',
+   act:function(c,tl){var g=D6.grid,a=c.P([D6.lx,g[3]]),b=c.P([D6.lx,D6.O[1]]);
+     var l=el('line',{x1:b[0],y1:b[1],x2:b[0],y2:b[1],stroke:C.ink,'stroke-width':3,'stroke-dasharray':'10 8'},c.gAux);
+     flash(tl,0,c.E.l);tl.at(.5,.8,function(p){A(l,{y2:lerp(b[1],a[1],p)});});}},
+  {q:2,h:'I：ℓ まで 横に数える → ℓ をこえて 同じ数だけ → <span class="cP">P</span>',
+   act:function(c,tl){reflV(c,tl,0,T6b[0],D6.lx,C.or,'P',cent(T6c),{ansCol:C.pur});}},
+  {q:2,h:'J・K・L も → <span class="cP">Q・R・S</span>',
+   act:function(c,tl){[1,2,3].forEach(function(i,k){reflV(c,tl,k*.7,T6b[i],D6.lx,C.or,'PQRS'.charAt(i),cent(T6c),{fast:true,nolab:true,ansCol:C.pur});});}},
+  {q:2,h:'P→Q→R→S→P と結ぶ。IJKL を ℓ で折り返すと重なる',
+   act:function(c,tl){var e=drawAns(c,tl,0,T6c,C.pur);ghostRun(tl,e,ghost(c,T6b,C.teal),2.4,tfFlipV(c.lx));}},
+  {q:2,h:ANS('むらさきの四角形PQRS')}])};
+
+/* =====================================================================
+   問題7　合同な台形ア〜カ
+   ===================================================================== */
+var h7=Math.sqrt(3)/2;
+var TZ={'ア':[[0,0],[2,0],[1.5,h7],[.5,h7]],'ウ':[[2,0],[3,0],[3.5,h7],[1.5,h7]],'オ':[[3,0],[5,0],[4.5,h7],[3.5,h7]],
+        'イ':[[0,0],[2,0],[1.5,-h7],[.5,-h7]],'エ':[[2,0],[3,0],[3.5,-h7],[1.5,-h7]],'カ':[[3,0],[5,0],[4.5,-h7],[3.5,-h7]]};
+function tzFill(c,tl,t,n,col,op){var e=el('polygon',{points:pts(TZ[n].map(c.P)),fill:col,'fill-opacity':0},c.gHL);return fillTo(tl,t,e,op||.45);}
+function tzX(c,tl,t,names){var ls=names.map(function(n){var p=c.P(cent(TZ[n]));return txt(c.gTop,[p[0]+46,p[1]-6],'×',{col:'#9a8f7a',fs:52});});
+  ls.forEach(function(l,i){fadeIn(tl,t+i*.25,l,.3);});return t+names.length*.25+.3;}
+var P7={tab:'問題7',stmt:'図で、ア〜カはすべて合同な台形です。次の問いに答えなさい。',
+ subs:['イの台形を、平行移動すると重なる台形をすべて答えなさい。','アの台形を、1回だけ対称移動すると重なる台形をすべて答えなさい。',
+   'カの台形を点対称移動してアの台形に重ねるときの、回転の中心Oを図にかきなさい。'],
+ build:function(c){mkGrid(c,-.45,5.45,-1.5,1.5,{nogrid:true,max:178});
+  Object.keys(TZ).forEach(function(n){c.E[n]=el('polygon',{points:pts(TZ[n].map(c.P)),fill:'none',stroke:C.ink,'stroke-width':5,'stroke-linejoin':'round'},c.gBase);
+    var p=c.P(cent(TZ[n]));el('circle',{cx:p[0],cy:p[1],r:28,fill:'#fff',stroke:C.ink,'stroke-width':2.5},c.gTop);txt(c.gTop,[p[0],p[1]+1],n,{fs:32,sw:0});});},
+ steps:[
+  {q:-1,h:'ア〜カ は 合同な台形。<b>長い辺（下底）が 上にあるか 下にあるか</b> に注目する',
+   act:function(c,tl){['ア','オ','エ'].forEach(function(n,i){var p=TZ[n];var a=c.P(p[0]),b=c.P(p[1]);
+       if(n==='エ'){a=c.P(p[3]);b=c.P(p[2]);}hl(c,tl,i*.3,a,b,C.or,.5);});
+     ['イ','ウ','カ'].forEach(function(n,i){var p=TZ[n];var a=c.P(p[0]),b=c.P(p[1]);if(n==='ウ'){a=c.P(p[3]);b=c.P(p[2]);}hl(c,tl,1+i*.3,a,b,C.teal,.5);});}},
+  {q:0,h:'<b>平行移動</b>は 向きを変えずに ずらすだけ。イ は <span class="cT">長い辺が上</span> の台形',
+   act:function(c,tl){tzFill(c,tl,0,'イ',C.teal);var p=TZ['イ'];hl(c,tl,.3,c.P(p[0]),c.P(p[1]),C.teal,.5);}},
+  {q:0,h:'イ をずらすと、同じ向きの <span class="cT">ウ</span> と <span class="cT">カ</span> にぴったり重なる',
+   act:function(c,tl){var o=c.P([0,0]),u=c.P([1.5,h7]),k=c.P([3,0]);
+     var e=ghostRun(tl,0,ghost(c,TZ['イ'],C.teal),1.6,tfMove(u[0]-o[0],u[1]-o[1]));tzFill(c,tl,e-.6,'ウ',C.teal,.3);
+     e=ghostRun(tl,e,ghost(c,TZ['イ'],C.teal),1.6,tfMove(k[0]-o[0],k[1]-o[1]));tzFill(c,tl,e-.6,'カ',C.teal,.3);}},
+  {q:0,h:'ア・エ・オ は <span class="cO">長い辺が下</span> → 向きがちがうので、ずらすだけでは重ならない',
+   act:function(c,tl){tzX(c,tl,0,['ア','エ','オ']);}},
+  {q:0,h:ANS('ウ、カ')},
+  {q:1,h:'<b>対称移動</b>は 1本の直線（対称の軸）で 折り返す移動',
+   act:function(c,tl){tzFill(c,tl,0,'ア',C.pur,.45);}},
+  {q:1,h:'まん中の <b>横の線</b> を軸にすると ア → <span class="cP">イ</span>',
+   act:function(c,tl){var a=c.P([-.4,0]),b=c.P([5.4,0]);var l=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.pur,'stroke-width':5,'stroke-dasharray':'14 9'},c.gAux);
+     fadeIn(tl,0,l);var e=ghostRun(tl,.4,ghost(c,TZ['ア'],C.pur),2,tfFlipH(a[1]));tzFill(c,tl,e-.6,'イ',C.pur,.3);}},
+  {q:1,h:'まん中の <b>たての線</b>（ウとエのまん中）を軸にすると ア → <span class="cP">オ</span>',
+   act:function(c,tl){var a=c.P([2.5,1.35]),b=c.P([2.5,-1.35]);var l=el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.pur,'stroke-width':5,'stroke-dasharray':'14 9'},c.gAux);
+     fadeIn(tl,0,l);var e=ghostRun(tl,.4,ghost(c,TZ['ア'],C.pur),2,tfFlipV(a[0]));tzFill(c,tl,e-.6,'オ',C.pur,.3);}},
+  {q:1,h:'ウ・エ・カ は、1回 折り返しただけでは 重ならない（もう1回 移動が必要）',
+   act:function(c,tl){tzX(c,tl,0,['ウ','エ','カ']);}},
+  {q:1,h:ANS('イ、オ')},
+  {q:2,h:'<b>点対称移動</b>＝180° の回転移動。対応する点を結ぶ線分は、どれも <b>回転の中心</b>を通る',
+   act:function(c,tl){tzFill(c,tl,0,'カ',C.teal,.45);tzFill(c,tl,.3,'ア',C.or,.35);}},
+  {q:2,h:'カ と ア の <b>対応する頂点</b>を結ぶ',
+   act:function(c,tl){var pa=TZ['ア'],pk=[[5,0],[3,0],[3.5,-h7],[4.5,-h7]];
+     pa.forEach(function(p,i){var a=c.P(p),b=c.P(pk[i]);var l=el('line',{x1:b[0],y1:b[1],x2:b[0],y2:b[1],stroke:C.red,'stroke-width':4,'stroke-dasharray':'10 7'},c.gAux);
+       var d1=el('circle',{cx:a[0],cy:a[1],r:9,fill:C.red,opacity:0},c.gAux),d2=el('circle',{cx:b[0],cy:b[1],r:9,fill:C.red,opacity:0},c.gAux);
+       fadeIn(tl,i*.6,[d1,d2],.3);tl.at(i*.6+.2,.8,function(q){A(l,{x2:lerp(b[0],a[0],q),y2:lerp(b[1],a[1],q)});});});}},
+  {q:2,h:'線分が交わる点が <span class="cR">O</span>。六角形の <b>まん中</b>（横のまん中の線の中点）',
+   act:function(c,tl){var o=c.P([2.5,0]);c.Os=o;var d=el('circle',{cx:o[0],cy:o[1],r:12,fill:C.red},c.gTop),t=txt(c.gTop,[o[0]+46,o[1]+28],'O',{col:C.red,fs:44});
+     tl.at(0,.5,function(p){A(d,{r:12+14*(1-p),opacity:p});t.setAttribute('opacity',p);});}},
+  {q:2,h:'カ を O を中心に 180° 回すと ア にぴったり重なる',
+   act:function(c,tl){ghostRun(tl,0,ghost(c,TZ['カ'],C.teal),2.4,tfRot(180,c.P([2.5,0])));}},
+  {q:2,h:ANS('六角形のまん中の点がO','横のまん中の線の中点（ウとエのさかいの辺のまん中）')}
+ ]};
+
+/* =====================================================================
+   問題8　正方形と中点
+   ===================================================================== */
+var Q8={A:[0,2],B:[0,0],C:[2,0],D:[2,2],H:[1,2],E:[0,1],F:[1,0],G:[2,1],I:[1,1]};
+function tri8(c,names,col,op,layer){var e=el('polygon',{points:pts(names.split('').map(function(n){return c.P(Q8[n]);})),fill:col,'fill-opacity':op!=null?op:0,stroke:'none'},layer||c.gHL);return e;}
+var P8={tab:'問題8',stmt:'図は、正方形ABCDの各辺の中点をそれぞれE、F、G、Hとし、それぞれを結んだものです。次の問いに答えなさい。',
+ subs:['△AEHを、平行移動すると重なる三角形を答えなさい。','△AEHを、点Iを回転の中心として回転移動すると重なる三角形を答えなさい。',
+   '△AEHを、HFを対称の軸として対称移動すると重なる三角形を答えなさい。'],
+ build:function(c){mkGrid(c,-.42,2.42,-.3,2.3,{nogrid:true});var P=function(n){return c.P(Q8[n]);};
+  c.E.sh=tri8(c,'AEH','#bdb4a0',.55);
+  el('polygon',{points:pts(['A','B','C','D'].map(P)),fill:'none',stroke:C.ink,'stroke-width':5},c.gBase);
+  el('polygon',{points:pts(['E','H','G','F'].map(P)),fill:'none',stroke:C.ink,'stroke-width':4},c.gBase);
+  [['H','F'],['E','G']].forEach(function(e){var a=P(e[0]),b=P(e[1]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.ink,'stroke-width':4},c.gBase);});
+  var off={A:[-30,-30],B:[-30,30],C:[30,30],D:[30,-30],H:[0,-36],E:[-36,0],F:[0,38],G:[36,0],I:[26,-26]};c.L={};
+  Object.keys(off).forEach(function(n){var p=P(n);c.L[n]=txt(c.gTop,[p[0]+off[n][0],p[1]+off[n][1]],n);});},
+ steps:[
+  {q:-1,h:'E・F・G・H は 各辺の中点、I は HF と EG の交点。色のついた <b>△AEH</b> を動かして 重なる三角形をさがす',
+   act:function(c,tl){flash(tl,0,c.E.sh);}},
+  {q:0,h:'<b>平行移動</b>は 向きが変わらない。△AEH と <b>同じ向き</b>の三角形をさがす',
+   act:function(c,tl){fillTo(tl,0,tri8(c,'AEH',C.or),.45);}},
+  {q:0,h:'A を I まで ずらすと、E は F に、H は G に重なる',
+   act:function(c,tl){var a=c.P(Q8.A),i=c.P(Q8.I);var e=ghostRun(tl,0,ghost(c,[Q8.A,Q8.E,Q8.H],C.or),1.8,tfMove(i[0]-a[0],i[1]-a[1]));
+     fillTo(tl,e-.5,tri8(c,'IFG',C.or),.45);emph(tl,e-.5,c.L.I,C.red);emph(tl,e-.3,c.L.F,C.red);emph(tl,e-.1,c.L.G,C.red);}},
+  {q:0,h:ANS('△IFG','A→I、E→F、H→G の順（△IFG）に書く')},
+  {q:1,h:'点I を中心に △AEH を 時計まわりに <b>90°</b> 回すと → <span class="cP">△DHG</span>',
+   act:function(c,tl){var g=ghost(c,[Q8.A,Q8.E,Q8.H],C.pur);c.E.g=g;var e=ghostRun(tl,0,g,1.8,tfRot(90,c.P(Q8.I)),true);fillTo(tl,e-.4,tri8(c,'DHG',C.pur),.4);}},
+  {q:1,h:'さらに 90°（はじめから <b>180°</b>）→ <span class="cP">△CGF</span>',
+   act:function(c,tl){var g=c.E.g,e=tl.at(0,1.8,function(p){g.setAttribute('transform',tfRot(90,c.P(Q8.I),90)(p));});fillTo(tl,e-.4,tri8(c,'CGF',C.pur),.4);}},
+  {q:1,h:'さらに 90°（はじめから <b>270°</b>）→ <span class="cP">△BFE</span>',
+   act:function(c,tl){var g=c.E.g,e=tl.at(0,1.8,function(p){g.setAttribute('transform',tfRot(90,c.P(Q8.I),180)(p));});fillTo(tl,e-.4,tri8(c,'BFE',C.pur),.4);fadeOut(tl,e+.4,g,.6);}},
+  {q:1,h:ANS('△DHG、△CGF、△BFE','対応する頂点の順に書く（A→D・C・B、E→H・G・F、H→G・F・E）')},
+  {q:2,h:'HF を 折り目（対称の軸）にして 折り返す',
+   act:function(c,tl){hl(c,tl,0,c.P(Q8.H),c.P(Q8.F),C.teal,.8);}},
+  {q:2,h:'A は D に、E は G に、H は 軸の上なので H のまま',
+   act:function(c,tl){var e=ghostRun(tl,0,ghost(c,[Q8.A,Q8.E,Q8.H],C.teal),2,tfFlipV(c.P(Q8.H)[0]));
+     fillTo(tl,e-.5,tri8(c,'DGH',C.teal),.45);emph(tl,e-.5,c.L.D,C.red);emph(tl,e-.3,c.L.G,C.red);emph(tl,e-.1,c.L.H,C.red);}},
+  {q:2,h:ANS('△DGH','A→D、E→G、H→H の順（△DGH）に書く')}
+ ]};
+
+var PROBS=[P1,P2,P3,P4,P5,P6,P7,P8];
+
+/* =====================================================================
+   進め方
+   ===================================================================== */
+var S={pi:0,n:0,speed:1},CX=null,cur=null;
+function firstOf(P,q){for(var i=0;i<P.steps.length;i++)if(P.steps[i].q===q)return i;return 0;}
+function finish(){if(cur){cur.flush();cur=null;}}
+function runAct(st,anim){if(!st.act)return;var tl=new TL();st.act(CX,tl);if(anim){tl.sort();cur=tl;}else tl.flush();}
+/* その問題・その問いの図を作り直し、前の行までの動きは結果だけあてて、この行だけ動かす */
+function enter(pi,n,anim){finish();var P=PROBS[pi],stp=P.steps[n],q=stp.q;
+  S.pi=pi;S.n=n;CX=newCtx();P.build(CX,q);
+  for(var i=firstOf(P,q);i<n;i++)runAct(P.steps[i],false);
+  runAct(stp,anim);renderPanel(anim);}
+function next(){var P=PROBS[S.pi];
+  if(S.n<P.steps.length-1){var a=P.steps[S.n],b=P.steps[S.n+1];
+    if(a.q===b.q){finish();S.n++;runAct(b,true);renderPanel(true);}else enter(S.pi,S.n+1,true);}
+  else if(S.pi<PROBS.length-1)enter(S.pi+1,0,true);}
+function prev(){if(S.n>0)enter(S.pi,S.n-1,false);else if(S.pi>0)enter(S.pi-1,PROBS[S.pi-1].steps.length-1,false);}
+
+function renderPanel(fresh){var P=PROBS[S.pi],stp=P.steps[S.n],q=stp.q,i;
+  $('pq').innerHTML='<span class="no">'+(S.pi+1)+'</span>'+P.stmt;
+  var sb=$('subs');sb.innerHTML='';sb.style.display=P.subs.length?'':'none';
+  P.subs.forEach(function(s,k){var b=document.createElement('button');b.textContent='('+(k+1)+')';if(k===q)b.className='on';
+    b.addEventListener('click',function(){enter(S.pi,firstOf(P,k),true);});sb.appendChild(b);});
+  var qb=$('qbox');
+  if(!P.subs.length)qb.style.display='none';
+  else{qb.style.display='';
+    if(q<0){qb.className='all';qb.innerHTML=P.subs.map(function(s,k){return '<div>('+(k+1)+') '+s+'</div>';}).join('');}
+    else{qb.className='';qb.innerHTML='('+(q+1)+') '+P.subs[q];}}
+  var h='',f=firstOf(P,q),tot=0,now=0;
+  for(i=f;i<P.steps.length&&P.steps[i].q===q;i++){tot++;if(i<=S.n){now++;
+    h+='<div class="ln'+(i===S.n&&i>f?' last':'')+(i===S.n&&fresh?' new':'')+'">'+P.steps[i].h+'</div>';}}
+  $('lines').innerHTML=h;$('lines').scrollTop=1e5;
+  $('cnt').textContent=tot>1?now+' / '+tot:'';
+  [].forEach.call($('tabs').children,function(b,k){b.classList.toggle('on',k===S.pi);});
+  $('bPrev').disabled=S.pi===0&&S.n===0;
+  var atEnd=S.n===P.steps.length-1;
+  $('bNext').disabled=atEnd&&S.pi===PROBS.length-1;
+  $('bNext').textContent=atEnd&&S.pi<PROBS.length-1?PROBS[S.pi+1].tab+' へ ▶':'つぎへ ▶';}
+
+var last=0;
+function frame(t){var dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+  if(cur&&!cur.tick(dt*S.speed))cur=null;
+  requestAnimationFrame(frame);}
+
+PROBS.forEach(function(P,i){var b=document.createElement('button');b.textContent=P.tab;b.addEventListener('click',function(){enter(i,0,true);});$('tabs').appendChild(b);});
+$('bNext').addEventListener('click',next);$('bPrev').addEventListener('click',prev);
+$('bAgain').addEventListener('click',function(){enter(S.pi,S.n,true);});
+$('bTop').addEventListener('click',function(){enter(S.pi,0,true);});
+[].forEach.call(document.querySelectorAll('[data-sp]'),function(b){b.addEventListener('click',function(){
+  [].forEach.call(document.querySelectorAll('[data-sp]'),function(o){o.classList.toggle('on',o===b);});S.speed=parseFloat(b.dataset.sp);});});
+addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key==='Enter'){next();e.preventDefault();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){prev();e.preventDefault();}
+  else if(e.key===' '){enter(S.pi,S.n,true);e.preventDefault();}});
+$('fs').addEventListener('click',function(){var d=document,r=d.documentElement;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
+  else{(r.requestFullscreen||r.webkitRequestFullscreen).call(r);}});
+/* 検証用：#3-5 のように開くと 問題3 の 5行目を（動きの結果を当てた状態で）出す */
+var m=/^#(\d+)-(\d+)$/.exec(location.hash);
+if(m){var pi=Math.min(PROBS.length-1,Math.max(0,+m[1]-1));enter(pi,Math.min(PROBS[pi].steps.length-1,Math.max(0,+m[2]-1)),false);}
+else enter(0,0,false);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
