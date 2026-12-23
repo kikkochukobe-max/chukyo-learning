@@ -151,6 +151,81 @@ test.describe('人口密度から密度へ 中学準備テキスト', () => {
     });
     expect(oob).toEqual([]);
   });
+
+  test('部屋・町の図は、かたよった人の点が「ならす」行で動いて全体に散らばる（点の数＝人数・人口）', async ({ page }) => {
+    await page.goto(URL);
+    await page.waitForFunction(() => window.MITSUDO_BUILT);
+    const res = await page.evaluate(() => {
+      const MD = window.MD, out = [], seen = { room: 0, map: 0 };
+      const host = document.createElement('div'); document.body.appendChild(host);
+      // 答えの段階の図のます目（1m²・1km²）で、点が1こでも入っているます目の数を数える。
+      // ます目は図の枠（太さ2.2の rect）とその中の線から読む＝図の作り方に頼らない
+      const cellsOf = () => {
+        const lines = [...host.querySelectorAll('line')].map(l => ['x1', 'y1', 'x2', 'y2'].map(k => +l.getAttribute(k)));
+        return [...host.querySelectorAll('rect[stroke-width="2.2"]')].map(R => {
+          const x = +R.getAttribute('x'), y = +R.getAttribute('y'), w = +R.getAttribute('width'), h = +R.getAttribute('height');
+          const xs = [x, x + w], ys = [y, y + h];
+          lines.forEach(L => {
+            if (L[0] === L[2] && L[0] > x && L[0] < x + w && L[1] >= y - 0.5 && L[3] <= y + h + 0.5) xs.push(L[0]);
+            if (L[1] === L[3] && L[1] > y && L[1] < y + h && L[0] >= x - 0.5 && L[2] <= x + w + 0.5) ys.push(L[1]);
+          });
+          return { xs: [...new Set(xs)].sort((m, n) => m - n), ys: [...new Set(ys)].sort((m, n) => m - n) };
+        });
+      };
+      const occ = (cs, G) => {
+        const set = new Set();
+        cs.forEach(a => G.forEach((g, gi) => {
+          const cx = g.xs.findIndex((v, k) => k < g.xs.length - 1 && a[0] >= v && a[0] < g.xs[k + 1]);
+          const cy = g.ys.findIndex((v, k) => k < g.ys.length - 1 && a[1] >= v && a[1] < g.ys[k + 1]);
+          if (cx >= 0 && cy >= 0) set.add(gi + ':' + cx + ',' + cy);
+        }));
+        return set.size;
+      };
+      // 枠の中でいちばん人から遠い所の距離（かたよっていると大きな空き地ができて大きい）
+      const gap = (cs, G) => {
+        let mx = 0;
+        G.forEach(g => {
+          const x0 = g.xs[0], x1 = g.xs[g.xs.length - 1], y0 = g.ys[0], y1 = g.ys[g.ys.length - 1];
+          for (let x = x0; x <= x1; x += (x1 - x0) / 24) for (let y = y0; y <= y1; y += (y1 - y0) / 12)
+            mx = Math.max(mx, Math.min(...cs.map(a => Math.hypot(a[0] - x, a[1] - y))));
+        });
+        return mx;
+      };
+      const cellCount = G => G.reduce((s, g) => s + (g.xs.length - 1) * (g.ys.length - 1), 0);
+      const dots = () => [...host.querySelectorAll('circle')].map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
+      MD.entries().forEach(E => E.probs.forEach((p, i) => {
+        const r = MD.solve(p), f = r.figs[0], id = E.key + (i + 1);
+        if (f.type !== 'room' && f.type !== 'map') return;
+        seen[f.type]++;
+        host.innerHTML = MD.figSVG(r.figs, 0, -1); const d0 = dots(), t0 = host.textContent;
+        host.innerHTML = MD.figSVG(r.figs, 1, 0); const d1 = dots(), moving = host.querySelectorAll('.md-m').length;
+        host.innerHTML = MD.figSVG(r.figs, r.maxPh, r.maxPh - 1); const dz = dots(), movingZ = host.querySelectorAll('.md-m').length, G = cellsOf();
+        if (!r.steps.some(s => s.ph === 1 && s.ex)) out.push(id + ' 「ならす」行が段階1に無い');
+        if (d0.length !== d1.length || d1.length !== dz.length) out.push(id + ' 点の数が段階で変わる');
+        if (moving !== d1.length) out.push(id + ' 段階1で動く点 ' + moving + '/' + d1.length);
+        if (movingZ) out.push(id + ' 答えの段階で点がまた動く');
+        const oz = occ(dz, G), all = cellCount(G);
+        if (all < 3) out.push(id + ' ます目が読めない ' + all);
+        // はじめは大きな空き地がある（いちばん人から遠い所が、ならしたあとの 1.5倍以上）
+        const g0 = gap(d0, G), gz = gap(dz, G);
+        if (!(g0 >= gz * 1.5)) out.push(id + ' はじめの点がかたよっていない（空き地 ' + g0.toFixed(1) + ' → ' + gz.toFixed(1) + '）');
+        // 町は、ならすと どのます目にも人がいる（2.5km² の半分のます目もふくめて）
+        if (f.type === 'map' && oz !== all) out.push(id + ' ならしても人のいないます目がある ' + oz + ' / ' + all);
+        if (f.type === 'room') {
+          const n = f.rooms.reduce((s, x) => s + x.n, 0);
+          if (d0.length !== n) out.push(id + ' 点 ' + d0.length + ' ≠ 人数 ' + n);
+        } else {
+          const u = +(t0.match(/1こ ＝ (\d+)人/) || [])[1];
+          if (d0.length * u !== +p.t) out.push(id + ' 点 ' + d0.length + '×' + u + '人 ≠ 人口 ' + p.t);
+        }
+      }));
+      host.remove();
+      return { out, seen };
+    });
+    expect(res.out).toEqual([]);
+    expect(res.seen.room).toBeGreaterThanOrEqual(12);
+    expect(res.seen.map).toBeGreaterThanOrEqual(12);
+  });
 });
 
 test.describe('人口密度から密度へ アニメーション解説', () => {

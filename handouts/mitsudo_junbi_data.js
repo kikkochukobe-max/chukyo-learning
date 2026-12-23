@@ -400,19 +400,29 @@ function cubeVol(o,d){
 function ctxPer(p,C,V){
   if(p.c==='room') return {type:'room',rooms:[{w:p.w,h:p.h,n:+p.t}],by:'per'};
   if(p.dims) return {type:'cube',d:p.dims,mass:p.t,mode:'per'};
+  if(p.c==='town') return {type:'map',t:p.t,a:p.a};
   return {type:'dl',C:C,per:null,tot:p.t,amt:V,ask:'per'};
 }
 function notePer(p,C,V){
   if(p.c==='room') return '1m² のます目が '+V+'こ。'+p.t+'人 を '+V+'こに分ける';
+  if(p.c==='town') return '1km² のます目が '+V+'こ'+(+V%1?'ぶん':'')+'。'+p.t+'人 を '+V+'こ'+(+V%1?'ぶん':'')+'に分ける';
   if(p.dims) return '1cm³ の立方体が '+V+'こ。'+p.t+'g を '+V+'こに分ける';
   return C.one+' あたりにそろえる → '+C.A+' の '+V+' を 1 にするので、2本とも ÷'+V;
 }
 
+/* かたよって散らばっている人を「ならす」行（図の点が動く）。部屋・町だけ。印刷の巻末解答では省く（ex） */
+function spread(o,c){
+  var L={room:['人が かたよっているところと、すいているところがある','部屋全体に 同じように ならして、1m² あたりで考える'],
+    room2:['どちらの部屋も、人が かたよっている','どちらも 同じように ならしてから くらべる'],
+    town:['人は 町の中で かたよって住んでいる','町全体に 同じように ならして、1km² あたりで考える']}[c];
+  if(!L) return;
+  o.st(L[0],L[1]); o.steps[o.steps.length-1].ex=true; o.nx();
+}
 /* 1□あたりを求める。tail=true なら答えの行まで（id・float が続きを足す） */
 function sPer(o,p,C){
   var V=p.dims?null:p.a, ctx;
   if(p.dims){ ctx=o.fig(ctxPer(p,C,dec(vol(p.dims)))); o.nx(); V=cubeVol(o,p.dims); }
-  else { ctx=o.fig(ctxPer(p,C,V)); o.nx(); }
+  else { ctx=o.fig(ctxPer(p,C,V)); o.nx(); spread(o,p.c); }
   o.st(fPer(C),notePer(p,C,V));
   o.nx();
   var res=emitDiv(o,p.t,V,parseK(p.k),'x');
@@ -479,7 +489,7 @@ function solve(p){
     var ctx;
     if(p.c==='room'){
       ctx=o.fig({type:'room',rooms:[{name:'A',w:p.A.w,h:p.A.h,n:p.A.t},{name:'B',w:p.B.w,h:p.B.h,n:p.B.t}],by:inv?'inv':'per'});
-      o.nx();
+      o.nx(); spread(o,'room2');
       o.st(inv?'1人あたりの面積 ＝ {o|面積} ÷ {b|人数}':fPer(C),'2つの部屋を、同じものさしにそろえる');
     }else{
       ctx=o.fig({type:'pair',items:[{n:names[0],t:p.A.t,a:p.A.a,C:C},{n:names[1],t:p.B.t,a:p.B.a,C:C}]});
@@ -646,41 +656,154 @@ function figDL(f,ph,prev){
   return wrap(W,H,o,'2本の数直線');
 }
 
-/* 部屋（1m² のます目と人）。2部屋ならくらべる */
+/* ---- 人の点：かたよった置き方 → ならした置き方 ----
+   ならした置き方（dst）と同じ数の点を、かたよった置き方（src）で作り、近い点どうしを組にして動かす */
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+/* x,y,w,h の長方形に m こを、行ごとの数をそろえて等間隔に並べる */
+function evenPts(x,y,w,h,m){
+  var out=[], rows, r, i, c;
+  if(m<=0) return out;
+  rows=Math.max(1,Math.min(m,Math.round(Math.sqrt(m*h/w))));
+  for(r=0;r<rows;r++){
+    c=Math.floor(m*(r+1)/rows)-Math.floor(m*r/rows);
+    for(i=0;i<c;i++) out.push([x+(i+0.5)*w/c,y+(r+0.5)*h/rows]);
+  }
+  return out;
+}
+/* 2つのかたまり（大きいほうに7割。どちらも左右の片がわ寄りで、反対がわは すいている）。点どうしは重ならないように少しずつ押しはなす */
+function biasPts(R,x,y,w,h,m,rad){
+  var flip=R()<0.5, cs=[[0.18+R()*0.14,0.28+R()*0.3],[0.5+R()*0.14,0.45+R()*0.3]], out=[], i, k, it;
+  if(flip){ cs[0][0]=1-cs[0][0]; cs[1][0]=1-cs[1][0]; }
+  var big=Math.ceil(m*0.7), sx=w*0.11+3, sy=h*0.11+3, lo=rad+1;
+  for(i=0;i<m;i++){
+    var c=cs[i<big?0:1], q=i<big?1:0.7;
+    out.push([x+c[0]*w+(R()+R()+R()-1.5)*1.4*sx*q, y+c[1]*h+(R()+R()+R()-1.5)*1.4*sy*q]);
+  }
+  var dmin=rad*2.25;
+  for(it=0;it<40;it++){
+    for(i=0;i<m;i++) for(k=i+1;k<m;k++){
+      var dx=out[k][0]-out[i][0], dy=out[k][1]-out[i][1], d=Math.sqrt(dx*dx+dy*dy);
+      if(d>=dmin) continue;
+      if(d<0.01){ dx=R()-0.5; dy=R()-0.5; d=Math.sqrt(dx*dx+dy*dy)||1; }
+      var push=(dmin-d)/2/d;
+      out[i][0]-=dx*push; out[i][1]-=dy*push; out[k][0]+=dx*push; out[k][1]+=dy*push;
+    }
+    for(i=0;i<m;i++){ out[i][0]=clamp(out[i][0],x+lo,x+w-lo); out[i][1]=clamp(out[i][1],y+lo,y+h-lo); }
+  }
+  return out;
+}
+/* dst の各点に、近い src を1つずつ（かたまりから遠い dst から先に選ぶ） */
+function crowd(seed,x,y,w,h,dst,rad){
+  var R=rng(seed), m=dst.length, src=biasPts(R,x,y,w,h,m,rad), used=[], gx=0, gy=0, i;
+  src.forEach(function(p){ gx+=p[0]/m; gy+=p[1]/m; });
+  var ord=dst.map(function(p,j){ return j; }).sort(function(a,b){
+    function d(j){ var dx=dst[j][0]-gx, dy=dst[j][1]-gy; return dx*dx+dy*dy; }
+    return d(b)-d(a)||a-b; });
+  var pick=[];
+  ord.forEach(function(j){
+    var best=-1, bd=1e9;
+    for(i=0;i<m;i++){ if(used[i]) continue; var dx=src[i][0]-dst[j][0], dy=src[i][1]-dst[j][1], dd=dx*dx+dy*dy; if(dd<bd){ bd=dd; best=i; } }
+    used[best]=true; pick[j]=best;
+  });
+  return dst.map(function(p,j){ return {x:p[0],y:p[1],sx:src[pick[j]][0],sy:src[pick[j]][1],d:R()*0.4}; });
+}
+/* ph 0＝かたよった位置、1 から＝ならした位置（an のときは かたよった位置から動いてくる） */
+function dotsSVG(P,ph,an,rad,col){
+  var o='';
+  P.forEach(function(p){
+    if(ph<1){ o+='<circle cx="'+f1(p.sx)+'" cy="'+f1(p.sy)+'" r="'+f1(rad)+'" fill="'+col+'"/>'; return; }
+    o+=aM(an,p.sx-p.x,p.sy-p.y,p.d,'<circle cx="'+f1(p.x)+'" cy="'+f1(p.y)+'" r="'+f1(rad)+'" fill="'+col+'"/>');
+  });
+  return o;
+}
+
+/* 部屋（人とます目）。2部屋ならくらべる。
+   段階 0＝人がかたよっている／1＝ならす（点が動く）／2＝1m² のます目／3＝1m² あたりの答え */
 function figRoom(f,ph,prev){
   var Rm=f.rooms, two=Rm.length>1, W=380, mw=0, mh=0, o='';
   Rm.forEach(function(r){ mw=Math.max(mw,r.w); mh=Math.max(mh,r.h); });
   var s=two?Math.min(26,160/mw,124/mh):Math.min(34,300/mw,150/mh), top=34, H=top+mh*s+(two?68:50);
-  var an1=1>prev, an2=2>prev;
+  var anS=1>prev, anG=2>prev, anR=3>prev;
   Rm.forEach(function(r,i){
     var cx=two?(i?285:95):190, w=r.w*s, h=r.h*s, x0=cx-w/2, y0=top, area=r.w*r.h;
     o+=tx(cx,22,(r.name?r.name+'　':'')+area+'m²・'+r.n+'人',15,COL.k,{j:true});
     o+='<rect x="'+f1(x0)+'" y="'+y0+'" width="'+f1(w)+'" height="'+f1(h)+'" fill="#FFFDF5" stroke="'+COL.k+'" stroke-width="2.2"/>';
-    if(ph>=1){
-      var g='';
-      for(var a=1;a<r.w;a++) g+='<line x1="'+f1(x0+a*s)+'" y1="'+y0+'" x2="'+f1(x0+a*s)+'" y2="'+f1(y0+h)+'" stroke="#B9B4A7" stroke-width="1.2"'+aL(an1,0.03*a)+'/>';
-      for(var b=1;b<r.h;b++) g+='<line x1="'+f1(x0)+'" y1="'+f1(y0+b*s)+'" x2="'+f1(x0+w)+'" y2="'+f1(y0+b*s)+'" stroke="#B9B4A7" stroke-width="1.2"'+aL(an1,0.03*b+0.2)+'/>';
-      o+=g+tx(cx,y0+h+18,'1m² が '+area+'こ',13,COL.o,{j:true,anim:aA(an1,0.5)});
+    if(ph>=2){
+      for(var a=1;a<r.w;a++) o+='<line x1="'+f1(x0+a*s)+'" y1="'+y0+'" x2="'+f1(x0+a*s)+'" y2="'+f1(y0+h)+'" stroke="#B9B4A7" stroke-width="1.2"'+aL(anG,0.03*a)+'/>';
+      for(var b=1;b<r.h;b++) o+='<line x1="'+f1(x0)+'" y1="'+f1(y0+b*s)+'" x2="'+f1(x0+w)+'" y2="'+f1(y0+b*s)+'" stroke="#B9B4A7" stroke-width="1.2"'+aL(anG,0.03*b+0.2)+'/>';
+      o+=tx(cx,y0+h+18,'1m² が '+area+'こ',13,COL.o,{j:true,anim:aA(anG,0.5)});
     }
-    var R=rng(r.w*131+r.h*17+r.n*7+i), n=r.n, cols=Math.max(1,Math.round(Math.sqrt(n*r.w/r.h))), rows=Math.ceil(n/cols);
-    while(cols*rows<n) cols++;
-    var cells=[], k; for(k=0;k<cols*rows;k++) cells.push(k);
-    for(k=cells.length-1;k>0;k--){ var j=Math.floor(R()*(k+1)), t=cells[k]; cells[k]=cells[j]; cells[j]=t; }
-    var cwd=w/cols, chg=h/rows, rad=Math.max(2.6,Math.min(4.2,Math.min(cwd,chg)*0.26));
-    cells.slice(0,n).forEach(function(ci){
-      var px=x0+((ci%cols)+0.5+(R()-0.5)*0.45)*cwd, py=y0+(Math.floor(ci/cols)+0.5+(R()-0.5)*0.45)*chg;
-      o+='<circle cx="'+f1(px)+'" cy="'+f1(py)+'" r="'+f1(rad)+'" fill="'+COL.b+'"/>';
-    });
-    if(ph>=2&&f.res){
+    var sp=Math.sqrt(w*h/r.n), rad=Math.max(2.6,Math.min(4.2,sp*0.26));
+    var pad=rad+2, dst=evenPts(x0+pad,y0+pad,w-2*pad,h-2*pad,r.n);
+    o+=dotsSVG(crowd(r.w*131+r.h*17+r.n*7+i,x0,y0,w,h,dst,rad),ph,anS,rad,COL.b);
+    if(ph===0) o+=tx(cx,y0+h+18,'人が かたよっている',13,COL.s,{j:true});
+    else if(ph===1) o+=tx(cx,y0+h+18,'ならすと…',13,COL.s,{j:true,anim:aA(anS,0.9)});
+    if(ph>=3&&f.res){
       var v=two?f.res[i]:f.res, isW=two&&f.win===i;
-      o+=tx(cx,y0+h+(two?40:38),f.by==='inv'?'1人あたり '+v+'m²':'1m²あたり '+v+'人',15,isW?COL.r:COL.g,{j:true,anim:aA(an2,0.1+i*0.2)});
+      o+=tx(cx,y0+h+(two?40:38),f.by==='inv'?'1人あたり '+v+'m²':'1m²あたり '+v+'人',15,isW?COL.r:COL.g,{j:true,anim:aA(anR,0.1+i*0.2)});
       if(isW){
-        o+='<rect x="'+f1(x0-4)+'" y="'+(y0-4)+'" width="'+f1(w+8)+'" height="'+f1(h+8)+'" rx="4" fill="none" stroke="'+COL.r+'" stroke-width="3.5"'+aA(an2,0.6)+'/>';
-        o+=tx(cx,y0+h+60,'こんでいる',14,COL.r,{j:true,anim:aA(an2,0.7)});
+        o+='<rect x="'+f1(x0-4)+'" y="'+(y0-4)+'" width="'+f1(w+8)+'" height="'+f1(h+8)+'" rx="4" fill="none" stroke="'+COL.r+'" stroke-width="3.5"'+aA(anR,0.6)+'/>';
+        o+=tx(cx,y0+h+60,'こんでいる',14,COL.r,{j:true,anim:aA(anR,0.7)});
       }
     }
   });
   return wrap(W,H,o,'部屋のこみぐあいの図');
+}
+
+/* 町の地図（1km² のます目と、人口を表す点）。
+   横×たて＝面積（2.5km² なら 2.5×1 で、さいごのます目は半分）。1km² に k こ、点1こ＝人口密度÷k 人。
+   段階 0＝人がかたよって住んでいる／1＝ならす／2＝1km² のます目／3＝人口密度 */
+function mapShape(a){
+  var A=+a, best=null, h;
+  if(A%1) return [A,1];
+  for(h=1;h*h<=A;h++){
+    if(A%h) continue;
+    var w=A/h, s=Math.min(64,340/w,140/h);
+    if(!best||s>best[2]+0.01) best=[w,h,s];
+  }
+  return [best[0],best[1]];
+}
+function mapPer(t,a){
+  var A=+a, dens=+t/A, best=null;
+  [1,2,3,4,5,6,8,9,10,12,16].forEach(function(k){
+    var tot=k*A;
+    if(dens%k||tot%1||tot<15||tot>130) return;
+    var sc=Math.abs(tot-60);
+    if(!best||sc<best.sc) best={k:k,sc:sc};
+  });
+  if(!best) throw new Error('町の図の点の数が決まらない: '+t+'人・'+a+'km²');
+  return {k:best.k,u:dens/best.k};
+}
+var DOT='<tspan fill="#2C5F8A">●</tspan>';
+function figMap(f,ph,prev){
+  var W=380, sh=mapShape(f.a), mw=sh[0], mhh=sh[1], s=Math.min(64,340/mw,140/mhh), dk=mapPer(f.t,f.a);
+  var w=mw*s, h=mhh*s, x0=(W-w)/2, y0=34, H=y0+h+72, o='', anS=1>prev, anG=2>prev, anR=3>prev, c, r;
+  o+=tx(W/2,22,'人口 '+f.t+'人・面積 '+f.a+'km²',15,COL.k,{j:true});
+  o+='<rect x="'+f1(x0)+'" y="'+y0+'" width="'+f1(w)+'" height="'+f1(h)+'" rx="3" fill="#EEF3E4" stroke="'+COL.k+'" stroke-width="2.2"/>';
+  if(ph>=2){
+    var d=0;
+    for(c=1;c<mw;c++,d++) o+='<line x1="'+f1(x0+c*s)+'" y1="'+y0+'" x2="'+f1(x0+c*s)+'" y2="'+f1(y0+h)+'" stroke="#9FB08E" stroke-width="1.2"'+aL(anG,Math.min(0.5,0.02*d))+'/>';
+    for(r=1;r<mhh;r++) o+='<line x1="'+f1(x0)+'" y1="'+f1(y0+r*s)+'" x2="'+f1(x0+w)+'" y2="'+f1(y0+r*s)+'" stroke="#9FB08E" stroke-width="1.2"'+aL(anG,0.2+0.03*r)+'/>';
+    o+=tx(W/2,y0+h+18,'1km² のます目が '+f.a+'こ'+(mw%1?'ぶん':''),13,COL.o,{j:true,anim:aA(anG,0.5)});
+  }
+  /* ならした置き方：ます目ごとに k こ（半分のます目には k÷2 こ） */
+  var dst=[], sp=s/Math.sqrt(dk.k), rad=Math.max(2.2,Math.min(4.2,sp*0.26)), pad=Math.min(rad+1,s*0.12);
+  for(r=0;r<mhh;r++) for(c=0;c<Math.ceil(mw);c++){
+    var cwd=Math.min(1,mw-c);
+    dst=dst.concat(evenPts(x0+c*s+pad,y0+r*s+pad,cwd*s-2*pad,s-2*pad,Math.round(dk.k*cwd)));
+  }
+  o+=dotsSVG(crowd(Math.round(f.t/7+f.a*31),x0,y0,w,h,dst,rad),ph,anS,rad,COL.b);
+  if(ph>=2){
+    var hc=Math.floor((Math.ceil(mw)-1)/2), hr=Math.floor((mhh-1)/2);
+    o+='<rect x="'+f1(x0+hc*s)+'" y="'+f1(y0+hr*s)+'" width="'+f1(s)+'" height="'+f1(s)+'" fill="none" stroke="'+COL.r+'" stroke-width="2.6"'+aA(anG,0.7)+'/>';
+  }
+  if(ph===0) o+=tx(W/2,y0+h+18,'人が かたよって住んでいる（'+DOT+' 1こ ＝ '+dk.u+'人）',13,COL.s,{j:true});
+  else if(ph===1) o+=tx(W/2,y0+h+18,'町全体に ならすと…',13,COL.s,{j:true,anim:aA(anS,0.9)});
+  if(ph>=3&&f.res){
+    o+=tx(W/2,y0+h+42,'1km² あたり '+f.res+'人',16,COL.r,{j:true,anim:aA(anR,0.1)});
+    o+=tx(W/2,y0+h+64,'（1km² に '+DOT+' '+(dk.k===1?'1こずつ':dk.k+'こ')+'。'+DOT+' 1こ ＝ '+dk.u+'人）',12,COL.s,{j:true,b:false,anim:aA(anR,0.4)});
+  }
+  return wrap(W,H,o,'町の人口密度の図');
 }
 
 /* 直方体を 1cm³ の立方体に分ける（d＝[たて,横,高さ]。前の面の横はば＝横、おく行き＝たて） */
@@ -787,7 +910,7 @@ function figPair(f,ph,prev){
 }
 
 /* 図の部品は ph で切りかわる（from が ph 以下で最後のもの）。done の部品は答えの段階だけを動かす */
-var MAXST={dl:2,room:2,cube:2,beaker:1,table:1,pair:1};
+var MAXST={dl:2,room:3,map:3,cube:2,beaker:1,table:1,pair:1};
 function figSVG(figs,ph,prev){
   if(!figs||!figs.length) return '';
   var part=figs[0];
@@ -799,7 +922,7 @@ function figSVG(figs,ph,prev){
     if(part.done){ lprev=lprev<0?m-1:m; lp=m; }
     else lp=Math.min(lp,m-1);
   }
-  var fn={rows:figRows,dl:figDL,room:figRoom,cube:figCube,beaker:figBeaker,table:figTable,pair:figPair}[part.type];
+  var fn={rows:figRows,dl:figDL,room:figRoom,map:figMap,cube:figCube,beaker:figBeaker,table:figTable,pair:figPair}[part.type];
   if(!fn) throw new Error('図の種類が読めない: '+part.type);
   return fn(part,lp,lprev);
 }
