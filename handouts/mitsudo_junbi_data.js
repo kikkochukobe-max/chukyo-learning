@@ -18,7 +18,7 @@
      を確かめる。⚠ 問題を足し・直したらテストを流すこと。
    ■ 途中式の書き方: {g|…} 緑（1□あたりの数）・{b|…} 青（人数・人口・質量）・{o|…} 橙（面積・体積）・
      {r|…} 朱（くふうでかける・わる数）・{a|…} 答え。行の種類 m＝計算の行（照合する）／n＝ことばの行（照合しない）。
-     ph は図の段階（解説ページで「次へ」を押すと、その行の段階まで図が進む）。
+     ph は図の段階（解説ページで「次へ」を押すと、その行の段階まで図が進む）。fin＝答えをことばで言いなおした行（巻末解答では省く）。
    ⚠ 印刷テキストの QR は「?1A」（第1章 練習A）「?1M」（第1章 お手本）「?T」（まとめテスト）の形で焼きこまれる。
      章・練習の記号を変えないこと（足すなら末尾に。問題の番号がずれると QR の先がずれる）。
    ⚠ 図の色・線は SVG の属性で書く（印刷では CSS が当たらない）。アニメーションはページ側の CSS（md-a / md-l / md-m）。
@@ -156,7 +156,7 @@ var CH=[
  sets:[
   {id:'A',name:'人口・面積を求める（計算）',probs:[
     tot('town',360,25,'sa4'), tot('town',1200,125,'sa8'), tot('town',650,98,'dist100-2'),
-    amt('town',360,9000,'d10 d9'), amt('town',1200,48000,'d100'), amt('town',125,5000,'m8')]},
+    amt('town',360,9000,'d10 d9'), amt('town',1200,48000,'d100 d4'), amt('town',125,5000,'m8')]},
   {id:'B',name:'文章題',probs:[
     tot('town',1440,25,'sa4',{q:'人口密度が 1km² あたり 1440人で、面積が 25km² の市があります。この市の人口は何人ですか。'}),
     amt('town',840,42000,'d10 d42',{q:'人口密度が 1km² あたり 840人の町の人口は 42000人です。この町の面積は何km² ですか。'}),
@@ -417,7 +417,7 @@ function sPer(o,p,C){
   o.nx();
   var res=emitDiv(o,p.t,V,parseK(p.k),'x');
   o.nx(); o.fig(X(ctx,{done:true,res:dec(res)}));
-  o.st(donePer(p,C,dec(res)));
+  o.st(donePer(p,C,dec(res))); o.steps[o.steps.length-1].fin=true;
   return res;
 }
 function sTot(o,p,C){
@@ -429,7 +429,7 @@ function sTot(o,p,C){
   o.nx();
   var res=emitMul(o,p.p,V,parseK(p.k),'x');
   o.nx(); o.fig(X(ctx,{done:true,res:dec(res)}));
-  o.st(p.c==='town'?'人口は {a|'+dec(res)+'}人':'質量は {a|'+dec(res)+'}g');
+  o.st(p.c==='town'?'人口は {a|'+dec(res)+'}人':'質量は {a|'+dec(res)+'}g'); o.steps[o.steps.length-1].fin=true;
   return res;
 }
 function sAmt(o,p,C){
@@ -438,7 +438,7 @@ function sAmt(o,p,C){
   o.nx();
   var res=emitDiv(o,p.t,p.p,parseK(p.k),'x','','b','g');
   o.nx(); o.fig(X(ctx,{done:true,res:dec(res)}));
-  o.st(p.c==='town'?'面積は {a|'+dec(res)+'}km²':'体積は {a|'+dec(res)+'}cm³');
+  o.st(p.c==='town'?'面積は {a|'+dec(res)+'}km²':'体積は {a|'+dec(res)+'}cm³'); o.steps[o.steps.length-1].fin=true;
   return res;
 }
 
@@ -766,7 +766,7 @@ function figTable(f,ph,prev){
 
 /* 2つをならべてくらべる（町・物体）。done で値の棒 */
 function figPair(f,ph,prev){
-  var W=380, H=206, o='', an1=1>prev, it=f.items;
+  var W=380, H=190, o='', an1=1>prev, it=f.items;
   it.forEach(function(t,i){
     var cx=i?285:95;
     o+='<rect x="'+(cx-86)+'" y="8" width="172" height="74" rx="9" fill="#FFF" stroke="'+COL.k+'" stroke-width="1.8"/>';
@@ -781,7 +781,7 @@ function figPair(f,ph,prev){
       o+='<rect x="'+bx+'" y="'+y+'" width="'+f1(w)+'" height="24" rx="4" fill="'+(isW?'#FBE4E0':'#E1F1E6')+'" stroke="'+(isW?COL.r:COL.g)+'" stroke-width="'+(isW?3:2)+'"'+aA(an1,0.1+i*0.25)+'/>';
       o+=tx(bx+w+6,y+18,f.res[i]+(t.C.pu==='人'?'人':t.C.pu),15,isW?COL.r:COL.g,{an:'start',anim:aA(an1,0.3+i*0.25)});
     });
-    if(f.win===-1) o+=tx(W/2,198,'同じ密度',15,COL.r,{j:true,anim:aA(an1,0.8)});
+    if(f.win===-1) o+=tx(W/2,186,'同じ密度',15,COL.r,{j:true,anim:aA(an1,0.8)});
   }
   return wrap(W,H,o,'2つをくらべる図');
 }

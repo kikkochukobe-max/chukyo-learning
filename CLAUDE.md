@@ -196,6 +196,10 @@ print/                 講師が紙に刷る印刷シート・テキスト（pri
                        **本番には公開していない**（ローカルで開いて印刷する）。
                        解説ページと問題データを共用するものは `../handouts/…_data.js` を読む
                        （紙のQRの飛び先は https://chukyokobetsu.com/handouts/… の絶対URL）
+                       例: 中学準備テキスト「人口密度から密度へ」＝ print_math_es6_mitsudo_junbi_text.html
+                       ＋ handouts/mitsudo_junbi.html（アニメ解説）＋ handouts/mitsudo_junbi_data.js。
+                       途中式と図は問題の数とくふうの記号（m4・sa4・dist100-2 など）から MD.solve が作る＝
+                       問題を直したら tests/mitsudo-junbi-text.spec.js を流す（途中式の値・答え・はみ出しを照合）
 素材/                  本番に上げない作業用の素材（チラシ・ツールの出典PDF・tex・元画像）。
                        コードのコメントに「出典: 素材/…」と書いてあるのはここ
 資料/                  教科書スキャン等の参照用PDF・提案資料（**git管理外**＝.gitignore 済み）。
