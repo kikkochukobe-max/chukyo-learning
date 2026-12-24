@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正負の計算 徹底マスター 練習テキスト（表紙・目次・全7章・巻末解答／印刷）｜中京個別指導学院</title>
+<!--
+  正負の計算 徹底マスター 練習テキスト（中1 数学／A4縦・印刷用）
+  表紙 → 目次と学習の記録 → 第1〜7章 → 巻末解答（途中式つき）
+    第1章 同符号の加法（2数）     第2章 異符号の加減（2数）   第3章 減法（2数）
+    第4章 3項以上の加法           第5章 3項以上の加減         第6章 かっこをはずす（項を並べる）
+    第7章 かっこの混合と かっこなし（各 STEP の前の2問が混合、あとの2問がかっこなし）
+  各章は STEP 1〜10 × 4問 ＝ 40問。STEP 1〜5 は整数、STEP 6〜10 は小数・分数。
+  章のはじめにポイント・お手本・ここに注意、STEP 6 の前に「小数・分数のコツ」とお手本。
+
+  ⚠ 問題は下の PROBS に文字列で書いてある（書き方: (+3)  (-1/2)  (+0.5)、式のはじめ・項だけの数は 36  -38  +4）。
+    答えと途中式は solve() が問題の文字列から計算して作る＝問題を書きかえれば解答も自動で直る。
+    途中式の各行の値が問題の値と一致するかを組み上げのたびに確かめ、合わなければツールバーに赤で出す。
+  ⚠ ページ割りは自動（中身の高さを測って次のページへ送る）。目次のページ番号も組み上がりから出す。
+  学習記録には何も書かない（divp-core は読まない）。
+-->
+<style>
+@page{size:A4 portrait;margin:0}
+:root{
+  --ink:#1F1F1F; --sub:#555; --faint:#888; --line:#BDBDBD; --tip:#EFEFEF; --red:#C73E2E;
+  --backdrop:#E6E3DA;
+  --font:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Meiryo",sans-serif;
+  --round:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+  --num:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--backdrop);color:var(--ink);font-family:var(--font);font-size:10pt;line-height:1.5;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* ---------- 画面用ツールバー ---------- */
+.tb{position:sticky;top:0;z-index:10;background:#33312B;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:13px}
+.tb b{font-size:14px}
+.tb label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.tb button{font:inherit;font-weight:bold;background:#C73E2E;color:#fff;border:0;border-radius:6px;padding:7px 18px;cursor:pointer}
+.tb .note{flex-basis:100%;font-size:12px;color:#ddd8cc;line-height:1.6}
+.tb .note em{font-style:normal;color:#ffd98a}
+.tb .note .err{color:#ff9d8f;font-weight:bold}
+
+/* ---------- 用紙（A4縦。紙より1mm低くして端数の白紙を出さない） ---------- */
+#out{padding:16px 0 60px}
+.page{width:210mm;height:296mm;margin:0 auto 10mm;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);
+  padding:11mm 13mm 13mm;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.pn{position:absolute;bottom:5.5mm;left:0;right:0;text-align:center;font-size:8.5pt;color:var(--faint)}
+body.no-book .page.ansp{display:none}
+@media print{
+  body{background:#fff}
+  .tb{display:none}
+  .divp-header{display:none!important}
+  #out{padding:0}
+  .page{margin:0;box-shadow:none;break-after:page;page-break-after:always}
+  .page:last-child{break-after:auto;page-break-after:auto}
+}
+.rh{flex:none;display:flex;justify-content:space-between;align-items:flex-end;font-size:8.5pt;color:var(--sub);
+  border-bottom:.35mm solid var(--ink);padding-bottom:1mm}
+.rh b{color:var(--ink);font-family:var(--round)}
+.pc{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+
+/* ---------- 式（分数は縦に組む） ---------- */
+.ex{font-family:var(--num);font-weight:bold;white-space:nowrap;letter-spacing:.01em}
+.ex .o{margin:0 .16em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;font-size:.84em;margin:0 .05em}
+.fr>i{font-style:normal;padding:0 .14em;display:block;text-align:center}
+.fr>i:first-child{border-bottom:.22mm solid currentColor}
+.pf{font-size:1.4em;line-height:0;font-weight:normal;vertical-align:-.09em}
+
+/* ---------- 章のはじめ ---------- */
+.chh{flex:none;display:flex;gap:4.5mm;align-items:center;margin-top:3.5mm}
+.chn{flex:none;width:22mm;height:22mm;border-radius:50%;border:.8mm solid var(--ink);display:flex;align-items:baseline;justify-content:center;
+  padding-top:4.6mm;font-family:var(--round);font-weight:bold}
+.chn small{font-size:9pt}.chn b{font-size:23pt;line-height:1;margin:0 .5mm}
+.cht{flex:1;min-width:0}
+.cht h2{margin:0;font-family:var(--round);font-size:19pt;line-height:1.25;letter-spacing:.03em}
+.cht .sub{font-size:9.2pt;color:var(--sub);margin-top:.8mm}
+.chs{flex:none;width:56mm;display:flex;flex-direction:column;gap:1.6mm}
+.date{font-size:9pt;border-bottom:.3mm solid var(--ink);padding-bottom:.4mm;text-align:right;white-space:nowrap}
+.appbox{border:.3mm dashed var(--ink);border-radius:2mm;padding:1.2mm 2.5mm;font-size:8.3pt;line-height:1.5}
+.appbox b{display:block;font-family:var(--round);font-size:8.8pt}
+.point{flex:none;border:.5mm solid var(--ink);border-radius:3mm;padding:4.6mm 4mm 2.2mm;margin-top:5mm;position:relative}
+.point .tab{position:absolute;top:-3.4mm;left:4mm;background:var(--ink);color:#fff;font-family:var(--round);font-weight:bold;
+  padding:.6mm 4mm;border-radius:1.5mm;font-size:10.5pt}
+.point dl{margin:0;display:grid;grid-template-columns:31mm 1fr;row-gap:1.6mm;column-gap:2mm;font-size:9.6pt;line-height:1.75}
+.point dt{font-weight:bold;font-family:var(--round)}
+.point dt::before{content:"■";margin-right:1mm;font-size:.8em}
+.point dd{margin:0;border-left:.3mm solid var(--line);padding-left:2.5mm}
+.point dd .ex{font-size:10.5pt}
+.rule4{display:inline-grid;grid-template-columns:auto auto;column-gap:7mm;row-gap:.6mm;font-family:var(--num);font-weight:bold;font-size:10.5pt;margin:.6mm 0}
+.rule4 span .ar{font-weight:normal;color:var(--sub);margin:0 1.5mm}
+.part{flex:none;margin-top:3.2mm;display:flex;align-items:center;gap:3mm}
+.part b{font-family:var(--round);font-size:11pt;color:#fff;background:var(--ink);border-radius:1.5mm;padding:.2mm 3.5mm}
+.part span{font-size:9pt;color:var(--sub)}
+.part::after{content:"";flex:1;border-bottom:.35mm solid var(--ink)}
+
+.bsplit{flex:none;display:flex;gap:4mm;align-items:stretch}
+.bsplit>.point{flex:1.05;min-width:0}
+.bsplit>.model{flex:1;min-width:0}
+.bsplit .point dl{grid-template-columns:20.5mm 1fr;font-size:9pt;line-height:1.7}
+.point.pt2 dl{grid-template-columns:17mm 1fr 20mm 1.25fr;font-size:9pt;line-height:1.7}
+
+/* ---------- お手本 ---------- */
+.model{flex:none;border:.45mm dashed var(--ink);border-radius:3mm;padding:4.2mm 4mm 2mm;margin-top:5mm;position:relative}
+.model .tab{position:absolute;top:-3.2mm;left:4mm;background:#fff;color:var(--ink);border:.45mm solid var(--ink);font-family:var(--round);font-weight:bold;
+  padding:.2mm 3.5mm;border-radius:1.5mm;font-size:10pt}
+.mcols{display:flex;gap:6mm}
+.mcols>div{flex:1;min-width:0}
+.mcols>div.cont{border-left:.25mm dashed var(--line);padding-left:4mm;padding-top:1mm}
+.model.flow .mcols{gap:4mm}
+.model.flow .mq{font-size:12pt}
+.model.flow .ml .ex{font-size:10pt}
+.model.flow .ml{padding-left:1.5mm;gap:1.5mm}
+.model.flow .mcols>div.cont{padding-left:3mm}
+.model.flow .nt{min-width:19mm}
+.mq{font-size:13pt;margin-bottom:.6mm}
+.mq .lb{font-family:var(--round);font-weight:bold;font-size:9pt;margin-right:2mm;color:var(--sub)}
+.ml{display:flex;align-items:center;gap:2mm;min-height:6.6mm;padding-left:3mm}
+.ml .eq{font-weight:bold;font-size:11.5pt}
+.ml .ex{font-size:11.5pt}
+.ml.fin .ex{color:var(--red)}
+.nt{display:inline-block;flex:0 1 auto;min-width:18mm;font-family:var(--font);font-size:7.7pt;line-height:1.35;color:var(--sub);background:var(--tip);border-radius:1mm;padding:.2mm 1.8mm;white-space:normal}
+.nt::before{content:"◀ ";color:var(--faint)}
+.chui{flex:none;margin-top:3mm;border-left:1.4mm solid var(--ink);background:var(--tip);padding:1.6mm 3mm;font-size:9.2pt;line-height:1.75}
+.chui b.h{font-family:var(--round);margin-right:2mm}
+.chui .ex{font-size:10pt}
+
+/* ---------- STEP（4問ずつ） ---------- */
+.stw{flex:none}
+.sh{display:flex;align-items:center;gap:2.5mm;margin-top:2.6mm;padding:.5mm 0 .7mm;border-top:.5mm solid var(--ink);border-bottom:.25mm solid var(--ink)}
+.stw.first .sh{margin-top:1.6mm}
+.sb{flex:none;font-family:var(--round);font-weight:bold;font-size:10.5pt;color:#fff;background:var(--ink);border-radius:1.4mm;padding:.2mm 2.6mm}
+.sn{flex:1;min-width:0;font-family:var(--round);font-weight:bold;font-size:10.5pt}
+.sn small{font-family:var(--font);font-weight:normal;font-size:8.2pt;color:var(--sub);margin-left:2mm}
+.sk{flex:none;font-size:8.4pt;white-space:nowrap;border:.3mm solid var(--ink);border-radius:1mm;padding:.3mm 2mm}
+.sk i{display:inline-block;width:7mm}
+.grid{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:4mm}
+.grid.c2{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8mm}
+.cell{height:18mm;border-bottom:.25mm dashed var(--line);position:relative;padding:1.6mm .5mm 0;white-space:nowrap}
+.cell.d{height:18.5mm}
+.cell.f{height:25mm}
+.c2 .cell{height:18mm}
+.c2 .cell.d{height:19.5mm}
+.c2 .cell.f{height:25mm}
+.cell .qn{font-family:var(--round);font-weight:bold;font-size:8.6pt;margin-right:1.2mm;color:var(--sub)}
+.cell .ex{font-size:12pt}
+.ab{position:absolute;right:.5mm;bottom:1.6mm}
+/* 解答欄の □ は置かない。.bx は先生用の「答えを赤で書きこむ」の置き場だけ（ふだんは見えない） */
+.bx{display:inline-flex;align-items:center;justify-content:flex-end;padding:0 1mm;font-size:12pt}
+.bx .ba{visibility:hidden;color:var(--red)}
+body.show-ans .bx .ba{visibility:visible}
+
+/* ---------- 表紙 ---------- */
+.cover{padding:16mm 18mm 15mm}
+.cv-art{position:absolute;inset:0;pointer-events:none}
+.cv-top{display:flex;gap:3mm;position:relative}
+.pill{font-family:var(--round);font-weight:bold;font-size:11pt;border:.5mm solid var(--ink);border-radius:6mm;padding:1mm 5mm;background:#fff}
+.cv-title{text-align:center;margin-top:30mm;position:relative}
+.cv-title .t1{font-family:var(--round);font-weight:bold;font-size:17pt;letter-spacing:.22em}
+.cv-title .t2{font-family:var(--round);font-weight:bold;font-size:58pt;line-height:1.15;letter-spacing:.14em;margin:4mm 0 0 .14em;
+  display:inline-block;padding:0 5mm;background:linear-gradient(transparent 64%,#D9D9D9 64%)}
+.cv-title .t3{font-family:var(--round);font-weight:bold;font-size:24pt;letter-spacing:.3em;margin-top:5mm}
+.cv-title .t4{font-size:11pt;color:var(--sub);margin-top:3mm;letter-spacing:.1em}
+.cv-units{display:grid;grid-template-columns:1fr 1fr;gap:3mm 4mm;margin:16mm auto 0;max-width:150mm;position:relative}
+.cv-units span{font-family:var(--round);font-weight:bold;font-size:10.5pt;border:.35mm solid var(--ink);border-radius:2mm;padding:1.6mm 4mm;background:#fff}
+.cv-units span:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}
+.cv-units span i{font-style:normal;display:inline-block;background:var(--ink);color:#fff;border-radius:1mm;padding:0 1.8mm;margin-right:2.4mm;font-size:9pt}
+.cv-name{margin:auto 0 0;border:.5mm solid var(--ink);border-radius:2.5mm;padding:5mm 6mm;font-size:12pt;display:flex;gap:6mm;align-items:flex-end;position:relative;background:#fff}
+.cv-name span{white-space:nowrap}
+.cv-name .ul{border-bottom:.3mm solid var(--ink)}
+.cv-foot{display:flex;align-items:center;justify-content:center;gap:4mm;margin-top:7mm;font-family:var(--round);font-weight:bold;font-size:13pt;letter-spacing:.18em;position:relative}
+.cv-foot img{height:11mm;filter:grayscale(1)}
+
+/* ---------- 目次・学習の記録 ---------- */
+.toc-h{flex:none;font-family:var(--round);font-weight:bold;font-size:20pt;letter-spacing:.4em;text-align:center;margin:3mm 0 0}
+.toc-s{flex:none;text-align:center;font-size:9pt;color:var(--sub);margin-bottom:3mm}
+.toc{width:100%;border-collapse:collapse;font-size:9.5pt;flex:none}
+.toc th,.toc td{border:.25mm solid var(--ink);padding:.7mm 2mm;vertical-align:middle}
+.toc th{background:var(--tip);font-weight:bold;font-size:8.6pt;text-align:center;white-space:nowrap}
+.toc td.k{text-align:center;font-family:var(--round);font-weight:bold;white-space:nowrap;width:15mm}
+.toc td.u b{font-family:var(--round);font-size:10.5pt}
+.toc td.u .d{font-size:8.1pt;color:var(--sub);line-height:1.45}
+.toc td.a{font-size:8pt;color:var(--sub);white-space:nowrap;width:30mm}
+.toc td.p{text-align:center;white-space:nowrap;width:13mm;font-weight:bold}
+.toc tr.sm td{background:#F7F7F7}
+.howto{flex:none;margin-top:3.5mm;border:.4mm solid var(--ink);border-radius:2.5mm;padding:2.6mm 4mm;font-size:9pt;line-height:1.7}
+.howto b.h{display:block;font-family:var(--round);font-size:10.3pt;margin-bottom:.8mm}
+.howto ol{margin:0;padding-left:5mm}
+.rec-h{flex:none;font-family:var(--round);font-weight:bold;font-size:12pt;margin:3.5mm 0 1.5mm;display:flex;align-items:baseline;gap:3mm}
+.rec-h small{font-family:var(--font);font-weight:normal;font-size:8.4pt;color:var(--sub)}
+.rect{width:100%;border-collapse:collapse;flex:none;font-size:8.6pt}
+.rect th,.rect td{border:.25mm solid var(--ink);text-align:center;padding:0}
+.rect th{background:var(--tip);height:5.4mm;font-weight:bold}
+.rect td{height:7.8mm}
+.rect td.c{font-family:var(--round);font-weight:bold;width:19mm;font-size:9pt}
+.rect td.s{color:var(--faint);font-size:7.5pt;vertical-align:bottom;text-align:right;padding:0 1.2mm .8mm 0}
+.rect td.t{width:15mm;color:var(--faint);font-size:7.5pt;vertical-align:bottom;text-align:right;padding:0 1.2mm .8mm 0}
+.oboe{flex:none;margin-top:3.5mm;border:.4mm solid var(--ink);border-radius:2.5mm;padding:2.6mm 4mm;font-size:9.3pt;line-height:1.7}
+.oboe b.h{font-family:var(--round);font-size:10.3pt;display:block;margin-bottom:.8mm}
+.oboe .g2{display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;row-gap:.6mm}
+.oboe .ex{font-size:10.3pt}
+
+/* ---------- 巻末解答 ---------- */
+.acols{flex:1;display:flex;gap:6mm;min-height:0;margin-top:3mm}
+.acol{flex:1;min-width:0;overflow:hidden;font-size:8.4pt;line-height:1.45}
+.acol h3{font-family:var(--round);font-size:10pt;margin:0 0 .8mm;padding:.6mm 2mm;background:var(--ink);color:#fff;border-radius:1mm}
+.acol h3:not(:first-child){margin-top:2.6mm}
+.acol h4{font-family:var(--round);font-size:8.6pt;margin:1.6mm 0 .3mm;border-bottom:.3mm solid var(--ink);padding-bottom:.1mm}
+.acol h4 span{font-family:var(--font);font-weight:normal;font-size:7.6pt;color:var(--sub);margin-left:1.5mm}
+.aln{display:flex;gap:1.2mm;padding:.5mm 0 .6mm;border-bottom:.2mm dashed var(--line);align-items:baseline}
+.aln .an{flex:none;font-weight:bold;width:7mm;font-size:8pt}
+.aln .chain{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:.9mm;row-gap:.3mm}
+.aln .ck{white-space:nowrap;display:inline-flex;align-items:center;gap:.9mm}
+.aln .ex{font-weight:normal;font-size:9pt}
+.aln .ck.q .ex{font-weight:bold}
+.aln .ck.fin .ex{font-weight:bold;color:var(--red);font-size:9.6pt}
+.ttl{flex:none;display:flex;align-items:center;gap:3mm;margin:3mm 0 1mm}
+.bdg{font-family:var(--round);font-weight:bold;font-size:12pt;color:#fff;background:var(--ink);border-radius:1.5mm;padding:.8mm 4mm;white-space:nowrap}
+.ttl .tn{font-family:var(--round);font-weight:bold;font-size:12pt;flex:1}
+.ansnote{flex:none;font-size:8.4pt;line-height:1.55;border:.3mm solid var(--ink);border-radius:1.5mm;padding:1.2mm 3mm;background:var(--tip)}
+</style>
+</head>
+<body>
+<div class="tb">
+  <b>正負の計算 徹底マスター 練習テキスト</b>
+  <label><input type="checkbox" id="ansChk"> 答えを赤で書きこむ（先生用）</label>
+  <label><input type="checkbox" id="bookChk" checked> 巻末に解答をつける</label>
+  <button id="btnPrint" type="button">印刷する</button>
+  <div class="note" id="note"></div>
+</div>
+<div id="out"></div>
+
+<script>
+(function(){
+"use strict";
+var LOGO='https://chukyokobetsu.com/manage/wp-content/themes/chukyo/images/common/logo_chukyo.png';
+var HEAD='中1 数学　正負の計算 徹底マスター';
+
+/* ===================== 有理数 ===================== */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function lcm(a,b){return a/gcd(a,b)*b;}
+function Q(n,d){d=d||1;if(d<0){n=-n;d=-d;}var g=gcd(n,d)||1;return {n:n/g,d:d/g};}
+function qadd(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}
+function qneg(a){return {n:-a.n,d:a.d};}
+function qeq(a,b){return a.n===b.n&&a.d===b.d;}
+function qcmp(a,b){return a.n*b.d-b.n*a.d;}
+function decQ(s){var p=s.split('.'),k=p[1]?p[1].length:0;return Q(parseInt(p[0]+(p[1]||''),10),Math.pow(10,k));}
+function decStr(q){ // 絶対値を小数で（分母が 10 の累乗の約数のときだけ呼ぶ）
+  var n=Math.abs(q.n),k=0; while(Math.pow(10,k)%q.d!==0) k++;
+  var s=String(n*Math.pow(10,k)/q.d);
+  if(k>0){ while(s.length<=k) s='0'+s; s=(s.slice(0,s.length-k)+'.'+s.slice(s.length-k)).replace(/0+$/,'').replace(/\.$/,''); }
+  return s;
+}
+
+/* ===================== 式の読み取り =====================
+   項 {op:'+'|'-', paren:かっこ付きか, sign:'+'|'-', a:絶対値}
+   絶対値 a = {t:'i',n} 整数 / {t:'d',s} 小数 / {t:'f',n,d} 分数（d は約分前のこともある） */
+function mkAbs(s){ if(s.indexOf('/')>=0){var p=s.split('/');return {t:'f',n:+p[0],d:+p[1]};} if(s.indexOf('.')>=0) return {t:'d',s:s}; return {t:'i',n:+s}; }
+function parse(str){
+  var ts=[],i=0,first=true;
+  while(i<str.length){
+    var op='+',paren=false,sign='+';
+    if(!first){ op=str[i]; i++; }
+    if(str[i]==='('){ paren=true; i++; sign=str[i]; i++; }
+    else if(first){ if(str[i]==='-'){ sign='-'; i++; } }
+    else { sign=op; op='+'; }            // かっこの無い項（+4・−6）は、記号を数の符号として持つ
+    var m=/^[0-9.\/]+/.exec(str.slice(i)); if(!m) throw new Error('式が読めない: '+str);
+    i+=m[0].length; if(paren){ if(str[i]!==')') throw new Error('かっこが閉じていない: '+str); i++; }
+    ts.push({op:op,paren:paren,sign:sign,a:mkAbs(m[0])}); first=false;
+  }
+  return ts;
+}
+function aVal(a){ return a.t==='i'?Q(a.n):a.t==='d'?decQ(a.s):Q(a.n,a.d); }
+function tVal(t){ var v=aVal(t.a); if(t.sign==='-') v=qneg(v); if(t.op==='-') v=qneg(v); return v; }
+function sumTs(ts){ return ts.reduce(function(s,t){return qadd(s,tVal(t));},Q(0)); }
+function flip(s){ return s==='-'?'+':'-'; }
+function cloneTs(ts){ return ts.map(function(t){ return {op:t.op,paren:t.paren,sign:t.sign,a:JSON.parse(JSON.stringify(t.a))}; }); }
+
+/* ===================== 表示 ===================== */
+var MI='\u2212';
+function absH(a){ return a.t==='f'?'<span class="fr"><i>'+a.n+'</i><i>'+a.d+'</i></span>':a.t==='d'?a.s:String(a.n); }
+function sgH(s){ return s==='-'?MI:'+'; }
+function opH(s){ return '<span class="o">'+sgH(s)+'</span>'; }
+function par(inner,isF){ return isF?'<span class="pf">(</span>'+inner+'<span class="pf">)</span>':'('+inner+')'; }
+function termH(t,i){
+  var f=t.a.t==='f';
+  if(t.paren) return (i?opH(t.op):'')+par(sgH(t.sign)+absH(t.a),f);
+  if(i===0) return (t.sign==='-'?MI:'')+absH(t.a);
+  return opH(t.sign)+absH(t.a);
+}
+function tsH(ts){ return ts.map(termH).join(''); }
+function numH(sign,a,plus){ if(a.t!=='f'&&+aVal(a).n===0) return '0'; return (sign==='-'?MI:(plus?'+':''))+absH(a); }
+function stepH(st){
+  if(st.k==='terms') return tsH(st.ts);
+  if(st.k==='grp'){ var anyF=st.parts.some(function(a){return a.t==='f';});
+    return sgH(st.s)+par(st.parts.map(function(a,i){return (i?opH(st.ops[i-1]):'')+absH(a);}).join(''),anyF); }
+  return numH(st.sign,st.a,st.plus);
+}
+function stepVal(st){
+  if(st.k==='terms') return sumTs(st.ts);
+  if(st.k==='grp'){ var v=aVal(st.parts[0]); for(var i=1;i<st.parts.length;i++){ var w=aVal(st.parts[i]); v=qadd(v,st.ops[i-1]==='-'?qneg(w):w); } return st.s==='-'?qneg(v):v; }
+  var u=aVal(st.a); return st.sign==='-'?qneg(u):u;
+}
+function X(str){ return '<span class="ex">'+tsH(parse(str))+'</span>'; }   // 本文用の式
+
+/* ===================== 途中式を作る =====================
+   ch: 章。1・2＝2数の和 / 3＝減法 / 4＝3項以上の加法 / 5＝加減 / 6＝項を並べる */
+function solve(str,ch){
+  var ts=parse(str), v0=sumTs(ts), steps=[], cur=ts, plus=ch<=5;
+  function push(o){ steps.push(o); }
+  // ① ひき算をたし算に（第3・5章）／かっこをはずす（第6・7章。かっこなしの式はそのまま）
+  if((ch===3||ch===5)&&cur.some(function(t,i){return i&&t.paren&&t.op==='-';})){
+    cur=cloneTs(cur); cur.forEach(function(t,i){ if(i&&t.paren&&t.op==='-'){ t.op='+'; t.sign=flip(t.sign); } });
+    push({k:'terms',ts:cur,lab:'ひく数の符号を変えて加法に'});
+  }
+  if(ch>=6&&cur.some(function(t){return t.paren;})){
+    cur=cur.map(function(t){ var s=t.sign; if(t.op==='-') s=flip(s); return {op:'+',paren:false,sign:s,a:JSON.parse(JSON.stringify(t.a))}; });
+    push({k:'terms',ts:cur,lab:'かっこをはずして項を並べる'});
+  }
+  // ② 小数と分数がまじっていたら分数に → 通分
+  var hasF=cur.some(function(t){return t.a.t==='f';}), hasD=cur.some(function(t){return t.a.t==='d';});
+  if(hasF&&hasD){
+    cur=cloneTs(cur); cur.forEach(function(t){ if(t.a.t==='d'){ var q=decQ(t.a.s); t.a={t:'f',n:q.n,d:q.d}; } });
+    push({k:'terms',ts:cur,lab:'小数を分数に'}); hasD=false;
+  }
+  var L=1;
+  if(hasF){
+    cur.forEach(function(t){ if(t.a.t==='f') L=lcm(L,t.a.d); });
+    if(cur.some(function(t){return t.a.t==='f'&&t.a.d!==L;})){
+      cur=cloneTs(cur); cur.forEach(function(t){ if(t.a.t==='f'){ t.a={t:'f',n:t.a.n*L/t.a.d,d:L}; } });
+      push({k:'terms',ts:cur,lab:'通分する'});
+    }
+  }
+  function sumAbs(list){ // 絶対値の和を、いまの書き方（分数なら分母 L のまま）で
+    if(hasF) return {t:'f',n:list.reduce(function(s,t){return s+t.a.n;},0),d:L};
+    var q=list.reduce(function(s,t){return qadd(s,aVal(t.a));},Q(0));
+    return hasD?{t:'d',s:decStr(q)}:{t:'i',n:q.n};
+  }
+  // ③ 章ごとのまとめ方
+  if(ch<=2&&cur.length===2){
+    var a=cur[0],b=cur[1];
+    if(a.sign===b.sign) push({k:'grp',s:a.sign,parts:[a.a,b.a],ops:['+'],lab:'絶対値の和に、共通の符号'});
+    else{
+      var c=qcmp(aVal(a.a),aVal(b.a));
+      if(c!==0){ var big=c>0?a:b, sm=c>0?b:a;
+        push({k:'grp',s:big.sign,parts:[big.a,sm.a],ops:['-'],lab:'絶対値の差に、大きいほうの符号'}); }
+    }
+  }
+  if(ch>=4){
+    var pos=cur.filter(function(t){return t.sign==='+';}), neg=cur.filter(function(t){return t.sign==='-';});
+    var bare=ch>=6;
+    if(pos.length&&neg.length){
+      var ord=pos.concat(neg);
+      if(ord.some(function(t,i){return t!==cur[i];})){
+        cur=cloneTs(ord); if(!bare) cur.forEach(function(t){t.op='+';});
+        push({k:'terms',ts:cur,lab:bare?'正の項・負の項を集める':'正の数・負の数を集める'});
+      }
+      if(pos.length>1||neg.length>1){
+        cur=[{op:'+',paren:!bare,sign:'+',a:sumAbs(pos)},{op:'+',paren:!bare,sign:'-',a:sumAbs(neg)}];
+        push({k:'terms',ts:cur,lab:bare?'正の項・負の項の和を出す':'それぞれの和を出す'});
+      }
+    } else if(!bare){
+      push({k:'grp',s:cur[0].sign,parts:cur.map(function(t){return t.a;}),ops:cur.slice(1).map(function(){return '+';}),lab:'絶対値の和に、共通の符号'});
+    }
+  }
+  // ④ 答え（分数は約分の前を1行はさむ）
+  var sg=v0.n<0?'-':'+', av=Q(Math.abs(v0.n),v0.d);
+  if(hasF&&v0.n!==0){
+    var raw=Math.abs(v0.n)*L/v0.d; // 分母 L のときの分子
+    if(L!==v0.d) push({k:'num',sign:sg,a:{t:'f',n:raw,d:L},plus:plus,lab:'計算する'});
+  }
+  var fa= av.d===1?{t:'i',n:av.n}:hasF?{t:'f',n:av.n,d:av.d}:{t:'d',s:decStr(av)};
+  var last=steps[steps.length-1];
+  var labF= v0.n===0&&ch<=2?'絶対値が等しい2数の和は 0':(last&&last.k==='num'?'約分する':'計算する');
+  push({k:'num',sign:sg,a:fa,plus:plus,lab:labF,fin:true});
+  // 検算: どの行も問題と同じ値か
+  var bad=steps.filter(function(s){ return !qeq(stepVal(s),v0); });
+  return {ts:ts,v:v0,steps:steps,ans:steps[steps.length-1],bad:bad.length};
+}
+
+/* ===================== 問題 =====================
+   1章 40問（STEP 1〜10 × 4問）。STEP 1〜5 整数、STEP 6〜10 小数・分数。 */
+var NAMES_A=['1けたの数','1けたと2けた','2けたの数','2けた（くり上がり・くり下がり）','3けたの数をふくむ',
+  '小数（小数第1位まで）','小数（小数第2位まで）','分数（分母が同じ）','分数（通分する）','小数と分数のまじった計算'];
+var NAMES_B=['3つの数（1けた）','3つの数（2けたまで）','3つの数（2けた）','4つの数','4つ・5つの数',
+  '小数（3つの数）','小数（4つの数もふくむ）','分数（分母が同じ）','分数（通分する）','小数と分数のまじった計算'];
+var NAMES_6=['3つの数（1けた）','3つの数（2けたまで）','はじめの数にかっこが無い式','4つの数','かっこの無い項がまじった式',
+  '小数（3つの数）','小数（4つの数もふくむ）','分数（分母が同じ）','分数（通分する）','小数と分数のまじった計算'];
+var PROBS={
+1:[["(-7)+(-2)","(-5)+(-8)","(+1)+(+9)","(+3)+(+6)"],
+["(-2)+(-19)","(+19)+(+6)","(-10)+(-2)","(-4)+(-16)"],
+["(-29)+(-21)","(+15)+(+27)","(-12)+(-33)","(-11)+(-17)"],
+["(+58)+(+16)","(-49)+(-53)","(-46)+(-56)","(-38)+(-43)"],
+["(-82)+(-102)","(-129)+(-71)","(+31)+(+115)","(-93)+(-171)"],
+["(-3.2)+(-4.1)","(+4.2)+(+1.1)","(-0.6)+(-1.2)","(-2.6)+(-1.1)"],
+["(-0.68)+(-2.91)","(-3.65)+(-3.71)","(-2.3)+(-0.78)","(+1.99)+(+0.13)"],
+["(-1/8)+(-3/8)","(-1/5)+(-3/5)","(-3/7)+(-8/7)","(+3/4)+(+1/4)"],
+["(-1/10)+(-1/4)","(+1/4)+(+7/8)","(-1/3)+(-2/9)","(-5/6)+(-1/2)"],
+["(-3/4)+(-0.5)","(-7/8)+(-0.25)","(-0.75)+(-1/6)","(+5/6)+(+0.2)"]],
+2:[["(-6)+(+5)","(+5)+(-2)","(+6)+(-9)","(-9)+(+9)"],
+["(+7)+(-12)","(-4)+(+11)","(-16)+(+1)","(+19)+(-9)"],
+["(-22)+(+15)","(+21)+(-33)","(-20)+(+32)","(+20)+(-19)"],
+["(+19)+(-24)","(-68)+(+23)","(+88)+(-59)","(-47)+(+66)"],
+["(+42)+(-197)","(+190)+(-64)","(-160)+(+68)","(-13)+(+126)"],
+["(+1.2)+(-2.9)","(+3.8)+(-2.9)","(-3.1)+(+3.2)","(-3.9)+(+1.2)"],
+["(-2.73)+(+0.26)","(+1.45)+(-3.19)","(+3.56)+(-1.43)","(-0.75)+(+3.1)"],
+["(+9/5)+(-1/5)","(+5/9)+(-8/9)","(-1/9)+(+4/9)","(-4/5)+(+1/5)"],
+["(-5/6)+(+1/2)","(+1/6)+(-2/3)","(+5/6)+(-3/8)","(-1/2)+(+5/6)"],
+["(+3/8)+(-0.25)","(-2/5)+(+1.5)","(+5/8)+(-2.5)","(-0.6)+(+1/2)"]],
+3:[["(+9)-(-4)","(-5)-(+1)","(-9)-(-3)","(+8)-(+5)"],
+["0-(+3)","(+10)-(-7)","(+19)-(+6)","(-13)-(+9)"],
+["(+25)-(+21)","(-27)-(+32)","(-26)-(-17)","(+27)-(-33)"],
+["(+17)-(-47)","(+45)-(+26)","(-88)-(-24)","(-17)-(+48)"],
+["(+220)-(+58)","(-158)-0","(-22)-(-225)","(-117)-(+35)"],
+["(+1.2)-(+0.3)","(+2.9)-(-0.5)","(-0.3)-(+4.9)","(-2.5)-(-2.2)"],
+["(+2.1)-(-3.09)","(-0.5)-(+1.38)","(-1.57)-(-2.91)","(+2.29)-(+2.94)"],
+["(-1/9)-(-5/9)","(-11/12)-(+1/12)","(+7/6)-(-5/6)","(+1/6)-(+5/6)"],
+["(+1/9)-(+1/3)","(+11/12)-(-1/2)","(-4/5)-(+1/2)","(-2/5)-(-7/10)"],
+["(-2/3)-(+1.2)","(+1/8)-(-1.25)","(-7/6)-(-0.75)","(+0.5)-(+7/9)"]],
+4:[["(+1)+(-3)+(+5)","(+2)+(-7)+(-5)","(+9)+(-4)+(-6)","(-5)+(+9)+(-2)"],
+["(-9)+(-11)+(+1)","(+17)+(-9)+(+4)","(+7)+(-5)+(-4)","(+5)+(+17)+(-15)"],
+["(-40)+(+31)+(+29)","(-39)+(+20)+(+6)","(-38)+(+17)+(-9)","(-18)+(+12)+(-16)"],
+["(-6)+(+9)+(-1)+(-18)","(+13)+(-4)+(-11)+(-7)","(-2)+(+5)+(+6)+(-18)","(+13)+(+12)+(+10)+(-1)"],
+["(+30)+(-24)+(-31)+(-50)","(+14)+(-54)+(+48)+(+26)","(-8)+(-22)+(+29)+(-28)+(+27)","(-9)+(-6)+(+22)+(+28)+(+2)"],
+["(+4.4)+(-4.9)+(+3.1)","(-3.4)+(+2.7)+(+3.5)","(+3.8)+(-3.3)+(+0.9)","(-1.2)+(-1.3)+(+1.9)"],
+["(-0.87)+(-0.95)+(-2.1)+(+3.1)","(+2.09)+(+0.76)+(-0.3)","(+1.24)+(-1.4)+(-0.24)","(+2.55)+(+1.06)+(-3.6)+(-1.76)"],
+["(+5/3)+(-4/3)+(-2/3)","(+11/10)+(-9/10)+(-7/10)","(+4/7)+(+13/7)+(-5/7)","(-2/3)+(+4/3)+(-1/3)"],
+["(-1/4)+(+3/4)+(+5/8)","(-7/8)+(-1/2)+(+1/6)","(+1/2)+(-5/6)+(+2/3)","(+7/8)+(+7/12)+(-1/2)"],
+["(+1/4)+(-1/2)+(+1.25)","(-0.8)+(+5/6)+(-1/6)","(+1.5)+(-1/4)+(-5/8)","(-1/4)+(-1/2)+(+0.2)"]],
+5:[["(+2)-(+6)-(-3)","(-2)-(+5)+(+3)","(+3)-(+7)+(-5)","(-3)+(+4)-(-9)"],
+["(-5)-(-16)+(+9)","(+6)-(+2)+(-19)","(-16)+(+3)-(-5)","(+11)-(+15)-(-8)"],
+["(+15)+(-5)-(+16)","(-7)-(+36)+(+26)","(-39)-(+40)+(+18)","(+22)-(+29)+(-6)"],
+["(+8)+(+15)-(-11)+(-9)","(-16)-(+6)+(+12)+(+1)","(+19)+(+16)-(+20)-(-18)","(-11)-(-5)+(+10)+(-1)"],
+["(-44)-(-14)-(+48)+(-34)","(-8)+(-14)+(-18)+(+6)-(+20)","(+5)-(-21)-(-3)-(-30)-(+2)","(-29)+(+8)-(+12)-(+30)"],
+["(-2.8)+(+0.9)-(-3.1)","(+4.5)-(-3.6)+(-3.4)","(-3.3)+(+3.8)-(-1.1)","(-2.8)+(+2.5)-(+4.2)"],
+["(+1.14)+(+0.5)-(-3.4)-(+0.55)","(+2.46)+(-3.7)-(-2.7)","(-3.14)+(+2.76)-(-3.8)+(-1.2)","(+2.61)+(-1.26)-(+2.91)"],
+["(-7/10)+(+9/10)-(-1/10)","(+6/7)-(+5/7)+(-4/7)","(-4/5)-(+1/5)+(+6/5)","(+3/7)+(-1/7)-(-6/7)"],
+["(+1/2)-(-5/6)-(+1/12)","(-1/10)+(+3/4)-(-1/2)","(-5/6)+(+9/8)-(+5/3)","(+1/3)+(-5/6)-(+2/9)"],
+["(+1/6)+(-1/8)-(+0.75)","(+1.5)-(+1/8)+(-1/2)","(-1.5)-(-1/6)+(+1/8)","(+3/8)+(-2/3)-(-0.75)"]],
+6:[["(+8)-(-3)+(-6)","(+1)+(-8)-(+2)","(+3)-(-1)+(-6)","(+3)+(-9)-(-1)"],
+["(+9)-(+1)-(-18)","(+8)+(-12)-(+1)","(-2)-(-1)-(+4)","(-1)-(+8)+(+15)"],
+["-38+(+29)-(+16)","-5+(+7)-(+40)","36-(-9)+(-8)","-23-(+16)-(-18)"],
+["(+1)+(-20)-(-2)-(-7)","(-1)+(-2)+(+3)-(+19)","(-8)-(-15)+(+9)+(+7)","(+7)-(+6)-(+17)+(-4)"],
+["-47-(+36)+(+9)+18","14+(-21)-6-(+12)","15+(-18)+(-7)+(+25)-27","17-(+7)-(-5)-(-29)-10"],
+["(-3.4)+(+1.8)-(+3.9)","(-2.9)+(+0.6)-(-2.6)","-0.5+(+3.2)-(-0.8)","-1.3+(+4.3)-(+1.7)"],
+["3.93-(-0.9)+(-1.6)","2.04+(+0.71)-(+1.8)+(-3.36)","(-2.41)+(-1.47)-(+2.05)+(+2.1)","(-3.36)+(+1.68)-(-2.45)"],
+["9/10-(+3/10)-(-1/10)","(+5/12)-(-19/12)-(+17/12)","-2/5-(-4/5)+(+3/5)","(+7/12)+(-11/12)-(+1/12)"],
+["(+1/6)-(-7/8)+(-5/8)","1/2-(+5/6)+(-2/3)","3/8-(-11/12)+(-7/4)","(-1/3)-(-3/4)+(+7/12)"],
+["(+1/5)+(-1/2)-(+2.5)","-0.25-(+1/2)+(+7/4)","(-2/5)-(-5/4)+(+0.2)","1/2+(-1/6)-(+0.7)"]],
+/* 第7章: 各 STEP の前の2問＝かっこあり・なしの混合、あとの2問＝かっこなし（20問ずつ） */
+7:[["(+3)-(+7)-9","(+8)+9-(+7)","6-3-4","-8+6-2"],
+["12-(-18)-4","15-12-(+10)","-16-2+1","17-6-16"],
+["-30-(-39)+11","8+35+(-15)","-36+9+20","-22-12+20"],
+["7+6-16-(+17)","(+18)+11-19+(+16)","-12+10-18+5","-15-2+18+14"],
+["52-14+22-(+46)","-21-(-31)+48-(+36)","23+6-29-26-20","-11+26-19-7-3"],
+["2.2-(-4.4)-2.4","-1.9+4.5-(-4.1)","-1.5-2.2+2.4","-3.1+0.3+2.7"],
+["(-2.89)-3.65-(-1.12)","(+2.53)-(-0.9)-3.9","-1.78-3.1-2.9+1.49","-0.43+1.1-0.3+2.18"],
+["7/9-(-5/9)-2/9","(-5/12)-13/12+(+19/12)","-17/9-5/9+2/9","6/7-3/7+2/7"],
+["1/5-9/5+(-3/4)","-5/12+(+1/2)+1/4","-1/2-1/3+7/8","-5/6+1/6-3/8"],
+["1/2-1.2+(-3/4)","(-7/8)+(+1.25)-1/2","-0.7+1/4+3/4","-1/5-5/6+2.5"]]
+};
+
+/* ===================== 章の中身 ===================== */
+var TIPS_B=[
+  ['符号','きまりは整数とまったく同じ。'],
+  ['小数','小数点をそろえて計算。答えの終わりの 0 は消す（0.40 → 0.4）。'],
+  ['分数','分母がちがえば通分してから。答えは約分する（仮分数のままでよい）。'],
+  ['小数と分数','小数を分数になおしてから。0.5＝<span class="ex">'+absH({t:'f',n:1,d:2})+'</span>　0.25＝<span class="ex">'+absH({t:'f',n:1,d:4})+'</span>　0.75＝<span class="ex">'+absH({t:'f',n:3,d:4})+'</span>　0.2＝<span class="ex">'+absH({t:'f',n:1,d:5})+'</span>']
+];
+var CH=[
+{no:1,title:'同符号の加法（2数）',sub:'符号が同じ 2つの数の たし算',app:'① 同符号のたし算',names:NAMES_A,
+ point:[
+  ['同符号の2数の和','絶対値の和に、共通の符号をつける。<br>'+X('(+3)+(+5)')+'＝+(3+5)＝+8　　'+X('(-3)+(-5)')+'＝'+MI+'(3+5)＝'+MI+'8'],
+  ['数直線で考える',''+MI+'3 から 左へ 5 進むと '+MI+'8。負の数をたすと左へ、正の数をたすと右へ動く。'],
+  ['答えの書き方','正の数の答えは「+8」のように + をつけて書く（+ を書かずに「8」でも正解）。']],
+ modelA:['(-3)+(-5)','(+4)+(+8)'], modelB:['(-1/2)+(-1/3)'],
+ chui:X('(-3)+(-5)')+' を「'+MI+'2」や「+8」としない。「'+MI+' と '+MI+' で +」はかけ算のきまり。たし算は「'+MI+'3 と '+MI+'5 をあわせて '+MI+'8」。'},
+{no:2,title:'異符号の加減（2数）',sub:'符号がちがう 2つの数の たし算（絶対値の差を出す）',app:'② 異符号のたし算',names:NAMES_A,
+ point:[
+  ['異符号の2数の和','絶対値の大きいほうから小さいほうをひき、絶対値の大きいほうの符号をつける。<br>'+X('(+3)+(-8)')+'＝'+MI+'(8'+MI+'3)＝'+MI+'5　　'+X('(-4)+(+9)')+'＝+(9'+MI+'4)＝+5'],
+  ['符号の決め方','「どちらの絶対値が大きいか」で決まる。前に書いてある数の符号ではない。'],
+  ['絶対値が同じ','和は 0。'+X('(+9)+(-9)')+'＝0（0 には符号をつけない）。']],
+ modelA:['(+3)+(-8)','(-4)+(+9)'], modelB:['(+3/4)+(-5/6)'],
+ chui:X('(+3)+(-8)')+' を「+5」や「'+MI+'11」としない。先に 8'+MI+'3＝5 と絶対値の差を出し、絶対値の大きい 8 のほうの符号 '+MI+' をつける。'},
+{no:3,title:'減法（2数）',sub:'ひき算は、ひく数の符号を変えて たし算になおす',app:'③ ひき算',names:NAMES_A,
+ point:[
+  ['減法のきまり','ひく数の符号を変えて、たし算になおす。あとは第1章・第2章と同じ。'],
+  ['正の数をひく','<i>a</i>'+MI+'(+<i>b</i>)＝<i>a</i>+('+MI+'<i>b</i>)　　'+X('(+3)-(+8)')+'＝'+X('(+3)+(-8)')+'＝'+MI+'5'],
+  ['負の数をひく','<i>a</i>'+MI+'('+MI+'<i>b</i>)＝<i>a</i>+(+<i>b</i>)　　'+X('(-4)-(-9)')+'＝'+X('(-4)+(+9)')+'＝+5'],
+  ['0 のひき算','0 からひくと、ひく数の符号を変えた数になる。'+X('0-(+7)')+'＝'+MI+'7。'+X('(-6)-0')+'＝'+MI+'6。']],
+ modelA:['(+3)-(+8)','(-4)-(-9)'], modelB:['(-1/2)-(-2/3)'],
+ chui:'符号を変えるのは「ひく数（うしろの数）」だけ。前の数の符号は変えない。'+X('(-4)-(-9)')+' のかっこの前の '+MI+' は「ひき算の記号」、かっこの中の '+MI+' は「数の符号」。'},
+{no:4,title:'3項以上の加法',sub:'正の数どうし・負の数どうしを先にまとめる',app:'④ 加減 かっこあり',names:NAMES_B,
+ point:[
+  ['交換法則・結合法則','たし算だけの式は、数の順番を入れかえても、どこから計算しても答えは同じ。'],
+  ['まとめ方','① 正の数どうし、負の数どうしを集める　② それぞれの和を出す　③ 最後に異符号の2数の和（第2章）'],
+  ['例',X('(-3)+(+5)+(-8)')+'＝'+X('(+5)+(-3)+(-8)')+'＝'+X('(+5)+(-11)')+'＝'+MI+'6']],
+ modelA:['(-3)+(+5)+(-8)','(+6)+(-9)+(+2)+(-7)'], modelB:['(-2/3)+(+1/2)+(-1/6)'],
+ chui:'数を動かすときは、かっこ（符号）ごと動かす。'+X('(-8)')+' を動かすときに '+MI+' を置いていかない。前から順に計算しても答えは同じだが、まとめるほうが符号のまちがいが少ない。'},
+{no:5,title:'3項以上の加減',sub:'たし算とひき算のまじった式',app:'④ 加減 かっこあり',names:NAMES_B,
+ point:[
+  ['まず たし算になおす','ひき算の部分を、ひく数の符号を変えてたし算にする（第3章）。式ぜんぶが たし算だけになる。'],
+  ['あとは第4章','正の数どうし・負の数どうしを集めて、それぞれの和を出す。'],
+  ['書きかえる所',MI+'(　) の所だけ。+(　) の所はそのまま。']],
+ modelA:['(-3)-(+5)+(-8)-(-6)'], modelB:['(-0.5)-(-2/3)+(-1/4)'],
+ chui:'たし算になおすときは、「'+MI+' のついたかっこ」をぜんぶチェックする。1つでも符号を変え忘れると答えがずれる。'},
+{no:6,title:'かっこをはずす（項を並べる）',sub:'項だけを並べた式になおして計算する',app:'④ 加減 かっこあり',names:NAMES_6,
+ point:[
+  ['項','たし算だけの式 '+X('(+5)+(-3)+(-8)')+' で、+5、'+MI+'3、'+MI+'8 を この式の項という。+5 を正の項、'+MI+'3、'+MI+'8 を負の項という。'],
+  ['かっこのはずし方','<span class="rule4"><span>+(+<i>a</i>)<span class="ar">→</span>+<i>a</i></span><span>'+MI+'(+<i>a</i>)<span class="ar">→</span>'+MI+'<i>a</i></span><span>+('+MI+'<i>a</i>)<span class="ar">→</span>'+MI+'<i>a</i></span><span>'+MI+'('+MI+'<i>a</i>)<span class="ar">→</span>+<i>a</i></span></span><br>同じ符号が並んだら +、ちがう符号が並んだら '+MI+'。式のはじめの + は書かない。'],
+  ['計算のしかた','正の項の和と、負の項の和を出して、最後に 2数の計算。例 '+X('5-3-8')+'＝5'+MI+'11＝'+MI+'6']],
+ modelA:['(-7)-(-3)+(+9)-(+4)','8-(+5)-(-2)+(-9)'], modelB:['(+1/2)-(+3/4)-(-1/3)'],
+ chui:'5'+MI+'11 は「5 から 11 をひく」→ 絶対値の大きい 11 から 5 をひいて '+MI+' をつけ '+MI+'6。項を並べた式の答えは「6」のように + をつけずに書いてよい。'},
+{no:7,title:'かっこの混合と かっこなし',sub:'かっこあり・なしが まじった式（各STEPの前の2問）と、かっこなしの式（あとの2問）',app:'⑤ 加減 かっこなし・⑥ 一部かっこ',names:NAMES_B,
+ kinds:'(1)(2) かっこあり・なし　(3)(4) かっこなし',
+ point:[
+  ['かっこなしの式',X('-3+8-5')+' は、項 '+MI+'3、+8、'+MI+'5 を並べた式。かっこをはずす手間はなく、そのまま 正の項・負の項を集めて計算する。'],
+  ['かっこが一部の式','かっこのある所だけ、第6章のきまりではずす。'+X('7-(+3)+(-8)+5')+'＝7'+MI+'3'+MI+'8+5（かっこの無い項はそのまま）'],
+  ['計算のしかた','正の項の和と、負の項の和を出して、最後に 2数の計算（第6章と同じ）。']],
+ modelA:['-6+9-4+2','7-(+3)+(-8)+5'], modelB:['1/3-3/4+1/6'],
+ chui:'項を動かすときは符号ごと動かす。'+X('-3+8-5')+' を '+X('8-3-5')+' と並べかえるとき、'+MI+'3 の '+MI+' を置いていかない。並べかえたあと、はじめの項が正なら + は書かない。'}
+];
+
+/* ===================== 組み立て ===================== */
+function rh(right){ return '<div class="rh"><span>'+HEAD+'</span><b>'+right+'</b></div>'; }
+function el(html){ var d=document.createElement('div'); d.innerHTML=html; return d.firstChild; }
+function over(c){ return c.scrollHeight>c.clientHeight+1; }
+function kindOf(str){ return /\//.test(str)?'f':/\./.test(str)?'d':'i'; }
+
+
+var ERR=[];
+function solved(str,ch){ var r=solve(str,ch); if(r.bad) ERR.push('第'+ch+'章 '+str); return r; }
+
+function chapHead(C){
+  return '<div class="chh"><div class="chn"><small>第</small><b>'+C.no+'</b><small>章</small></div><div class="cht"><h2>'+C.title+'</h2><div class="sub">'+C.sub+'</div></div>'
+    +'<div class="chs"><div class="date">学習日　　　月　　　日</div><div class="appbox"><b>アプリでも練習しよう</b>正負の計算マスター<br>「'+C.app+'」</div></div></div>';
+}
+function pointHTML(rows,tab){
+  return '<div class="point"><span class="tab">'+tab+'</span><dl>'+rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join('')+'</dl></div>';
+}
+// flow: 例が1つで途中式が長いとき、途中から右の段へ続ける（3項以上の章の分数のお手本）
+function modelHTML(list,ch,tab,flow){
+  var cols=list.map(function(s,i){
+    var r=solved(s,ch);
+    var lines=['<div class="mq"><span class="lb">例'+(list.length>1?(i+1):'')+'</span><span class="ex">'+tsH(r.ts)+'</span></div>']
+      .concat(r.steps.map(function(st){ return '<div class="ml'+(st.fin?' fin':'')+'"><span class="eq">＝</span><span class="ex">'+stepH(st)+'</span><span class="nt">'+st.lab+'</span></div>'; }));
+    if(flow&&list.length===1){ var h=Math.ceil(lines.length/2); return '<div>'+lines.slice(0,h).join('')+'</div><div class="cont">'+lines.slice(h).join('')+'</div>'; }
+    return '<div>'+lines.join('')+'</div>';
+  });
+  return '<div class="model'+(flow?' flow':'')+'"><span class="tab">'+tab+'</span><div class="mcols">'+cols.join('')+'</div></div>';
+}
+function chuiHTML(C){ return '<div class="chui"><b class="h">ここに注意</b>'+C.chui+'</div>'; }
+// STEP 1つを、ページ送りの単位（見出し＋1行め、2行め…）に分けて返す
+function stepHTML(C,si){
+  var wide=C.no>=4, probs=PROBS[C.no][si], per=wide?2:4, rows=[];
+  var cells=probs.map(function(s,j){
+    var r=solved(s,C.no), k=kindOf(s), no=si*4+j+1;
+    return '<div class="cell '+k+'"><span class="qn">('+no+')</span><span class="ex">'+tsH(r.ts)+'</span>'
+      +'<span class="ab"><span class="bx"><span class="ba ex">'+stepH(r.ans)+'</span></span></span></div>';
+  });
+  for(var i=0;i<cells.length;i+=per) rows.push('<div class="grid'+(wide?' c2':'')+'">'+cells.slice(i,i+per).join('')+'</div>');
+  rows[0]='<div class="stw"><div class="sh"><span class="sb">STEP '+(si+1)+'</span><span class="sn">'+C.names[si]+'<small>'+(C.kinds?C.kinds.replace(/\((\d)\)/g,function(m,d){return '('+(si*4+(+d))+')';}):'('+(si*4+1)+')〜('+(si*4+4)+')')+'</small></span>'
+    +'<span class="sk">正解 <i></i>/ 4</span></div>'+rows[0]+'</div>';
+  return rows;
+}
+// 式がセルの幅に入らなければ文字を小さくする
+function fitCells(root){
+  root.querySelectorAll('.cell').forEach(function(c){
+    var e=c.querySelector('.ex'), fs=12;
+    function bad(){ var r=document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right>c.getBoundingClientRect().right-1; }
+    while(fs>9&&bad()){ fs-=.5; e.style.fontSize=fs+'pt'; }
+  });
+}
+
+function coverHTML(){
+  var art='<svg class="cv-art" viewBox="0 0 210 296" preserveAspectRatio="none" aria-hidden="true">'
+    +'<g fill="#EFEFEF" font-family="BIZ UDPGothic,sans-serif" font-weight="bold">'
+    +'<text x="6" y="70" font-size="70">+</text><text x="160" y="96" font-size="80">'+MI+'</text>'
+    +'<text x="150" y="250" font-size="60">+</text><text x="14" y="236" font-size="52">'+MI+'</text>'
+    +'<text x="172" y="168" font-size="34">+</text><text x="20" y="150" font-size="30">'+MI+'</text></g></svg>';
+  return '<section class="page cover">'+art
+    +'<div class="cv-top"><span class="pill">中学 1 年</span><span class="pill">数学</span><span class="pill">正負の数</span></div>'
+    +'<div class="cv-title"><div class="t1">符号を決めて、正確に</div><div class="t2">正負の計算</div><div class="t3">徹底マスター</div>'
+    +'<div class="t4">全7章・280問（各章 STEP 1〜10 × 4問）</div></div>'
+    +'<div class="cv-units">'+CH.map(function(C){return '<span><i>第'+C.no+'章</i>'+C.title+'</span>';}).join('')+'</div>'
+    +'<div class="cv-name"><span>教室</span><span class="ul" style="width:38mm"></span><span>名前</span><span class="ul" style="flex:1"></span></div>'
+    +'<div class="cv-foot"><img src="'+LOGO+'" alt="" onerror="this.style.display=\'none\'">中京個別指導学院</div></section>';
+}
+function tocHTML(start,ansStart){
+  var rows=CH.map(function(C){
+    return '<tr><td class="k">第'+C.no+'章</td><td class="u"><b>'+C.title+'</b><div class="d">'+C.sub+'</div></td><td class="a">'+C.app+'</td><td class="p">'+start[C.no]+'</td></tr>';
+  }).join('');
+  var rec='<tr><th>章</th>'+[1,2,3,4,5,6,7,8,9,10].map(function(i){return '<th>STEP'+i+'</th>';}).join('')+'<th>合計</th></tr>'
+    +CH.map(function(C){ return '<tr><td class="c">第'+C.no+'章</td>'+[1,2,3,4,5,6,7,8,9,10].map(function(){return '<td class="s">/4</td>';}).join('')+'<td class="t">/40</td></tr>'; }).join('');
+  return '<section class="page tocp">'+rh('目次・学習の記録')+'<div class="pc">'
+    +'<div class="toc-h">目次</div><div class="toc-s">STEP 1〜5 は整数、STEP 6〜10 は小数・分数。各章 40問</div>'
+    +'<table class="toc"><tr><th>章</th><th>内容</th><th>アプリのモード</th><th>ページ</th></tr>'+rows
+    +'<tr class="sm"><td class="k">解答</td><td class="u"><b>巻末解答</b><div class="d">全問の答えと途中式</div></td><td class="a"></td><td class="p">'+ansStart+'</td></tr></table>'
+    +'<div class="howto"><b class="h">このテキストの使い方</b><ol>'
+    +'<li>「ポイント」と「お手本」を読んでから STEP 1 から解く。途中式と答えは問題の下に書く。</li>'
+    +'<li>STEP ごとに丸つけをして、正解の数を「正解　/ 4」と下の学習の記録に書く。</li>'
+    +'<li>まちがえた問題は、巻末解答の途中式と自分の式をくらべて、どの行でずれたかを見つける。</li>'
+    +'<li>正の数の答えは「+8」と + をつけても、「8」とつけなくても正解。分数の答えは約分する（仮分数のままでよい）。</li></ol></div>'
+    +'<div class="oboe"><b class="h">ここだけは覚えよう</b><div class="g2">'
+    +'<div>同符号の和 … 絶対値の<b>和</b>に、共通の符号</div><div>異符号の和 … 絶対値の<b>差</b>に、大きいほうの符号</div>'
+    +'<div>減法 … ひく数の符号を変えて加法に</div><div>3項以上 … 正どうし・負どうしを集める</div>'
+    +'<div><span class="ex">+(+<i>a</i>)＝+<i>a</i>　+('+MI+'<i>a</i>)＝'+MI+'<i>a</i></span></div><div><span class="ex">'+MI+'(+<i>a</i>)＝'+MI+'<i>a</i>　'+MI+'('+MI+'<i>a</i>)＝+<i>a</i></span></div>'
+    +'</div></div>'
+    +'<div class="rec-h">学習の記録<small>STEP ごとに正解の数を書こう。4 / 4 がそろったら次の章へ。</small></div>'
+    +'<table class="rect">'+rec+'</table>'
+    +'</div><div class="pn">2</div></section>';
+}
+
+function buildBody(host,pn0){
+  var pn=pn0, start={}, pc=null;
+  function newPage(right){
+    var sec=document.createElement('section'); sec.className='page body';
+    sec.innerHTML=rh(right)+'<div class="pc"></div><div class="pn">'+pn+'</div>';
+    host.appendChild(sec); pn++; pc=sec.querySelector('.pc');
+  }
+  // node を入れてみて、あふれたら次のページへ。keep は次の node とひとまとめ（見出しだけがページの下に残らない）
+  function put(nodes,right){
+    var top=!pc.firstChild;
+    nodes.forEach(function(n){ pc.appendChild(n); fitCells(n); });
+    if(top) nodes[0].classList.add('first');
+    if(over(pc)&&pc.firstChild!==nodes[0]){
+      nodes.forEach(function(n){ pc.removeChild(n); });
+      newPage(right); nodes[0].classList.add('first');
+      nodes.forEach(function(n){ pc.appendChild(n); });
+    }
+  }
+  CH.forEach(function(C){
+    var right='第'+C.no+'章　'+C.title;
+    start[C.no]=pn; newPage(right);
+    put([el(chapHead(C))],right);
+    put([el(pointHTML(C.point,'ポイント'))],right);
+    put([el(modelHTML(C.modelA,C.no,'お手本'))],right);
+    put([el(chuiHTML(C))],right);
+    function putStep(si,lead){
+      var rows=stepHTML(C,si).map(el);
+      put((lead||[]).concat([rows[0]]),right);
+      rows.slice(1).forEach(function(n){ put([n],right); });
+    }
+    putStep(0,[el('<div class="part"><b>前半</b><span>STEP 1〜5　整数</span></div>')]);
+    for(var s=1;s<5;s++) putStep(s);
+    // 2数の章はコツとお手本を左右に、3項以上の章は途中式が長いので上下に（左右だと説明が細長く折れる）
+    var partB=el('<div class="part"><b>後半</b><span>STEP 6〜10　小数・分数</span></div>');
+    if(C.no<=3) put([partB,el('<div class="bsplit">'+pointHTML(TIPS_B,'小数・分数のコツ')+modelHTML(C.modelB,C.no,'お手本（分数）')+'</div>')],right);
+    else{ put([partB,el(pointHTML(TIPS_B,'小数・分数のコツ').replace('class="point"','class="point pt2"'))],right);
+      put([el(modelHTML(C.modelB,C.no,'お手本（分数）',true))],right); }
+    for(s=5;s<10;s++) putStep(s);
+  });
+  return {start:start,next:pn};
+}
+
+/* ===== 巻末解答（2段組み・途中式つき） ===== */
+function buildAnswers(host,pn0){
+  var pn=pn0, cols=[], ci=0, col=null, n=0;
+  function newPage(){
+    var sec=document.createElement('section'); sec.className='page ansp';
+    sec.innerHTML=rh('解答と途中式')+(pn===pn0?'<div class="ttl"><span class="bdg">解答</span><span class="tn">第1章〜第7章</span></div>'
+      +'<div class="ansnote">＝ のあとは途中式の一例です。答え（赤）が合っていれば、ほかの順で計算しても正解です。'
+      +'正の数の答えは + をつけてもつけなくても正解。分数の答えは約分した形（仮分数のままでよい）。</div>':'')
+      +'<div class="acols"><div class="acol"></div><div class="acol"></div></div><div class="pn">'+pn+'</div>';
+    host.appendChild(sec); pn++; cols=sec.querySelectorAll('.acol'); ci=0; col=cols[0];
+  }
+  newPage();
+  var blocks=[];
+  CH.forEach(function(C){
+    blocks.push({h:'<h3>第 '+C.no+' 章　'+C.title+'</h3>',head:true});
+    PROBS[C.no].forEach(function(list,si){
+      blocks.push({h:'<h4>STEP '+(si+1)+'<span>'+C.names[si]+'</span></h4>',head:true});
+      list.forEach(function(s,j){
+        var r=solved(s,C.no); n++;
+        var ch='<span class="ck q"><span class="ex">'+tsH(r.ts)+'</span></span>'
+          +r.steps.map(function(st){ return '<span class="ck'+(st.fin?' fin':'')+'">＝<span class="ex">'+stepH(st)+'</span></span>'; }).join('');
+        blocks.push({h:'<div class="aln"><span class="an">('+(si*4+j+1)+')</span><div class="chain">'+ch+'</div></div>'});
+      });
+    });
+  });
+  blocks.forEach(function(b){
+    var e=el(b.h); col.appendChild(e);
+    if(over(col)){
+      col.removeChild(e);
+      var carry=[]; while(col.lastChild&&/^H[34]$/.test(col.lastChild.tagName)){ carry.unshift(col.lastChild); col.removeChild(col.lastChild); }
+      if(ci===0){ ci=1; col=cols[1]; } else newPage();
+      carry.forEach(function(c){ col.appendChild(c); });
+      col.appendChild(e);
+    }
+  });
+  return {pages:pn-pn0,items:n};
+}
+
+function build(){
+  ERR=[];
+  var out=document.getElementById('out'); out.innerHTML='';
+  out.insertAdjacentHTML('beforeend',coverHTML());
+  out.insertAdjacentHTML('beforeend','<section class="page tocp" id="tocTmp"></section>');
+  var body=buildBody(out,3);
+  var ans=buildAnswers(out,body.next);
+  document.getElementById('tocTmp').outerHTML=tocHTML(body.start,body.next);
+  var total=body.next-1+ans.pages, nq=document.querySelectorAll('.page.body .cell').length;
+  var uniq={}; ERR.forEach(function(e){uniq[e]=1;}); var errs=Object.keys(uniq);
+  document.getElementById('note').innerHTML='A4 縦・<em>全 '+total+' ページ</em>（本文 '+(body.next-3)+' ページ・解答 '+ans.pages+' ページ）。問題 '+nq+' 問。'
+    +'章ごとに配るときは、印刷画面の「ページ」で目次のページ番号を指定してください。「答えを赤で書きこむ」にすると、先生用の答え入りになります。'
+    +(errs.length?'<br><span class="err">途中式の検算が合わない問題: '+errs.join(' / ')+'</span>':'');
+  window.SEIHU_BUILT={start:body.start,ansStart:body.next,total:total,cells:nq,answers:ans.items,errors:errs};
+  applyToggles();
+}
+function applyToggles(){
+  document.body.classList.toggle('show-ans',document.getElementById('ansChk').checked);
+  document.body.classList.toggle('no-book',!document.getElementById('bookChk').checked);
+}
+document.getElementById('ansChk').addEventListener('change',applyToggles);
+document.getElementById('bookChk').addEventListener('change',applyToggles);
+document.getElementById('btnPrint').addEventListener('click',function(){ window.print(); });
+window.SEIHU={solve:solve,parse:parse,PROBS:PROBS};
+build();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(build); // 文字の幅が決まってからページを割り直す
+})();
+</script>
+</body>
+</html>

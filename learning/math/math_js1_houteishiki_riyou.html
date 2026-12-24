@@ -417,6 +417,55 @@ const ITEM_SETS=[
   ['ドーナツ','クッキー','個'],
   ['プリン','シュークリーム','個']
 ];
+/* kaimono1「合わせて◯個」の代金以外の場面（k:1〜3）。足すときは末尾へ */
+const LEG_SETS=[                         /* [A, B, 単位, Aの数, Bの数, 数えるもの, その単位, 前置き, 述語] */
+  ['かめ','つる','匹',4,2,'足','本','',               'います'],
+  ['自動車','オートバイ','台',4,2,'タイヤ','本','駐車場に','とまっています'],
+  ['三輪車','自転車','台',3,2,'車輪','個','公園に',     'あります']
+];
+const WEIGHT_SETS=[                      /* [A, B, 単位, Aの重さ(10g)下限, 上限, Bの重さ(10g)下限, 上限] */
+  ['りんご','みかん','個',25,35,8,12],
+  ['トマト','ミニトマト','個',15,20,1,2],
+  ['じゃがいも','たまねぎ','個',15,20,8,12]
+];
+const SCORE_SETS=[                       /* [A, B, 単位, Aの点, Bの点, 前置き, 助詞, 〜て, 〜たか] */
+  ['3点シュート','2点シュート','本',3,2,'バスケットボールの試合で、Aさんは','を','決めて','決めましたか'],
+  ['5点の問題','3点の問題','問',5,3,'クイズ大会で、Bさんは','に','正解して','正解しましたか'],
+  ['10点の的','5点の的','回',10,5,'的当てゲームで、Cさんは','に','当てて','当てましたか']
+];
+/* kaimono1 の k:1〜3 を組む（build から呼ぶ。乱数は使わない） */
+function awaseOther(p){
+  const N=p.nx+p.ny;
+  const s=(p.k===1?LEG_SETS:p.k===2?WEIGHT_SETS:SCORE_SETS)[p.s];
+  const A=s[0], B=s[1], u=s[2];
+  const a=(p.k===2?p.pa:s[3]), b=(p.k===2?p.pb:s[4]);
+  const T=a*p.nx+b*p.ny;
+  let text, what;
+  if(p.k===1){
+    what=s[5]+'の数';
+    text=s[7]+A+'と'+B+'が、合わせて <b>'+N+u+'</b> '+s[8]+'。'+what+'の合計は <b>'+T+s[6]+'</b> です。'
+        +A+'と'+B+'はそれぞれ何'+u+s[8].replace(/ます$/,'ますか')+'。（'+A+'の'+s[5]+'は'+a+s[6]+'、'+B+'の'+s[5]+'は'+b+s[6]+'）';
+  }else if(p.k===2){
+    what='重さ';
+    text='1'+u+' <b>'+a+'g</b> の'+A+'と、1'+u+' <b>'+b+'g</b> の'+B+'を、合わせて <b>'+N+u+'</b> はかりにのせたところ、重さの合計は <b>'+T+'g</b> でした。'
+        +A+'と'+B+'はそれぞれ何'+u+'ありますか。';
+  }else{
+    what='得点';
+    text=s[5]+A+'と'+B+s[6]+'、合わせて <b>'+N+u+'</b> '+s[7]+'、得点の合計は <b>'+T+'点</b> でした。'
+        +A+'と'+B+s[6]+'それぞれ何'+u+s[8]+'。';
+  }
+  return asm({
+    text:text,
+    setup:A+'を x '+u+' とすると、'+B+'は ('+N+'-x) '+u+'（'+what+'は '+A+'が '+xt(a)+'、'+B+'が '+b+'('+N+'-x)）',
+    eq:a+'x+'+b+'('+N+'-x)='+T,
+    pre:[{label:'かっこを外す', latex:a+'x+'+(b*N)+'-'+b+'x='+T},
+         {label:'左辺を整理する', latex:lin(a-b,b*N)+'='+T}],
+    L:{a:a-b,b:b*N}, R:{a:0,b:T}, sol:p.nx,
+    answers:[{label:A, unit:u, value:p.nx},{label:B, unit:u, value:p.ny}],
+    tailSteps:[{label:B+'の数', text:N+'−'+p.nx+'='+p.ny+u}],
+    hintNote:'合わせて '+N+u+' なので、一方が x なら他方は ('+N+'-x)。'+what+'は「1'+u+'あたり×数」で表す'
+  });
+}
 const SINGLE_SETS=[                      /* [まとめ買いする物, 単位, 1つだけ買う物] */
   ['えんぴつ','本','ノート'],
   ['ジュース','本','おにぎり'],
@@ -607,13 +656,25 @@ suu3:{
 
 /* ===== 個数と代金 ===== */
 
-/* kaimono1: 合わせて◯個買う */
+/* kaimono1: 合わせて◯個
+ *   k なし(=代金) / k:1 足・タイヤの数 / k:2 重さ / k:3 得点。
+ *   どれも「a x + b(N−x) = T」の同じ形（a>b で x の係数を正にする）。
+ *   ⚠ 代金は k を params に入れない（入れると既存の解き直しキューと
+ *      params_hash がずれる）。k の番号・各 *_SETS の並びは変えず、足すときは末尾へ。 */
 kaimono1:{
   rand(){
+    const k=rnd(0,3), nx=rnd(2,9), ny=rnd(2,9);
+    if(k===1) return {k:k, s:rnd(0,LEG_SETS.length-1), nx:nx, ny:ny};
+    if(k===2){
+      const s=rnd(0,WEIGHT_SETS.length-1), w=WEIGHT_SETS[s];
+      return {k:k, s:s, pa:rnd(w[3],w[4])*10, pb:rnd(w[5],w[6])*10, nx:nx, ny:ny};
+    }
+    if(k===3) return {k:k, s:rnd(0,SCORE_SETS.length-1), nx:nx, ny:ny};
     const pa=rnd(9,18)*10, pb=rnd(6,(pa/10)-1)*10;   /* pa>pb: x の係数を正にする */
-    return {s:rnd(0,ITEM_SETS.length-1), pa:pa, pb:pb, nx:rnd(2,9), ny:rnd(2,9)};
+    return {s:rnd(0,ITEM_SETS.length-1), pa:pa, pb:pb, nx:nx, ny:ny};
   },
   build(p){
+    if(p.k) return awaseOther(p);
     const set=ITEM_SETS[p.s], A=set[0], B=set[1], u=set[2];
     const N=p.nx+p.ny, T=p.pa*p.nx+p.pb*p.ny;
     return asm({
@@ -1358,7 +1419,7 @@ const CATS=[
     {key:'suu2', name:'連続する整数', desc:'連続する3つ・4つの整数の和'},
     {key:'suu3', name:'2けたの整数', desc:'十の位と一の位を入れかえる'}
   ]},
-  {key:'kaimono', name:'個数と代金', desc:'買い物の問題', steps:[
+  {key:'kaimono', name:'個数と代金', desc:'買い物・足の数・重さ・得点', steps:[
     {key:'kaimono1', name:'合わせて◯個', desc:'一方を x、他方を (N−x) で表す'},
     {key:'kaimono2', name:'おつり・所持金', desc:'おつり／◯円足りない・余る'},
     {key:'kaimono3', name:'ひねり問題', desc:'個数の差・代金が等しい・◯倍'}
