@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// 過去問の進捗（講師が見る画面。読むだけ）。私立・公立（愛知県公立高校入試）の両方。
+// 過去問の進捗（講師が見る画面）。私立・公立（愛知県公立高校入試）の両方。
 //   一覧（既定）: 担当教室の生徒全体。上のタブで「私立」「公立」を切りかえる（?kind=public）。
 //     私立: 全体の進み具合・購入した過去問・進捗(%)・記録の回数・平均得点率・最高周目・最後に記録した日
 //       進捗(%) = 解いた科目数 ÷（登録した高校の数 × 受ける科目の数 × 4年分 × 3周）。計算は kakomon_progress()。
@@ -12,6 +12,8 @@ declare(strict_types=1);
 //     ＋5科の合計の表。どちらも1回ずつの記録（得点・できたところ・できなかったところ）つき。
 // 数学の「計算問題だけの正答率」（生徒が任意で書く calc_rate）は、一覧の「計算」列（書いた回の平均）・
 //   個人の進捗表のマス（得点の下に小さく）・1回ずつの記録の得点欄に出す。列が無いDBでは出さない。
+// 講師メモ（生徒1人に1つ・講師どうしで共有）: 個人ページで書き、一覧では生徒名の下に出す（api/kakomon_memo.php）。
+//   生徒・保護者の画面には出さない。印刷にも出さない（刷った紙を生徒・保護者に渡すことがあるため）。
 // 一覧に出す生徒: 在籍（is_active=1）で、中3 か、私立・公立のどちらかに何か入力がある生徒。
 //   テスト生（氏名に「テスト」）は既定で出さない（?showtest=1 で出す。teacher.php と同じ方針）。
 // 権限: super_admin=全教室 / それ以外=担当教室のみ（teacher.php と同じ）。
@@ -152,6 +154,7 @@ $pubCalcReady = $pubReady && kakomon_calc_ready($pdo, true);
 $collectReady = $ready && kakomon_collect_ready($pdo);   // 私立の「解答用紙を回収した」チェック欄
 // 私立の「受ける科目」（5科／3科＝推薦）の表（migrate_kakomon_subject_plan.sql）。無ければ全員5科で数え、切りかえを出さない
 $planReady = $ready && kakomon_subject_plan_ready($pdo);
+$memoReady = $ready && kakomon_memo_ready($pdo);   // 講師メモの表（migrate_kakomon_teacher_memo.sql）
 $showTest = isset($_GET['showtest']);
 $kind = ((string)($_GET['kind'] ?? '')) === 'public' ? 'public' : 'private';
 $cid = isset($_GET['cid']) ? (int)$_GET['cid'] : 0;
@@ -236,6 +239,7 @@ function pace_html(?string $pace, ?string $at): string
 // ============================================================
 $detail = null;
 $dState = null;
+$dMemo = null;
 if ($ready && $detailId > 0) {
     if (!kakomon_teacher_can_view($pdo, $teacherId, $detailId)) {
         http_response_code(403);
@@ -250,6 +254,7 @@ if ($ready && $detailId > 0) {
         $detail = $stmt->fetch() ?: null;
         if ($detail) {
             $dState = kakomon_state($pdo, $detailId);
+            $dMemo = $memoReady ? kakomon_memo_of($pdo, $detailId) : null;
             $stmt = $pdo->prepare('SELECT updated_at FROM kakomon_pace WHERE student_id = :id');
             $stmt->execute(['id' => $detailId]);
             $detail['pace_at'] = $stmt->fetchColumn() ?: null;
@@ -276,16 +281,19 @@ if ($ready && $detailId === 0 && $allowedIds) {
     $pubPaceCol = $pubReady ? 'kpp.pace AS pub_pace, kpp.updated_at AS pub_pace_at' : 'NULL AS pub_pace, NULL AS pub_pace_at';
     $pubPaceJoin = $pubReady ? 'LEFT JOIN kakomon_public_pace kpp ON kpp.student_id = s.student_id' : '';
     $planCol = $planReady ? 'ksp.subject_plan' : 'NULL AS subject_plan';
+    $memoCol = $memoReady ? 'ktm.memo' : 'NULL AS memo';
+    $memoJoin = $memoReady ? 'LEFT JOIN kakomon_teacher_memo ktm ON ktm.student_id = s.student_id' : '';
     $planJoin = $planReady ? 'LEFT JOIN kakomon_subject_plan ksp ON ksp.student_id = s.student_id' : '';
 
     $stmt = $pdo->prepare(
         "SELECT s.student_id, s.student_name, s.grade, s.classroom_id, c.classroom_name,
-                kp.pace, kp.updated_at AS pace_at, {$pubPaceCol}, {$planCol}
+                kp.pace, kp.updated_at AS pace_at, {$pubPaceCol}, {$planCol}, {$memoCol}
          FROM students s
          JOIN classrooms c ON c.classroom_id = s.classroom_id
          LEFT JOIN kakomon_pace kp ON kp.student_id = s.student_id
          {$pubPaceJoin}
          {$planJoin}
+         {$memoJoin}
          WHERE s.is_active = 1 AND s.classroom_id IN ($in){$testCond}"
     );
     $stmt->execute($ids);
@@ -394,6 +402,7 @@ if ($ready && $detailId === 0 && $allowedIds) {
             'student_id'     => $sid,
             'student_name'   => (string)$s['student_name'],
             'grade'          => $s['grade'],
+            'memo'           => (string)$s['memo'],
             'classroom_id'   => (int)$s['classroom_id'],
             'classroom_name' => (string)$s['classroom_name'],
             // 私立
@@ -637,6 +646,19 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
   .planb.on{background:var(--ai);border-color:var(--ai);color:#fff;cursor:default}
   .plansw.busy{opacity:.5;pointer-events:none}
 
+  /* 講師メモ（講師だけ。印刷には出さない） */
+  .memo textarea{display:block;width:100%;min-height:92px;margin-top:10px;padding:10px 12px;border:1px solid #cbd5e1;
+    border-radius:10px;background:#FFFEF7;font:inherit;font-size:16px;line-height:1.6;color:var(--ink);resize:vertical}
+  .memo textarea:focus{outline:2px solid var(--ai);outline-offset:-1px}
+  .memobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink-soft)}
+  .memobar button{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:13px;padding:6px 20px;border:none;
+    border-radius:999px;background:var(--ai);color:#fff;cursor:pointer}
+  .memobar button:disabled{background:#cbd5e1;cursor:default}
+  .memobar .st.dirty{color:#A9661B;font-weight:700}
+  .memobar .st.err{color:var(--shu);font-weight:700}
+  .memol{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:220px;
+    font-size:11px;line-height:1.4;color:var(--ink-soft);margin-top:2px;word-break:break-word}
+
   /* 個人: 進捗表 */
   .gridwrap{overflow-x:auto;margin-top:10px}
   table.grid{border-collapse:collapse;font-size:12px;min-width:320px}
@@ -687,7 +709,7 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
   }
   @media print{
     body{background:#fff;padding:0;zoom:.85}
-    .nav,.kinds,.tabs,.btnprint,.divp-header{display:none!important}
+    .nav,.kinds,.tabs,.btnprint,.memo,.memol,.divp-header{display:none!important}
     .planb:not(.on){display:none}
     .planb.on{background:none;color:var(--ink);border:none;padding:0}
     section{box-shadow:none;border:1px solid var(--grid);break-inside:avoid}
@@ -771,6 +793,20 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
 <?php endif; ?>
   </section>
 
+  <section class="memo">
+    <h2>講師メモ<span class="sum">講師だけに見えます（生徒・保護者の画面と印刷には出ません）</span></h2>
+<?php if ($dMemo !== null): ?>
+    <textarea id="memoText" data-student="<?= (int)$detail['student_id'] ?>" maxlength="<?= KAKOMON_MEMO_MAX ?>" aria-label="講師メモ"><?= h($dMemo['memo']) ?></textarea>
+    <div class="memobar">
+      <button type="button" id="memoSave" disabled>保存</button>
+      <span class="st" id="memoSt" role="status"></span>
+      <span id="memoBy"><?= $dMemo['label'] !== null ? h('最終更新 ' . $dMemo['label'] . ($dMemo['by'] !== null ? ' ' . $dMemo['by'] : '')) : '' ?></span>
+    </div>
+<?php else: ?>
+    <p class="note">phpMyAdmin で <b>db/migrations/migrate_kakomon_teacher_memo.sql</b> を1回実行すると使えます。</p>
+<?php endif; ?>
+  </section>
+
 <?php if (!$dState['schools']): ?>
   <section class="school">
     <h2><span class="tag">私立</span>購入した過去問</h2>
@@ -838,6 +874,48 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
     </table>
 <?php endif; ?>
   </section>
+<?php endif; ?>
+<?php if ($dMemo !== null): ?>
+<script>
+// 講師メモ（「保存」を押したときだけ保存。保存前にページを離れようとしたら知らせる）
+(function () {
+  var ta = document.getElementById('memoText'), btn = document.getElementById('memoSave');
+  var st = document.getElementById('memoSt'), by = document.getElementById('memoBy');
+  var base = ta.defaultValue, busy = false;
+  ta.value = base;   // 再読み込みでブラウザが前の入力を戻すと、保存ずみの本文とずれるため
+  function dirty() { return ta.value.trim() !== base.trim(); }
+  function say(text, cls) { st.textContent = text; st.className = 'st' + (cls ? ' ' + cls : ''); }
+  function paint() { btn.disabled = busy || !dirty(); }
+  ta.addEventListener('input', function () { say(dirty() ? 'まだ保存していません' : '', 'dirty'); paint(); });
+  window.addEventListener('beforeunload', function (e) {
+    if (dirty()) { e.preventDefault(); e.returnValue = ''; }
+  });
+  btn.addEventListener('click', function () {
+    if (busy || !dirty()) return;
+    busy = true; paint(); say('保存しています…');
+    fetch('/api/kakomon_memo.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ student_id: Number(ta.getAttribute('data-student')), memo: ta.value, base: base })
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (d) {
+        if (!res.ok || !d || !d.ok) throw new Error((d && d.error) || ('http_' + res.status));
+        return d;
+      });
+    }).then(function (d) {
+      base = d.memo;
+      by.textContent = '最終更新 ' + d.label + (d.by ? ' ' + d.by : '');
+      // 保存しているあいだに書き足したぶんは「まだ保存していません」のまま残す
+      if (dirty()) say('まだ保存していません', 'dirty'); else say('保存しました');
+    }).catch(function (e) {
+      say(e.message === 'conflict'
+        ? 'ほかの講師が先に書きかえました。書いた内容をコピーしてから、ページを開き直してください'
+        : '保存できませんでした。通信を確かめて、もう一度「保存」を押してください', 'err');
+    }).then(function () { busy = false; paint(); });
+  });
+})();
+</script>
 <?php endif; ?>
 <?php if ($collectReady): ?>
 <script>
@@ -999,7 +1077,7 @@ $title = $detail ? $detail['student_name'] . ' の過去問' : '過去問の進�
     $paceKey = ['slow' => 1, 'normal' => 2, 'fast' => 3][$rPace ?? ''] ?? 4;
 ?>
         <tr>
-          <td class="name" data-v="<?= h($r['student_name']) ?>"><a href="<?= h(list_url($listBase, ['student_id' => $r['student_id']])) ?>"><?= h($r['student_name']) ?></a></td>
+          <td class="name" data-v="<?= h($r['student_name']) ?>"><a href="<?= h(list_url($listBase, ['student_id' => $r['student_id']])) ?>"><?= h($r['student_name']) ?></a><?= $r['memo'] !== '' ? '<span class="memol" title="' . h($r['memo']) . '">' . h($r['memo']) . '</span>' : '' ?></td>
 <?php if ($multiClass): ?>
           <td class="nowrap" data-v="<?= $r['classroom_id'] ?>"><?= h($r['classroom_name']) ?></td>
 <?php endif; ?>

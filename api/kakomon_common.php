@@ -91,6 +91,9 @@ const KAKOMON_TEXT_MAX = 500;
 // 1人が登録できる高校の数の上限。生徒が受けられる私立は最大3校（公立を入れて5校）なので3
 const KAKOMON_MAX_SCHOOLS = 3;
 
+// 講師メモの文字数の上限（列は VARCHAR(1000)）
+const KAKOMON_MEMO_MAX = 1000;
+
 // 満点の上限（列は SMALLINT UNSIGNED。誤入力の 10000 点などを弾く）
 const KAKOMON_SCORE_MAX = 1000;
 
@@ -179,6 +182,34 @@ function kakomon_subject_plan_ready(PDO $pdo): bool
         $ready = table_has_column($pdo, 'kakomon_subject_plan', 'subject_plan');
     }
     return $ready;
+}
+
+// 講師メモの表があるか（migrate_kakomon_teacher_memo.sql）。無ければ講師画面にメモ欄を出さない
+function kakomon_memo_ready(PDO $pdo): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        $ready = table_has_column($pdo, 'kakomon_teacher_memo', 'memo');
+    }
+    return $ready;
+}
+
+// 1人ぶんの講師メモ（まだ無ければ memo=''）。
+// ⚠ 講師だけが見るもの。kakomon_state() は生徒の画面にもそのまま渡るので、あちらには絶対に入れない
+function kakomon_memo_of(PDO $pdo, int $studentId): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT m.memo, m.updated_at, t.teacher_name
+         FROM kakomon_teacher_memo m LEFT JOIN teachers t ON t.teacher_id = m.updated_by
+         WHERE m.student_id = :sid'
+    );
+    $stmt->execute(['sid' => $studentId]);
+    $r = $stmt->fetch();
+    return [
+        'memo'  => $r ? (string)$r['memo'] : '',
+        'by'    => $r && $r['teacher_name'] !== null ? (string)$r['teacher_name'] : null,
+        'label' => $r ? kakomon_date_label((string)$r['updated_at']) : null,
+    ];
 }
 
 // 受ける科目のキーとして正しければそのまま、ほか（NULL・知らない値）は既定の 5科
