@@ -1,8 +1,9 @@
 /* 親族の呼び名マスター（japanese_esjs_shinzoku）の回帰テスト
    ・呼び名の照合：家系図の夫婦・親子・性別・年上年下**だけ**から呼び名と「伯・叔」を求め直し、台帳（term / kj）と一致するか
-   ・問題データ：id が重ならない／選択肢が4つで重ならない／記録の約束（255・100バイト、生の < や { を入れない）
-   ・家系図：save_answer.php の figure_is_safe() を通る／文字どうし・文字と線が重ならない
-   ・答える → 記録 → 結果、誤答の {id} から ?retry=1 で同じ問題、家系図をさわる画面
+   ・問題データ：id が重ならない／選択肢が4つで重ならない／生の < や { を入れない
+   ・家系図：文字どうし・文字と線が重ならない
+   ・答える → 結果 → まちがえた問題をもう一度、家系図をさわる画面
+   ・学習記録を付けない（遊びの一環。divp-core.js を読まず、api への保存も無い）
    ⚠ ページ内の検査（checkAll）は「ここから〜ここまで」に関数だけで置いてある
      ＝node の無い環境でも、ツールのコピーに貼ってヘッドレスブラウザで回せる */
 const { test, expect } = require('@playwright/test');
@@ -10,27 +11,7 @@ const URL = '/learning/japanese/japanese_esjs_shinzoku.html';
 
 /* ここから */
 function checkAll() {
-  const err = [], bytes = (s) => new TextEncoder().encode(String(s)).length;
-  // api/save_answer.php の FIG_TAGS / FIG_ATTRS のうち、このツールが使うぶん
-  const TAGS = ['svg', 'g', 'line', 'rect', 'circle', 'ellipse', 'path', 'text'];
-  const ATTRS = ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'width', 'height', 'viewbox', 'xmlns', 'fill', 'stroke',
-    'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'font-size', 'font-family', 'font-weight', 'text-anchor', 'role', 'aria-label'];
-  function figWhy(s) {
-    if (bytes(s) > 20000) return 'too big ' + bytes(s);
-    for (const tag of s.match(/<[^>]*>/g)) {
-      const m = tag.match(/^<\s*\/?\s*([a-zA-Z]+)/);
-      if (!TAGS.includes(m[1].toLowerCase())) return 'tag ' + m[1];
-      let inner = tag.slice(m[0].length).replace(/\/?\s*>$/, '').trim();
-      while (inner) {
-        const a = inner.match(/^([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*"([^"]*)"\s*/);
-        if (!a) return 'attr syntax ' + inner.slice(0, 40);
-        if (!ATTRS.includes(a[1].toLowerCase())) return 'attr ' + a[1];
-        if (/NaN|undefined|url|&#/.test(a[2])) return 'value ' + a[2];
-        inner = inner.slice(a[0].length);
-      }
-    }
-    return /undefined|NaN/.test(s) ? 'undefined' : '';
-  }
+  const err = [];
 
   /* 1. 家系図のつながりだけから呼び名を求める（ツールの台帳は見ない） */
   for (const key of Object.keys(SCENES)) {
@@ -83,26 +64,45 @@ function checkAll() {
     if (!MODES[it.m]) bad('mode');
     if (!it.ex || /undefined/.test(it.ex + it.q + it.ans)) bad('text');
     if (/[<>{}\\^]/.test(it.q + it.ans + it.dl.join('') + it.ex)) bad('forbidden char');
-    if (bytes(plainQ(it)) > 255) bad('question over 255B ' + bytes(plainQ(it)));
-    if (bytes(it.ans) > 100 || it.dl.some((d) => bytes(d) > 100)) bad('answer over 100B');
     if (it.sc && (!SCENES[it.sc] || !SCENES[it.sc].by[it.p] || (it.from && !SCENES[it.sc].by[it.from]))) bad('scene');
     if (it.m === 'tadoru' && SCENES[it.sc].by[it.p].term !== it.term) bad('tadoru: 図の人の呼び名とちがう');
     if (it.m === 'kotoba' && it.q.split('（　）').length !== 2) bad('kotoba: 空らんが1つでない');
+    // おじ・おばは、伯（年上）・叔（年下）まで答え分ける。年上年下は家系図の印だけから求め直す
+    let want = null;
+    if (/^o?o(ji|ba)$/.test(it.term || '')) {
+      const S = SCENES[it.sc], by = S.by;
+      if (it.m === 'gyaku') {
+        // 見る人の父か母のうち、答えの人のきょうだいである方 P。P が年上なら答えの人は「叔」
+        const sib = S.cp.find((c) => c[2].includes(it.p))[2];
+        const P = S.cp.find((c) => c[2].includes(it.from)).slice(0, 2).find((i) => sib.includes(i));
+        if (!/年上|年下/.test(by[P].tag || '')) bad('年上年下の印が無い');
+        want = (/年上/.test(by[P].tag) ? '叔' : '伯') + (it.term === 'oji' ? '父' : '母');
+      } else want = by[it.p].kj; // kj が図のつながりと合うことは 1. で照合ずみ
+      if (it.kj !== want || it.ans.split('（')[0] !== want) bad('伯叔 ' + it.ans + ' / 図から ' + want);
+    } else if (it.kj) bad('kj がいらない問題にある');
     for (let t = 0; t < 12; t++) {
       const c = buildQ(it);
       if (c.opts.length !== 4 || new Set(c.opts).size !== 4) { bad('choices ' + c.opts.join('/')); break; }
       if (it.m === 'sagasu') {
-        if (new Set(c.people).size !== 4 || c.people.filter((p) => p.term === it.term).length !== 1 || c.people[c.ci].id !== it.p) { bad('sagasu candidates'); break; }
+        if (new Set(c.people).size !== 4 || c.people.filter((p) => p.term === it.term && p.kj === it.kj).length !== 1 || c.people[c.ci].id !== it.p) { bad('sagasu candidates'); break; }
       } else if (c.opts[c.ci] !== it.ans || c.opts.filter((o) => o === it.ans).length !== 1) { bad('answer index'); break; }
-      if (c.fig && figWhy(c.fig)) { bad('figure ' + figWhy(c.fig)); break; }
+      if (want) {
+        const other = want.replace(/[伯叔]/, (x) => (x === '伯' ? '叔' : '伯'));
+        const has = it.m === 'sagasu' ? it.sc === 'tooi' || c.people.some((p) => p.kj === other) : c.opts.some((o) => o.split('（')[0] === other);
+        if (!has) { bad('「' + other + '」が選択肢に無い'); break; }
+      }
+      if (it.m !== 'kotoba' && c.opts.some((o) => /^(大?おじ|大?おば)$/.test(o))) { bad('ひらがなの おじ・おば が選択肢にある'); break; }
+      if (/undefined|NaN/.test(c.fig)) { bad('figure'); break; }
       if (it.m === 'kakeizu' && (c.fig.match(/>？</g) || []).length !== 1) { bad('？が1つでない'); break; }
     }
   }
 
   /* 3. 図の文字：重なり・線との交わり・はみ出し（実際に描いて測る） */
   const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:0;top:0;width:360px;visibility:hidden'; document.body.appendChild(box);
-  for (const key of Object.keys(SCENES)) {
-    box.innerHTML = treeSvg(key, { label: (p) => ({ t: nameOf(p) }) });
+  // 名前つきの図と、「？」の図（年上・年下の印に「？」がかかると伯・叔を選べない）
+  const views = Object.keys(SCENES).flatMap((key) => [[key, (p) => ({ t: nameOf(p) })], [key + '？', (p) => (p.term && !p.base ? { q: 1 } : baseLabel(p))]]);
+  for (const [key, label] of views) {
+    box.innerHTML = treeSvg(key.replace('？', ''), { label });
     const T = [...box.querySelectorAll('text')].map((e) => ({ s: e.textContent, b: e.getBBox() })), L = [...box.querySelectorAll('line')].map((e) => ['x1', 'y1', 'x2', 'y2'].map((a) => +e.getAttribute(a)));
     // getBBox は行の高さぶん大きいので、上下を実際の字の高さまでちぢめる
     T.forEach((t) => { t.x1 = t.b.x; t.x2 = t.b.x + t.b.width; t.y1 = t.b.y + t.b.height * .24; t.y2 = t.b.y + t.b.height * .84; });
@@ -126,30 +126,19 @@ test('呼び名・問題データ・家系図の検査', async ({ page }) => {
   expect(r.err).toEqual([]);
 });
 
-async function stub(page) {
-  await page.evaluate(() => {
-    window._sent = []; window._fx = 0;
-    window.Divp.answer = (ok, p) => window._sent.push({ ok, p: JSON.parse(JSON.stringify(p)) });
-    window.Divp.correct = () => { window._fx++; };
-  });
-}
-
-test('ミックス10問：記録・正解エフェクト・結果', async ({ page }) => {
+test('ミックス10問：正解エフェクト・結果・もう一度。学習記録は付けない', async ({ page }) => {
+  const saves = [];
+  page.on('request', (r) => { if (/\/api\/(start_session|save_answer|heartbeat|end_session|list_retries|today_stats)/.test(r.url())) saves.push(r.url()); });
   await page.goto(URL);
-  await stub(page);
+  expect(await page.evaluate(() => typeof window.Divp.answer)).toBe('undefined');
+  await page.evaluate(() => { window._fx = 0; window.Divp.correct = () => { window._fx++; }; });
   await page.click('#modes [data-m="mix"]');
   for (let i = 0; i < 10; i++) {
-    const c = await page.evaluate(() => ({ id: state.cur.it.id, m: state.cur.it.m, ci: state.cur.ci }));
+    const c = await page.evaluate(() => ({ ci: state.cur.ci }));
     const pick = i < 3 ? (c.ci + 1) % 4 : c.ci;
     await page.locator('#choices .ch').nth(pick).click();
     await expect(page.locator('#explain')).toBeVisible();
     await expect(page.locator('#choices .ch').nth(c.ci)).toHaveAttribute('data-divp-mark', /correct|answer/);
-    const s = (await page.evaluate(() => window._sent)).at(-1);
-    expect(s.ok).toBe(pick === c.ci);
-    expect(s.p.question_key).toBe(c.m);
-    expect(s.p.question_params).toEqual({ id: c.id });
-    if (c.m === 'kakeizu' || c.m === 'sagasu') expect(s.p.question_figure).toMatch(/^<svg /);
-    if (c.m !== 'sagasu') expect(s.p.question_choices).toHaveLength(4);
     await page.click('#next');
   }
   await expect(page.locator('#resOk')).toHaveText('7');
@@ -157,38 +146,17 @@ test('ミックス10問：記録・正解エフェクト・結果', async ({ pag
   expect(await page.evaluate(() => window._fx)).toBe(7);
   await page.click('#missBtn');
   await expect(page.locator('#qTot')).toHaveText('3');
+  expect(saves).toEqual([]);
 });
 
-test('解き直し：{id} から同じ問題が出て、同じ params を送り返す', async ({ page }) => {
+test('家系図をさわる：タップで説明が出る・呼び名をかくせる', async ({ page }) => {
   await page.goto(URL);
-  await stub(page);
-  await page.evaluate(() => {
-    window.Divp.getRetries = () => Promise.resolve([
-      { question_key: 'sagasu', question_params: { id: 'sg_tooi_ha' } },
-      { question_key: 'sagasu', question_params: JSON.stringify({ id: 'sg_tooi_ha' }) },
-      { question_key: 'x', question_params: { id: 'nai' } },
-    ]);
-    return initRetry();
-  });
-  await expect(page.locator('#retryBanner')).toBeVisible();
-  await expect(page.locator('#qTot')).toHaveText('1');
-  await page.locator('#choices .ch').nth(await page.evaluate(() => state.cur.ci)).click();
-  const s = (await page.evaluate(() => window._sent))[0];
-  expect(s.ok).toBe(true);
-  expect(s.p.question_key).toBe('sagasu');
-  expect(s.p.question_params).toEqual({ id: 'sg_tooi_ha' });
-});
-
-test('家系図をさわる：タップで説明が出る・呼び名をかくせる・記録は送らない', async ({ page }) => {
-  await page.goto(URL);
-  await stub(page);
   await page.click('#openMap');
   await page.click('#mapTabs [data-s="haha"]');
   await page.click('#mapTree [data-p="b1"]');
   await expect(page.locator('#card')).toContainText('母の弟');
   await expect(page.locator('#card')).toContainText('叔父');
   await page.check('#hideNames');
-  await expect(page.locator('#mapTree [data-p="s1"]')).not.toContainText('おば');
-  await expect(page.locator('#mapTree [data-p="b1"]')).toContainText('おじ');
-  expect(await page.evaluate(() => window._sent.length)).toBe(0);
+  await expect(page.locator('#mapTree [data-p="s1"]')).not.toContainText('叔母');
+  await expect(page.locator('#mapTree [data-p="b1"]')).toContainText('叔父');
 });
