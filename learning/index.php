@@ -95,6 +95,9 @@ $unitOrder = [
     // 中3: イオン → 運動とエネルギー → 地球と宇宙 → 自然と人間
     'science_js3_ion', 'science_js3_ionlab', 'science_js3_undou_energy', 'science_js3_tentai', 'science_js3_shizen_ningen',
 
+    // ---- 国語 ----
+    'japanese_esjs_shinzoku',
+
     // ---- 社会（中学は 地理 → 歴史 → 公民）----
     'social_es4_todofuken',
     'social_js_jisa', 'social_js1_sekai_chiri', 'social_js_shuyou_toshi',

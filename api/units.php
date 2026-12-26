@@ -210,6 +210,12 @@ return [
         'sub'   => '国語・小学〜中学（語彙クロスワード）',
         'url'   => '/learning/japanese/japanese_esjs_goi_crossword.html',
     ],
+    // 解き直しは question_params の {id}（ツール内の固定の問題番号）で同じ問題を引く
+    'japanese_esjs_shinzoku' => [
+        'title' => '親族の呼び名マスター',
+        'sub'   => '国語・小5〜中学',
+        'url'   => '/learning/japanese/japanese_esjs_shinzoku.html',
+    ],
     // 中学国語の文法（単元別トレーニング＋総合問題編を1本に統合）。question_key は文法の単元（u1〜u14）。
     // 解き直しは {qid}（問題文・対象の文・正解の選択肢から作ったハッシュ）でツール内の台帳から引く
     'japanese_js_bunpou_yontaku' => [
