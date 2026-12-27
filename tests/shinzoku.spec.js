@@ -126,9 +126,12 @@ test('呼び名・問題データ・家系図の検査', async ({ page }) => {
   expect(r.err).toEqual([]);
 });
 
-test('ミックス10問：正解エフェクト・結果・もう一度。学習記録は付けない', async ({ page }) => {
-  const saves = [];
-  page.on('request', (r) => { if (/\/api\/(start_session|save_answer|heartbeat|end_session|list_retries|today_stats)/.test(r.url())) saves.push(r.url()); });
+test('ミックス10問：正解エフェクト・結果・もう一度。学習記録は付けない（開いたことだけ1回送る）', async ({ page }) => {
+  const saves = [], opens = [];
+  page.on('request', (r) => {
+    if (/\/api\/log_visit\.php$/.test(r.url())) opens.push(r.postDataJSON());   // 講師の利用状況レポート④用＝開いたことだけ（アクセスカウンター）
+    else if (/\/api\/(start_session|save_answer|heartbeat|end_session|list_retries|today_stats|save_time)/.test(r.url())) saves.push(r.url());
+  });
   await page.goto(URL);
   expect(await page.evaluate(() => typeof window.Divp.answer)).toBe('undefined');
   await page.evaluate(() => { window._fx = 0; window.Divp.correct = () => { window._fx++; }; });
@@ -147,6 +150,7 @@ test('ミックス10問：正解エフェクト・結果・もう一度。学習
   await page.click('#missBtn');
   await expect(page.locator('#qTot')).toHaveText('3');
   expect(saves).toEqual([]);
+  expect(opens).toEqual([{ unit_key: 'japanese_esjs_shinzoku' }]);
 });
 
 test('家系図をさわる：タップで説明が出る・呼び名をかくせる', async ({ page }) => {

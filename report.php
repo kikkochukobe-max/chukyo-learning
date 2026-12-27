@@ -6,6 +6,7 @@ declare(strict_types=1);
 //   ② 人気のサイトランキング: 利用生徒数の多い順（解答数・正答率つき）
 //   ③ 教室別 保護者ログイン率: ログインした保護者 ÷ 保護者アカウントを発行した家庭 × 100
 //      （③だけは学年を問わない。高校生の保護者も「家庭」として数える）
+//   ④ 学習記録を付けないツール（親族の呼び名マスター）のアクセス: のべ回数（ログインなしも含む）と、ログインして開いた生徒の一覧
 // 除外: 高校生 / 学年未設定 / テスト生（氏名に「テスト」）/ 退塾（is_active=0）
 //   → 高校生と学年未設定は「除外した人数」だけ注記に出す（分母がずれていたら気づけるように）
 // 権限: super_admin=全教室 / classroom_admin・teacher=担当教室のみ（teacher.php と同じ）
@@ -358,6 +359,83 @@ foreach ($allowedIds as $cid) {
 // 「一度でも」列は期間を絞ったときだけ意味がある（全期間タブでは期間内と同じ値になる）
 $showEver = ($fromStr !== null);
 
+// ============================================================
+// ④ 学習記録を付けないツールのアクセス（page_visits。ログインしていない人の分も入る）
+//   ツール側が開いたときに api/log_visit.php を1回呼ぶ（同じ端末の10分以内の開き直しは1回）。
+//   回数の合計は教室で分けられない（ログインしていない人の教室は分からない）ので、どの講師にも全体の数を出す。
+//   生徒の一覧だけは権限内の教室・在籍中・テスト生以外（学年は問わない）。
+//   表は db/migrations/migrate_page_visits.sql。流す前は案内だけ出す。ツールの台帳は api/visit_common.php の VISIT_UNITS
+// ============================================================
+require_once __DIR__ . '/api/visit_common.php';
+$visitReady = visit_ready($pdo);
+$visitSum = [];    // unit_key => ['all'=>のべ, 'guest'=>, 'student'=>, 'teacher'=>, 'guardian'=>, 'devices'=>端末の目安, 'students'=>生徒の人数]
+$visitRows = [];   // unit_key => [['student_name','grade','classroom_name','n','last_at'], …]（最後に開いた順）
+foreach (VISIT_UNITS as $uk => $_label) {
+    $visitSum[$uk] = ['all' => 0, 'guest' => 0, 'student' => 0, 'teacher' => 0, 'guardian' => 0, 'devices' => 0, 'students' => 0];
+    $visitRows[$uk] = [];
+}
+if ($visitReady) {
+    $uin = implode(',', array_fill(0, count(VISIT_UNITS), '?'));
+    $pw = '';
+    $pp = [];
+    if ($fromStr !== null) {
+        $pw = ' AND pv.visited_at >= ? AND pv.visited_at < ?';
+        $pp = [$fromStr, $toStr];
+    }
+    $stmt = $pdo->prepare(
+        "SELECT pv.unit_key, pv.actor_type, COUNT(*) AS n
+         FROM page_visits pv
+         WHERE pv.unit_key IN ($uin){$pw}
+         GROUP BY pv.unit_key, pv.actor_type"
+    );
+    $stmt->execute(array_merge(array_keys(VISIT_UNITS), $pp));
+    foreach ($stmt->fetchAll() as $r) {   // 種類ごとの回数
+        $uk = (string)$r['unit_key'];
+        $t = (string)$r['actor_type'];
+        if (!isset($visitSum[$uk][$t])) $t = 'guest';
+        $visitSum[$uk][$t] += (int)$r['n'];
+        $visitSum[$uk]['all'] += (int)$r['n'];
+    }
+    // 端末の目安: クッキーがあれば端末、無ければ IP＋ブラウザで1台と数える
+    $stmt = $pdo->prepare(
+        "SELECT pv.unit_key,
+                COUNT(DISTINCT COALESCE(pv.device_id, CONCAT(COALESCE(pv.ip,''), '|', COALESCE(pv.user_agent,'')))) AS dev
+         FROM page_visits pv
+         WHERE pv.unit_key IN ($uin){$pw}
+         GROUP BY pv.unit_key"
+    );
+    $stmt->execute(array_merge(array_keys(VISIT_UNITS), $pp));
+    foreach ($stmt->fetchAll() as $r) $visitSum[(string)$r['unit_key']]['devices'] = (int)$r['dev'];
+
+    if ($allowedIds) {
+        $in = implode(',', array_fill(0, count($allowedIds), '?'));
+        $stmt = $pdo->prepare(
+            "SELECT pv.unit_key, s.student_name, s.grade, c.classroom_name,
+                    COUNT(*) AS n, MAX(pv.visited_at) AS last_at
+             FROM page_visits pv
+             JOIN students s ON s.student_id = pv.actor_id
+             JOIN classrooms c ON c.classroom_id = s.classroom_id
+             WHERE pv.actor_type = 'student' AND pv.unit_key IN ($uin){$pw}
+               AND s.is_active = 1 AND s.student_name NOT LIKE '%テスト%' AND s.classroom_id IN ($in)
+             GROUP BY pv.unit_key, pv.actor_id, s.student_name, s.grade, c.classroom_name
+             ORDER BY last_at DESC"
+        );
+        $stmt->execute(array_merge(array_keys(VISIT_UNITS), $pp, $allowedIds));
+        foreach ($stmt->fetchAll() as $r) {
+            $visitRows[(string)$r['unit_key']][] = $r;
+            $visitSum[(string)$r['unit_key']]['students']++;
+        }
+    }
+}
+
+// 学年の表示（es5→小5 / js1→中1 / hs2→高2。それ以外の書き方はそのまま）
+function grade_label(?string $g): string
+{
+    $g = trim((string)$g);
+    if (preg_match('/^(es|js|hs)(\d)$/i', $g, $m)) return ['es' => '小', 'js' => '中', 'hs' => '高'][strtolower($m[1])] . $m[2];
+    return $g;
+}
+
 function pct(int $used, int $total): ?float
 {
     return $total > 0 ? round(100 * $used / $total, 1) : null;
@@ -472,7 +550,7 @@ $today = (new DateTimeImmutable('today'))->format('Y年n月j日');
 <header class="rep">
   <div>
     <h1>学習サイト 利用状況レポート</h1>
-    <div class="meta" style="text-align:left">対象期間: <b><?= h($periodLabel) ?></b> ／ ①②は小学生・中学生のみ（高校生・テスト生は除外）／ ③は学年を問わない全家庭</div>
+    <div class="meta" style="text-align:left">対象期間: <b><?= h($periodLabel) ?></b> ／ ①②は小学生・中学生のみ（高校生・テスト生は除外）／ ③は学年を問わない全家庭 ／ ④はログインしていない人も含む</div>
   </div>
   <div class="meta">
     作成日 <?= h($today) ?><br>
@@ -733,6 +811,58 @@ $today = (new DateTimeImmutable('today'))->format('Y年n月j日');
 <?php endif; ?>
 </section>
 
+<!-- ================= ④ 学習記録を付けないツールのアクセス ================= -->
+<section>
+  <h2><span class="no">4</span>学習記録を付けないツールのアクセス</h2>
+  <p class="note">ツールを開いた回数（ログインしていない人の分も入る）。同じ端末で10分以内に開き直した分は1回。検索エンジンのロボットは数えません。生徒の画面には出ません</p>
+<?php if (!$visitReady): ?>
+  <div class="empty">記録の表がまだありません。phpMyAdmin で db/migrations/migrate_page_visits.sql を実行すると、そのときから数えはじめます。</div>
+<?php else: ?>
+<?php foreach (VISIT_UNITS as $uk => $label):
+        $v = $visitSum[$uk];
+        $list = $visitRows[$uk]; ?>
+  <h3><?= h($label) ?></h3>
+  <table>
+    <thead>
+      <tr>
+        <th>のべ回数</th><th>端末（目安）</th>
+        <th class="g">ログインなし</th><th>生徒</th><th>講師</th><th>保護者</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b><?= number_format($v['all']) ?></b> 回</td>
+        <td><?= number_format($v['devices']) ?> 台</td>
+        <td class="g"><?= number_format($v['guest']) ?> 回</td>
+        <td><?= number_format($v['student']) ?> 回</td>
+        <td><?= number_format($v['teacher']) ?> 回</td>
+        <td><?= number_format($v['guardian']) ?> 回</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 style="margin-top:14px">ログインして開いた生徒　<span style="font-weight:400;color:var(--ink-soft)"><?= $v['students'] ?>人<?= $role === 'super_admin' ? '' : '（担当教室のみ）' ?></span></h3>
+<?php if (!$list): ?>
+  <div class="empty">この期間にログインして開いた生徒はいません</div>
+<?php else: ?>
+  <table>
+    <thead><tr><th>生徒</th><th>教室</th><th>学年</th><th class="g">開いた回数</th><th>最後に開いた日時</th></tr></thead>
+    <tbody>
+<?php foreach ($list as $r): ?>
+      <tr>
+        <td><?= h((string)$r['student_name']) ?></td>
+        <td style="text-align:left"><?= h((string)$r['classroom_name']) ?></td>
+        <td style="text-align:left"><?= h(grade_label($r['grade'])) ?></td>
+        <td class="g"><?= (int)$r['n'] ?> 回</td>
+        <td><?= h(date('n/j H:i', strtotime((string)$r['last_at']))) ?></td>
+      </tr>
+<?php endforeach; ?>
+    </tbody>
+  </table>
+<?php endif; ?>
+<?php endforeach; ?>
+<?php endif; ?>
+</section>
+
 <div class="foot">
   <b>この資料の集計ルール</b><br>
   ・分母（在籍）＝ 在籍中（アカウント有効）で、氏名に「テスト」を含まない小学生・中学生。<b>高校生と退塾者は分母・分子とも除外</b>。<br>
@@ -743,7 +873,10 @@ $today = (new DateTimeImmutable('today'))->format('Y年n月j日');
   ・分母（家庭）＝ 有効な保護者アカウントのうち、在籍中のお子さまが1人以上いる家庭。<b>③だけは学年を問いません</b>（高校生の保護者も1家庭として数えます）。<br>
   ・兄弟がいる家庭は保護者IDが1つなので1家庭。教室は代表のお子さま（最初に登録した子）の教室に数えます（兄弟が別教室でも二重計上しません）。<br>
   ・保護者は自動ログインを発行していないため、見に来るたびにログインが記録されます（＝「ログイン回数」＝見に来た回数）。<br>
-  ・同じ集計を phpMyAdmin で確認する SQL: db/reports/kadouritsu_by_classroom.sql
+  ・同じ集計を phpMyAdmin で確認する SQL: db/reports/kadouritsu_by_classroom.sql<br>
+  <b>④ 学習記録を付けないツールについて</b><br>
+  ・ツールを開いたときに1回だけ記録しています（ログインしていない人も「ログインなし」として数えます。だれかは分かりません）。解答数・正答率・学習時間・①②の利用には入りません。<br>
+  ・のべ回数・端末の数は教室で分けられないので、全体の数です。端末はクッキー（無ければ IP とブラウザ）で数える目安です。<br>
 </div>
 
 </div>

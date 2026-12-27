@@ -311,6 +311,16 @@ const TOOLS = [
     next: '#nextBtn',
   },
   {
+    name: '正負の計算マスター',
+    url: '/learning/math/math_js1_seihukeisanmaster.html',
+    start: async (page) => {
+      await page.locator('.m-card[data-mode="shisoku34"]').click();
+    },
+    choices: '.optBtn',
+    grade: '#checkBtn',
+    next: '#nextBtn',
+  },
+  {
     name: 'データ活用マスター',
     url: '/learning/math/math_js1_data_katsuyou.html',
     start: async (page) => {

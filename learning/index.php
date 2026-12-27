@@ -72,7 +72,7 @@ $unitOrder = [
     'math_js1_seihunomahojin', 'math_js1_kariheikin',
     'math_js1_mojishiki', 'math_js1_mojishiki_keisan', '文字の式対策', 'math_js1_kankeishiki',
     'math_js1_houteishiki_master', 'math_js1_houteishiki_riyou', '方程式対策',
-    'math_js1_hirei_hanpirei', 'math_js1_heimen_zukei', 'math_js1_hyomenseki_taiseki',
+    'math_js1_hirei_hanpirei', 'math_js1_heimen_zukei', 'math_js1_kuukan_ichikankei', 'math_js1_hyomenseki_taiseki',
     'math_js1_data_katsuyou',
     // 中2: 式の計算 → 連立方程式 → 一次関数 → 平行と合同（角度） → 三角形と四角形（証明） → 確率 → データの比較（箱ひげ図）
     'math_js2_keisan', '式の計算対策', '連立方程式対策', 'math_js2_renritsu_riyou',

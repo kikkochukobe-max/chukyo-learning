@@ -7,7 +7,6 @@
 <meta name="description" content="おじ・おば・いとこ・おい・めいなど、親族の呼び名を家系図で学べる国語の無料教材。「伯父」と「叔父」の使い分け、漢字の読み、人に話すときの言い方まで4択クイズで練習できます。">
 <meta name="keywords" content="親族,呼び名,続柄,家系図,おじ,おば,いとこ,おい,めい,伯父,叔父,小学国語,中学国語,無料教材,中京個別指導学院">
 <meta name="author" content="中京個別指導学院">
-<meta name="divp-grade" content="小5,小6,中1,中2,中3">
 <meta property="og:title" content="親族の呼び名マスター｜家系図でおぼえる">
 <meta property="og:description" content="おじ・おば・いとこ・おい・めい…。親族の呼び名を家系図で学べる無料教材。">
 <meta property="og:type" content="website">
@@ -136,8 +135,8 @@ footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:24px}
       <p>お母さんの兄は「伯父」、弟は「叔父」。どちらも「おじ」と読みます。</p>
     </div>
     <div class="panel">
-      <h2>まずは家系図をさわってみよう</h2>
-      <p class="lead">人をタップすると、呼び名・漢字・どんな関係かが出ます。</p>
+      <h2>まずは家系図を見てみよう</h2>
+      <p class="lead">「家系図をひらく」を押すと、人をタップして 呼び名・漢字・どんな関係かを調べられます。「呼び名をかくす」にして、自分でクイズしてみよう。</p>
       <div class="tree" id="heroTree"></div>
       <div class="actions"><button class="btn btn-primary grow" id="openMap" type="button">家系図をひらく</button></div>
     </div>
@@ -377,6 +376,9 @@ function face(p,x,y){
 }
 /* 答えの人・道すじの印。枠の形（四角／丸）に合わせて、ひとまわり外に描く */
 function ring(p,y,fill,st){ return p.sex==='f'?'<circle cx="'+p.x+'" cy="'+y+'" r="22.8" fill="'+fill+'" '+st+'/>':'<rect x="'+(p.x-22.5)+'" y="'+(y-22.5)+'" width="45" height="45" rx="'+(p.sex==='n'?17:11)+'" fill="'+fill+'" '+st+'/>'; }
+/* ふりがなを付ける呼び名（家系図は名前の上に小さく、文章は <ruby>）。漢字の読みを答える問題には付けない */
+var RUBY={"曽祖父":"そうそふ","曽祖母":"そうそぼ"};
+function rb(h){ return String(h).replace(/曽祖[父母]/g,function(w){ return "<ruby>"+w+"<rt>"+RUBY[w]+"</rt></ruby>"; }); }
 function treeSvg(key,o){
   var sc=SCENES[key], H=rowY(sc.rows-1)+72, s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 '+H+'" width="360" height="'+H+'" role="'+(o.click?'group':'img')+'" aria-label="家系図（'+sc.name+'）">';
   sc.cp.forEach(function(c){
@@ -396,7 +398,10 @@ function treeSvg(key,o){
     g+=face(p,p.x,y);
     if(l.k) g+='<circle cx="'+p.x+'" cy="'+(y+30)+'" r="9.5" fill="#2C5F8A"/>'+txt(p.x,y+34.4,l.k,12.5,'#FFFFFF',900);
     else if(l.q) g+=p.tag?txt(p.x,y+38,'？',15,'#C73E2E',900):txt(p.x,y+39.5,'？',18,'#C73E2E',900);
-    else if(l.t) g+=txt(p.x,y+36.5,l.t,13.5,(o.target&&o.target.indexOf(p.id)>=0)?'#C73E2E':'#33312B',900);
+    else if(l.t){
+      var tc=(o.target&&o.target.indexOf(p.id)>=0)?'#C73E2E':'#33312B';
+      g+=RUBY[l.t]?txt(p.x,y+31,RUBY[l.t],8.5,'#6B675D')+txt(p.x,y+43.5,l.t,13.5,tc,900):txt(p.x,y+36.5,l.t,13.5,tc,900);
+    }
     var t2=(l.t&&p.s2&&l.t===p.s)?p.s2:p.tag;
     if(t2) g+=(p.s2?txt(p.x,y+50,t2,13.5,'#33312B',900):txt(p.x,y+(l.k||l.q?51:49),t2,10.5,'#6B675D'));
     if(o.click) g='<g data-p="'+p.id+'" role="button" tabindex="0" aria-label="'+p.rel+'">'+g+'<rect x="'+(p.x-28)+'" y="'+(y-26)+'" width="56" height="78" fill="#FFFFFF" fill-opacity="0"/></g>';
@@ -609,18 +614,19 @@ function explainTree(it){
   }});
 }
 function plainQ(it){ return it.q.replace(/\|/g,' '); }
+function rq(it,h){ return it.m==='kanji'?h:rb(h); }   /* 「曽祖父」の読みは？ にふりがなを付けると答えが見える */
 function renderQ(){
   var it=state.queue[state.idx], c=buildQ(it); state.cur=c; state.graded=false;
   byId('qMode').textContent=MODES[it.m].nm;
   byId('qCur').textContent=state.idx+1; byId('qScore').textContent=state.ok;
   byId('qBar').style.width=(state.idx/state.queue.length*100)+'%';
-  byId('qtext').innerHTML=esc(it.q).replace(/\|/g,'<br>');
+  byId('qtext').innerHTML=rq(it,esc(it.q).replace(/\|/g,'<br>'));
   byId('qfig').innerHTML=c.fig; byId('qfig').hidden=!c.fig;
   byId('explain').hidden=true; byId('explain').innerHTML='';
   byId('next').hidden=true; byId('next').textContent=state.idx===state.queue.length-1?'結果を見る':'次へ';
   var box=byId('choices'); box.innerHTML=''; box.className=it.m==='sagasu'?'four':'';
   c.opts.forEach(function(t,i){
-    var b=document.createElement('button'); b.type='button'; b.className='ch'; b.textContent=t;
+    var b=document.createElement('button'); b.type='button'; b.className='ch'; b.innerHTML=rb(esc(t));
     b.addEventListener('click',function(){ grade(i); }); box.appendChild(b);
   });
 }
@@ -635,7 +641,7 @@ function grade(si){
   byId('qBar').style.width=((state.idx+1)/state.queue.length*100)+'%';
   if(ok&&window.Divp&&typeof Divp.correct==='function'){ try{ Divp.correct({target:els[c.ci]}); }catch(e){} }
   var head=it.m==='sagasu'?KANA[c.ci]+'（'+c.people[c.ci].rel+'）':it.ans;
-  byId('explain').innerHTML='<div class="res '+(ok?'ok':'ng')+'">'+(ok?'正解！':'答えは「'+esc(head)+'」')+'</div><p>'+esc(it.ex)+'</p>'
+  byId('explain').innerHTML='<div class="res '+(ok?'ok':'ng')+'">'+(ok?'正解！':'答えは「'+rb(esc(head))+'」')+'</div><p>'+rq(it,esc(it.ex))+'</p>'
     +(it.sc?'<div class="tree">'+explainTree(it)+'</div>':'');
   byId('explain').hidden=false; byId('next').hidden=false;
 }
@@ -647,7 +653,7 @@ function showResult(){
   var n=state.queue.length, r=state.ok/n;
   byId('resOk').textContent=state.ok; byId('resAll').textContent=n;
   byId('resMsg').textContent=r===1?'全問正解！ ばっちり覚えています。':r>=.8?'よくできました。あと少しで全問正解です。':r>=.5?'半分以上できました。まちがえた問題を見直そう。':'家系図をさわってから、もう一度やってみよう。';
-  byId('missList').innerHTML=state.misses.map(function(it){ return '<div class="miss">'+esc(plainQ(it))+'<br><b>'+esc(it.ans)+'</b>　'+esc(it.ex)+'</div>'; }).join('');
+  byId('missList').innerHTML=state.misses.map(function(it){ return '<div class="miss">'+rq(it,esc(plainQ(it)))+'<br><b>'+rb(esc(it.ans))+'</b>　'+rq(it,esc(it.ex))+'</div>'; }).join('');
   byId('missBtn').hidden=!state.misses.length;
   show('result');
 }
@@ -680,7 +686,7 @@ function renderMap(){
     if(t) h+='<p>'+t.def+'</p><dl><dt>漢字</dt><dd>'+own+(p.why?'（'+p.why+'）':'')+'</dd><dt>読み</dt><dd>'+t.yomi+'</dd><dt>呼び方</dt><dd>'+t.call+'</dd><dt>逆から見ると</dt><dd>'+t.rev+'</dd></dl>';
     else h+='<p>'+p.memo+'</p>';
   }
-  byId('card').innerHTML=h;
+  byId('card').innerHTML=rb(h);
 }
 function pick(e){ var g=e.target.closest&&e.target.closest('[data-p]'); if(!g) return false; map.sel=g.getAttribute('data-p'); renderMap(); return true; }
 byId('mapTree').addEventListener('click',pick);
@@ -692,7 +698,14 @@ byId('mapTabs').addEventListener('click',function(e){ var b=e.target.closest('.t
 byId('hideNames').addEventListener('change',renderMap);
 byId('openMap').addEventListener('click',function(){ renderMap(); show('map'); });
 byId('mapBack').addEventListener('click',function(){ show('start'); });
-byId('heroTree').innerHTML=treeSvg('haha',{label:function(p){ return {t:nameOf(p)}; }});
+/* 開いたことだけ残す＝アクセスカウンター（講師の 利用状況レポート ④ で見る）。api/log_visit.php を1回呼ぶだけで、
+   解答・学習時間・XP・解き直しには何も入らない。ログインしていない人も「ログインなし」として数える
+   （ログインしていれば、だれが開いたかも残る）。ローカルで開いたとき（file://）は送らない */
+if(/^https?:$/.test(location.protocol)){
+  try{ fetch('/api/log_visit.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({unit_key:'japanese_esjs_shinzoku'})}).catch(function(){}); }catch(e){}
+}
+/* トップの図：わたし・父・母など いつも名前を出す人のほかは「？」（ひらいて調べたくなるように） */
+byId('heroTree').innerHTML=treeSvg('haha',{label:function(p){ return p.base?{t:p.base}:{q:1}; }});
 </script>
 </body>
 </html>

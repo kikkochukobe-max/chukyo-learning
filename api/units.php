@@ -302,6 +302,13 @@ return [
         'sub'   => '数学・中1',
         'url'   => '/learning/math/math_js1_heimen_zukei.html',
     ],
+    // 解き直しは question_params の {m:モード, s:種} で同じ問題を作り直す（CLAUDE.md 2d）
+    // 図は question_figure で保存する（見取り図・展開図が無いと解けないため）
+    'math_js1_kuukan_ichikankei' => [
+        'title' => '空間の位置関係マスター',
+        'sub'   => '数学・中1',
+        'url'   => '/learning/math/math_js1_kuukan_ichikankei.html',
+    ],
     'math_js1_hyomenseki_taiseki' => [
         'title' => '立体マスター（表面積・体積）',
         'sub'   => '数学・中1',

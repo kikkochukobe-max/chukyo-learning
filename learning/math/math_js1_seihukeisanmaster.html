@@ -169,77 +169,68 @@
   .fr .fn{ border-bottom:1.6px solid currentColor; padding:0 .3em 1px; min-width:.7em; }
   .fr .fd{ padding:1px .3em 0; min-width:.7em; }
 
-  /* 解答の入力欄 */
+  /* 答えの欄（選んだ選択肢がここに入る） */
   .ans-row{
     display:flex; align-items:center; justify-content:center; gap:10px;
     margin-top:12px; padding-top:12px;
     border-top:1.5px dashed var(--grid);
   }
   .eq{ font-family:"Zen Maru Gothic", sans-serif; font-size:1.7rem; font-weight:700; color:var(--usuzumi); }
-  .sign-btn{
-    width:52px; height:52px; flex-shrink:0;
-    border-radius:12px; border:1.5px solid; border-bottom-width:3px;
-    font-family:"Zen Maru Gothic", sans-serif; font-size:1.6rem; font-weight:700;
-    cursor:pointer; background:#fff;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .sign-btn.pos{ color:var(--ai); border-color:#B9CDE0; background:#EEF4FA; }
-  .sign-btn.neg{ color:var(--shu); border-color:#E9B5AD; background:#FDECE9; }
-  .sign-btn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
-  .frac-input{ display:flex; flex-direction:column; align-items:center; }
-  .inp-field{
-    min-width:96px; height:52px;
-    background:var(--paper); border:1.5px solid #D8D4C8; border-radius:10px;
-    display:flex; align-items:center; justify-content:center;
+  .ans-slot{
+    min-width:96px; min-height:52px;
+    padding:4px 14px;
+    background:var(--paper); border:1.5px dashed #D8D4C8; border-radius:10px;
+    display:inline-flex; align-items:center; justify-content:center;
     font-family:"Zen Maru Gothic", sans-serif; font-size:1.5rem; font-weight:700;
     color:var(--sumi);
-    cursor:pointer; padding:0 10px; user-select:none;
     transition:border-color .2s, background .2s;
   }
-  .inp-field.active{ border-color:var(--ai); background:#fff; box-shadow:0 0 0 3px rgba(44,95,138,.12); }
-  .inp-field.ok{ border-color:var(--ok); background:#EEF6F0; color:var(--ok); }
-  .inp-field.ng{ border-color:var(--shu); background:#FDECE9; color:var(--shu); }
-  .frac-div{ width:100%; height:2px; background:var(--sumi); margin:5px 0; border-radius:1px; }
-  .frac-div.ok{ background:var(--ok); }
-  .frac-div.ng{ background:var(--shu); }
-  .cur{ display:inline-block; width:2px; height:1.05em; background:var(--ai); margin-left:2px; animation:blink 1s step-end infinite; vertical-align:middle; }
-  .inp-field:not(.active) .cur{ display:none; }
-  .locked .cur{ display:none !important; }
-  @keyframes blink{ 50%{ opacity:0; } }
+  .ans-slot .q{ color:#C9C4B6; }
+  .ans-slot.filled{ border-style:solid; border-color:var(--shu); background:#fff; }
+  .ans-slot.ok{ border-style:solid; border-color:var(--ok); background:#EEF6F0; color:var(--ok); }
+  .ans-slot.ng{ border-style:solid; border-color:var(--shu); background:#FDECE9; color:var(--shu); }
   .hide{ display:none !important; }
-  .input-tip{ text-align:center; font-size:11px; color:var(--usuzumi); margin-top:9px; line-height:1.5; }
 
   @keyframes shakeX{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
   @keyframes pulseOk{ 0%{box-shadow:0 0 0 0 rgba(62,142,90,.45)} 70%{box-shadow:0 0 0 14px rgba(62,142,90,0)} 100%{box-shadow:0 0 0 0 rgba(62,142,90,0)} }
   .shaking{ animation:shakeX .35s ease; }
   .pulsing{ animation:pulseOk .5s ease; }
 
-  /* ---- 数字のキー ---- */
-  .keypad{
-    display:grid; grid-template-columns:repeat(4, 1fr); gap:7px;
-    width:100%; max-width:400px; margin:0 auto;
-  }
-  .kbtn{
-    height:50px;
+  /* ---- 6択の選択肢（3列×2段） ----
+     答え合わせの色は共通モジュール divp-choice-mark.js（正解=緑 / 選んだ誤答=朱） */
+  .opts{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .optBtn{
+    position:relative;          /* 「正解」バッジの基準（divp-choice-mark.js） */
+    min-width:0;
+    min-height:64px;
+    padding:8px 4px;
     background:#fff;
     border:1.5px solid var(--grid);
     border-bottom:3px solid #D8D4C8;
     border-radius:11px;
     font-family:"Zen Maru Gothic", sans-serif;
-    font-size:21px; font-weight:700;
+    font-size:22px; font-weight:700;
     color:var(--sumi);
-    cursor:pointer; user-select:none;
+    cursor:pointer;
     display:flex; align-items:center; justify-content:center;
+    line-height:1.2;
+    overflow:visible;
   }
-  .kbtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
-  .kbtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
-  .kbtn.slash{ font-size:13px; color:#8A6D10; background:#FBF3E0; border-color:#E8D9A6; border-bottom-color:var(--kin); }
-  .kbtn.slash.active{ color:var(--ai); background:#EEF4FA; border-color:#B9CDE0; border-bottom-color:var(--ai); }
-  .kbtn.dot{ color:var(--ai); }
-  .kbtn.back{ color:var(--usuzumi); font-size:18px; }
-  .kbtn.clear{ color:var(--usuzumi); font-size:13px; }
-  .kbtn.zero{ grid-column:span 2; }
-  .kbtn.kdis{ opacity:.28; pointer-events:none; }
+  /* 中身は span 1つに包む（包まないと分数の箱と符号がばらばらの flex アイテムになる） */
+  .optBtn .ov{ display:inline-flex; align-items:center; gap:1px; white-space:nowrap; }
+  .optBtn .no{
+    position:absolute; left:6px; top:3px;
+    font-size:10px; font-weight:700; color:#B9B3A3;
+  }
+  .optBtn.on{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .optBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .optBtn:disabled{ cursor:default; transform:none; }
+  .optBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
   .skip-row{ text-align:center; margin-top:-4px; }
   .skip{
     background:none; border:none; cursor:pointer;
@@ -249,9 +240,8 @@
     padding:4px 10px;
   }
   @media (max-width:380px){
-    .kbtn{ height:46px; font-size:19px; }
-    .sign-btn{ width:46px; height:46px; font-size:1.4rem; }
-    .inp-field{ min-width:82px; height:46px; font-size:1.3rem; }
+    .optBtn{ font-size:19px; min-height:58px; }
+    .ans-slot{ min-width:82px; min-height:46px; font-size:1.3rem; }
   }
 
   /* ---- フィードバック ---- */
@@ -545,6 +535,8 @@
 <script src="/assets/divp-header.js" defer></script>
 <!-- 中学ツールなので正解演出は「正解」はんこ（divp-core.js より後ろに置くこと） -->
 <script src="/assets/divp-correct-jh.js" defer></script>
+<!-- 選択肢の答え合わせ表示（正解=緑 / 選んだ誤答=朱） -->
+<script src="/assets/divp-choice-mark.js" defer></script>
 
 <div class="mode-screen" id="modeScreen">
   <div class="m-logo">正負の計算マスター</div>
@@ -1241,20 +1233,214 @@ function texOr(tex, fallbackHTML) {
   catch (e) { return fallbackHTML; }
 }
 
-// 正解の表示（flavor に合わせて 分数/小数/整数）
-function ansHTML(p) {
-  var a = p.ans;
+// 数の表示（flavor に合わせて 分数/小数/整数）。正解にも選択肢にも使う
+function valHTML(a, p) {
   if (a.d === 1) return (a.n < 0 ? '−' : '') + Math.abs(a.n);
   var wantDec = (p.flavor === 'dec') || (p.flavor === 'mix' && p.mixSec === 'dec');
   if (wantDec) return decStr(a, false);
   return (a.n < 0 ? '<span>−</span>' : '') + fracHTML(Math.abs(a.n), a.d);
 }
-function ansText(p) {
-  var a = p.ans;
+function valText(a, p) {
   if (a.d === 1) return (a.n < 0 ? '−' : '') + Math.abs(a.n);
   var wantDec = (p.flavor === 'dec') || (p.flavor === 'mix' && p.mixSec === 'dec');
   if (wantDec) return decStr(a, false);
   return (a.n < 0 ? '−' : '') + Math.abs(a.n) + '/' + a.d;
+}
+function ansHTML(p) { return valHTML(p.ans, p); }
+function ansText(p) { return valText(p.ans, p); }
+
+// ============================================================
+// 6択の選択肢（正解＋よくあるまちがい）
+//  ・選択肢は「正解とその符号ちがい」＋「まちがいの値2つとその符号ちがい」の3組。
+//    どの値も＋と−の両方が並ぶので、符号は選択肢から当てられない（自分で決める）。
+//    答えが0のときは 0 ＋ 2組 ＋ 1つ。
+//  ・まちがいの値は、式を1か所だけまちがえて計算しなおして作る（mistakeMags）。
+//    ＋と−の入れかえ・×と÷の入れかえ・1つの数の符号・累乗を「底×指数」・分数の累乗で分子だけ・
+//    計算の順序を無視して左から。足りなければ答えの近くの数（±1、小数点のずれ、逆数など）で埋める。
+//  ・乱数は式の文字列から作った種で回す＝同じ問題なら同じ選択肢・同じ並び
+//    （?retry=1 の解き直しでも同じ6つが出る）。選択肢は question_params に入れない
+//    （6択にする前の pending と params_hash をそろえるため。params だけから作り直せる）
+// ============================================================
+function strSeed(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// フィッシャー・イェーツ（sort に乱数の比較関数を渡すと種で再現できない）
+function shuffleR(arr, rnd) { for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+function rNeg(x) { return R(-x.n, x.d); }
+function rAbs(x) { return R(Math.abs(x.n), x.d); }
+function rKey(x) { return (x.n === 0 ? '0' : '' + x.n) + '/' + x.d; }
+
+// 累乗のまちがい：powx＝底×指数（(−3)²→−6）／pown＝分数の累乗で分子だけ累乗（(2/3)²→4/3）
+function powMistake(o, kind) {
+  var e = o.exp;
+  if (kind === 'powx') {
+    if (o.disp === 'pow') return R(o.base * e, 1);
+    if (o.disp === 'npow') return R(-o.base * e, 1);
+    if (o.disp === 'decpow') return rMul(floatToR(o.baseVal), R(e, 1));
+    if (o.disp === 'fracpow') return R(o.bn * e, o.bd);
+  }
+  if (kind === 'pown' && o.disp === 'fracpow') return R(Math.pow(o.bn, e), o.bd);
+  // powe＝かける回数を1回まちがえる（2³→4・16）
+  if (kind === 'powe1' || kind === 'powe2') {
+    var e2 = e + (kind === 'powe1' ? -1 : 1);
+    if (e2 < 2) return null;   // (−3)²→−3 は「累乗しない」で別物
+    if (o.disp === 'pow') return rPow(R(o.base, 1), e2);
+    if (o.disp === 'npow') return rNeg(rPow(R(o.base, 1), e2));
+    if (o.disp === 'decpow') return rPow(floatToR(o.baseVal), e2);
+    if (o.disp === 'fracpow') return rPow(R(o.bn, o.bd), e2);
+  }
+  // near＝整数の数を1だけ読みまちがえた（九九のまちがいのような計算ミス。印は付けない）
+  if ((kind === 'near1' || kind === 'near2') && o.disp === 'int' && Math.abs(o.r.n) >= 2) {
+    var s = o.r.n < 0 ? -1 : 1;
+    return R(o.r.n + s * (kind === 'near1' ? 1 : -1), 1);
+  }
+  return null;
+}
+function applyOp(a, o, b) {
+  if (o === '/' && b.n === 0) return null;
+  return o === '+' ? rAdd(a, b) : o === '-' ? rSub(a, b) : o === '*' ? rMul(a, b) : rDvd(a, b);
+}
+function combineVals(vals, opers, ltr) {
+  var i, t;
+  if (ltr) {     // 計算の順序を無視して左から
+    t = vals[0];
+    for (i = 0; i < opers.length; i++) { t = applyOp(t, opers[i], vals[i + 1]); if (!t) return null; }
+    return t;
+  }
+  var st = [vals[0]], ad = [];
+  for (i = 0; i < opers.length; i++) {
+    var o = opers[i];
+    if (o === '*' || o === '/') { t = applyOp(st[st.length - 1], o, vals[i + 1]); if (!t) return null; st[st.length - 1] = t; }
+    else { ad.push(o); st.push(vals[i + 1]); }
+  }
+  t = st[0];
+  for (i = 0; i < ad.length; i++) t = applyOp(t, ad[i], st[i + 1]);
+  return t;
+}
+// 式の値。mut を渡すと、その1か所だけまちがえた値になる（0で割ると null）。
+// ctr は演算子と数に通し番号を振るためのもの（入れ子のかっこの中も同じ順で数える）
+function evalMistake(ops, opers, mut, ctr) {
+  var eff = opers.map(function (o) {
+    var id = ctr.op++;
+    if (mut && mut.id === id) {
+      if (mut.kind === 'pm' && (o === '+' || o === '-')) return o === '+' ? '-' : '+';
+      if (mut.kind === 'md' && (o === '*' || o === '/')) return o === '*' ? '/' : '*';
+    }
+    return o;
+  });
+  var vals = [];
+  for (var i = 0; i < ops.length; i++) {
+    var o = ops[i], v;
+    if (o.disp === 'group') {
+      v = evalMistake(o.gops, o.gopers, mut, ctr);
+      if (!v) return null;
+    } else {
+      var lid = ctr.leaf++;
+      v = R(o.r.n, o.r.d);
+      if (mut && mut.id === lid) {
+        if (mut.kind === 'neg') v = rNeg(v);
+        else v = powMistake(o, mut.kind) || v;
+      }
+    }
+    vals.push(v);
+  }
+  return combineVals(vals, eff, !!(mut && mut.kind === 'ltr'));
+}
+// 選択肢に出してよい値か（答えと同じ見た目の種類にそろえる＝整数の問題に分数を混ぜない）
+function choiceOk(v, p) {
+  if (!v || !isFinite(v.n) || !isFinite(v.d) || v.d <= 0) return false;
+  if (Math.abs(v.n / v.d) > Math.max(4 * Math.abs(p.ans.n / p.ans.d), 100)) return false;
+  if (p.flavor === 'int') return v.d === 1;
+  if (p.flavor === 'dec') return termFactors(v.d) === 1 && 1000 % v.d === 0;   // 小数第3位まで
+  return v.d <= 72 && Math.abs(v.n) <= 999;
+}
+// まちがえたときに出す一言（選んだ値が「そのまちがいでちょうど出る値」のとき）
+var MISTAKE_HINT = {
+  sign:  '絶対値は合っています。符号をもう一度確かめよう',
+  neg:   'どこかの数の符号をまちがえているかも。1つずつ確かめよう',
+  pm:    'ひき算は「ひく数の符号を変えてたし算」。＋と−を確かめよう',
+  md:    'わり算は「わる数の逆数をかける」。×と÷を確かめよう',
+  powx:  '累乗は同じ数をくり返しかける計算。底×指数ではないよ',
+  pown:  '分数の累乗は、分子も分母も累乗する',
+  powe:  '累乗の指数は「かける回数」。かける回数を確かめよう',
+  ltr:   '計算の順序に注意（累乗・かっこの中 → ×÷ → ＋−）',
+  dot:   '小数点の位置を確かめよう',
+  recip: '分子と分母が逆になっていないか確かめよう'
+};
+var MISTAKE_FIRST = { powx: 1, pown: 1, ltr: 1, md: 1 };   // 先に使うまちがい（ないと出せない種類）
+
+function makeChoices(p) {
+  var rnd = mulberry(strSeed(exprText(p.ops, p.opers) + '|' + p.flavor + '|' + (p.mixSec || '')));
+  var ans = R(p.ans.n, p.ans.d), am = rAbs(ans);
+  var seen = {}, hint = {}, mags = [];
+  seen[rKey(am)] = 1; seen['0/1'] = 1;
+  if (ans.n !== 0) hint[rKey(rNeg(ans))] = 'sign';
+  function add(v, kind) {
+    if (!choiceOk(v, p)) return;
+    var k = rKey(v);
+    if (kind && !hint[k] && k !== rKey(ans)) hint[k] = kind;
+    var m = rAbs(v), mk = rKey(m);
+    if (seen[mk]) return;
+    seen[mk] = 1;
+    mags.push(m);
+  }
+  // ① 式を1か所だけまちがえた値
+  var ctr = { op: 0, leaf: 0 };
+  evalMistake(p.ops, p.opers, null, ctr);
+  var muts = [{ kind: 'ltr', id: -1 }], i;
+  for (i = 0; i < ctr.op; i++) muts.push({ kind: 'pm', id: i }, { kind: 'md', id: i });
+  for (i = 0; i < ctr.leaf; i++) {
+    muts.push({ kind: 'neg', id: i }, { kind: 'powx', id: i }, { kind: 'pown', id: i },
+      { kind: 'powe1', id: i, hint: 'powe' }, { kind: 'powe2', id: i, hint: 'powe' });
+  }
+  shuffleR(muts, rnd);
+  var near = [];   // 計算ミス（数を1だけまちがえる）は、ほかのまちがいの後
+  for (i = 0; i < ctr.leaf; i++) near.push({ kind: 'near1', id: i, hint: null }, { kind: 'near2', id: i, hint: null });
+  shuffleR(near, rnd);
+  muts = muts.filter(function (m) { return MISTAKE_FIRST[m.kind]; })
+    .concat(muts.filter(function (m) { return !MISTAKE_FIRST[m.kind]; }), near);
+  muts.forEach(function (m) {
+    add(evalMistake(p.ops, p.opers, m, { op: 0, leaf: 0 }), m.hint !== undefined ? m.hint : m.kind);
+  });
+  // ② 答えの近くの数（小数点のずれ・逆数・±1 など）。2段目（+10 など）は最後
+  var n = am.n, d = am.d, fill = [], fill2 = [];
+  if (p.flavor === 'dec') {
+    fill.push([rMul(am, R(10, 1)), 'dot'], [rDvd(am, R(10, 1)), 'dot'],
+      [rAdd(am, R(1, 10)), null], [rSub(am, R(1, 10)), null]);
+    fill2.push([rAdd(am, R(1, 1)), null], [rSub(am, R(1, 1)), null], [rAdd(am, R(1, 2)), null]);
+  } else if (d > 1) {
+    fill.push([R(d, n), 'recip'], [R(n + 1, d), null], [R(n - 1, d), null]);
+    fill2.push([R(n, d * 2), null], [R(n * 2, d), null], [R(n + d, d), null]);
+  } else {
+    fill.push([R(n + 1, 1), null], [R(n - 1, 1), null], [R(n * 2, 1), null]);
+    if (p.flavor !== 'int') fill.push([R(2 * n + 1, 2), null]);
+    if (p.flavor !== 'int' && n > 1) fill.push([R(1, n), 'recip']);
+    fill2.push([R(n + 2, 1), null], [R(n - 2, 1), null], [R(n + 10, 1), null]);
+  }
+  shuffleR(fill, rnd).concat(shuffleR(fill2, rnd)).forEach(function (f) { add(f[0], f[1]); });
+  for (i = 3; mags.length < 3 && i < 60; i++) add(R(n + i * d, d), null);   // それでも足りないとき
+
+  var vals = [ans];
+  if (ans.n !== 0) vals.push(rNeg(ans));
+  var need = (ans.n === 0) ? 3 : 2;
+  for (i = 0; i < need && i < mags.length; i++) {
+    vals.push(mags[i]);
+    if (vals.length < 6) vals.push(rNeg(mags[i]));
+    else if (rnd() < 0.5) vals[5] = rNeg(mags[i]);
+  }
+  var options = vals.map(function (v) {
+    return { v: v, html: valHTML(v, p), text: valText(v, p), kind: hint[rKey(v)] || null };
+  });
+  shuffleR(options, rnd);
+  var correct = -1;
+  options.forEach(function (o, k) { if (rKey(o.v) === rKey(ans)) correct = k; });
+  return { options: options, correct: correct };
 }
 
 // ============================================================
@@ -1348,8 +1534,8 @@ var isDbRetry = false;
 var locked = false;
 var qStart = 0;
 
-// 入力状態
-var iSign = '+', iNum = '', iDen = '', isFrac = false, activeField = 'num';
+// 6択の状態（curCh = makeChoices(cur) の結果 / sel = 選んだ選択肢の番号）
+var curCh = null, sel = -1;
 
 function $(id) { return document.getElementById(id); }
 
@@ -1382,121 +1568,40 @@ function renderCard() {
     +   '<div id="expr-card"><div id="expr"></div></div>'
     +   '<div class="ans-row" id="ans-row">'
     +     '<span class="eq">=</span>'
-    +     '<button class="sign-btn pos" id="sign-btn" type="button" onclick="toggleSign()" aria-label="符号の切りかえ">＋</button>'
-    +     '<div class="frac-input">'
-    +       '<div class="inp-field active" id="f-num" onclick="setActiveField(\'num\')"><span id="num-txt"></span><span class="cur"></span></div>'
-    +       '<div class="frac-div hide" id="f-div"></div>'
-    +       '<div class="inp-field hide" id="f-den" onclick="setActiveField(\'den\')"><span id="den-txt"></span><span class="cur"></span></div>'
-    +     '</div>'
+    +     '<span class="ans-slot" id="ansSlot"></span>'
     +   '</div>'
-    +   '<div class="input-tip">符号は「＋／−」をタップで切りかえ／分数は「分数入力」で分母へ／小数は「・」</div>'
     + '</div>'
-    + '<div class="keypad" id="keypad">'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'7\')">7</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'8\')">8</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'9\')">9</button>'
-    +   '<button class="kbtn back" type="button" onclick="kBack()" aria-label="1文字けす">⌫</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'4\')">4</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'5\')">5</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'6\')">6</button>'
-    +   '<button class="kbtn slash" id="k-slash" type="button" onclick="kSlash()">分数入力</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'1\')">1</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'2\')">2</button>'
-    +   '<button class="kbtn" type="button" onclick="kNum(\'3\')">3</button>'
-    +   '<button class="kbtn dot" id="k-dot" type="button" onclick="kDot()">・</button>'
-    +   '<button class="kbtn clear" type="button" onclick="kClear()">クリア</button>'
-    +   '<button class="kbtn zero" type="button" onclick="kNum(\'0\')">0</button>'
-    +   '<button class="kbtn back" type="button" onclick="kBack()" aria-label="1文字けす">⌫</button>'
-    + '</div>'
+    + '<div class="opts" id="opts"></div>'
     + '<div class="skip-row"><button class="skip" id="btn-skip" type="button" onclick="skipProblem()">この問題をとばす</button></div>';
 }
 
-// ===== 入力UI =====
-function updateInput() {
-  $('num-txt').textContent = iNum;
-  $('den-txt').textContent = iDen;
-  $('f-num').className = 'inp-field' + (activeField === 'num' ? ' active' : '');
-  $('f-den').className = 'inp-field' + (isFrac ? '' : ' hide') + (activeField === 'den' ? ' active' : '');
-  $('f-div').className = 'frac-div' + (isFrac ? '' : ' hide');
-  $('k-dot').className = 'kbtn dot' + ((isFrac || activeField === 'den') ? ' kdis' : '');
-  var sb = $('k-slash');
-  if (isFrac) { sb.className = 'kbtn slash active'; sb.textContent = '戻す'; }
-  else { sb.className = 'kbtn slash' + (iNum.indexOf('.') >= 0 ? ' kdis' : ''); sb.textContent = '分数入力'; }
+// ===== 6択 =====
+function renderOptions() {
+  var host = $('opts');
+  host.innerHTML = '';
+  curCh.options.forEach(function (o, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'optBtn';
+    b.dataset.idx = i;
+    b.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="ov">' + o.html + '</span>';
+    b.addEventListener('click', function () { tapOption(i); });
+    host.appendChild(b);
+  });
+  paintSlot();
 }
-function setActiveField(f) { if (locked) return; if (f === 'den' && !isFrac) return; activeField = f; updateInput(); }
-function paintSign() {
-  var b = $('sign-btn'); b.textContent = (iSign === '+') ? '＋' : '−';
-  b.className = 'sign-btn ' + (iSign === '+' ? 'pos' : 'neg');
+function paintSlot() {
+  var s = $('ansSlot');
+  if (sel < 0) { s.className = 'ans-slot'; s.innerHTML = '<span class="q">？</span>'; return; }
+  s.className = 'ans-slot filled';
+  s.innerHTML = curCh.options[sel].html;
 }
-function toggleSign() {
-  if (locked) return;
-  iSign = (iSign === '+') ? '-' : '+';
-  paintSign();
-}
-function kNum(ch) {
-  if (locked) return;
+function tapOption(i) {
+  if (locked || !curCh) return;
+  sel = i;
   $('toast').textContent = '';
-  if (activeField === 'num') {
-    if (iNum.replace(/[^0-9]/g, '').length >= 6) return;
-    if (ch === '0' && iNum === '' && !isFrac) { iNum = '0'; updateInput(); return; }
-    iNum += ch;
-  } else {
-    if (iDen.length >= 2) return;
-    if (ch === '0' && iDen === '') return;
-    iDen += ch;
-  }
-  updateInput();
-}
-function kSlash() {
-  if (locked || iNum.indexOf('.') >= 0) return;
-  if (isFrac) { isFrac = false; iDen = ''; activeField = 'num'; updateInput(); return; }
-  isFrac = true; activeField = (iNum === '') ? 'num' : 'den'; updateInput();
-}
-function kDot() {
-  if (locked || isFrac || activeField === 'den') return;
-  if (iNum.indexOf('.') >= 0) return;
-  if (iNum === '') iNum = '0';
-  iNum += '.'; updateInput();
-}
-function kBack() {
-  if (locked) return;
-  if (activeField === 'den') { if (iDen.length > 0) iDen = iDen.slice(0, -1); else { isFrac = false; activeField = 'num'; } }
-  else { if (iNum.length > 0) iNum = iNum.slice(0, -1); }
-  updateInput();
-}
-function kClear() {
-  if (locked) return;
-  iSign = '+'; iNum = ''; iDen = ''; isFrac = false; activeField = 'num';
-  paintSign();
-  updateInput();
-}
-function getAnswer() {
-  if (iNum === '' || iNum === '.' || iNum === '0.') return null;
-  var s = (iSign === '-') ? -1 : 1;
-  if (isFrac) {
-    if (iDen === '') return null;
-    var n = parseInt(iNum, 10), d = parseInt(iDen, 10);
-    if (isNaN(n) || isNaN(d) || d === 0) return null;
-    return R(s * n, d);
-  }
-  if (iNum.indexOf('.') >= 0) {
-    var p = iNum.split('.');
-    if (p.length !== 2 || !/^[0-9]*$/.test(p[0]) || !/^[0-9]+$/.test(p[1])) return null;
-    var den = Math.pow(10, p[1].length), ip = p[0] === '' ? 0 : parseInt(p[0], 10);
-    return R(s * (ip * den + parseInt(p[1], 10)), den);
-  }
-  if (!/^[0-9]+$/.test(iNum)) return null;
-  return R(s * parseInt(iNum, 10), 1);
-}
-function getAnswerText() {
-  var sgn = (iSign === '-') ? '−' : '';
-  if (isFrac) return sgn + iNum + '/' + iDen;
-  return sgn + iNum;
-}
-function answerHTML() {
-  var sgn = (iSign === '-') ? '<span>−</span>' : '';
-  if (isFrac) return sgn + fracHTML(iNum, iDen);
-  return sgn + iNum;
+  document.querySelectorAll('.optBtn').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.idx) === i); });
+  paintSlot();
 }
 
 // ===== 式の自動フィット =====
@@ -1537,61 +1642,63 @@ function showExpr() {
 function newProblem() {
   if (retryQueue && retryQueue.length > 0) cur = retryQueue.shift();
   else cur = GENERATORS[currentMode]();
+  showProblem();
+}
+// いまの cur を画面に出す（新しい問題・とばした問題の共通部分）
+function showProblem() {
   locked = false;
+  sel = -1;
   clearStamp();
   hideFeedback();
   showExpr();
   $('card-badge').textContent = MODES[currentMode].name;
-  iSign = '+'; iNum = ''; iDen = ''; isFrac = false; activeField = 'num';
-  paintSign();
-  $('ans-row').className = 'ans-row';
-  updateInput();
+  curCh = makeChoices(cur);
+  renderOptions();
   $('checkBtn').style.display = 'block';
   $('nextBtn').style.display = 'none';
   $('btn-skip').classList.remove('hide');
-  $('keypad').classList.remove('hide');
   qStart = nowMs();
   renderScore();
 }
 
 function checkAnswer() {
-  if (locked || !cur) return;
-  var ua = getAnswer();
-  if (!ua) { $('toast').textContent = '答えを入力してください'; return; }
+  if (locked || !cur || !curCh) return;
+  if (sel < 0) { $('toast').textContent = '答えを選んでください'; return; }
   locked = true;
-  var a = cur.ans, ok = (ua.n === a.n && ua.d === a.d);
+  var chosen = curCh.options[sel];
+  var ok = (sel === curCh.correct);
 
   if (ok) { correctCount++; streak++; }
   else { wrongCount++; streak = 0; wrongProbs.push(cur); }
 
+  var btns = document.querySelectorAll('.optBtn');
+  btns.forEach(function (b) { b.classList.remove('on'); b.disabled = true; });
+  safeDivp('markChoices', btns, { correct: curCh.correct, selected: sel, dimOthers: true, label: '正解' });
+
   var sec = Math.round((nowMs() - qStart) / 1000);
-  // 学習記録（未ログイン・ローカルでは黙ってスキップされる）
+  // 学習記録（未ログイン・ローカルでは黙ってスキップされる）。
+  // question_params は6択にする前と同じ形（選択肢は入れない＝params_hash を変えない。
+  // 選択肢は makeChoices() がこの params だけから同じものを作り直す）。
+  // 紙の解き直しは式を計算すれば解けるので、選択肢（question_choices）は送らない
   safeDivp('answer', ok, {
     question_key: currentMode,
     question_params: { ops: cur.ops, opers: cur.opers, ans: cur.ans, flavor: cur.flavor, mixSec: cur.mixSec || null },
     question_text: exprText(cur.ops, cur.opers) + ' =',
     correct_answer: ansText(cur),
-    wrong_answer: getAnswerText(),
+    wrong_answer: ok ? null : chosen.text,
     time_taken_sec: (sec > 0 && sec < 600) ? sec : null
   });
 
-  $('ans-row').className = 'ans-row locked';
-  var nf = $('f-num'), df = $('f-den'), dv = $('f-div');
-  if (ok) {
-    nf.className = 'inp-field ok pulsing';
-    if (isFrac) { df.className = 'inp-field ok'; dv.className = 'frac-div ok'; }
-    setTimeout(function () { nf.className = 'inp-field ok'; }, 600);
-  } else {
-    nf.className = 'inp-field ng shaking';
-    if (isFrac) { df.className = 'inp-field ng'; dv.className = 'frac-div ng'; }
-    setTimeout(function () { nf.className = 'inp-field ng'; }, 400);
-  }
+  var slot = $('ansSlot');
+  slot.className = 'ans-slot ' + (ok ? 'ok pulsing' : 'ng shaking');
+  setTimeout(function () { if (slot.isConnected) slot.className = 'ans-slot ' + (ok ? 'ok' : 'ng'); }, 600);
 
   $('fbMsg').className = 'fb-msg ' + (ok ? 'good' : 'bad');
-  $('fbMsg').textContent = ok ? '正解！ よくできました' : 'おしい！ 正解を確認しよう';
+  $('fbMsg').textContent = ok ? '正解！ よくできました'
+    : 'おしい！ ' + (MISTAKE_HINT[chosen.kind] || '正解を確認しよう');
   $('expl').innerHTML = ok ? ''
     : '<span class="ttl">正解</span><span class="ans-v">' + ansHTML(cur) + '</span>'
-      + '<span class="yours">あなたの答え：' + getAnswerText() + '</span>';
+      + '<span class="yours">あなたの答え：' + chosen.text + '</span>';
   $('feedback').classList.add('show');
   $('toast').textContent = '';
 
@@ -1600,7 +1707,6 @@ function checkAnswer() {
   nxt.textContent = (qIndex + 1 >= roundTotal) ? '結果を見る ➜' : '次の問題 ➜';
   nxt.style.display = 'block';
   $('btn-skip').classList.add('hide');
-  $('keypad').classList.add('hide');   // 答え合わせのあとはキーを引っこめて、正解の箱をカードのすぐ下に出す
   renderScore();
 
   // 正解エフェクト（中学用の「正解」はんこ）はカードの中に出る。カードを作り直さないので自動で引っこめる
@@ -1621,8 +1727,7 @@ function skipProblem() {
   if (retryQueue) retryQueue.push(cur);
   if (retryQueue && retryQueue.length > 0) cur = retryQueue.shift();
   else cur = GENERATORS[currentMode]();
-  showExpr();
-  qStart = nowMs();
+  showProblem();
 }
 
 function showResult() {
@@ -1703,19 +1808,14 @@ function setNumType(nt) {
   if (!isChoosing() && !isResult() && !isDbRetry) startRound(null, false);
 }
 
-// ===== キーボード =====
+// ===== キーボード（1〜6 で選ぶ・Enter で答え合わせ／次へ） =====
 document.addEventListener('keydown', function (e) {
-  if (isChoosing() || isResult() || !$('f-num')) return;
+  if (isChoosing() || isResult() || !$('opts')) return;
   var k = e.key;
   // Enter は押したボタンの click にもなるので、ここで止めてから処理する
   if (locked) { if (k === 'Enter') { e.preventDefault(); if (!e.repeat) nextProblem(); } return; }
   if (k === 'Enter') { e.preventDefault(); checkAnswer(); return; }
-  if (k === 'Backspace') { kBack(); e.preventDefault(); return; }
-  if (k === 'Delete') { kClear(); return; }
-  if (k === '-' || k === '−' || k === '+') { toggleSign(); return; }
-  if (k === '/') { kSlash(); e.preventDefault(); return; }
-  if (k === '.') { kDot(); return; }
-  if (/^[0-9]$/.test(k)) { kNum(k); e.preventDefault(); }
+  if (/^[1-6]$/.test(k) && curCh && curCh.options[+k - 1]) { tapOption(+k - 1); e.preventDefault(); }
 });
 window.addEventListener('resize', fitExpr);
 

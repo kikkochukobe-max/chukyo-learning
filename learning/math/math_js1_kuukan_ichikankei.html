@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="only light">
+<title>空間の位置関係マスター｜中1数学 直線と直線・直線と平面・平面と平面｜中京個別指導学院</title>
+<meta name="description" content="中1数学の空間図形「空間における直線と平面」を練習。2直線の位置関係（平行・交わる・ねじれの位置）、直線と平面の平行と垂直、2平面の平行と垂直、点と平面の距離、平面の決定、展開図を組み立てたときの位置関係まで、見取り図を見て答える問題。中京個別指導学院(神丘)の学習ツール。">
+<!-- 本番(Heteml)ではサブセット自己ホストに差し替え -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- 印刷シートのロゴ透かし（ChukyoPrint） -->
+<script src="/assets/print-watermark.js"></script>
+<style>
+  /* 画面の組み方・色は 平面図形マスター(math_js1_heimen_zukei) にそろえてある */
+  :root{
+    --paper:#FBFAF6;
+    --grid:#ECE9E0;
+    --sumi:#33312B;
+    --usuzumi:#8B877C;
+    --shu:#C73E2E;
+    --kin:#C9A227;
+    --ai:#2C5F8A;
+    --midori:#3E8E5A;
+    --dai:#D89A45;
+    /* 答え合わせの色は共通モジュール(divp-choice-mark.js)の既定にそろえる */
+    --divp-mark-ok:#3E8E5A;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ scrollbar-gutter:stable; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    color:var(--sumi);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;     /* ⚠ 横並び(row)にしない。共通ヘッダーが左端に縦長の帯になる */
+    touch-action:manipulation;
+  }
+  .hidden{ display:none !important; }
+  .app{
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    padding:12px 14px calc(90px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    flex:1;
+  }
+
+  /* ---- ヘッダー ---- */
+  header{ display:flex; align-items:center; gap:8px; }
+  header h1{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:16px; font-weight:700; margin:0;
+    letter-spacing:.02em;
+  }
+  header h1 .sub{
+    display:block;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    letter-spacing:.06em;
+  }
+  @media (max-width:420px){
+    header h1{ font-size:14px; letter-spacing:0; white-space:nowrap; }
+  }
+  .mode-back{
+    margin-left:auto;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.5px solid var(--ai);
+    background:#fff;
+    border-radius:8px;
+    padding:5px 9px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .mode-back.next-to{ margin-left:6px; }
+
+  /* ---- スコア ---- */
+  .score{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:12px; font-weight:700; color:var(--usuzumi);
+  }
+  .score b{ color:var(--shu); font-size:17px; }
+  .score .streak b{ color:var(--kin); }
+  .score .qno{ margin-left:auto; color:var(--ai); }
+
+  /* ---- 問題カード ----
+     正解の「はんこ」(divp-correct-jh.js) はこのカードの中に出る。
+     直径171pxなので overflow:hidden にしない（はんこの上下が切れる） */
+  .card{
+    position:relative;
+    overflow:visible;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-radius:16px;
+    box-shadow:0 2px 0 rgba(51,49,43,.06);
+    padding:16px 16px 14px;
+  }
+  .card .qtag{
+    display:inline-block;
+    font-size:11px; font-weight:700;
+    color:var(--ai);
+    border:1.2px solid var(--ai);
+    border-radius:999px;
+    padding:2px 10px;
+    margin-bottom:8px;
+    letter-spacing:.04em;
+  }
+  .card .qtext{
+    font-size:16px; line-height:1.9;
+    letter-spacing:.02em;
+  }
+  .card .qtext b{ color:var(--shu); }
+  .card .qtext b.ai{ color:var(--ai); }
+  .card .qtext .note{ display:block; font-size:12.5px; color:var(--usuzumi); line-height:1.6; margin-top:2px; }
+  /* ア〜エのならび（印刷） */
+  .sit{ display:block; padding-left:1.6em; text-indent:-1.6em; }
+  .sit .sl{
+    display:inline-block; width:1.6em; text-indent:0;
+    font-family:"Zen Maru Gothic", sans-serif; font-weight:700; color:var(--ai);
+  }
+
+  /* ---- 問題の図 ---- */
+  .figwrap{
+    display:flex; flex-direction:column; align-items:center;
+    margin:10px 0 0;
+  }
+  .figwrap:empty{ display:none; }
+  .figwrap svg{
+    width:100%; max-width:320px; height:auto;
+    border-radius:10px;
+  }
+  .figcap{ font-size:12px; color:var(--midori); font-weight:700; margin-top:2px; }
+
+  /* ---- 解答パーツ ---- */
+  .part{ display:flex; flex-direction:column; gap:8px; }
+  .p-label{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700;
+    color:var(--ai);
+    letter-spacing:.04em;
+  }
+  .opts{ display:flex; flex-wrap:wrap; gap:8px; }
+  .optBtn{
+    position:relative;          /* 「正解」バッジの基準（divp-choice-mark.js） */
+    flex:1 1 calc(50% - 4px);
+    min-width:120px;
+    min-height:58px;
+    padding:8px 10px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:11px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:21px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1.4;
+  }
+  .optBtn .ov{ display:inline; }
+  .optBtn.txt{ font-size:17px; min-height:52px; }
+  .optBtn.long{ flex-basis:100%; font-size:14.5px; min-height:46px; justify-content:flex-start; text-align:left; padding:9px 14px; }
+  /* 辺・点のボタン（すべて選ぶ問題は数が多いので小さく4列） */
+  .optBtn.sm{ flex:1 1 calc(25% - 6px); min-width:64px; min-height:46px; font-size:16px; padding:6px 4px; }
+  .optBtn.fc{ flex:1 1 calc(33.3% - 6px); min-width:90px; min-height:46px; font-size:15.5px; padding:6px 4px; }
+  .optBtn .u{ font-size:.68em; margin-left:3px; color:var(--usuzumi); }
+  .optBtn.on{
+    background:#FDECE9;
+    border-color:var(--shu);
+    border-bottom-color:var(--shu);
+    color:var(--shu);
+  }
+  .optBtn.on .u{ color:var(--shu); }
+  .optBtn:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .optBtn:disabled{ cursor:default; transform:none; }
+  .optBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- フィードバック ---- */
+  .feedback{ display:none; }
+  .feedback.show{ display:flex; flex-direction:column; gap:10px; }
+  .fb-msg{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .fb-msg.good{ color:var(--shu); }
+  .fb-msg.bad{ color:var(--ai); }
+  .expl{
+    background:#fff;
+    border:1.5px dashed var(--kin);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:14px; line-height:2.05;
+  }
+  .expl b{ color:var(--shu); }
+  .expl .ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13px; font-weight:700; color:var(--kin);
+    letter-spacing:.08em;
+    display:block; margin-bottom:4px;
+  }
+  .expl .step{ display:block; }
+  .expl .kufu{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--grid);
+    font-size:13px; color:var(--ai);
+  }
+  .expl .exfig{ display:flex; justify-content:center; }
+  .expl .exfig svg{ width:100%; max-width:220px; height:auto; }
+  .expl .mk-ok{ color:var(--midori); font-weight:700; }
+  .expl .mk-ng{ color:var(--shu); font-weight:700; }
+  .toast{
+    text-align:center;
+    font-size:13px; font-weight:700; color:var(--ai);
+    min-height:20px;
+  }
+
+  /* ---- 下の大きなボタン ---- */
+  .bottom{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--paper) 62%, rgba(251,250,246,0));
+    z-index:20;
+  }
+  .bottom .inner{ max-width:560px; margin:0 auto; }
+  .bigBtn{
+    width:100%;
+    height:54px;
+    border:none;
+    border-radius:13px;
+    background:var(--shu);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:18px; font-weight:700;
+    letter-spacing:.2em; text-indent:.2em;
+    box-shadow:0 3px 0 #9E2F22;
+    cursor:pointer;
+  }
+  .bigBtn:active{ transform:translateY(2px); box-shadow:0 1px 0 #9E2F22; }
+  .bigBtn.next{ background:var(--ai); box-shadow:0 3px 0 #1E466A; }
+  .bigBtn.next:active{ box-shadow:0 1px 0 #1E466A; }
+  .bigBtn:focus-visible{ outline:3px solid var(--ai); outline-offset:2px; }
+
+  /* ---- モード選択画面 ---- */
+  .mode-screen{ display:none; }
+  body.choosing .app,
+  body.choosing .bottom,
+  body.taiken .app,
+  body.taiken .bottom{ display:none; }
+  body.choosing .mode-screen{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:34px 18px 48px;
+  }
+  .m-logo{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:24px; font-weight:700;
+    text-align:center;
+    letter-spacing:.06em;
+  }
+  .m-sub{
+    text-align:center;
+    font-size:13px; color:var(--usuzumi);
+    margin-bottom:8px;
+  }
+  .m-card{
+    display:flex; align-items:center; gap:13px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:4px solid #D8D4C8;
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    width:100%;
+  }
+  .m-card:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+  .m-card.chal{ border-color:#BFD4C6; border-bottom-color:#8FB9A0; background:#F7FBF8; }
+  .m-card.mix{ border-color:var(--kin); border-bottom-color:var(--kin); }
+  .m-card.taiken{ border-style:dashed; border-color:#9DB7CF; border-bottom:4px solid #9DB7CF; background:#F5F9FC; }
+  .m-ico{ flex:none; width:46px; height:40px; }
+  .m-ico svg{ width:46px; height:40px; display:block; }
+  .m-sep{
+    display:flex; align-items:center; gap:8px;
+    margin-top:14px;
+    font-size:11.5px; color:var(--usuzumi); letter-spacing:.06em;
+  }
+  .m-sep::before, .m-sep::after{
+    content:""; flex:1; height:1px; background:var(--grid);
+  }
+  .m-body{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .m-name{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .m-desc{ font-size:11.5px; color:var(--usuzumi); line-height:1.5; }
+
+  /* 解き直し(?retry=1)の案内帯 */
+  #retryBanner{
+    background:#FBF3E0;
+    border:1.5px solid var(--kin);
+    border-radius:10px;
+    padding:9px 12px;
+    font-size:12.5px; line-height:1.6;
+    color:#6E5518;
+  }
+
+  /* ---- モード画面の「プリントを印刷する」 ---- */
+  .m-print{
+    background:#fff;
+    border:1.5px dashed #CFC9B8;
+    border-radius:16px;
+    padding:12px 14px 14px;
+  }
+  .m-print-ttl{
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:15px; font-weight:700;
+    margin-bottom:9px;
+  }
+  .m-print-ttl span{
+    display:block;
+    font-family:"Zen Kaku Gothic New", sans-serif;
+    font-size:11px; font-weight:500; color:var(--usuzumi);
+    margin-top:1px;
+  }
+  .m-print-btns{ display:flex; flex-wrap:wrap; gap:7px; }
+  .m-print-btns button{
+    flex:1 1 calc(33% - 7px);
+    min-width:88px; min-height:40px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .m-print-btns button:active{ transform:translateY(2px); border-bottom-width:1.5px; }
+
+  /* ---- 体験：辺や面をえらんで位置関係を見る（学習記録には書かない） ---- */
+  .tk{ display:none; }
+  body.taiken .tk{
+    display:flex; flex-direction:column; gap:10px;
+    width:100%; max-width:560px; margin:0 auto;
+    padding:12px 14px 40px;
+  }
+  .tk-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .tk-row button{
+    flex:1 1 auto;
+    min-height:38px;
+    padding:4px 10px;
+    background:#fff;
+    border:1.5px solid var(--grid);
+    border-bottom:3px solid #D8D4C8;
+    border-radius:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size:13.5px; font-weight:700;
+    color:var(--sumi);
+    cursor:pointer;
+  }
+  .tk-row button.on{ border-color:var(--ai); border-bottom-color:var(--ai); color:#fff; background:var(--ai); }
+  .tk-lbl{ font-size:12px; color:var(--usuzumi); font-weight:700; margin:2px 0 -4px; }
+  .tk-fig{ background:#fff; border:1.5px solid var(--grid); border-radius:16px; padding:8px; display:flex; justify-content:center; }
+  .tk-fig svg{ width:100%; max-width:380px; height:auto; touch-action:manipulation; }
+  .tk-fig svg .hit{ cursor:pointer; }
+  .tk-info{ background:#fff; border:1.5px dashed var(--kin); border-radius:12px; padding:10px 14px; font-size:14px; line-height:1.9; }
+  .tk-info .chip{ display:inline-block; width:22px; height:5px; border-radius:3px; vertical-align:middle; margin-right:6px; }
+  .tk-info .hint{ color:var(--usuzumi); font-size:13px; }
+
+  /* ---- 印刷シート ---- */
+  .print-area{ display:none; }
+  @media print{
+    @page{ size:A4 portrait; margin:10mm 11mm; }
+    /* 共通ヘッダーは紙に出さない（assets/divp-header.js と同じ方針） */
+    .divp-header{ display:none !important; }
+    .mode-screen, .app, .bottom, .tk{ display:none !important; }
+    html, body{ background:#fff !important; min-height:0 !important; }
+    body{ display:block !important; }
+    .print-area{ display:block !important; color:#222; font-family:"Zen Kaku Gothic New", sans-serif; }
+    .sheet{ position:relative; page-break-after:always; break-after:page;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .sheet:last-child{ page-break-after:auto; break-after:auto; }
+    .p-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:flex-end;
+      border-bottom:2px solid #33312B; padding-bottom:4px; margin-bottom:6px; }
+    .p-school{ font-size:11px; font-weight:700; color:#555; }
+    .p-title{ font-family:"Zen Maru Gothic", sans-serif; font-weight:700; font-size:19px; margin-top:1px; }
+    .p-title small{ font-size:12.5px; margin-left:8px; color:#555; }
+    .p-name{ font-size:12px; white-space:nowrap; }
+    .p-name span{ display:inline-block; border-bottom:1px solid #000; min-width:160px; margin-left:6px; }
+    .p-inst{ position:relative; z-index:1; font-size:11.5px; margin:0 0 6px; }
+    .p-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:3mm 7mm; }
+    .p-item{ break-inside:avoid; page-break-inside:avoid; padding:1mm 1mm 0; }
+    .p-no{ display:inline-block; font-weight:700; font-size:12px; background:#33312B; color:#fff;
+      border-radius:5px; padding:0 7px; margin-right:4px; }
+    .p-tag{ font-size:9.5px; color:#777; }
+    .p-q{ font-size:11px; line-height:1.55; margin:2px 0 0; }
+    .p-q b{ color:#222; }
+    .p-q .note{ display:block; font-size:9.5px; color:#555; }
+    .p-opts{ font-size:10.5px; line-height:1.5; margin:1mm 0 0; display:flex; flex-wrap:wrap; gap:0 5mm; }
+    .p-opts .sit{ display:inline-block; padding-left:0; text-indent:0; }
+    .p-opts .sit .sl{ color:#222; }
+    .p-fig{ margin:1.2mm 0 0; }
+    .p-fig svg{ display:block; width:100%; height:auto; max-height:46mm; margin:0 auto; }
+    .p-ans{ display:flex; align-items:flex-end; gap:6px; margin-top:1.5mm; font-size:11px; color:#555; }
+    .p-ans i{ flex:1; border-bottom:1px solid #333; height:6.5mm; font-style:normal; }
+    .a-grid{ position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:2.5mm 7mm; }
+    .a-item{ break-inside:avoid; font-size:12px; line-height:1.6; border-bottom:1px dashed #ccc; padding:1.5mm 0 2mm; }
+    .a-item .a-v{ font-family:"Zen Maru Gothic", sans-serif; font-size:14px; font-weight:700; color:#C73E2E; margin-left:4px; }
+    .a-item .a-v .u{ font-size:.7em; margin-left:2px; }
+    .a-item .a-how{ display:block; font-size:10px; color:#555; line-height:1.55; margin-top:1px; }
+  }
+</style>
+</head>
+<body class="choosing" data-theme="jh" data-effect="stamp">
+
+<!-- 共通ヘッダー(ロゴ・ログイン窓)の差し込み先。script は body 直後に置くこと -->
+<div class="divp-header"></div>
+<!-- 学習記録システム共通モジュール -->
+<script src="/assets/divp-core.js" defer></script>
+<script src="/assets/divp-header.js" defer></script>
+<!-- 中学ツールなので正解演出は「正解」はんこ（divp-core.js より後ろに置くこと） -->
+<script src="/assets/divp-correct-jh.js" defer></script>
+<!-- 選択肢の答え合わせ表示（正解=緑 / 選んだ誤答=朱） -->
+<script src="/assets/divp-choice-mark.js" defer></script>
+
+<div class="mode-screen" id="modeScreen">
+  <div class="m-logo">空間の位置関係マスター</div>
+  <div class="m-sub">中1 数学 空間図形 ／ 練習したいものを選んでください</div>
+  <div id="retryBannerSlot"></div>
+
+  <button type="button" class="m-card" data-mode="chokusen">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M6,14 L28,14 L38,6 L16,6 Z M6,14 L6,34 L28,34 L28,14 M28,34 L38,26 L38,6" fill="none" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><path d="M6,34 L16,26 L38,26 M16,26 L16,6" fill="none" stroke="#33312B" stroke-width="1.1" stroke-dasharray="2.5 2"/><path d="M6,14 L28,14" stroke="#C73E2E" stroke-width="2.6"/><path d="M38,26 L38,6" stroke="#2C5F8A" stroke-width="2.6"/></svg></span>
+    <span class="m-body"><span class="m-name">直線と直線</span>
+    <span class="m-desc">2つの辺の位置関係（平行・交わる・ねじれの位置）、あてはまる辺をすべて選ぶ、何本あるか</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="heimen">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M6,34 L28,34 L38,26 L16,26 Z" fill="#F6CFC7" stroke="none"/><path d="M6,14 L28,14 L38,6 L16,6 Z M6,14 L6,34 L28,34 L28,14 M28,34 L38,26 L38,6" fill="none" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><path d="M6,34 L16,26 L38,26 M16,26 L16,6" fill="none" stroke="#33312B" stroke-width="1.1" stroke-dasharray="2.5 2"/><path d="M28,14 L28,34" stroke="#C73E2E" stroke-width="2.6"/></svg></span>
+    <span class="m-body"><span class="m-name">直線と平面</span>
+    <span class="m-desc">辺と面の位置関係（平行・垂直・面上にある）、面に垂直な辺・平行な辺、点と平面の距離</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="menmen">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M6,14 L28,14 L38,6 L16,6 Z" fill="#F6CFC7" stroke="none"/><path d="M28,14 L38,6 L38,26 L28,34 Z" fill="#CFE0EE" stroke="none"/><path d="M6,14 L28,14 L38,6 L16,6 Z M6,14 L6,34 L28,34 L28,14 M28,34 L38,26 L38,6" fill="none" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><path d="M6,34 L16,26 L38,26 M16,26 L16,6" fill="none" stroke="#33312B" stroke-width="1.1" stroke-dasharray="2.5 2"/></svg></span>
+    <span class="m-body"><span class="m-name">平面と平面</span>
+    <span class="m-desc">2つの面の位置関係（平行・垂直）、垂直な面をすべて選ぶ、交わる辺（交線）、平行な面の距離</span></span>
+  </button>
+  <button type="button" class="m-card" data-mode="seishitsu">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M4,30 L16,18 L42,18 L30,30 Z" fill="#DCE8F3" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><circle cx="14" cy="26" r="2" fill="#C73E2E"/><circle cx="24" cy="21" r="2" fill="#C73E2E"/><circle cx="32" cy="26" r="2" fill="#C73E2E"/><path d="M23,4 L23,24" stroke="#2C5F8A" stroke-width="1.8"/></svg></span>
+    <span class="m-body"><span class="m-name">空間の性質</span>
+    <span class="m-desc">平面がただ1つに決まる条件、「いつでも正しい？」の見分け（立方体で反例をさがす）</span></span>
+  </button>
+  <button type="button" class="m-card chal" data-mode="tenkai">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M3,15 L43,15 L43,25 L3,25 Z M13,15 L13,25 M23,15 L23,25 M33,15 L33,25 M3,5 L13,5 L13,15 M3,5 L3,15 M23,25 L23,35 L33,35 L33,25" fill="#fff" stroke="#33312B" stroke-width="1.2" stroke-linejoin="round"/><path d="M3,5 L13,5 L13,15 L3,15 Z" fill="#F6CFC7" stroke="#33312B" stroke-width="1.2"/><path d="M23,25 L23,35 L33,35 L33,25 Z" fill="#CFE0EE" stroke="#33312B" stroke-width="1.2"/></svg></span>
+    <span class="m-body"><span class="m-name">展開図と位置関係（チャレンジ）</span>
+    <span class="m-desc">立方体の展開図を組み立てたとき、平行になる面・重なる点・重なる辺</span></span>
+  </button>
+  <button type="button" class="m-card mix" data-mode="mix">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M8,32 L24,32 L16,8 Z" fill="none" stroke="#33312B" stroke-width="1.3" stroke-linejoin="round"/><path d="M24,32 L30,26 L16,8" fill="none" stroke="#33312B" stroke-width="1.2" stroke-dasharray="2.5 2"/><path d="M8,32 L24,32" stroke="#C73E2E" stroke-width="2.4"/><circle cx="37" cy="10" r="2.6" fill="#C9A227"/></svg></span>
+    <span class="m-body"><span class="m-name">ランダム</span>
+    <span class="m-desc">ぜんぶの種類をまぜて出題（テスト前の仕上げに）</span></span>
+  </button>
+  <button type="button" class="m-card taiken" id="taikenBtn">
+    <span class="m-ico"><svg viewBox="0 0 46 40"><path d="M6,14 L28,14 L38,6 L16,6 Z M6,14 L6,34 L28,34 L28,14 M28,34 L38,26 L38,6" fill="none" stroke="#33312B" stroke-width="1.2" stroke-linejoin="round"/><path d="M6,14 L28,14" stroke="#C73E2E" stroke-width="2.6"/><path d="M16,6 L38,6 M6,34 L28,34" stroke="#2C5F8A" stroke-width="2.2"/><path d="M28,34 L28,14 M38,26 L38,6" stroke="#D89A45" stroke-width="2.2"/></svg></span>
+    <span class="m-body"><span class="m-name">体験：辺や面をタップして調べよう</span>
+    <span class="m-desc">えらんだ辺と「平行」「交わる」「ねじれの位置」の辺が色で分かる（記録はつきません）</span></span>
+  </button>
+
+  <div class="m-sep">プリントで練習したいときは</div>
+  <div class="m-print">
+    <div class="m-print-ttl">🖨 プリントを印刷する<span>A4・問題＋答えのページ／押すたびにちがう問題</span></div>
+    <div class="m-print-btns">
+      <button type="button" data-mode="chokusen">直線と直線</button>
+      <button type="button" data-mode="heimen">直線と平面</button>
+      <button type="button" data-mode="menmen">平面と平面</button>
+      <button type="button" data-mode="seishitsu">空間の性質</button>
+      <button type="button" data-mode="tenkai">展開図</button>
+      <button type="button" data-mode="mix">ランダム</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header>
+    <h1>空間の位置関係マスター<span class="sub" id="modeLabel">直線と直線</span></h1>
+    <button type="button" class="mode-back" id="printBtn" title="このモードのプリントを印刷">🖨 プリント</button>
+    <button type="button" class="mode-back next-to" id="homeBtn">ホームに戻る</button>
+  </header>
+
+  <div class="score">
+    <span>正解 <b id="scoreOk">0</b> / <span id="scoreAll">0</span></span>
+    <span class="streak">連続 <b id="scoreStreak">0</b></span>
+    <span class="qno" id="qNo"></span>
+  </div>
+
+  <div class="card" id="qcard">
+    <span class="qtag" id="qTag">問題</span>
+    <div class="qtext" id="qText"></div>
+    <div class="figwrap" id="figArea"></div>
+  </div>
+
+  <div id="partArea" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="feedback" id="feedback">
+    <div class="fb-msg" id="fbMsg"></div>
+    <div class="expl" id="expl"></div>
+  </div>
+</div>
+
+<!-- 体験（学習記録には書かない） -->
+<div class="tk" id="tk">
+  <header>
+    <h1>空間の位置関係マスター<span class="sub">体験：辺や面をタップして調べよう</span></h1>
+    <button type="button" class="mode-back" id="tkHome">ホームに戻る</button>
+  </header>
+  <div class="tk-lbl">立体</div>
+  <div class="tk-row" id="tkSolids"></div>
+  <div class="tk-lbl">えらぶもの</div>
+  <div class="tk-row" id="tkWhat">
+    <button type="button" data-w="edge" class="on">辺をえらぶ</button>
+    <button type="button" data-w="face">面をえらぶ</button>
+    <button type="button" id="tkView">見る向きを変える</button>
+  </div>
+  <div class="tk-fig" id="tkFig"></div>
+  <div class="tk-row hidden" id="tkFaces"></div>
+  <div class="tk-info" id="tkInfo"></div>
+</div>
+
+<!-- 印刷用（画面には出さない。印刷ボタンのたびに中身を作りなおす） -->
+<div class="print-area" id="printArea"></div>
+
+<div class="bottom" id="bottom">
+  <div class="inner">
+    <button type="button" class="bigBtn" id="checkBtn">答え合わせ</button>
+    <button type="button" class="bigBtn next" id="nextBtn" style="display:none">次の問題 ➜</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   空間の位置関係マスター（数学・中1 空間図形「空間における平面と直線」）
+   unit_key = math_js1_kuukan_ichikankei
+   （画面・出題エンジン・印刷は 平面図形マスター math_js1_heimen_zukei と同じ作り）
+
+   ■ モードと question_key（モード名＝question_key）
+     chokusen  … 直線と直線（2辺の位置関係を3択／平行・交わる・ねじれの位置・垂直に交わる辺を
+                 すべて選ぶ／何本あるか）
+     heimen    … 直線と平面（辺と面の位置関係を4択／面に平行・垂直な辺をすべて選ぶ／
+                 辺に平行・垂直な面をすべて選ぶ／点と平面の距離を表す辺／距離は何cm）
+     menmen    … 平面と平面（2面の位置関係を3択／垂直・平行な面をすべて選ぶ／交線／
+                 平行な面の距離は何cm）
+     seishitsu … 空間の性質（平面がただ1つに決まる条件／「いつでも正しい」かの見分け）。図なし
+     tenkai    … 展開図と位置関係（チャレンジ。立方体の展開図11種類を組み立てたとき
+                 平行になる面・重なる点（すべて選ぶ）・重なる辺）
+     ランダム（モード mix）→ 上のぜんぶ（question_key は実際に出た種類）
+     体験（辺や面をタップ）は学習記録に一切書かない。
+     日本語ラベルは db/seeds/seed_math_js1_kuukan_ichikankei.sql で question_catalog へ。
+
+   ■ 立体は頂点の座標（cm）・辺・面の組で持つ（SOLID_MK）。位置関係はすべて
+     ベクトルの計算で決める（relLL / relLP / relPP）＝手で書いた答えの台帳は無い。
+     辺や面は「のばした直線・平面」として考える（教科書と同じ）。正六角柱の辺AB と辺CD
+     のように、のばすと交わる組がある問題だけ、問題文にそのことわりを足す（ext）。
+     「垂直」は 直線どうしなら垂直に交わるときだけ（ねじれの位置で垂直は中1では扱わない）。
+
+   ■ 見取り図は斜投影（右うしろが上がる形・奥行き0.55倍）。かくれる辺（点線）は
+     「となりの面がどちらも見る向きと反対を向いている辺」で決める（visFaces）。
+     回帰テスト tests/kuukan-ichikankei.spec.js が、点線の辺を別のやり方（辺の中点から
+     見る人の方へ光線を飛ばして面に当たるか）で求めなおして照合し、答えも
+     テストの中で別に書いた計算で求めなおす。
+     図の線は class="e AB"、面のぬりは class="f ABCD"、頂点の文字は class="v" を付けてある
+     （テストが読む。見た目は属性で決まっていて class は効いていない）。
+
+   ■ 解き直し（?retry=1）は「種(seed)方式」＝ CLAUDE.md 2d
+     question_params:{m:question_key, s:種} だけを保存する。乱数は ri()/pick()/shuffle()
+     に一本化。⚠ 生成関数の中身を変えると、既存 pending の種から出る問題が変わる
+     （params_hash は同じなので解き直し自体は成立する）。
+     ⚠ 生成関数の中で Math.random() を直接呼ばない。sort() に乱数の比較関数を渡さない。
+
+   ■ 図（question_figure）＝ CLAUDE.md 2b
+     見取り図・展開図はどれも図が無いと解けないので、画面に出した SVG を Divp.answer に渡す
+     （誤答のときだけ保存され、解き直しプリントに出る）。図の無いのは空間の性質だけ。
+     色・線はぜんぶ SVG の属性で書く。使うタグは svg / g / line / polygon / rect / text だけ。
+   ■ 文で答える問題（位置関係の3択・4択、辺を1つ選ぶ問題、空間の性質）は
+     question_choices も送る（CLAUDE.md 2f）。「すべて選ぶ」は問題文と図だけで紙で解ける。
+   ■ question_text は講師画面でプレーンテキストとして出る（CLAUDE.md 2a）。
+     { } \ ^ _ と生の「<」を入れない。
+   ===================================================================== */
+
+var UNIT_KEY = "math_js1_kuukan_ichikankei";
+
+/* ---------- 共通モジュールの安全呼び出し（未読込でも壊れない） ---------- */
+function safeDivp(fn){
+  try{
+    if(window.Divp && typeof window.Divp[fn] === "function"){
+      return window.Divp[fn].apply(window.Divp, [].slice.call(arguments,1));
+    }
+  }catch(e){}
+  return null;
+}
+/* 経過時間は端末の時計ではなく performance.now() で測る（CLAUDE.md 5a3） */
+function nowMs(){
+  return (window.performance && typeof performance.now === "function")
+    ? performance.now() : Date.now();
+}
+
+/* ---------- RNG（xorshift32・種から決まった順に出る） ----------
+   小さい種をそのまま xorshift に入れると最初の数回が0に近くなるので、かきまぜてから使う */
+var _rngState = 1;
+function rngSeed(s){
+  var x = (s>>>0) || 1;
+  x = Math.imul(x ^ (x>>>16), 0x45d9f3b) >>> 0;
+  x = Math.imul(x ^ (x>>>16), 0x45d9f3b) >>> 0;
+  x = (x ^ (x>>>16)) >>> 0;
+  _rngState = x || 0x9e3779b9;
+}
+function rngPick(){ return (Math.floor(Math.random()*4294967296)>>>0) || 1; }  /* 種そのものだけ真の乱数 */
+function rngNext(){
+  var x = _rngState;
+  x ^= x<<13; x >>>= 0; x ^= x>>>17; x ^= x<<5; x >>>= 0;
+  _rngState = x;
+  return x/4294967296;
+}
+function ri(min,max){ return Math.floor(rngNext()*(max-min+1))+min; }
+function pick(arr){ return arr[ri(0,arr.length-1)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=ri(0,i); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function rep(k, n){ var a = []; for(var i=0;i<n;i++) a.push(k); return a; }
+/* 重みつきで1つ選ぶ（[[重み, 値], …]） */
+function wpick(list){
+  var s = 0, i;
+  for(i=0;i<list.length;i++) s += list[i][0];
+  var r = ri(1, s);
+  for(i=0;i<list.length;i++){ r -= list[i][0]; if(r <= 0) return list[i][1]; }
+  return list[list.length-1][1];
+}
+function ext1(g,o){ if(o) Object.keys(o).forEach(function(k){ g[k] = o[k]; }); return g; }
+
+/* ---------- 数・文字 ---------- */
+function rnd(x,d){ var m = Math.pow(10, d == null ? 3 : d); return Math.round(x*m)/m; }
+function nf(x){ var v = rnd(x,2); return String(v === 0 ? 0 : v); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+/* 記録用の文字列をバイト数で切る（question_text は 255バイト。文字の途中で切らない） */
+function capBytes(s,max){
+  var out = "", b = 0;
+  for(var i=0;i<s.length;i++){
+    var c = s.charCodeAt(i), n = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+    if(b+n > max) break;
+    out += s.charAt(i); b += n;
+  }
+  return out;
+}
+function step(s){ return '<span class="step">'+s+'</span>'; }
+var KANA4 = ["ア","イ","ウ","エ"];
+var COL = { sumi:"#33312B", shu:"#C73E2E", ai:"#2C5F8A", midori:"#3E8E5A", dai:"#D89A45", kin:"#C9A227",
+            fShu:"#F6CFC7", fAi:"#CFE0EE", fMidori:"#CFE8D6", fKin:"#F3E6B8" };
+
+/* =====================================================================
+   3次元のベクトルと位置関係
+   ===================================================================== */
+function sub3(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function add3(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function mul3(a,k){ return [a[0]*k, a[1]*k, a[2]*k]; }
+function dot3(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+function crs3(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function len3(a){ return Math.sqrt(dot3(a,a)); }
+/* 向きが同じ（平行）・直角か。長さで割った相対誤差で見る（正六角形は √3 を含むため） */
+function par3(u,v){ return len3(crs3(u,v)) < 1e-9*len3(u)*len3(v); }
+function perp3(u,v){ return Math.abs(dot3(u,v)) < 1e-9*len3(u)*len3(v); }
+
+function ek(e){ return e[0]+e[1]; }
+function fk(f){ return f.join(""); }
+function eName(e){ return "辺"+ek(e); }
+function fName(f){ return "面"+fk(f); }
+function eDir(S,e){ return sub3(S.P[e[1]], S.P[e[0]]); }
+function inF(f,v){ return f.indexOf(v) >= 0; }
+function edgeInFace(e,f){ return inF(f,e[0]) && inF(f,e[1]); }
+function sharedV(a,b){ return a[0]===b[0]||a[0]===b[1] ? a[0] : (a[1]===b[0]||a[1]===b[1] ? a[1] : null); }
+function edgeByKey(S,k){ for(var i=0;i<S.E.length;i++) if(ek(S.E[i])===k) return S.E[i]; return null; }
+function faceByKey(S,k){ for(var i=0;i<S.F.length;i++) if(fk(S.F[i])===k) return S.F[i]; return null; }
+
+/* 面の外向きの法線（ニューウェル法で求め、立体の中心と反対向きにそろえる） */
+function prepSolid(S){
+  var names = Object.keys(S.P), c = [0,0,0];
+  names.forEach(function(k){ c = add3(c, S.P[k]); });
+  c = mul3(c, 1/names.length);
+  S.cen = c;
+  S.N = {};
+  S.F.forEach(function(f){
+    var n = [0,0,0], fc = [0,0,0];
+    for(var i=0;i<f.length;i++){
+      var p = S.P[f[i]], q = S.P[f[(i+1)%f.length]];
+      n[0] += (p[1]-q[1])*(p[2]+q[2]);
+      n[1] += (p[2]-q[2])*(p[0]+q[0]);
+      n[2] += (p[0]-q[0])*(p[1]+q[1]);
+      fc = add3(fc, p);
+    }
+    fc = mul3(fc, 1/f.length);
+    if(dot3(n, sub3(fc, c)) < 0) n = mul3(n, -1);
+    S.N[fk(f)] = mul3(n, 1/len3(n));
+  });
+  return S;
+}
+
+/* 2直線（辺）：r = par / int / skew、int のとき at（交わる頂点）・ext（のばすと交わる）・perp */
+function relLL(S,a,b){
+  var u = eDir(S,a), v = eDir(S,b);
+  if(par3(u,v)) return { r:"par" };
+  var at = sharedV(a,b);
+  if(at) return { r:"int", at:at, ext:false, perp:perp3(u,v) };
+  var w = sub3(S.P[b[0]], S.P[a[0]]), c = crs3(u,v);
+  if(Math.abs(dot3(w,c)) < 1e-9*len3(w)*len3(c)) return { r:"int", at:null, ext:true, perp:perp3(u,v) };
+  return { r:"skew" };
+}
+/* 直線（辺）と平面（面）：r = on / par / perp / obl、交わるとき at（交わる頂点）・ext */
+function relLP(S,e,f){
+  var n = S.N[fk(f)], q = S.P[f[0]];
+  var d0 = dot3(sub3(S.P[e[0]], q), n), d1 = dot3(sub3(S.P[e[1]], q), n);
+  var L = len3(eDir(S,e));
+  if(Math.abs(d0) < 1e-9*L && Math.abs(d1) < 1e-9*L) return { r:"on" };
+  var u = eDir(S,e);
+  if(perp3(u,n)) return { r:"par" };
+  var at = inF(f,e[0]) ? e[0] : (inF(f,e[1]) ? e[1] : null);
+  return { r: par3(u,n) ? "perp" : "obl", at:at, ext:!at };
+}
+/* 2平面（面）：r = par / perp / obl、交わるとき line（交線の辺）・at（共有する頂点だけのとき） */
+function relPP(S,f1,f2){
+  var n1 = S.N[fk(f1)], n2 = S.N[fk(f2)];
+  if(par3(n1,n2)) return { r:"par" };
+  var line = null, at = null;
+  S.E.forEach(function(e){ if(edgeInFace(e,f1) && edgeInFace(e,f2)) line = e; });
+  if(!line) f1.forEach(function(v){ if(inF(f2,v)) at = v; });
+  return { r: perp3(n1,n2) ? "perp" : "obl", line:line, at:at, ext:!line };
+}
+function isPerpLL(R){ return R.r === "int" && R.perp; }
+
+/* =====================================================================
+   立体（頂点の座標は cm。x＝右、y＝奥、z＝上）
+   ===================================================================== */
+var EDGES_CUBOID = [["A","B"],["B","C"],["D","C"],["A","D"],["E","F"],["F","G"],["H","G"],["E","H"],["A","E"],["B","F"],["C","G"],["D","H"]];
+var FACES_CUBOID = [["A","B","C","D"],["E","F","G","H"],["A","B","F","E"],["B","C","G","F"],["D","C","G","H"],["A","D","H","E"]];
+function pick3dims(cands, used){ return pick(cands.filter(function(x){ return used.indexOf(x) < 0; })); }
+function boxP(q){  /* 上の面の4点 [x,y] と高さ h から ABCD-EFGH */
+  var h = q.h, t = q.t;
+  return { A:[t[0][0],t[0][1],h], B:[t[1][0],t[1][1],h], C:[t[2][0],t[2][1],h], D:[t[3][0],t[3][1],h],
+           E:[t[0][0],t[0][1],0], F:[t[1][0],t[1][1],0], G:[t[2][0],t[2][1],0], H:[t[3][0],t[3][1],0] };
+}
+var SOLID_MK = {
+  cuboid: function(num){
+    var w = ri(6,8), d = ri(3,5), h = pick3dims([3,4,5,6,7], [w,d]);
+    return prepSolid({ kind:"cuboid", name:"直方体ABCD-EFGH",
+      P: boxP({ h:h, t:[[0,0],[w,0],[w,d],[0,d]] }), E:EDGES_CUBOID, F:FACES_CUBOID,
+      lens:[["A","B",w],["B","C",d],["B","F",h]] });
+  },
+  cube: function(num){
+    var s = ri(4,6);
+    return prepSolid({ kind:"cube", name:"立方体ABCD-EFGH",
+      P: boxP({ h:s, t:[[0,0],[s,0],[s,s],[0,s]] }), E:EDGES_CUBOID, F:FACES_CUBOID,
+      lens:[["A","B",s]] });
+  },
+  /* 底面が ∠ABC＝90° の直角三角形の三角柱。距離の問題では 3:4:5 の辺にする */
+  triR: function(num){
+    var w, d, h;
+    if(num){ var k = 2, wd = pick([[3,4],[4,3]]); w = wd[0]*k; d = wd[1]*k; h = pick3dims([3,4,5,7,9], [w,d,5*k]); }
+    else { w = ri(4,6); d = ri(3,5); h = ri(4,6); }
+    var P = { A:[0,0,h], B:[w,0,h], C:[w,d,h], D:[0,0,0], E:[w,0,0], F:[w,d,0] };
+    var S = { kind:"triR", name:"∠ABC＝90°の直角三角形を底面とする三角柱ABC-DEF", P:P,
+      E:[["A","B"],["B","C"],["A","C"],["D","E"],["E","F"],["D","F"],["A","D"],["B","E"],["C","F"]],
+      F:[["A","B","C"],["D","E","F"],["A","B","E","D"],["B","C","F","E"],["A","C","F","D"]],
+      lens:[["A","B",w],["B","C",d],["A","D",h]] };
+    if(num) S.lens.push(["A","C",5*k]);
+    return prepSolid(S);
+  },
+  triE: function(num){
+    var s = pick([4,5,6]), h = ri(4,6), r3 = Math.sqrt(3)/2;
+    var P = { A:[0,0,h], B:[s,0,h], C:[s/2,s*r3,h], D:[0,0,0], E:[s,0,0], F:[s/2,s*r3,0] };
+    return prepSolid({ kind:"triE", name:"正三角形を底面とする三角柱ABC-DEF", P:P,
+      E:[["A","B"],["B","C"],["A","C"],["D","E"],["E","F"],["D","F"],["A","D"],["B","E"],["C","F"]],
+      F:[["A","B","C"],["D","E","F"],["A","B","E","D"],["B","C","F","E"],["A","C","F","D"]], lens:[] });
+  },
+  pyr: function(num){
+    var s = pick([4,6]), H = ri(5,7);
+    var P = { O:[s/2,s/2,H], A:[0,0,0], B:[s,0,0], C:[s,s,0], D:[0,s,0] };
+    return prepSolid({ kind:"pyr", name:"正四角すいO-ABCD", P:P,
+      E:[["O","A"],["O","B"],["O","C"],["O","D"],["A","B"],["B","C"],["D","C"],["A","D"]],
+      F:[["A","B","C","D"],["O","A","B"],["O","B","C"],["O","C","D"],["O","D","A"]], lens:[] });
+  },
+  hex: function(num){
+    var r = 3, h = pick([4,5,7]), P = {}, top = "ABCDEF", bot = "GHIJKL", E = [], F = [];
+    for(var i=0;i<6;i++){
+      var t = (240 + 60*i)*Math.PI/180, x = r*Math.cos(t), y = r*Math.sin(t);
+      if(Math.abs(x) < 1e-12) x = 0;
+      if(Math.abs(y) < 1e-12) y = 0;
+      P[top[i]] = [x, y, h]; P[bot[i]] = [x, y, 0];
+    }
+    for(i=0;i<6;i++) E.push([top[i], top[(i+1)%6]]);
+    for(i=0;i<6;i++) E.push([bot[i], bot[(i+1)%6]]);
+    for(i=0;i<6;i++) E.push([top[i], bot[i]]);
+    F.push(top.split("")); F.push(bot.split(""));
+    for(i=0;i<6;i++){ var j = (i+1)%6; F.push([top[i], top[j], bot[j], bot[i]]); }
+    E[5] = ["A","F"]; E[11] = ["G","L"];    /* 辺FA・辺LG は AF・GL と書く */
+    return prepSolid({ kind:"hex", name:"正六角柱ABCDEF-GHIJKL", P:P, E:E, F:F, lens:[["A","B",r],["A","G",h]] });
+  },
+  /* 底面が AB∥DC の台形の四角柱（直角台形 か 等脚台形） */
+  trap: function(num){
+    var h = ri(3,5), d = ri(3,4), S;
+    if(ri(0,1)){
+      var w = ri(6,7), c = w - ri(2,3);
+      S = { name:"AB∥DC、∠BAD＝90°の台形を底面とする四角柱ABCD-EFGH", P:boxP({ h:h, t:[[0,0],[w,0],[c,d],[0,d]] }) };
+    }else{
+      S = { name:"AB∥DC、AD＝BCの台形を底面とする四角柱ABCD-EFGH", P:boxP({ h:h, t:[[0,0],[7,0],[5,d],[2,d]] }) };
+    }
+    S.kind = "trap"; S.E = EDGES_CUBOID; S.F = FACES_CUBOID; S.lens = [];
+    return prepSolid(S);
+  },
+  /* 直方体の角を切りとった三角すい（Bの3つの角が直角）。直角の角Bはうしろでかくれる */
+  tetra: function(num){
+    var w = ri(4,6), dd = pick3dims([3,4,5,6], [w]), h = pick3dims([3,4,5,6,7], [w,dd]);
+    var P = { A:[0,dd,h], B:[0,dd,0], C:[w,dd,0], D:[0,0,0] };
+    return prepSolid({ kind:"tetra", name:"∠ABC＝∠ABD＝∠CBD＝90°の三角すいABCD", P:P,
+      E:[["A","B"],["B","C"],["B","D"],["A","C"],["A","D"],["C","D"]],
+      F:[["A","B","C"],["A","B","D"],["B","C","D"],["A","C","D"]], lens:[["A","B",h],["B","C",w],["B","D",dd]] });
+  }
+};
+var SOLID_W = [[5,"cuboid"],[2,"cube"],[2,"triR"],[1,"triE"],[2,"pyr"],[1,"hex"],[1,"trap"],[1,"tetra"]];
+function randSolid(list, num){ return SOLID_MK[wpick(list || SOLID_W)](num); }
+
+/* =====================================================================
+   見取り図（斜投影）
+   ===================================================================== */
+var VIEW_DEF = { a:0.466, b:0.291 };    /* 奥行き0.55倍・32°。a<0 にすると左から見た図 */
+var VIEW = { a:VIEW_DEF.a, b:VIEW_DEF.b };
+function proj(p, sc){ return [ (p[0] + VIEW.a*p[1])*sc, -(p[2] + VIEW.b*p[1])*sc ]; }
+/* 見る人の方を向いている面＝外向きの法線と見る向き(−a,1,−b)の内積が負 */
+function visFaces(S){
+  var dv = [-VIEW.a, 1, -VIEW.b], o = {};
+  S.F.forEach(function(f){ o[fk(f)] = dot3(S.N[fk(f)], dv) < -1e-9; });
+  return o;
+}
+function edgeHidden(S, e, vis){
+  var any = false;
+  S.F.forEach(function(f){ if(edgeInFace(e,f) && vis[fk(f)]) any = true; });
+  return !any;
+}
+function segD(p,a,b){
+  var dx = b[0]-a[0], dy = b[1]-a[1], L = dx*dx+dy*dy;
+  var t = L ? ((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L : 0;
+  t = Math.max(0, Math.min(1, t));
+  var x = a[0]+t*dx-p[0], y = a[1]+t*dy-p[1];
+  return Math.sqrt(x*x+y*y);
+}
+function ptsAttr(list){ return list.map(function(p){ return nf(p[0])+","+nf(p[1]); }).join(" "); }
+/* 文字の置き場所：まわりの候補から、線・ほかの文字から いちばんはなれた所（外向きを少し優先） */
+function placeLab(p, out, segs, taken, hw, hh, rs){
+  var best = null;
+  rs.forEach(function(r){
+    if(best && best.clr >= 1.5) return;     /* 近くで十分あいた所が見つかったら、遠くは探さない */
+    for(var k=0;k<24;k++){
+      var th = k*Math.PI/12, c = [p[0]+r*Math.cos(th), p[1]+r*Math.sin(th)];
+      var clr = 99;
+      segs.forEach(function(s){ clr = Math.min(clr, segD(c, s[0], s[1]) - Math.max(hw,hh)*0.95); });
+      taken.forEach(function(t){
+        clr = Math.min(clr, Math.max(Math.abs(c[0]-t.x)-(hw+t.hw), Math.abs(c[1]-t.y)-(hh+t.hh)));
+      });
+      var dx = c[0]-p[0], dy = c[1]-p[1], dl = Math.sqrt(dx*dx+dy*dy) || 1;
+      var score = Math.min(clr, 4) + 1.2*((dx*out[0]+dy*out[1])/dl) - 0.06*r;
+      if(!best || score > best.score) best = { x:c[0], y:c[1], score:score, clr:clr };
+    }
+  });
+  return best;
+}
+/* hl = { edges:{AB:色}, faces:[{f:"ABCD", fill:色}], extra:[[X,Y,色]], lens:true, cap:"" }
+   extra は辺ではない線分（面の対角線など。立方体の反例の図） */
+function solidFig(S, hl, aria, opt){
+  hl = hl || {}; opt = opt || {};
+  var names = Object.keys(S.P), raw = {}, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  names.forEach(function(k){ var q = proj(S.P[k], 1); raw[k] = q;
+    x0 = Math.min(x0,q[0]); x1 = Math.max(x1,q[0]); y0 = Math.min(y0,q[1]); y1 = Math.max(y1,q[1]); });
+  var maxW = opt.maxW || 230, maxH = opt.maxH || 190;
+  var sc = Math.min(maxW/(x1-x0), maxH/(y1-y0));
+  var pts = {};
+  names.forEach(function(k){ pts[k] = [raw[k][0]*sc, raw[k][1]*sc]; });
+  var vis = visFaces(S);
+  var segs = S.E.map(function(e){ return [pts[e[0]], pts[e[1]]]; });
+  (hl.extra || []).forEach(function(x){ segs.push([pts[x[0]], pts[x[1]]]); });
+  var cen = proj(S.cen, sc);
+  var out = [], bx = { x0:1e9, x1:-1e9, y0:1e9, y1:-1e9 };
+  function bb(x,y,hw,hh){ bx.x0 = Math.min(bx.x0,x-hw); bx.x1 = Math.max(bx.x1,x+hw); bx.y0 = Math.min(bx.y0,y-hh); bx.y1 = Math.max(bx.y1,y+hh); }
+  names.forEach(function(k){ bb(pts[k][0], pts[k][1], 0, 0); });
+
+  /* 面のぬり（線より下） */
+  (hl.faces || []).forEach(function(h){
+    var f = faceByKey(S, h.f);
+    out.push('<polygon class="f '+h.f+'" points="'+ptsAttr(f.map(function(v){ return pts[v]; }))
+      +'" fill="'+h.fill+'" fill-opacity="'+(h.op || 0.7)+'" stroke="none"/>');
+  });
+  /* 辺。かくれる辺は点線。色つきの辺（問題の辺・答えの辺）は太く */
+  S.E.forEach(function(e){
+    var k = ek(e), hid = edgeHidden(S, e, vis), c = hl.edges && hl.edges[k];
+    var a = pts[e[0]], b = pts[e[1]];
+    out.push('<line class="e '+k+(hid ? ' h' : '')+'" x1="'+nf(a[0])+'" y1="'+nf(a[1])+'" x2="'+nf(b[0])+'" y2="'+nf(b[1])
+      +'" stroke="'+(c || COL.sumi)+'" stroke-width="'+(c ? 3.2 : (hid ? 1.3 : 1.7))+'"'
+      +(hid ? ' stroke-dasharray="'+(c ? '6 4' : '4 3')+'"' : '')+' stroke-linecap="round"/>');
+  });
+  (hl.extra || []).forEach(function(x){
+    var a = pts[x[0]], b = pts[x[1]];
+    out.push('<line class="x '+x[0]+x[1]+'" x1="'+nf(a[0])+'" y1="'+nf(a[1])+'" x2="'+nf(b[0])+'" y2="'+nf(b[1])
+      +'" stroke="'+x[2]+'" stroke-width="2.6" stroke-linecap="round"/>');
+  });
+  /* 体験モード：辺をタップしやすいように太い透明の線を重ねる（記録には使わない図だけ） */
+  if(opt.hits) S.E.forEach(function(e){
+    var a = pts[e[0]], b = pts[e[1]];
+    out.push('<line class="hit" data-e="'+ek(e)+'" x1="'+nf(a[0])+'" y1="'+nf(a[1])+'" x2="'+nf(b[0])+'" y2="'+nf(b[1])
+      +'" stroke="#000" stroke-opacity="0" stroke-width="18" stroke-linecap="round"/>');
+  });
+  /* 頂点の文字 */
+  var taken = names.map(function(k){ return { x:pts[k][0], y:pts[k][1], hw:2, hh:2 }; });
+  var labs = [];
+  names.forEach(function(k){
+    var p = pts[k], o = [p[0]-cen[0], p[1]-cen[1]], ol = Math.sqrt(o[0]*o[0]+o[1]*o[1]) || 1;
+    o = [o[0]/ol, o[1]/ol];
+    var b = placeLab(p, o, segs, taken, 5.5, 7, [11, 14, 18]);
+    taken.push({ x:b.x, y:b.y, hw:5.5, hh:7 });
+    labs.push({ k:k, x:b.x, y:b.y, clr:b.clr });
+    bb(b.x, b.y, 6, 8);
+    out.push('<text class="v" x="'+nf(b.x)+'" y="'+nf(b.y+5)+'" font-size="15" text-anchor="middle" font-family="Times New Roman,serif" fill="'+COL.sumi+'">'+k+'</text>');
+  });
+  /* 長さ（距離の問題だけ）。辺の外側に、紙色のふちをつけて置く */
+  if(hl.lens) S.lens.forEach(function(L){
+    var a = pts[L[0]], b = pts[L[1]], m = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+    var t = nf(L[2])+"cm", hw = t.length*3.6+2;
+    var nx = -(b[1]-a[1]), ny = b[0]-a[0], nl = Math.sqrt(nx*nx+ny*ny) || 1;
+    nx /= nl; ny /= nl;
+    if(nx*(m[0]-cen[0]) + ny*(m[1]-cen[1]) < 0){ nx = -nx; ny = -ny; }
+    var best = null;
+    [11, 15, 20].forEach(function(r){ [1, -1].forEach(function(sg){
+      var c = [m[0]+sg*nx*r, m[1]+sg*ny*r], clr = 99;
+      segs.forEach(function(s){ clr = Math.min(clr, segD(c, s[0], s[1]) - 5); });
+      taken.forEach(function(q){ clr = Math.min(clr, Math.max(Math.abs(c[0]-q.x)-(hw+q.hw), Math.abs(c[1]-q.y)-(8+q.hh))); });
+      var score = Math.min(clr, 3) + (sg > 0 ? 1 : 0) - 0.05*r;
+      if(!best || score > best.score) best = { x:c[0], y:c[1], score:score };
+    }); });
+    taken.push({ x:best.x, y:best.y, hw:hw, hh:8 });
+    bb(best.x, best.y, hw, 8);
+    out.push('<text class="len" x="'+nf(best.x)+'" y="'+nf(best.y+4.5)+'" font-size="12.5" text-anchor="middle" fill="'+COL.ai+'" paint-order="stroke" stroke="#fff" stroke-width="3">'+t+'</text>');
+  });
+  var pad = 4, vx = bx.x0-pad, vy = bx.y0-pad, vw = bx.x1-bx.x0+2*pad, vh = bx.y1-bx.y0+2*pad;
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+nf(vx)+' '+nf(vy)+' '+nf(vw)+' '+nf(vh)
+    +'" width="'+Math.round(vw)+'" height="'+Math.round(vh)+'" role="img" aria-label="'+esc(aria || S.name+"の見取り図")+'">'
+    + out.join("") + '</svg>';
+  if(opt.withLabs) return { svg:svg, labs:labs, pts:pts };
+  return svg;
+}
+
+/* =====================================================================
+   ことば・選択肢
+   ===================================================================== */
+var LL_WORD = { par:"平行", int:"交わる", skew:"ねじれの位置" };
+var LL_ASK  = { par:"平行な", int:"交わる", skew:"ねじれの位置にある", perp:"垂直に交わる" };
+var LP_OPTS = [["par","平行である"],["perp","垂直に交わる"],["obl","垂直ではないが交わる"],["on","辺が面上にある"]];
+var PP_OPTS = [["par","平行である"],["perp","垂直に交わる"],["obl","垂直ではないが交わる"]];
+var EXT_NOTE = "（辺や面は、のばした直線や平面として考えます）";
+
+function opT(text, key, cls){ return { html:esc(text), plain:text, key:key || ("T"+text), cls:cls || "txt" }; }
+function opE(e){ var n = eName(e); return { html:n, plain:n, key:"E"+ek(e), cls:"sm" }; }
+function opF(f){ var n = fName(f); return { html:n, plain:n, key:"F"+fk(f), cls:"fc" }; }
+function opP(v){ var n = "点"+v; return { html:n, plain:n, key:"P"+v, cls:"sm" }; }
+function opN(v){ return { html:nf(v)+'<span class="u">cm</span>', plain:nf(v)+"cm", key:"N"+nf(v), val:v, cls:"" }; }
+function B1(s){ return '<b>'+s+'</b>'; }
+function B2(s){ return '<b class="ai">'+s+'</b>'; }
+function names(list, f){ return list.length ? list.map(f).join("、") : "なし"; }
+
+/* 問題オブジェクト。correct は単一ならindex、すべて選ぶなら index の配列（multi） */
+function mkQ(o){
+  var q = { key:o.key, tag:o.tag, qHtml:o.qHtml, plainQ:o.plainQ, fig:o.fig || "", options:o.options,
+            correct:o.correct, multi:!!o.multi, printOpts:!!o.printOpts, ansFig:o.ansFig || "",
+            chk:o.chk || {}, label:o.label || "" };
+  q.ansHtml = q.multi ? q.correct.map(function(i){ return q.options[i].html; }).join("、") : q.options[q.correct].html;
+  q.ansText = q.multi ? q.correct.map(function(i){ return q.options[i].plain; }).join("、") : q.options[q.correct].plain;
+  q.expl = '<span class="ttl">解き方</span>' + o.steps.map(step).join("")
+         + step("答え　<b>"+q.ansHtml+"</b>")
+         + (o.kufu ? '<div class="kufu">'+o.kufu+'</div>' : '');
+  if(q.multi && !q.label) q.label = "あてはまるものを すべて選んでから「答え合わせ」";
+  return q;
+}
+function qHead(S){ return "図の"+S.name+"で、"; }
+/* 平行な2辺がつくる平面の名前（同じ向きにそろえて X→Y→W→Z の順） */
+function planeOf2(S,a,b){
+  var f = null;
+  S.F.forEach(function(g){ if(edgeInFace(a,g) && edgeInFace(b,g)) f = g; });
+  if(f) return fName(f);
+  var bb = dot3(eDir(S,a), eDir(S,b)) > 0 ? b : [b[1], b[0]];
+  return "平面"+a[0]+a[1]+bb[1]+bb[0];
+}
+function llWhy(S,a,b,R){
+  var A = eName(a), Bn = eName(b);
+  if(R.r === "par") return A+"と"+Bn+"は、同じ平面（"+planeOf2(S,a,b)+"）上にあって、のばしても交わらない → 平行";
+  if(R.r === "int"){
+    if(!R.ext) return A+"と"+Bn+"は、点"+R.at+"で交わる"+(R.perp ? "（垂直に交わる）" : "");
+    return A+"と"+Bn+"は、同じ平面（"+planeOf2(S,a,b)+"）上にあって平行ではないので、のばすと交わる";
+  }
+  return A+"と"+Bn+"は、平行でもなく、のばしても交わらない（同じ平面上にない）→ ねじれの位置";
+}
+
+/* =====================================================================
+   直線と直線（chokusen）
+   ===================================================================== */
+function llClass(S,e){
+  var c = { par:[], int:[], skew:[], perp:[], ext:false };
+  S.E.forEach(function(o){
+    if(o === e) return;
+    var R = relLL(S,e,o);
+    c[R.r].push(o);
+    if(R.r === "int" && R.perp) c.perp.push(o);
+    if(R.r === "int" && R.ext) c.ext = true;
+  });
+  return c;
+}
+function intName(S,e){ return function(o){ return eName(o) + (relLL(S,e,o).ext ? "（のばすと交わる）" : ""); }; }
+function llRel(S){
+  var pairs = { par:[], int:[], skew:[] };
+  S.E.forEach(function(a,i){ S.E.forEach(function(b,j){ if(j > i) pairs[relLL(S,a,b).r].push([a,b]); }); });
+  var avail = ["par","int","skew"].filter(function(k){ return pairs[k].length; });
+  var pr = pick(pairs[pick(avail)]);
+  var a = pr[0], b = pr[1];
+  if(ri(0,1)){ a = pr[1]; b = pr[0]; }
+  var R = relLL(S,a,b);
+  var opts = [opT("平行","R:par"), opT("交わる","R:int"), opT("ねじれの位置","R:skew")];
+  var note = R.ext ? EXT_NOTE : "";
+  return mkQ({ key:"chokusen", tag:"2つの辺の位置関係", printOpts:true,
+    qHtml: esc(qHead(S))+B1(eName(a))+"と"+B2(eName(b))+"の位置関係を答えなさい。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+eName(a)+"と"+eName(b)+"の位置関係を答えなさい。"+note,
+    fig: solidFig(S, { edges: mapKV([[ek(a),COL.shu],[ek(b),COL.ai]]) }),
+    options:opts, correct:["par","int","skew"].indexOf(R.r),
+    steps:[llWhy(S,a,b,R)],
+    kufu:"同じ平面上にある2直線は「平行」か「交わる」。平行でも交わりもしない（同じ平面上にない）2直線が「ねじれの位置」。",
+    chk:{ t:"LL", S:S, a:ek(a), b:ek(b), r:R.r } });
+}
+function mapKV(list){ var o = {}; list.forEach(function(x){ o[x[0]] = x[1]; }); return o; }
+function llAll(S){
+  var e = pick(S.E), rel = wpick([[3,"par"],[2,"int"],[4,"skew"],[2,"perp"]]);
+  var c = llClass(S,e), ans = c[rel];
+  if(ans.length < 1 || ans.length > S.E.length-3) return null;
+  var others = S.E.filter(function(o){ return o !== e; });
+  var opts = others.map(opE), cor = [];
+  others.forEach(function(o,i){ if(ans.indexOf(o) >= 0) cor.push(i); });
+  var note = c.ext ? EXT_NOTE : "";
+  var steps = [
+    eName(e)+"と 平行な辺："+names(c.par, eName),
+    "交わる辺："+names(c.int, intName(S,e)) + (rel === "perp" ? "<br>そのうち 垂直に交わる辺："+names(c.perp, eName) : ""),
+    "平行でも交わりもしない → ねじれの位置にある辺："+names(c.skew, eName)
+  ];
+  var hl = {}; hl[ek(e)] = COL.shu;
+  var ah = ext1({}, hl); ans.forEach(function(o){ ah[ek(o)] = COL.midori; });
+  return mkQ({ key:"chokusen", tag:"あてはまる辺をすべて", multi:true,
+    qHtml: esc(qHead(S))+B1(eName(e))+"と"+LL_ASK[rel]+"辺を すべて選びなさい。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+eName(e)+"と"+LL_ASK[rel]+"辺をすべて答えなさい。"+note,
+    fig: solidFig(S, { edges:hl }), ansFig: solidFig(S, { edges:ah }),
+    options:opts, correct:cor, steps:steps,
+    kufu:"ねじれの位置は、先に「平行な辺」と「交わる辺」を消していくと、のこりが答えになる。",
+    chk:{ t:"LLall", S:S, e:ek(e), rel:rel, ans:ans.map(ek) } });
+}
+function numOpts(n, lo){
+  var cand = [];
+  for(var v=Math.max(lo, n-3); v<=n+3; v++) if(v !== n) cand.push(v);
+  var pickd = shuffle(cand).slice(0,3).concat([n]);
+  pickd.sort(function(x,y){ return x-y; });
+  return pickd;
+}
+function llCnt(S){
+  var e = pick(S.E), rel = wpick([[2,"par"],[4,"skew"],[2,"perp"],[1,"int"]]);
+  var c = llClass(S,e), n = c[rel].length;
+  var vals = numOpts(n, 0);
+  var opts = vals.map(function(v){ return { html:v+'<span class="u">本</span>', plain:v+"本", key:"C"+v, val:v, cls:"" }; });
+  var note = c.ext ? EXT_NOTE : "";
+  var hl = {}; hl[ek(e)] = COL.shu;
+  var ah = ext1({}, hl); c[rel].forEach(function(o){ ah[ek(o)] = COL.midori; });
+  return mkQ({ key:"chokusen", tag:"何本あるか",
+    qHtml: esc(qHead(S))+B1(eName(e))+"と"+LL_ASK[rel]+"辺は 何本ありますか。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+eName(e)+"と"+LL_ASK[rel]+"辺は何本ありますか。"+note,
+    fig: solidFig(S, { edges:hl }), ansFig: solidFig(S, { edges:ah }),
+    options:opts, correct:vals.indexOf(n),
+    steps:[
+      eName(e)+"と 平行な辺："+names(c.par, eName),
+      "交わる辺："+names(c.int, intName(S,e)) + (rel === "perp" ? "<br>そのうち 垂直に交わる辺："+names(c.perp, eName) : ""),
+      "ねじれの位置にある辺："+names(c.skew, eName),
+      LL_ASK[rel]+"辺を数えると "+n+"本"
+    ],
+    kufu:"平行・交わる・ねじれの位置の本数をたすと、ほかの辺の本数（全部の辺−1）になる。",
+    chk:{ t:"LLcnt", S:S, e:ek(e), rel:rel, n:n } });
+}
+function gen_chokusen(){
+  for(var t=0; t<80; t++){
+    var S = randSolid();
+    var q = wpick([[4,llRel],[4,llAll],[2,llCnt]])(S);
+    if(q) return q;
+  }
+  return llRel(SOLID_MK.cuboid());
+}
+
+/* =====================================================================
+   直線と平面（heimen）
+   ===================================================================== */
+function lpWhy(S,e,f,R){
+  var A = eName(e), F = fName(f);
+  if(R.r === "on") return A+"の両はし（点"+e[0]+"と点"+e[1]+"）が どちらも"+F+"上にある → 辺が面上にある";
+  if(R.r === "par"){
+    var g = null;
+    S.E.forEach(function(o){ if(!g && edgeInFace(o,f) && par3(eDir(S,o), eDir(S,e))) g = o; });
+    return g ? A+"は、"+F+"上の"+eName(g)+"と平行で、のばしても面と交わらない → 平行"
+             : A+"は、のばしても"+F+"と交わらない → 平行";
+  }
+  if(R.ext) return A+"をのばすと、"+F+"と"+(R.r === "perp" ? "垂直に交わる" : "交わる（垂直ではない）");
+  var V = R.at, fe = S.E.filter(function(o){ return edgeInFace(o,f) && (o[0] === V || o[1] === V); });
+  if(R.r === "perp"){
+    return A+"は"+F+"と点"+V+"で交わり、面上の"+names(fe, eName)+"の どちらとも垂直に交わる → 垂直";
+  }
+  var np = fe.filter(function(o){ return !perp3(eDir(S,o), eDir(S,e)); });
+  return A+"は"+F+"と点"+V+"で交わるが、"+(np.length ? "面上の"+eName(np[0])+"と垂直ではない" : "垂直ではない")+" → 垂直ではないが交わる";
+}
+function lpRel(S){
+  var pairs = { on:[], par:[], perp:[], obl:[] };
+  S.E.forEach(function(e){ S.F.forEach(function(f){ pairs[relLP(S,e,f).r].push([e,f]); }); });
+  var avail = ["on","par","perp","obl"].filter(function(k){ return pairs[k].length; });
+  var pr = pick(pairs[wpick(avail.map(function(k){ return [k === "on" ? 1 : 2, k]; }))]);
+  var e = pr[0], f = pr[1], R = relLP(S,e,f);
+  var note = R.ext ? EXT_NOTE : "";
+  var hl = {}; hl[ek(e)] = COL.shu;
+  return mkQ({ key:"heimen", tag:"辺と面の位置関係", printOpts:true,
+    qHtml: esc(qHead(S))+B1(eName(e))+"と"+B2(fName(f))+"の位置関係として 正しいものを選びなさい。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+eName(e)+"と"+fName(f)+"の位置関係として正しいものを選びなさい。"+note,
+    fig: solidFig(S, { edges:hl, faces:[{ f:fk(f), fill:COL.fAi }] }),
+    options: LP_OPTS.map(function(o){ return opT(o[1], "LP:"+o[0]); }),
+    correct: LP_OPTS.map(function(o){ return o[0]; }).indexOf(R.r),
+    steps:[lpWhy(S,e,f,R)],
+    kufu:"直線が平面と交わる点を通る、平面上の2つの直線のどちらとも垂直なら、直線と平面は垂直。",
+    chk:{ t:"LP", S:S, e:ek(e), f:fk(f), r:R.r } });
+}
+function lpClassF(S,f){
+  var c = { on:[], par:[], perp:[], obl:[], ext:false };
+  S.E.forEach(function(e){ var R = relLP(S,e,f); c[R.r].push(e); if(R.ext) c.ext = true; });
+  return c;
+}
+function lpAllF(S){
+  var f = pick(S.F), rel = pick(["par","perp"]), c = lpClassF(S,f), ans = c[rel];
+  if(ans.length < 1) return null;
+  var opts = S.E.map(opE), cor = [];
+  S.E.forEach(function(o,i){ if(ans.indexOf(o) >= 0) cor.push(i); });
+  var note = c.ext ? EXT_NOTE : "";
+  var ah = {}; ans.forEach(function(o){ ah[ek(o)] = COL.midori; });
+  return mkQ({ key:"heimen", tag:"面と"+(rel === "par" ? "平行" : "垂直")+"な辺をすべて", multi:true,
+    qHtml: esc(qHead(S))+B2(fName(f))+"と"+(rel === "par" ? "平行" : "垂直")+"な辺を すべて選びなさい。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+fName(f)+"と"+(rel === "par" ? "平行" : "垂直")+"な辺をすべて答えなさい。"+note,
+    fig: solidFig(S, { faces:[{ f:fk(f), fill:COL.fAi }] }),
+    ansFig: solidFig(S, { edges:ah, faces:[{ f:fk(f), fill:COL.fAi }] }),
+    options:opts, correct:cor,
+    steps:[
+      fName(f)+"上にある辺："+names(c.on, eName),
+      "平行な辺（面上の辺と平行で、面と交わらない）："+names(c.par, eName),
+      "垂直に交わる辺："+names(c.perp, eName) + (c.obl.length ? "<br>垂直ではないが交わる辺："+names(c.obl, eName) : "")
+    ],
+    kufu: rel === "par" ? "面上にある辺は「平行」には入らない。面と向かい合う面の辺は、面と平行になる。"
+                        : "面上の、交わる点を通る2つの辺のどちらとも垂直な辺が、面に垂直な辺。",
+    chk:{ t:"FtoE", S:S, f:fk(f), rel:rel, ans:ans.map(ek) } });
+}
+function lpAllE(S){
+  var e = pick(S.E), rel = pick(["par","perp"]);
+  var c = { on:[], par:[], perp:[], obl:[], ext:false };
+  S.F.forEach(function(f){ var R = relLP(S,e,f); c[R.r].push(f); if(R.ext) c.ext = true; });
+  var ans = c[rel];
+  if(ans.length < 1 || ans.length >= S.F.length) return null;
+  var opts = S.F.map(opF), cor = [];
+  S.F.forEach(function(f,i){ if(ans.indexOf(f) >= 0) cor.push(i); });
+  var note = c.ext ? EXT_NOTE : "";
+  var hl = {}; hl[ek(e)] = COL.shu;
+  return mkQ({ key:"heimen", tag:"辺と"+(rel === "par" ? "平行" : "垂直")+"な面をすべて", multi:true,
+    qHtml: esc(qHead(S))+B1(eName(e))+"と"+(rel === "par" ? "平行" : "垂直")+"な面を すべて選びなさい。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+eName(e)+"と"+(rel === "par" ? "平行" : "垂直")+"な面をすべて答えなさい。"+note,
+    fig: solidFig(S, { edges:hl }),
+    ansFig: solidFig(S, { edges:hl, faces:ans.map(function(f){ return { f:fk(f), fill:COL.fMidori, op:0.8 }; }) }),
+    options:opts, correct:cor,
+    steps:[
+      eName(e)+"をふくむ面："+names(c.on, fName),
+      "平行な面："+names(c.par, fName),
+      "垂直な面："+names(c.perp, fName) + (c.obl.length ? "<br>垂直ではないが交わる面："+names(c.obl, fName) : "")
+    ],
+    kufu:"辺をふくむ面は「平行」には入らない（辺が面上にある）。",
+    chk:{ t:"EtoF", S:S, e:ek(e), rel:rel, ans:ans.map(fk) } });
+}
+/* 点Xから面fへの垂線になっている辺 XY（Y は面上） */
+function distCands(S){
+  var out = [];
+  Object.keys(S.P).forEach(function(x){
+    S.F.forEach(function(f){
+      if(inF(f,x)) return;
+      S.E.forEach(function(e){
+        if(e[0] !== x && e[1] !== x) return;
+        var y = e[0] === x ? e[1] : e[0];
+        if(inF(f,y) && relLP(S,e,f).r === "perp") out.push({ x:x, f:f, e:e, y:y });
+      });
+    });
+  });
+  return out;
+}
+function distWhy(S, c){
+  var fe = S.E.filter(function(o){ return edgeInFace(o,c.f) && (o[0] === c.y || o[1] === c.y); });
+  return "点"+c.x+"から"+fName(c.f)+"に垂直な線をひくと"+eName(c.e)+"（"+eName(c.e)+"は 面上の"+names(fe, eName)+"と垂直に交わる）";
+}
+function lpDistE(S){
+  var cs = distCands(S);
+  if(!cs.length) return null;
+  var c = pick(cs);
+  var fromX = S.E.filter(function(o){ return o !== c.e && (o[0] === c.x || o[1] === c.x); });
+  var perpF = S.E.filter(function(o){ return o !== c.e && relLP(S,o,c.f).r === "perp"; });
+  var dis = shuffle(fromX).slice(0,2);
+  shuffle(perpF).forEach(function(o){ if(dis.length < 3 && dis.indexOf(o) < 0) dis.push(o); });
+  shuffle(S.E).forEach(function(o){ if(dis.length < 3 && o !== c.e && dis.indexOf(o) < 0) dis.push(o); });
+  var list = shuffle([c.e].concat(dis));
+  var ah = {}; ah[ek(c.e)] = COL.midori;
+  return mkQ({ key:"heimen", tag:"点と平面の距離", printOpts:true,
+    qHtml: esc(qHead(S))+B1("点"+c.x)+"と"+B2(fName(c.f))+"との距離を表す辺は どれですか。",
+    plainQ: qHead(S)+"点"+c.x+"と"+fName(c.f)+"との距離を表す辺はどれですか。",
+    fig: solidFig(S, { faces:[{ f:fk(c.f), fill:COL.fAi }] }),
+    ansFig: solidFig(S, { edges:ah, faces:[{ f:fk(c.f), fill:COL.fAi }] }),
+    options: list.map(function(o){ var p = opE(o); p.cls = "txt"; return p; }), correct:list.indexOf(c.e),
+    steps:[distWhy(S,c), "点と平面の距離は、点から平面にひいた垂線の長さ"],
+    kufu:"距離は「垂直にひいた線」の長さ。ななめの線（ほかの辺）の長さではない。",
+    chk:{ t:"DistE", S:S, x:c.x, f:fk(c.f), ans:ek(c.e) } });
+}
+function lenOf(S,e){ return len3(eDir(S,e)); }
+function distNumOpts(S, v){
+  var vals = [];
+  S.lens.forEach(function(L){ if(vals.indexOf(L[2]) < 0) vals.push(L[2]); });
+  if(vals.indexOf(v) < 0) vals.push(v);
+  /* 正六角柱は長さが2つ（1辺・高さ）しかないので、向かい合う頂点の間（1辺の2倍）も選択肢にする */
+  if(vals.length < 3 && S.kind === "hex") vals.push(2*S.lens[0][2]);
+  vals.sort(function(x,y){ return x-y; });
+  return vals;
+}
+function lpDistN(S){
+  var cs = distCands(S).filter(function(c){
+    var L = lenOf(S,c.e);
+    return S.lens.some(function(l){ return Math.abs(l[2]-L) < 1e-9; });
+  });
+  if(!cs.length) return null;
+  var c = pick(cs), v = Math.round(lenOf(S,c.e));
+  var vals = distNumOpts(S, v);
+  if(vals.length < 3) return null;
+  return mkQ({ key:"heimen", tag:"点と平面の距離（長さ）",
+    qHtml: esc(qHead(S))+B1("点"+c.x)+"と"+B2(fName(c.f))+"との距離は 何cmですか。",
+    plainQ: qHead(S)+"点"+c.x+"と"+fName(c.f)+"との距離は何cmですか。",
+    fig: solidFig(S, { faces:[{ f:fk(c.f), fill:COL.fAi }], lens:true }),
+    options: vals.map(opN), correct: vals.indexOf(v),
+    steps:[distWhy(S,c), "距離は "+eName(c.e)+"の長さ"],
+    kufu:"点と平面の距離は、点から平面にひいた垂線の長さ。",
+    chk:{ t:"DistN", S:S, x:c.x, f:fk(c.f), val:v } });
+}
+var SOLID_DISTN = [[3,"cuboid"],[2,"triR"],[2,"tetra"]];
+function gen_heimen(){
+  for(var t=0; t<80; t++){
+    var g = wpick([[4,"rel"],[3,"allF"],[2,"allE"],[2,"distE"],[1,"distN"]]), q;
+    if(g === "distN") q = lpDistN(randSolid(SOLID_DISTN, true));
+    else q = ({ rel:lpRel, allF:lpAllF, allE:lpAllE, distE:lpDistE })[g](randSolid());
+    if(q) return q;
+  }
+  return lpRel(SOLID_MK.cuboid());
+}
+
+/* =====================================================================
+   平面と平面（menmen）
+   ===================================================================== */
+function ppWhy(S,f1,f2,R){
+  var A = fName(f1), Bn = fName(f2);
+  if(R.r === "par") return A+"と"+Bn+"は、のばしても交わらない → 平行";
+  var where = R.line ? eName(R.line)+"で交わり" : (R.at ? "のばすと点"+R.at+"を通る直線で交わり" : "のばすと交わり");
+  if(R.r === "perp"){
+    var g = null, gf = null;
+    S.E.forEach(function(o){
+      if(g) return;
+      if(edgeInFace(o,f2) && relLP(S,o,f1).r === "perp"){ g = o; gf = f1; }
+      else if(edgeInFace(o,f1) && relLP(S,o,f2).r === "perp"){ g = o; gf = f2; }
+    });
+    return A+"と"+Bn+"は"+where+(g ? "、"+eName(g)+"が"+fName(gf)+"に垂直" : "")+" → 垂直";
+  }
+  return A+"と"+Bn+"は"+where+"、垂直ではない → 垂直ではないが交わる";
+}
+function ppRel(S){
+  var pairs = { par:[], perp:[], obl:[] };
+  S.F.forEach(function(a,i){ S.F.forEach(function(b,j){ if(j > i) pairs[relPP(S,a,b).r].push([a,b]); }); });
+  var avail = ["par","perp","obl"].filter(function(k){ return pairs[k].length; });
+  var pr = pick(pairs[pick(avail)]), f1 = pr[0], f2 = pr[1];
+  if(ri(0,1)){ f1 = pr[1]; f2 = pr[0]; }
+  var R = relPP(S,f1,f2), note = R.ext ? EXT_NOTE : "";
+  return mkQ({ key:"menmen", tag:"2つの面の位置関係", printOpts:true,
+    qHtml: esc(qHead(S))+B1(fName(f1))+"と"+B2(fName(f2))+"の位置関係として 正しいものを選びなさい。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+fName(f1)+"と"+fName(f2)+"の位置関係として正しいものを選びなさい。"+note,
+    fig: solidFig(S, { faces:[{ f:fk(f1), fill:COL.fShu }, { f:fk(f2), fill:COL.fAi }] }),
+    options: PP_OPTS.map(function(o){ return opT(o[1], "PP:"+o[0]); }),
+    correct: PP_OPTS.map(function(o){ return o[0]; }).indexOf(R.r),
+    steps:[ppWhy(S,f1,f2,R)],
+    kufu:"一方の面に垂直な直線（辺）を、もう一方の面がふくんでいれば、2つの面は垂直。",
+    chk:{ t:"PP", S:S, f1:fk(f1), f2:fk(f2), r:R.r } });
+}
+function ppAll(S){
+  var f = pick(S.F), rel = wpick([[3,"perp"],[1,"par"]]);
+  var c = { par:[], perp:[], obl:[], ext:false };
+  S.F.forEach(function(g){ if(g === f) return; var R = relPP(S,f,g); c[R.r].push(g); if(R.ext) c.ext = true; });
+  var ans = c[rel], others = S.F.filter(function(g){ return g !== f; });
+  if(ans.length < 1 || ans.length >= others.length) return null;
+  var opts = others.map(opF), cor = [];
+  others.forEach(function(g,i){ if(ans.indexOf(g) >= 0) cor.push(i); });
+  var note = c.ext ? EXT_NOTE : "";
+  return mkQ({ key:"menmen", tag:"面と"+(rel === "par" ? "平行" : "垂直")+"な面をすべて", multi:true,
+    qHtml: esc(qHead(S))+B1(fName(f))+"と"+(rel === "par" ? "平行" : "垂直")+"な面を すべて選びなさい。"+(note ? '<span class="note">'+note+'</span>' : ""),
+    plainQ: qHead(S)+fName(f)+"と"+(rel === "par" ? "平行" : "垂直")+"な面をすべて答えなさい。"+note,
+    fig: solidFig(S, { faces:[{ f:fk(f), fill:COL.fShu }] }),
+    ansFig: solidFig(S, { faces:[{ f:fk(f), fill:COL.fShu }].concat(ans.map(function(g){ return { f:fk(g), fill:COL.fMidori, op:0.8 }; })) }),
+    options:opts, correct:cor,
+    steps:[
+      "平行な面："+names(c.par, fName),
+      "垂直な面："+names(c.perp, fName),
+      "垂直ではないが交わる面："+names(c.obl, fName)
+    ],
+    kufu:"角柱の側面は、どれも底面に垂直。角すいの側面は底面に垂直ではない。",
+    chk:{ t:"PPall", S:S, f:fk(f), rel:rel, ans:ans.map(fk) } });
+}
+function ppKousen(S){
+  var pairs = [];
+  S.F.forEach(function(a,i){ S.F.forEach(function(b,j){ if(j > i){ var R = relPP(S,a,b); if(R.line) pairs.push([a,b,R.line]); } }); });
+  var pr = pick(pairs), f1 = pr[0], f2 = pr[1], L = pr[2];
+  var cand = shuffle(S.E.filter(function(o){ return o !== L && (edgeInFace(o,f1) || edgeInFace(o,f2)); }));
+  var list = shuffle([L].concat(cand.slice(0,3)));
+  if(list.length < 4) return null;
+  var ah = {}; ah[ek(L)] = COL.midori;
+  return mkQ({ key:"menmen", tag:"交わる辺（交線）", printOpts:true,
+    qHtml: esc(qHead(S))+B1(fName(f1))+"と"+B2(fName(f2))+"が交わってできる直線（交線）は どの辺ですか。",
+    plainQ: qHead(S)+fName(f1)+"と"+fName(f2)+"が交わってできる直線（交線）はどの辺ですか。",
+    fig: solidFig(S, { faces:[{ f:fk(f1), fill:COL.fShu }, { f:fk(f2), fill:COL.fAi }] }),
+    ansFig: solidFig(S, { edges:ah, faces:[{ f:fk(f1), fill:COL.fShu }, { f:fk(f2), fill:COL.fAi }] }),
+    options: list.map(function(o){ var p = opE(o); p.cls = "txt"; return p; }), correct:list.indexOf(L),
+    steps:[fName(f1)+"と"+fName(f2)+"の両方にふくまれる辺は"+eName(L)+"（点"+L[0]+"・点"+L[1]+"が どちらの面にもある）"],
+    kufu:"2つの面の名前に 共通して出てくる2つの文字が、交線の両はし。",
+    chk:{ t:"Kousen", S:S, f1:fk(f1), f2:fk(f2), ans:ek(L) } });
+}
+function ppDistN(S){
+  var pairs = [];
+  S.F.forEach(function(a,i){ S.F.forEach(function(b,j){
+    if(j <= i || relPP(S,a,b).r !== "par") return;
+    var e = null;
+    S.E.forEach(function(o){ if(!e && ((inF(a,o[0]) && inF(b,o[1])) || (inF(a,o[1]) && inF(b,o[0]))) && relLP(S,o,a).r === "perp") e = o; });
+    if(e && S.lens.some(function(l){ return Math.abs(l[2]-lenOf(S,e)) < 1e-9; })) pairs.push([a,b,e]);
+  }); });
+  if(!pairs.length) return null;
+  var pr = pick(pairs), f1 = pr[0], f2 = pr[1], e = pr[2];
+  if(ri(0,1)){ f1 = pr[1]; f2 = pr[0]; }
+  var v = Math.round(lenOf(S,e)), vals = distNumOpts(S, v);
+  if(vals.length < 3) return null;
+  return mkQ({ key:"menmen", tag:"平行な面の距離",
+    qHtml: esc(qHead(S))+B1(fName(f1))+"と"+B2(fName(f2))+"の距離は 何cmですか。",
+    plainQ: qHead(S)+fName(f1)+"と"+fName(f2)+"の距離は何cmですか。",
+    fig: solidFig(S, { faces:[{ f:fk(f1), fill:COL.fShu }, { f:fk(f2), fill:COL.fAi }], lens:true }),
+    options: vals.map(opN), correct: vals.indexOf(v),
+    steps:[fName(f1)+"と"+fName(f2)+"は平行。"+eName(e)+"は 両方の面に垂直", "平行な2つの面の距離は "+eName(e)+"の長さ"],
+    kufu:"平行な2つの面の距離は、一方の面上の点から もう一方の面にひいた垂線の長さ（角柱なら高さ）。",
+    chk:{ t:"DistFF", S:S, f1:fk(f1), f2:fk(f2), val:v } });
+}
+var SOLID_PP = [[5,"cuboid"],[1,"cube"],[2,"triR"],[1,"triE"],[2,"pyr"],[2,"hex"],[2,"trap"],[1,"tetra"]];
+var SOLID_DISTFF = [[3,"cuboid"],[2,"triR"],[1,"hex"]];
+function gen_menmen(){
+  for(var t=0; t<80; t++){
+    var g = wpick([[4,"rel"],[3,"all"],[2,"kousen"],[1,"dist"]]), q;
+    if(g === "dist") q = ppDistN(randSolid(SOLID_DISTFF, true));
+    else q = ({ rel:ppRel, all:ppAll, kousen:ppKousen })[g](randSolid(SOLID_PP));
+    if(q) return q;
+  }
+  return ppRel(SOLID_MK.cuboid());
+}
+
+/* =====================================================================
+   空間の性質（seishitsu）。図は解説の反例の立方体だけ
+   ===================================================================== */
+var PLANE_YES = ["一直線上にない3点","交わる2直線","平行な2直線","1つの直線と、その上にない1点"];
+var PLANE_NO  = ["一直線上にある3点","ねじれの位置にある2直線","異なる2点","1つの直線"];
+var PLANE_WHY = {
+  "一直線上にない3点":"平面がただ1つに決まる", "交わる2直線":"平面がただ1つに決まる",
+  "平行な2直線":"平面がただ1つに決まる", "1つの直線と、その上にない1点":"平面がただ1つに決まる",
+  "一直線上にある3点":"その直線をふくむ平面はいくつもある", "ねじれの位置にある2直線":"両方をふくむ平面は無い",
+  "異なる2点":"2点を通る直線をふくむ平面はいくつもある", "1つの直線":"その直線をふくむ平面はいくつもある"
+};
+/* ℓ・m・n は直線、P・Q・R は平面。ok:true はいつでも正しい。
+   ok:false の ce は立方体ABCD-EFGHでの反例（図で色をつける辺・面・線分） */
+var STMTS = [
+  { id:1,  t:"ℓ∥m、m∥n ならば、ℓ∥n", ok:true },
+  { id:2,  t:"ℓとm、mとnがそれぞれ垂直に交わるならば、ℓ∥n", ok:false,
+    why:"ℓ＝辺AB、m＝辺BF、n＝辺FG とすると、ABとFGは ねじれの位置", ce:{ edges:{AB:"S",BF:"A",FG:"S"} } },
+  { id:3,  t:"ℓとn、mとnがそれぞれ垂直に交わるならば、ℓ∥m", ok:false,
+    why:"ℓ＝辺AB、m＝辺BC、n＝辺BF とすると、ABとBCは 交わる", ce:{ edges:{AB:"S",BC:"S",BF:"A"} } },
+  { id:4,  t:"ℓ⊥P、m⊥P ならば、ℓ∥m", ok:true },
+  { id:5,  t:"ℓ∥P、m∥P ならば、ℓ∥m", ok:false,
+    why:"P＝面EFGH、ℓ＝辺AB、m＝辺BC とすると、どちらも面EFGHに平行だが、ABとBCは 交わる", ce:{ edges:{AB:"S",BC:"S"}, faces:["EFGH"] } },
+  { id:6,  t:"P∥Q、ℓ⊥P ならば、ℓ⊥Q", ok:true },
+  { id:7,  t:"ℓ∥P、ℓ∥Q ならば、P∥Q", ok:false,
+    why:"ℓ＝辺AD、P＝面EFGH、Q＝面BCGF とすると、ADはどちらの面にも平行だが、2つの面は 垂直に交わる", ce:{ edges:{AD:"S"}, faces:["EFGH","BCGF"] } },
+  { id:8,  t:"ℓ⊥P、ℓ⊥Q ならば、P∥Q", ok:true },
+  { id:9,  t:"P⊥Q、Q⊥R ならば、P∥R", ok:false,
+    why:"P＝面ABFE、Q＝面EFGH、R＝面BCGF とすると、PとRは 垂直に交わる", ce:{ faces:["ABFE","EFGH","BCGF"] } },
+  { id:10, t:"P∥Q、Q∥R ならば、P∥R", ok:true },
+  { id:11, t:"交わらない2つの直線は、平行である", ok:false,
+    why:"辺ABと辺CGは交わらないが、平行でもない（ねじれの位置）", ce:{ edges:{AB:"S",CG:"S"} } },
+  { id:12, t:"平行な2つの直線は、1つの平面上にある", ok:true },
+  { id:13, t:"直線ℓが、平面Pとの交点を通るP上の2つの直線に垂直ならば、ℓ⊥P", ok:true },
+  { id:14, t:"直線ℓが、平面P上の1つの直線と垂直に交わるならば、ℓ⊥P", ok:false,
+    why:"P＝面ABCD、ℓ＝直線BG（面BCGFの対角線）とすると、BGは辺ABと垂直に交わるが、面ABCDに垂直ではない", ce:{ edges:{AB:"A"}, faces:["ABCD"], extra:[["B","G"]] } },
+  { id:15, t:"ℓ⊥P、m∥P ならば、ℓ∥m", ok:false,
+    why:"P＝面EFGH、ℓ＝辺AE、m＝辺AB とすると、AEとABは 垂直に交わる", ce:{ edges:{AE:"S",AB:"S"}, faces:["EFGH"] } },
+  { id:16, t:"ℓ∥P で、直線mが平面P上にあるならば、ℓ∥m", ok:false,
+    why:"ℓ＝辺AB、P＝面EFGH、m＝辺FG とすると、ABとFGは ねじれの位置", ce:{ edges:{AB:"S",FG:"S"}, faces:["EFGH"] } },
+  { id:17, t:"P∥Q で、平面RがP、Qと交わるならば、2つの交わりの直線は平行", ok:true }
+];
+function stmtById(id){ for(var i=0;i<STMTS.length;i++) if(STMTS[i].id === id) return STMTS[i]; return null; }
+var CUBE_EX = null;
+function cubeEx(){ if(!CUBE_EX) CUBE_EX = prepSolid({ kind:"cube", name:"立方体ABCD-EFGH", P:boxP({ h:4, t:[[0,0],[4,0],[4,4],[0,4]] }), E:EDGES_CUBOID, F:FACES_CUBOID, lens:[] }); return CUBE_EX; }
+function ceFig(ce){
+  var S = cubeEx(), hl = { edges:{}, faces:[], extra:[] }, fc = [COL.fShu, COL.fAi, COL.fKin];
+  Object.keys(ce.edges || {}).forEach(function(k){ hl.edges[k] = ce.edges[k] === "S" ? COL.shu : COL.ai; });
+  (ce.faces || []).forEach(function(f,i){ hl.faces.push({ f:f, fill:fc[i], op:0.6 }); });
+  (ce.extra || []).forEach(function(x){ hl.extra.push([x[0], x[1], COL.shu]); });
+  return solidFig(S, hl, "反例の立方体ABCD-EFGH", { maxW:180, maxH:150 });
+}
+function sePlane(){
+  var yes = ri(0,1) === 1;
+  var cor = pick(yes ? PLANE_YES : PLANE_NO);
+  var list = shuffle([cor].concat(shuffle(yes ? PLANE_NO : PLANE_YES).slice(0,3)));
+  var ask = yes ? "平面がただ1つに決まるもの" : "平面がただ1つに決まらないもの";
+  return mkQ({ key:"seishitsu", tag:"平面の決定", printOpts:true,
+    qHtml: "次のうち、<b>"+ask+"</b>は どれですか。",
+    plainQ: "次のうち、"+ask+"はどれですか。",
+    options: list.map(function(s){ return opT(s, "T"+s, "long"); }), correct: list.indexOf(cor),
+    steps: list.map(function(s){
+      var ok = PLANE_YES.indexOf(s) >= 0;
+      return '<span class="'+(ok ? "mk-ok" : "mk-ng")+'">'+(ok ? "○" : "×")+'</span> '+esc(s)+"…"+PLANE_WHY[s];
+    }),
+    kufu:"平面がただ1つに決まるのは「一直線上にない3点」「交わる2直線」「平行な2直線」「直線とその上にない1点」の4つ。",
+    chk:{ t:"Plane", list:list, yes:yes, ans:cor } });
+}
+function seStmt(){
+  var trueQ = ri(0,1) === 1;
+  var T = STMTS.filter(function(s){ return s.ok; }), F = STMTS.filter(function(s){ return !s.ok; });
+  var cor = pick(trueQ ? T : F);
+  var list = shuffle([cor].concat(shuffle(trueQ ? F : T).slice(0,3)));
+  var ask = trueQ ? "いつでも正しいもの" : "正しいとはかぎらないもの";
+  var showCe = trueQ ? list.filter(function(s){ return !s.ok; })[0] : cor;
+  var steps = list.map(function(s){
+    return '<span class="'+(s.ok ? "mk-ok" : "mk-ng")+'">'+(s.ok ? "○" : "×")+'</span> '+esc(s.t)
+      + (s.ok ? "" : "<br>　反例："+esc(s.why));
+  });
+  steps.push('<span class="exfig">'+ceFig(showCe.ce)+'</span>'
+    + '<span style="display:block;text-align:center;font-size:12px;color:#8B877C">図は「'+esc(showCe.t)+'」の反例</span>');
+  return mkQ({ key:"seishitsu", tag:"いつでも正しい？", printOpts:true,
+    qHtml: "空間内の直線ℓ、m、n と、平面P、Q、R について、<b>"+ask+"</b>は どれですか。",
+    plainQ: "空間内の直線ℓ、m、nと平面P、Q、Rについて、"+ask+"はどれですか。",
+    options: list.map(function(s){ return opT(s.t, "S"+s.id, "long"); }), correct: list.indexOf(cor),
+    steps: steps,
+    kufu:"「正しいとはかぎらない」ことは、立方体の辺や面で1つでも反例を見つければ言える。",
+    chk:{ t:"Stmt", ids:list.map(function(s){ return s.id; }), trueQ:trueQ, ans:cor.id } });
+}
+function gen_seishitsu(){ return wpick([[1,sePlane],[3,seStmt]])(); }
+
+/* =====================================================================
+   展開図と位置関係（tenkai）。立方体の展開図11種類を組み立てる
+   ===================================================================== */
+var NETS = [
+  [[0,1],[1,1],[2,1],[3,1],[0,0],[0,2]],
+  [[0,1],[1,1],[2,1],[3,1],[0,0],[1,2]],
+  [[0,1],[1,1],[2,1],[3,1],[0,0],[2,2]],
+  [[0,1],[1,1],[2,1],[3,1],[0,0],[3,2]],
+  [[0,1],[1,1],[2,1],[3,1],[1,0],[1,2]],
+  [[0,1],[1,1],[2,1],[3,1],[1,0],[2,2]],
+  [[0,0],[1,0],[1,1],[2,1],[3,1],[1,2]],
+  [[0,0],[1,0],[1,1],[2,1],[3,1],[2,2]],
+  [[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],
+  [[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],
+  [[0,0],[1,0],[2,0],[2,1],[3,1],[4,1]]
+];
+var FACE_KANA = ["ア","イ","ウ","エ","オ","カ"];
+var NET_LET = "ABCDEFGHIJKLMN";
+function netXform(cells, k){   /* k=0..7：回転4×うら返し2 */
+  var c = cells.map(function(p){
+    var x = p[0], y = p[1];
+    for(var i=0;i<(k%4);i++){ var t = x; x = -y; y = t; }
+    if(k >= 4) x = -x;
+    return [x,y];
+  });
+  var mx = Math.min.apply(null, c.map(function(p){ return p[0]; })), my = Math.min.apply(null, c.map(function(p){ return p[1]; }));
+  return c.map(function(p){ return [p[0]-mx, p[1]-my]; });
+}
+function sideC(c, dv){
+  var x = c[0], y = c[1];
+  if(dv[0] === 1)  return [[x+1,y],[x+1,y+1]];
+  if(dv[0] === -1) return [[x,y],[x,y+1]];
+  if(dv[1] === 1)  return [[x,y+1],[x+1,y+1]];
+  return [[x,y],[x+1,y]];
+}
+function pk(p){ return p[0]+","+p[1]; }
+function k3(p){ return p.map(function(v){ return Math.round(v*1e6)/1e6; }).join(","); }
+var DIRS4 = [[1,0],[-1,0],[0,1],[0,-1]];
+/* 組み立て：ある面のとなりの面は、共通の辺のまわりに90°起こす。
+   起こした面の残りの2頂点＝共通の辺の2頂点＋もとの面の「内向きの法線」 */
+function foldNet(cells){
+  var idx = {}; cells.forEach(function(c,i){ idx[pk(c)] = i; });
+  var info = [], c0 = cells[0];
+  info[0] = { corner:{}, N:[0,0,1], C:[c0[0]+0.5, c0[1]+0.5, 0] };
+  [[0,0],[1,0],[1,1],[0,1]].forEach(function(o){ var x = c0[0]+o[0], y = c0[1]+o[1]; info[0].corner[x+","+y] = [x,y,0]; });
+  var queue = [0];
+  while(queue.length){
+    var i = queue.shift(), c = cells[i];
+    DIRS4.forEach(function(dv){
+      var j = idx[(c[0]+dv[0])+","+(c[1]+dv[1])];
+      if(j == null || info[j]) return;
+      var sh = sideC(c, dv), p1 = info[i].corner[pk(sh[0])], p2 = info[i].corner[pk(sh[1])], N = info[i].N;
+      var corner = {};
+      corner[pk(sh[0])] = p1; corner[pk(sh[1])] = p2;
+      corner[(sh[0][0]+dv[0])+","+(sh[0][1]+dv[1])] = add3(p1, N);
+      corner[(sh[1][0]+dv[0])+","+(sh[1][1]+dv[1])] = add3(p2, N);
+      var mid = mul3(add3(p1,p2), 0.5);
+      info[j] = { corner:corner, N:mul3(sub3(info[i].C, mid), 2), C:add3(mid, mul3(N, 0.5)) };
+      queue.push(j);
+    });
+  }
+  return info;
+}
+function makeNet(){
+  var cells = netXform(pick(NETS), ri(0,7));
+  var info = foldNet(cells);
+  /* 頂点の文字：上の行から、左から順に A〜N */
+  var cs = {};
+  cells.forEach(function(c){ [[0,0],[1,0],[1,1],[0,1]].forEach(function(o){ cs[(c[0]+o[0])+","+(c[1]+o[1])] = [c[0]+o[0], c[1]+o[1]]; }); });
+  var corners = Object.keys(cs).map(function(k){ return cs[k]; });
+  corners.sort(function(a,b){ return a[1]-b[1] || a[0]-b[0]; });
+  var lab = {}, pos3 = {};
+  corners.forEach(function(p,i){ lab[pk(p)] = NET_LET[i]; });
+  cells.forEach(function(c,i){ Object.keys(info[i].corner).forEach(function(k){ pos3[lab[k]] = k3(info[i].corner[k]); }); });
+  var kana = shuffle(FACE_KANA);
+  /* 外まわりの辺（1目もりずつ）と、組み立てたときに重なる相手 */
+  var occ = {}; cells.forEach(function(c){ occ[pk(c)] = 1; });
+  var bnd = [];
+  cells.forEach(function(c,i){
+    DIRS4.forEach(function(dv){
+      if(occ[(c[0]+dv[0])+","+(c[1]+dv[1])]) return;
+      var sc = sideC(c, dv), a = lab[pk(sc[0])], b = lab[pk(sc[1])];
+      bnd.push({ a:a, b:b, cell:i, key:[pos3[a], pos3[b]].sort().join("|") });
+    });
+  });
+  bnd.forEach(function(x){ bnd.forEach(function(y){ if(x !== y && x.key === y.key) x.mate = y; }); });
+  return { cells:cells, info:info, lab:lab, pos3:pos3, kana:kana, bnd:bnd, letters:corners.map(function(p){ return lab[pk(p)]; }) };
+}
+function netOpp(N, i){ for(var j=0;j<6;j++) if(j !== i && len3(add3(N.info[i].N, N.info[j].N)) < 1e-6) return j; return -1; }
+function netSame(N, v){ return N.letters.filter(function(w){ return w !== v && N.pos3[w] === N.pos3[v]; }); }
+/* hl = { faces:{i:色}, edges:[[a,b,色]], rings:{A:色} } */
+function netFig(N, hl, aria){
+  hl = hl || {};
+  var u = 38, out = [], occ = {}, mx = 0, my = 0;
+  N.cells.forEach(function(c){ occ[pk(c)] = 1; mx = Math.max(mx, c[0]+1); my = Math.max(my, c[1]+1); });
+  N.cells.forEach(function(c,i){
+    out.push('<rect class="f '+N.kana[i]+'" x="'+c[0]*u+'" y="'+c[1]*u+'" width="'+u+'" height="'+u+'" fill="'+((hl.faces && hl.faces[i]) || "#fff")+'" stroke="'+COL.sumi+'" stroke-width="1.5"/>');
+  });
+  N.cells.forEach(function(c,i){
+    out.push('<text class="k" x="'+(c[0]*u+u/2)+'" y="'+(c[1]*u+u/2+6)+'" font-size="16" text-anchor="middle" fill="'+COL.ai+'" font-weight="700">'+N.kana[i]+'</text>');
+  });
+  var P = {};
+  Object.keys(N.lab).forEach(function(k){ var p = k.split(",").map(Number); P[N.lab[k]] = p; });
+  (hl.edges || []).forEach(function(x){
+    var a = P[x[0]], b = P[x[1]];
+    out.push('<line class="e '+x[0]+x[1]+'" x1="'+a[0]*u+'" y1="'+a[1]*u+'" x2="'+b[0]*u+'" y2="'+b[1]*u+'" stroke="'+x[2]+'" stroke-width="4" stroke-linecap="round"/>');
+  });
+  var x0 = 0, y0 = 0, x1 = mx*u, y1 = my*u;
+  Object.keys(P).forEach(function(v){
+    var p = P[v], dx = 0, dy = 0;
+    [[-1,-1],[0,-1],[-1,0],[0,0]].forEach(function(q){
+      if(!occ[(p[0]+q[0])+","+(p[1]+q[1])]){ dx += q[0] === 0 ? 1 : -1; dy += q[1] === 0 ? 1 : -1; }
+    });
+    var dl = Math.sqrt(dx*dx+dy*dy) || 1, r = 10;
+    var tx = p[0]*u + dx/dl*r, ty = p[1]*u + dy/dl*r;
+    x0 = Math.min(x0, tx-7); x1 = Math.max(x1, tx+7); y0 = Math.min(y0, ty-8); y1 = Math.max(y1, ty+8);
+    if(hl.rings && hl.rings[v]) out.push('<circle cx="'+nf(tx)+'" cy="'+nf(ty)+'" r="9" fill="none" stroke="'+hl.rings[v]+'" stroke-width="2"/>');
+    out.push('<text class="v" x="'+nf(tx)+'" y="'+nf(ty+4.5)+'" font-size="13" text-anchor="middle" font-family="Times New Roman,serif" fill="'+COL.sumi+'">'+v+'</text>');
+  });
+  var pad = 3, vw = x1-x0+2*pad, vh = y1-y0+2*pad;
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+nf(x0-pad)+' '+nf(y0-pad)+' '+nf(vw)+' '+nf(vh)
+    +'" width="'+Math.round(vw)+'" height="'+Math.round(vh)+'" role="img" aria-label="'+esc(aria || "立方体の展開図")+'">'+out.join("")+'</svg>';
+}
+var NET_HEAD = "下の展開図を組み立てて立方体をつくります。";
+function netFace(N){
+  var i = ri(0,5), o = netOpp(N,i), others = shuffle([0,1,2,3,4,5].filter(function(j){ return j !== i && j !== o; }));
+  var list = shuffle([o].concat(others.slice(0,3)));
+  var adj = [0,1,2,3,4,5].filter(function(j){ return j !== i && j !== o; }).map(function(j){ return N.kana[j]; }).sort();
+  var hf = {}; hf[i] = COL.fShu;
+  var af = {}; af[i] = COL.fShu; af[o] = COL.fMidori;
+  return mkQ({ key:"tenkai", tag:"平行になる面", printOpts:true,
+    qHtml: NET_HEAD+"このとき、"+B1("面"+N.kana[i])+"と平行になる面は どれですか。",
+    plainQ: NET_HEAD+"面"+N.kana[i]+"と平行になる面はどれですか。",
+    fig: netFig(N, { faces:hf }), ansFig: netFig(N, { faces:af }),
+    options: list.map(function(j){ return opT("面"+N.kana[j], "K"+N.kana[j]); }), correct: list.indexOf(o),
+    steps:["組み立てると、面"+N.kana[i]+"ととなり合う（垂直になる）のは 面"+adj.join("・面"),
+           "のこりの1つの面が 向かい合う（平行になる）面"],
+    kufu:"一直線に3つならんだ面の両はしは、組み立てると向かい合う（平行になる）。",
+    chk:{ t:"NetFace", cells:N.cells, kana:N.kana, i:i, ans:o } });
+}
+/* 重なる辺の見つけ方（教え方そのまま）：
+   ① 90°の角（まわりの4マスのうち3マスが面）をはさむ2辺は重なる
+   ② 重なる2辺の「となりの辺」どうしも、組み立てて重なるなら つぎつぎに重なる（チャック式）
+   各組に、どこからたどったか（from）を持たせる＝解説が「答えを根拠に答えを言う」形にならない */
+function netZip(N){
+  if(N.zip) return N.zip;
+  var occ = {}; N.cells.forEach(function(c){ occ[pk(c)] = 1; });
+  var P = {}; Object.keys(N.lab).forEach(function(k){ P[N.lab[k]] = k.split(",").map(Number); });
+  function notch(v){
+    var p = P[v], n = 0;
+    [[-1,-1],[0,-1],[-1,0],[0,0]].forEach(function(q){ if(occ[(p[0]+q[0])+","+(p[1]+q[1])]) n++; });
+    return n === 3;
+  }
+  function at(v, not){ return N.bnd.filter(function(z){ return z !== not && (z.a === v || z.b === v); })[0]; }
+  function far(z, v){ return z.a === v ? z.b : z.a; }
+  var pairs = [], seen = [];
+  function add(x, y, p, q, from){
+    if(seen.indexOf(x) >= 0 || seen.indexOf(y) >= 0) return;
+    seen.push(x, y);
+    pairs.push({ x:x, y:y, p:p, q:q, from:from });
+  }
+  N.letters.forEach(function(v){
+    if(!notch(v)) return;
+    var es = N.bnd.filter(function(z){ return z.a === v || z.b === v; });
+    if(es.length === 2 && es[0].mate === es[1]) add(es[0], es[1], far(es[0],v), far(es[1],v), { notch:v });
+  });
+  /* ③ 一列に4つならんだ面の両はしの辺は重なる（ぐるっと1周して輪になる） */
+  N.cells.forEach(function(c){
+    [[1,0],[0,1]].forEach(function(dv){
+      for(var k=1;k<4;k++) if(!occ[(c[0]+dv[0]*k)+","+(c[1]+dv[1]*k)]) return;
+      var s1 = sideC(c, [-dv[0],-dv[1]]), s2 = sideC([c[0]+dv[0]*3, c[1]+dv[1]*3], dv);
+      var x = N.bnd.filter(function(z){ return (z.a === N.lab[pk(s1[0])] && z.b === N.lab[pk(s1[1])]) || (z.b === N.lab[pk(s1[0])] && z.a === N.lab[pk(s1[1])]); })[0];
+      var y = N.bnd.filter(function(z){ return (z.a === N.lab[pk(s2[0])] && z.b === N.lab[pk(s2[1])]) || (z.b === N.lab[pk(s2[0])] && z.a === N.lab[pk(s2[1])]); })[0];
+      if(x && y && x.mate === y){
+        var p = N.lab[pk(s1[0])], q = N.lab[pk(s2[0])];
+        add(x, y, p, q, { row:1, p2:N.lab[pk(s1[1])], q2:N.lab[pk(s2[1])] });
+      }
+    });
+  });
+  /* ② チャック式：重なった2辺の、重なる はしどうしから となりの辺へ（両向き） */
+  for(var i=0; i<pairs.length; i++){
+    var pr = pairs[i], ends = [[pr.p, pr.q]];
+    if(pr.from.row) ends.push([pr.from.p2, pr.from.q2]);
+    else if(!pr.from.notch) ends.push([far(pr.x, pr.p), far(pr.y, pr.q)]);
+    ends.forEach(function(en){
+      var x2 = at(en[0], pr.x), y2 = at(en[1], pr.y);
+      if(x2 && y2 && x2.mate === y2) add(x2, y2, far(x2, en[0]), far(y2, en[1]), { pair:pr });
+    });
+  }
+  N.zip = pairs;
+  return pairs;
+}
+function zipName(z){ return "辺"+z.a+z.b; }
+function zipWhy(pr){
+  if(pr.from.notch) return zipName(pr.x)+"と"+zipName(pr.y)+"は、点"+pr.from.notch+"で90°の角をはさむので重なる";
+  if(pr.from.row) return zipName(pr.x)+"と"+zipName(pr.y)+"は、一列にならんだ4つの面の両はしなので重なる";
+  return "重なる"+zipName(pr.from.pair.x)+"・"+zipName(pr.from.pair.y)+"のとなりの "+zipName(pr.x)+"と"+zipName(pr.y)+"も重なる";
+}
+function zipOf(N, z){ var ps = netZip(N); for(var i=0;i<ps.length;i++) if(ps[i].x === z || ps[i].y === z) return ps[i]; return null; }
+function zipChain(N, z){
+  var out = [], pr = zipOf(N, z);
+  while(pr){ out.unshift(zipWhy(pr)); pr = pr.from.pair || null; }
+  return out;
+}
+/* 点v から重なる点へのたどり方（チャック式で見つけた重なる辺の組を使う） */
+function netSameWhy(N, v, same){
+  var found = {}, steps = [];
+  found[v] = 1;
+  var grew = true;
+  while(grew){
+    grew = false;
+    netZip(N).forEach(function(pr){
+      var x = pr.x, y = pr.y, map = N.pos3[x.a] === N.pos3[y.a] ? [[x.a,y.a],[x.b,y.b]] : [[x.a,y.b],[x.b,y.a]];
+      map.forEach(function(m){
+        [[m[0],m[1]],[m[1],m[0]]].forEach(function(mm){
+          if(found[mm[0]] && !found[mm[1]] && same.indexOf(mm[1]) >= 0){
+            found[mm[1]] = 1; grew = true;
+            steps.push(zipWhy(pr)+" → 点"+mm[0]+"と点"+mm[1]+"が重なる");
+          }
+        });
+      });
+    });
+  }
+  return steps;
+}
+function netPoint(N){
+  /* 決まり（90°の角・一列4面・となりへたどる）だけで重なる点が全部見つかる点から出す */
+  var cand = N.letters.filter(function(v){ var s = netSame(N,v); return s.length >= 1 && netSameWhy(N, v, s).length === s.length; });
+  if(!cand.length) return null;
+  var v = pick(cand), same = netSame(N, v);
+  var others = N.letters.filter(function(w){ return w !== v; });
+  var cor = []; others.forEach(function(w,i){ if(same.indexOf(w) >= 0) cor.push(i); });
+  var rg = {}; rg[v] = COL.shu;
+  var ar = ext1({}, rg); same.forEach(function(w){ ar[w] = COL.midori; });
+  return mkQ({ key:"tenkai", tag:"重なる点をすべて", multi:true,
+    qHtml: NET_HEAD+"このとき、"+B1("点"+v)+"と重なる点を すべて選びなさい。",
+    plainQ: NET_HEAD+"点"+v+"と重なる点をすべて答えなさい。",
+    fig: netFig(N, { rings:rg }), ansFig: netFig(N, { rings:ar }),
+    options: others.map(opP), correct: cor,
+    steps: netSameWhy(N, v, same).concat(["点"+v+"と重なるのは "+same.map(function(w){ return "点"+w; }).join("、")]),
+    kufu:"展開図で90°の角をはさむ2つの辺は、組み立てると重なる。重なる辺をつぎつぎにたどると、重なる点が見つかる。",
+    chk:{ t:"NetPoint", cells:N.cells, v:v, ans:same } });
+}
+function netEdge(N){
+  var cand = N.bnd.filter(function(z){ return zipOf(N, z); });
+  if(!cand.length) return null;
+  var x = pick(cand), y = x.mate;
+  var fw = N.pos3[x.a] === N.pos3[y.a];
+  var ansN = fw ? [y.a, y.b] : [y.b, y.a];
+  var used = {}; used[[x.a,x.b].sort().join("")] = 1; used[[y.a,y.b].sort().join("")] = 1;
+  var dis = [];
+  shuffle(N.bnd).forEach(function(z){
+    var k = [z.a,z.b].sort().join("");
+    if(dis.length < 3 && !used[k]){ used[k] = 1; dis.push(ri(0,1) ? [z.a,z.b] : [z.b,z.a]); }
+  });
+  var list = shuffle([ansN].concat(dis));
+  var hl = [[x.a, x.b, COL.shu]];
+  return mkQ({ key:"tenkai", tag:"重なる辺", printOpts:true,
+    qHtml: NET_HEAD+"このとき、"+B1("辺"+x.a+x.b)+"と重なる辺は どれですか。",
+    plainQ: NET_HEAD+"辺"+x.a+x.b+"と重なる辺はどれですか。",
+    fig: netFig(N, { edges:hl }), ansFig: netFig(N, { edges:hl.concat([[ansN[0], ansN[1], COL.midori]]) }),
+    options: list.map(function(p){ return opT("辺"+p[0]+p[1], "N"+[p[0],p[1]].sort().join("")); }),
+    correct: list.indexOf(ansN),
+    steps: zipChain(N, x).concat([[[x.a, ansN[0]], [x.b, ansN[1]]].map(function(m){
+        return m[0] === m[1] ? "点"+m[0]+"は共通" : "点"+m[0]+"と点"+m[1]+"が重なる";
+      }).join("、")+" → 辺"+x.a+x.b+"と重なるのは"]),
+    kufu:"重なる辺は、両はしの点がどちらも重なる辺。90°の角をはさむ2辺から順にたどる。",
+    chk:{ t:"NetEdge", cells:N.cells, a:x.a, b:x.b, ans:ansN } });
+}
+function gen_tenkai(){
+  var N = makeNet();
+  return wpick([[2,netFace],[2,netPoint],[2,netEdge]])(N) || netFace(N);
+}
+
+/* =====================================================================
+   出題の台帳
+   ===================================================================== */
+var GENS = {
+  chokusen:  gen_chokusen,
+  heimen:    gen_heimen,
+  menmen:    gen_menmen,
+  seishitsu: gen_seishitsu,
+  tenkai:    gen_tenkai
+};
+var MODE_KEYS = {
+  chokusen:  ["chokusen"],
+  heimen:    ["heimen"],
+  menmen:    ["menmen"],
+  seishitsu: ["seishitsu"],
+  tenkai:    ["tenkai"],
+  mix:       ["chokusen","chokusen","chokusen","heimen","heimen","heimen","menmen","menmen","menmen","seishitsu","seishitsu","tenkai"]
+};
+/* 印刷シート（1枚）に出す種類。図があるので6問 */
+var PRINT_KEYS = {
+  chokusen:  rep("chokusen",6),
+  heimen:    rep("heimen",6),
+  menmen:    rep("menmen",6),
+  seishitsu: rep("seishitsu",6),
+  tenkai:    rep("tenkai",6),
+  mix:       ["chokusen","chokusen","heimen","heimen","menmen","tenkai"]
+};
+var MODE_LABEL = {
+  chokusen:"直線と直線", heimen:"直線と平面", menmen:"平面と平面", seishitsu:"空間の性質",
+  tenkai:"展開図と位置関係（チャレンジ）", mix:"ランダム"
+};
+function printInst(m){
+  if(m === "seishitsu") return "次の問題に答えなさい。ℓ、m、n は直線、P、Q、R は平面を表します。";
+  return "次の問題に答えなさい。辺や面は、のばした直線や平面として考えます。「すべて」の問題は あてはまるものを全部書きなさい。";
+}
+
+/* =====================================================================
+   出題エンジン（平面図形マスターと同じ）
+   ===================================================================== */
+var MODE = "chokusen";
+var cur = null, curKey = "", curSeed = 0;
+var sel = -1, selSet = [], graded = false;
+var score = 0, total = 0, streak = 0, qStart = 0;
+
+/* 解き直し（?retry=1） */
+var retryQ = null, retryTotal = 0, retryDone = 0;
+
+function $(id){ return document.getElementById(id); }
+
+function makeQ(key, seed){
+  rngSeed(seed);                       /* ここから先の乱数は種で決まる */
+  return GENS[key]();
+}
+
+/* 前の問題の「正解」はんこ（divp-correct-jh）が残っていたら消す */
+function clearStamp(){
+  document.querySelectorAll("#qcard .divp-hanko, #qcard .divp-nice").forEach(function(e){ e.remove(); });
+}
+
+function newQuestion(){
+  graded = false; sel = -1; selSet = [];
+  clearStamp();
+  $("feedback").classList.remove("show");
+  $("toast").textContent = "";
+  $("checkBtn").style.display = "block";
+  $("nextBtn").style.display = "none";
+
+  var useKey, seed;
+  if(retryQ){
+    if(!retryQ.length){
+      retryQ = null;
+      backHome();
+      showRetryBanner("解き直しおつかれさま！ 同じ問題に2回続けて正解すると、リストから消えます。");
+      return;
+    }
+    var it = retryQ.shift();
+    retryDone++;
+    useKey = it.question_params.m;
+    seed = it.question_params.s>>>0;
+  }else{
+    useKey = pick(MODE_KEYS[MODE] || MODE_KEYS.mix);
+    seed = rngPick();
+  }
+
+  curKey = useKey;
+  curSeed = seed;
+  cur = makeQ(useKey, seed);
+
+  var tagText = retryQ ? ("解き直し "+retryDone+" / "+retryTotal+" ・ "+cur.tag)
+                       : (MODE === "mix" ? "" : cur.tag);
+  $("qTag").textContent = tagText;
+  $("qTag").style.display = tagText ? "" : "none";
+  $("qNo").textContent = retryQ ? "" : ("第 "+(total+1)+" 問");
+  $("qText").innerHTML = cur.qHtml;
+  $("figArea").innerHTML = cur.fig || "";
+  renderOptions();
+  qStart = nowMs();
+  try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){ window.scrollTo(0,0); }
+}
+
+function renderOptions(){
+  var host = $("partArea");
+  host.innerHTML = "";
+  var wrap = document.createElement("div");
+  wrap.className = "part";
+  if(cur.label){
+    var lab = document.createElement("div");
+    lab.className = "p-label";
+    lab.textContent = cur.label;
+    wrap.appendChild(lab);
+  }
+  var opts = document.createElement("div");
+  opts.className = "opts";
+  cur.options.forEach(function(o, oi){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "optBtn" + (o.cls ? " "+o.cls : "");
+    b.dataset.idx = oi;
+    b.innerHTML = '<span class="ov">'+o.html+'</span>';
+    b.addEventListener("click", function(){ tapOption(oi); });
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  host.appendChild(wrap);
+}
+
+function tapOption(oi){
+  if(graded) return;
+  $("toast").textContent = "";
+  if(cur.multi){
+    var k = selSet.indexOf(oi);
+    if(k >= 0) selSet.splice(k,1); else selSet.push(oi);
+  }else sel = oi;
+  document.querySelectorAll(".optBtn").forEach(function(b){
+    var i = Number(b.dataset.idx);
+    b.classList.toggle("on", cur.multi ? selSet.indexOf(i) >= 0 : i === oi);
+  });
+}
+
+function sameSet(a,b){
+  if(a.length !== b.length) return false;
+  var x = a.slice().sort(function(p,q){ return p-q; }), y = b.slice().sort(function(p,q){ return p-q; });
+  for(var i=0;i<x.length;i++) if(x[i] !== y[i]) return false;
+  return true;
+}
+
+/* ---------- 答え合わせ ---------- */
+function check(){
+  if(graded || !cur) return;
+  if(cur.multi ? !selSet.length : sel < 0){
+    $("toast").textContent = cur.multi ? "あてはまるものを選んでください" : "答えを選んでください";
+    return;
+  }
+  graded = true;
+  var ok = cur.multi ? sameSet(selSet, cur.correct) : (sel === cur.correct);
+  var btns = document.querySelectorAll(".optBtn");
+  safeDivp("markChoices", btns, { correct:cur.correct, selected: cur.multi ? selSet : sel,
+                                  dimOthers:true, label:"正解" });
+  btns.forEach(function(b){ b.disabled = true; });
+
+  total++;
+  if(ok){ score++; streak++; } else { streak = 0; }
+  renderScore();
+
+  var sec = Math.round((nowMs()-qStart)/1000);
+  var wrong = null;
+  if(!ok){
+    wrong = cur.multi
+      ? selSet.slice().sort(function(p,q){ return p-q; }).map(function(i){ return cur.options[i].plain; }).join("、")
+      : cur.options[sel].plain;
+  }
+  /* 学習記録（未ログイン・ローカルでは黙ってスキップされる）。
+     図は question_figure、文で答える問題は question_choices も渡す
+     （どちらも誤答のときだけ保存され、teacher.php の解き直しプリントに出る＝CLAUDE.md 2b・2f） */
+  safeDivp("answer", ok, {
+    question_key: curKey,
+    question_params: { m: curKey, s: curSeed },     /* 種方式：この2つで同じ問題を作り直せる */
+    question_text: capBytes(cur.plainQ, 255),
+    question_figure: cur.fig || null,
+    question_choices: cur.printOpts
+      ? cur.options.map(function(o){ return { t:"tex", v:capBytes(o.plain, 300) }; }) : null,
+    correct_answer: capBytes(cur.ansText, 100),
+    wrong_answer: wrong === null ? null : capBytes(wrong, 100),
+    time_taken_sec: (sec > 0 && sec < 600) ? sec : null
+  });
+
+  if(cur.ansFig){
+    $("figArea").innerHTML = cur.ansFig + '<span class="figcap">緑が答え</span>';
+  }
+  $("fbMsg").className = "fb-msg " + (ok ? "good" : "bad");
+  $("fbMsg").textContent = ok ? "正解！ よくできました" : "おしい！ 解き方を確認しよう";
+  $("expl").innerHTML = cur.expl;
+  $("feedback").classList.add("show");
+  $("checkBtn").style.display = "none";
+  $("nextBtn").style.display = "block";
+  $("toast").textContent = "";
+
+  /* 正解エフェクト（中学用の「正解」はんこ）。カードを作り直さないので自動で引っこめる */
+  if(ok) safeDivp("correct", "#qcard", { fadeMs:1200 });
+}
+
+function renderScore(){
+  $("scoreOk").textContent = score;
+  $("scoreAll").textContent = total;
+  $("scoreStreak").textContent = streak;
+}
+
+/* ---------- モード選択 ---------- */
+function startMode(m){
+  if(!MODE_KEYS[m]) return;
+  MODE = m;
+  retryQ = null;
+  score = 0; total = 0; streak = 0;
+  renderScore();
+  $("modeLabel").textContent = MODE_LABEL[m] || "";
+  document.body.classList.remove("choosing", "taiken");
+  newQuestion();
+}
+function backHome(){
+  document.body.classList.remove("taiken");
+  document.body.classList.add("choosing");
+  retryQ = null;
+  cur = null;
+  clearStamp();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ---------- 解き直し（?retry=1） ---------- */
+function showRetryBanner(msg){
+  var slot = $("retryBannerSlot");
+  var e = $("retryBanner");
+  if(!e){
+    e = document.createElement("div");
+    e.id = "retryBanner";
+    slot.appendChild(e);
+  }
+  e.textContent = msg;
+}
+function initRetry(){
+  if(!(window.Divp && typeof Divp.getRetries === "function")) return;
+  Divp.getRetries().then(function(items){
+    var use = (items||[]).filter(function(it){
+      var p = it && it.question_params;
+      return p && GENS[p.m] && typeof p.s === "number";
+    });
+    if(!use.length){
+      showRetryBanner("解き直せる問題はまだありません。まちがえた問題がここにたまっていきます。");
+      return;
+    }
+    retryQ = use.slice();
+    retryTotal = retryQ.length;
+    retryDone = 0;
+    MODE = "retry";
+    score = 0; total = 0; streak = 0;
+    renderScore();
+    $("modeLabel").textContent = "まちがえた問題の解き直し";
+    document.body.classList.remove("choosing", "taiken");
+    newQuestion();
+  }).catch(function(){});
+}
+
+/* =====================================================================
+   体験：辺や面をタップして位置関係を見る（学習記録には書かない・乱数も使わない）
+   ===================================================================== */
+var TK_SOLIDS = [
+  ["直方体", function(){ return prepSolid({ kind:"cuboid", name:"直方体ABCD-EFGH", P:boxP({ h:4, t:[[0,0],[7,0],[7,4],[0,4]] }), E:EDGES_CUBOID, F:FACES_CUBOID, lens:[] }); }],
+  ["三角柱", function(){ return prepSolid({ kind:"triR", name:"三角柱ABC-DEF", P:{ A:[0,0,5], B:[5,0,5], C:[5,4,5], D:[0,0,0], E:[5,0,0], F:[5,4,0] },
+      E:[["A","B"],["B","C"],["A","C"],["D","E"],["E","F"],["D","F"],["A","D"],["B","E"],["C","F"]],
+      F:[["A","B","C"],["D","E","F"],["A","B","E","D"],["B","C","F","E"],["A","C","F","D"]], lens:[] }); }],
+  ["正四角すい", function(){ var s = 6, H = 6; return prepSolid({ kind:"pyr", name:"正四角すいO-ABCD", P:{ O:[3,3,H], A:[0,0,0], B:[s,0,0], C:[s,s,0], D:[0,s,0] },
+      E:[["O","A"],["O","B"],["O","C"],["O","D"],["A","B"],["B","C"],["D","C"],["A","D"]],
+      F:[["A","B","C","D"],["O","A","B"],["O","B","C"],["O","C","D"],["O","D","A"]], lens:[] }); }],
+  ["正六角柱", function(){ var S = SOLID_MK.hex(); return S; }],
+  ["台形の四角柱", function(){ return prepSolid({ kind:"trap", name:"四角柱ABCD-EFGH", P:boxP({ h:4, t:[[0,0],[7,0],[5,4],[2,4]] }), E:EDGES_CUBOID, F:FACES_CUBOID, lens:[] }); }]
+];
+var TK = { si:0, S:null, what:"edge", e:null, f:null };
+function tkLoad(i){
+  TK.si = i;
+  rngSeed(1);                 /* 正六角柱の高さだけ乱数で選ぶので、いつも同じ形にする */
+  TK.S = TK_SOLIDS[i][1]();
+  TK.e = TK.S.E[0]; TK.f = TK.S.F[0];
+  document.querySelectorAll("#tkSolids button").forEach(function(b){ b.classList.toggle("on", Number(b.dataset.i) === i); });
+  tkFaces();
+  tkDraw();
+}
+function tkFaces(){
+  var box = $("tkFaces");
+  box.innerHTML = "";
+  TK.S.F.forEach(function(f){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = fName(f); b.dataset.f = fk(f);
+    b.addEventListener("click", function(){ TK.f = f; tkDraw(); });
+    box.appendChild(b);
+  });
+  box.classList.toggle("hidden", TK.what !== "face");
+}
+function chip(c){ return '<span class="chip" style="background:'+c+'"></span>'; }
+function tkDraw(){
+  var S = TK.S, hl = { edges:{}, faces:[] }, info = "";
+  if(TK.what === "edge"){
+    var e = TK.e, c = llClass(S,e);
+    hl.edges[ek(e)] = COL.shu;
+    c.par.forEach(function(o){ hl.edges[ek(o)] = COL.ai; });
+    c.int.forEach(function(o){ hl.edges[ek(o)] = COL.midori; });
+    c.skew.forEach(function(o){ hl.edges[ek(o)] = COL.dai; });
+    info = chip(COL.shu)+"えらんだ辺："+eName(e)
+      + "<br>"+chip(COL.ai)+"平行（"+c.par.length+"本）："+names(c.par, eName)
+      + "<br>"+chip(COL.midori)+"交わる（"+c.int.length+"本）："+names(c.int, intName(S,e))
+      + (c.perp.length ? "<br>　そのうち垂直に交わる："+names(c.perp, eName) : "")
+      + "<br>"+chip(COL.dai)+"ねじれの位置（"+c.skew.length+"本）："+names(c.skew, eName)
+      + '<br><span class="hint">ほかの辺をタップすると、その辺で調べられます。</span>';
+  }else{
+    var f = TK.f, cf = lpClassF(S,f), pp = { par:[], perp:[], obl:[] };
+    S.F.forEach(function(g){ if(g !== f) pp[relPP(S,f,g).r].push(g); });
+    hl.faces.push({ f:fk(f), fill:COL.fShu, op:0.75 });
+    cf.on.forEach(function(o){ hl.edges[ek(o)] = COL.shu; });
+    cf.par.forEach(function(o){ hl.edges[ek(o)] = COL.ai; });
+    cf.perp.forEach(function(o){ hl.edges[ek(o)] = COL.midori; });
+    cf.obl.forEach(function(o){ hl.edges[ek(o)] = COL.dai; });
+    info = "えらんだ面："+fName(f)
+      + "<br>"+chip(COL.shu)+"面上にある辺："+names(cf.on, eName)
+      + "<br>"+chip(COL.ai)+"面と平行な辺："+names(cf.par, eName)
+      + "<br>"+chip(COL.midori)+"面と垂直な辺："+names(cf.perp, eName)
+      + (cf.obl.length ? "<br>"+chip(COL.dai)+"垂直ではないが交わる辺："+names(cf.obl, eName) : "")
+      + "<br>平行な面："+names(pp.par, fName)+"<br>垂直な面："+names(pp.perp, fName)
+      + (pp.obl.length ? "<br>垂直ではないが交わる面："+names(pp.obl, fName) : "");
+    document.querySelectorAll("#tkFaces button").forEach(function(b){ b.classList.toggle("on", b.dataset.f === fk(f)); });
+  }
+  $("tkFig").innerHTML = solidFig(S, hl, S.name, { hits: TK.what === "edge", maxW:300, maxH:240 });
+  $("tkInfo").innerHTML = info;
+}
+function openTaiken(){
+  document.body.classList.remove("choosing");
+  document.body.classList.add("taiken");
+  var box = $("tkSolids");
+  if(!box.children.length){
+    TK_SOLIDS.forEach(function(s,i){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = s[0]; b.dataset.i = i;
+      b.addEventListener("click", function(){ tkLoad(i); });
+      box.appendChild(b);
+    });
+  }
+  tkLoad(TK.si);
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function closeTaiken(){
+  VIEW.a = VIEW_DEF.a; VIEW.b = VIEW_DEF.b;   /* 問題の図はいつも同じ向き */
+  backHome();
+}
+
+/* =====================================================================
+   印刷（A4・問題＋答え）。紙は毎回ちがう問題でよいので1問ごとに種を引く。
+   ===================================================================== */
+function printItems(mode){
+  var keys = PRINT_KEYS[mode] || PRINT_KEYS.mix, seen = {}, seenTag = {}, out = [];
+  keys.forEach(function(k){
+    var q = null;
+    for(var t=0; t<30; t++){
+      q = makeQ(k, rngPick());
+      if(!seen[q.plainQ] && ((seenTag[q.tag] || 0) < 2 || t >= 12)) break;
+    }
+    seen[q.plainQ] = 1;
+    seenTag[q.tag] = (seenTag[q.tag] || 0) + 1;
+    out.push(q);
+  });
+  return out;
+}
+function printHow(q){
+  var box = document.createElement("div");
+  box.innerHTML = q.expl;
+  var rm = box.querySelectorAll(".ttl, .kufu, .exfig");
+  for(var i=0;i<rm.length;i++) rm[i].parentNode.removeChild(rm[i]);
+  var steps = box.querySelectorAll(".step"), s = [];
+  for(i=0;i<steps.length-1;i++){       /* 最後の「答え」はのぞく（a-v に出す） */
+    var h = steps[i].innerHTML.replace(/<br>/g, " ").replace(/<\/?b>/g, "");
+    if(h && !/<span style/.test(h)) s.push(h);
+  }
+  return s.join(" → ");
+}
+function printAns(q){
+  if(q.multi) return q.ansHtml;
+  var o = q.options[q.correct];
+  return q.printOpts ? KANA4[q.correct]+"　"+o.html : o.html;
+}
+function buildPrint(mode){
+  var items = printItems(mode);
+  var d = new Date();
+  var dateStr = d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+  var label = MODE_LABEL[mode] || MODE_LABEL.mix;
+  function head(sub){
+    return '<div class="p-head"><div><div class="p-school">中京個別指導学院</div>'
+      + '<div class="p-title">空間の位置関係マスター<small>'+esc(label)+'　'+sub+'</small></div></div>'
+      + '<div class="p-name">'+dateStr+'　名前<span></span></div></div>';
+  }
+  var qh = items.map(function(q,i){
+    var opts = q.printOpts
+      ? '<div class="p-opts">'+q.options.map(function(o,k){ return '<span class="sit"><span class="sl">'+KANA4[k]+'</span>'+o.html+'</span>'; }).join("")+'</div>'
+      : '';
+    return '<div class="p-item"><span class="p-no">'+(i+1)+'</span><span class="p-tag">'+esc(q.tag)+'</span>'
+      + '<div class="p-q">'+q.qHtml+'</div>'
+      + (q.fig ? '<div class="p-fig">'+q.fig+'</div>' : '')
+      + opts
+      + '<div class="p-ans">答え<i></i></div></div>';
+  }).join("");
+  var ah = items.map(function(q,i){
+    return '<div class="a-item"><span class="p-no">'+(i+1)+'</span>'
+      + '<span class="a-v">'+printAns(q)+'</span>'
+      + '<span class="a-how">'+printHow(q)+'</span></div>';
+  }).join("");
+  var wm = window.ChukyoPrint ? ChukyoPrint.img() : "";
+  return wm
+    + '<div class="sheet">'+head("問題")+'<p class="p-inst">'+esc(printInst(mode))+'</p>'
+    + '<div class="p-grid">'+qh+'</div></div>'
+    + '<div class="sheet">'+head("答え")+'<div class="a-grid">'+ah+'</div></div>';
+}
+function printSheet(mode){
+  if(!PRINT_KEYS[mode]) mode = "mix";
+  var area = $("printArea");
+  var wmCss = window.ChukyoPrint ? '<style>'+ChukyoPrint.css({ zIndex:0 })+'.wm{position:fixed;}</style>' : "";
+  area.innerHTML = wmCss + buildPrint(mode);
+  if(window.ChukyoPrint && ChukyoPrint.print) ChukyoPrint.print(area);
+  else window.print();
+}
+
+/* ---------- イベント ---------- */
+document.querySelectorAll(".m-print-btns button").forEach(function(b){
+  b.addEventListener("click", function(){ printSheet(b.dataset.mode); });
+});
+$("printBtn").addEventListener("click", function(){ printSheet(MODE); });
+document.querySelectorAll(".m-card[data-mode]").forEach(function(b){
+  b.addEventListener("click", function(){ startMode(b.dataset.mode); });
+});
+$("taikenBtn").addEventListener("click", openTaiken);
+$("tkHome").addEventListener("click", closeTaiken);
+document.querySelectorAll("#tkWhat button[data-w]").forEach(function(b){
+  b.addEventListener("click", function(){
+    TK.what = b.dataset.w;
+    document.querySelectorAll("#tkWhat button[data-w]").forEach(function(x){ x.classList.toggle("on", x === b); });
+    $("tkFaces").classList.toggle("hidden", TK.what !== "face");
+    tkDraw();
+  });
+});
+$("tkView").addEventListener("click", function(){ VIEW.a = -VIEW.a; tkDraw(); });
+$("tkFig").addEventListener("click", function(ev){
+  var t = ev.target && ev.target.closest ? ev.target.closest("[data-e]") : null;
+  if(!t || TK.what !== "edge") return;
+  var e = edgeByKey(TK.S, t.getAttribute("data-e"));
+  if(e){ TK.e = e; tkDraw(); }
+});
+$("homeBtn").addEventListener("click", backHome);
+$("checkBtn").addEventListener("click", check);
+$("nextBtn").addEventListener("click", newQuestion);
+
+/* divp-core は defer で読まれるので、DOM構築後に初期化する */
+window.addEventListener("DOMContentLoaded", function(){
+  safeDivp("init", UNIT_KEY);
+  if(/[?&]retry=1/.test(location.search)){
+    try{ initRetry(); }catch(e){}
+  }
+});
+</script>
+</body>
+</html>
