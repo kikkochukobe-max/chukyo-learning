@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アニメーション解説｜台形の面積を2等分する線｜中京個別指導学院</title>
+<!--
+  類題プリント（print/print_math_js3_daikei_nitoubun.html）のアニメーション解説。プリントの QR コードから開く。
+  URL: handouts/daikei_nitoubun.html ＝ 1問目から／?3 ＝ 3問目。
+  問題・途中式・図は daikei_nitoubun_data.js（プリントと共用）。「次へ」で1行ずつ進み、図がその行の状態へ動く。
+  ⚠ QR の URL（このファイル名）は印刷済みのプリントに焼きこまれるので変えないこと。
+  学習記録には何も書かない（divp-core は読まない）。
+-->
+<script src="daikei_nitoubun_data.js"></script>
+<style>
+:root{--paper:#FBFAF6;--grid:#ECE9E0;--ink:#33312B;--sub:#6F6B61;--shu:#C73E2E;--ai:#2C5F8A;--line:#DAD6CB;
+  --font:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  --round:"Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",sans-serif;
+  --num:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px 130px}
+header{display:flex;align-items:center;gap:10px;padding:10px 0 8px;border-bottom:2px solid var(--ink)}
+header img{height:30px}
+header .t{font-family:var(--round);font-weight:bold;font-size:15px;line-height:1.3}
+header .t small{display:block;font-size:12px;font-weight:normal;color:var(--sub)}
+h1{margin:12px 0 4px;font-family:var(--round);font-size:18px;line-height:1.4}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button{font:inherit;font-size:15px;font-weight:bold;border:2px solid #B9B4A7;background:#fff;color:var(--ink);border-radius:8px;padding:5px 0;min-width:46px;min-height:40px;cursor:pointer}
+.tabs button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+.card{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q{font-size:16px;line-height:1.75}
+.q .ask{display:block;color:var(--shu);font-weight:bold;margin-top:4px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px}
+.fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 4px 1px}
+.fr>span:last-child{padding:1px 4px 0}
+.bx{display:inline-block;font-style:normal;border:1.4px solid currentColor;min-width:26px;margin:1px 2px;text-align:center;font-weight:normal;font-size:14px}
+.figbox{position:sticky;top:0;z-index:3;background:#fff;margin:10px -14px 0;padding:6px 10px;border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line)}
+.figbox svg{display:block;width:100%;max-width:520px;height:auto;max-height:40vh;margin:0 auto}
+.anim [data-l]{transition:opacity .5s ease}
+.steps{margin:6px 0 0;padding:0;list-style:none}
+.st{display:none;padding:8px;border-radius:8px;border-bottom:1px dashed var(--line);font-family:var(--num);font-size:18px;line-height:1.7;cursor:pointer;scroll-margin-top:calc(40vh + 40px);scroll-margin-bottom:96px}
+.st.on{display:block;animation:up .45s ease-out}
+.st.cur{background:#FFF7DB}
+.st .nt{display:block;font-family:var(--font);font-size:14.5px;line-height:1.65;color:var(--ink);margin-top:2px}
+.st.sum{border:2px solid var(--shu);background:#FFF6F3;color:var(--shu);font-weight:bold;margin-top:8px}
+.st.sum .nt{font-weight:normal}
+.ka{color:#2C5F8A}.ki{color:#2F7A4A}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ans{display:none;margin-top:10px;border:2.5px solid var(--shu);border-radius:10px;padding:8px 12px;font-size:20px;font-weight:bold;color:var(--shu);scroll-margin-bottom:96px}
+.ans.on{display:block;animation:up .45s ease-out}
+.hint0{font-size:14px;color:var(--sub);margin-top:8px}
+.ctl{position:fixed;left:0;right:0;bottom:0;background:rgba(251,250,246,.96);border-top:2px solid var(--ink);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.ctl .in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.ctl button{font:inherit;font-weight:bold;border-radius:10px;padding:10px 0;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink);flex:1;font-size:14px}
+.ctl #bNext{flex:2;background:var(--shu);border-color:var(--shu);color:#fff;font-size:18px}
+.ctl #bAuto.on{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #E2B93B;outline-offset:2px}
+footer{margin-top:20px;font-size:13px;color:var(--sub);text-align:center}
+/* 図の動きは解説の中身なので、端末の「アニメーションを減らす」設定でも止めない（ボタンを押したときだけ動く） */
+@media (prefers-reduced-motion:reduce){
+  .st.on,.ans.on{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="https://chukyokobetsu.com/manage/wp-content/themes/chukyo/images/common/logo_chukyo.png" alt="" onerror="this.style.display='none'">
+    <div class="t">中京個別指導学院<small>類題プリント　アニメーション解説</small></div>
+  </header>
+  <h1>台形の面積を2等分する線</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="card">
+    <div class="q" id="q"></div>
+    <div class="figbox" id="fig"></div>
+    <div class="hint0" id="hint0">まず自分で解いてみよう。できたら「解説スタート」を押す。</div>
+    <ol class="steps" id="steps"></ol>
+    <div class="ans" id="ans"></div>
+  </div>
+  <footer>行をタップすると、その行の動きをもう一度見られます。</footer>
+</div>
+<div class="ctl"><div class="in">
+  <button id="bBack" type="button">◀ もどる</button>
+  <button id="bNext" type="button">解説スタート ▶</button>
+  <button id="bAuto" type="button">自動で再生</button>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+var P=DN.PROBS, st={i:0,shown:0,S:null,svg:null,timer:0};
+
+function show(state){ DN.apply(st.svg,state); }
+// from の状態を動きなしで置いてから、to へ動かす
+function move(from,to){
+  var box=$('fig');
+  box.classList.remove('anim'); show(from); st.svg.getBoundingClientRect();
+  box.classList.add('anim'); show(to);
+}
+function stateOf(n){ return n>0?st.S[n-1].v:'q'; }
+function stop(){ clearTimeout(st.timer); st.timer=0; $('bAuto').classList.remove('on'); $('bAuto').textContent='自動で再生'; }
+
+function go(i){
+  stop();
+  st.i=i; st.shown=0; st.S=DN.steps(P[i]);
+  history.replaceState(null,'','?'+(i+1));
+  $('tabs').innerHTML=P.map(function(_,k){ return '<button type="button" class="'+(k===i?'on':'')+'" aria-pressed="'+(k===i)+'">('+(k+1)+')</button>'; }).join('');
+  [].forEach.call($('tabs').children,function(b,k){ b.onclick=function(){ go(k); }; });
+  $('q').innerHTML=DN.question(P[i])+'<span class="ask">'+DN.ask(P[i])+'</span>';
+  $('fig').classList.remove('anim');
+  $('fig').innerHTML=DN.svg(P[i]); st.svg=$('fig').firstChild; show('q');
+  $('steps').innerHTML=st.S.map(function(s){ return '<li class="st'+(s.sum?' sum':'')+'">'+s.x+'<span class="nt">'+s.t+'</span></li>'; }).join('');
+  [].forEach.call($('steps').children,function(li,k){ li.onclick=function(){ stop(); mark(k); move(stateOf(k),stateOf(k+1)); }; });
+  $('ans').innerHTML='答え　'+DN.calc(P[i]).ansH;
+  paint(false);
+  window.scrollTo(0,0);
+}
+function mark(k){ [].forEach.call($('steps').children,function(li,j){ li.classList.toggle('cur',j===k); }); }
+function paint(scroll){
+  var n=st.shown, last=n===st.S.length, li=$('steps').children;
+  [].forEach.call(li,function(e,j){ e.classList.toggle('on',j<n); });
+  mark(n-1);
+  $('ans').classList.toggle('on',last);
+  $('hint0').style.display=n?'none':'';
+  $('bBack').disabled=!n;
+  $('bNext').textContent=!n?'解説スタート ▶':!last?'次へ ▶':st.i+1<P.length?'次の問題へ ▶':'最初の問題へ ▶';
+  if(scroll&&n) (last?$('ans'):li[n-1]).scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function step(d){
+  var from=stateOf(st.shown);
+  st.shown+=d; move(from,stateOf(st.shown)); paint(true);
+}
+function next(){
+  if(st.shown===st.S.length) go((st.i+1)%P.length); else step(1);
+}
+function auto(){
+  if(st.shown===st.S.length){ stop(); return; }
+  step(1);
+  var s=st.S[st.shown-1];
+  st.timer=setTimeout(auto,2500+(s.x+s.t).replace(/<[^>]*>/g,'').length*90); // 読む時間を文の長さに合わせる
+}
+$('bNext').onclick=function(){ stop(); next(); };
+$('bBack').onclick=function(){ stop(); if(st.shown) step(-1); };
+$('bAuto').onclick=function(){
+  if(st.timer){ stop(); return; }
+  if(st.shown===st.S.length) go(st.i);
+  $('bAuto').classList.add('on'); $('bAuto').textContent='止める';
+  auto();
+};
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight') $('bNext').click(); else if(e.key==='ArrowLeft') $('bBack').click();
+});
+var m=/^\?(\d+)/.exec(location.search), i=m?+m[1]-1:0;
+go(P[i]?i:0);
+})();
+</script>
+</body>
+</html>
