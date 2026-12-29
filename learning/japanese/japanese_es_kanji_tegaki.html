@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>書き順マスター｜漢字の手書き</title>
+<meta name="divp-grade" content="小1,小2,小3,小4,小5,小6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFAF6; --grid:#ECE9E0; --ink:#33312B; --ink-soft:#79756A;
+  --shu:#C73E2E; --ai:#2C5F8A; --ai-soft:#E3EEF7;
+  --ok:#3E8E5A; --ok-soft:#E4F1E8; --daidai:#D89A45; --daidai-soft:#FBF1E1;
+  --radius:14px; --shadow:0 1px 3px rgba(51,49,43,.08),0 6px 16px rgba(51,49,43,.06);
+  --kyo:"UD Digi Kyokasho NK","YuKyokasho","Klee One","Hiragino Mincho ProN",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px; color:var(--ink);
+  font-family:'Zen Kaku Gothic New','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+button{font-family:'Zen Maru Gothic',sans-serif;font-weight:700;cursor:pointer;color:var(--ink);touch-action:manipulation}
+.app{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1,h2,.maru{font-family:'Zen Maru Gothic',sans-serif;font-weight:900}
+
+/* ---------- メニュー ---------- */
+.hero{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px 16px;border-top:6px solid var(--shu)}
+.hero h1{font-size:24px;margin:0 0 6px}
+.hero h1 small{font-size:14px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+.hero p{margin:0;font-size:14.5px;line-height:1.75}
+.sec-h{font-size:18px;margin:24px 2px 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec-h small{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;font-size:13px;color:var(--ink-soft)}
+.g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g-card{background:#fff;border:2px solid var(--grid);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 6px;font-size:20px;font-weight:900}
+.g-card small{display:block;font-size:12.5px;font-weight:500;color:var(--ink-soft);margin-top:2px}
+.g-card:hover{border-color:var(--shu)}
+
+.pick{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+#q-find{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--grid);border-radius:12px;background:#fff;color:var(--ink)}
+#q-find:focus{outline:none;border-color:var(--ai)}
+.tabs{display:flex;gap:6px;margin:12px 0 10px}
+.tabs button{flex:1;border:1.5px solid var(--grid);background:#fff;border-radius:999px;padding:8px 0;font-size:14px}
+.tabs button.on{background:var(--ai);border-color:var(--ai);color:#fff}
+.k-info{font-size:13px;color:var(--ink-soft);margin:0 2px 8px;min-height:1.4em}
+.k-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px}
+.k-grid button{aspect-ratio:1;border:1.5px solid var(--grid);border-radius:10px;background:#fff;font-family:var(--kyo);font-weight:400;font-size:29px;line-height:1;padding:0}
+.k-grid button.on{background:#FFF4BF;border-color:#E0B32E;box-shadow:inset 0 0 0 1px #E0B32E}
+.tray{position:sticky;bottom:0;z-index:20;margin-top:12px;background:#fff;border:2px solid var(--ai);border-radius:var(--radius);box-shadow:0 -2px 14px rgba(51,49,43,.12);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.tray .chosen{flex:1;min-width:0;font-family:var(--kyo);font-size:22px;line-height:1.3;max-height:2.7em;overflow-y:auto;overflow-wrap:anywhere}
+.tray button{border-radius:12px;padding:11px 14px;font-size:14px;border:1.5px solid var(--grid);background:#fff;white-space:nowrap}
+.tray .go{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:900;font-size:15px}
+
+/* ---------- 出題 ---------- */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.back-btn{border:1.5px solid var(--grid);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px}
+.tb-title{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-count{font-size:15px;color:var(--shu)}
+#q-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px 14px;text-align:center;border-top:5px solid var(--shu)}
+.q-label{font-size:12.5px;color:var(--ink-soft);font-weight:700}
+.q-text{font-family:var(--kyo);font-size:clamp(21px,5.6vw,29px);line-height:1.5;margin-top:4px}
+.q-box{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 .15em;line-height:1.2}
+.q-box .yomi{font-size:.62em;color:var(--shu);font-weight:700}
+.q-box .sq{min-width:1.5em;height:1.5em;border:2px solid var(--shu);border-radius:6px;background:#FFF9F7;line-height:1.4em}
+.pad-wrap{position:relative;width:min(100%,350px,54vh);aspect-ratio:1;margin:12px auto 0;background:#fff;border:3px solid #CFC9BA;border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+#pad{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pad-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#A9A496;font-size:14px;font-weight:700;line-height:1.7;pointer-events:none}
+.pad-count{text-align:center;font-size:13.5px;color:var(--ink-soft);margin-top:6px;min-height:1.5em}
+.pad-count.err{color:var(--shu);font-weight:700}
+.tools{display:flex;gap:8px;margin:8px auto 0;flex-wrap:wrap;max-width:480px}
+.tools button{flex:1;border-radius:12px;font-size:14px;padding:12px 8px;border:1.5px solid var(--grid);background:#fff;white-space:nowrap}
+#btn-check{flex:1 0 100%;background:var(--shu);border-color:var(--shu);color:#fff;font-weight:900;font-size:17px;padding:14px}
+#btn-check:disabled{opacity:.45;cursor:default}
+
+.judge{margin-top:12px;background:#fff;border-radius:var(--radius);padding:14px 14px 16px;text-align:center;border:2px solid var(--grid)}
+.judge.ok{border-color:var(--ok);background:var(--ok-soft)}
+.judge.ng{border-color:var(--daidai);background:var(--daidai-soft)}
+.judge.tri{border-color:var(--ai);background:var(--ai-soft)}
+.judge.tri .j-mark{color:var(--ai)}
+.j-mark{font-size:20px}
+.judge.ok .j-mark{color:var(--ok)} .judge.ng .j-mark{color:#96621A}
+.j-why{font-size:15px;line-height:1.7;margin-top:2px}
+.j-pair{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.j-pair figure{margin:0;flex:1;max-width:190px}
+.j-pair figcaption{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:4px}
+.j-pair svg{display:block;width:100%;background:#fff;border:2px solid #CFC9BA;border-radius:8px}
+.j-order{margin:12px auto 0;max-width:460px;background:#fff;border-radius:10px;border:1.5px dashed var(--ai);padding:9px 12px;font-size:14.5px;line-height:1.65;color:var(--ai);font-weight:700}
+.j-order.good{border-color:var(--ok);color:var(--ok)}
+.j-btns{display:flex;gap:8px;margin:14px auto 0;max-width:460px}
+.j-btns button{border-radius:12px;padding:13px 12px;font-size:14px;border:1.5px solid var(--grid);background:#fff}
+#btn-next{flex:1;background:var(--ai);border-color:var(--ai);color:#fff;font-weight:900;font-size:17px}
+
+/* ---------- けっか ---------- */
+.res-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px;text-align:center;border-top:6px solid var(--shu)}
+.res-score{font-size:46px;color:var(--shu);margin:4px 0}
+.res-score small{font-size:20px;color:var(--ink-soft)}
+.res-sum{font-size:16px;font-weight:700;letter-spacing:.04em}
+.res-list{text-align:left;max-width:480px;margin:10px auto 0}
+.res-list h3{font-size:14px;margin:14px 0 4px;color:var(--ink-soft)}
+.res-row{display:flex;gap:12px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--grid);font-size:14px;line-height:1.5}
+.res-row b{font-family:var(--kyo);font-weight:400;font-size:30px;line-height:1.1}
+.res-btns{display:flex;flex-direction:column;gap:8px;margin:18px auto 0;max-width:480px}
+.res-btns button{border-radius:12px;padding:13px;font-size:15px;font-weight:900;border:1.5px solid var(--grid);background:#fff}
+.res-btns .pri{background:var(--shu);border-color:var(--shu);color:#fff}
+.credit{margin-top:26px;font-size:11px;line-height:1.7;color:var(--ink-soft);text-align:center}
+.credit a{color:inherit}
+[hidden]{display:none!important}
+@media (max-width:420px){ .app{padding:10px 10px 50px} .tray{padding:9px} .tray button{padding:11px 10px} }
+@media print{ .divp-header{display:none!important} }
+</style>
+</head>
+<body data-theme="es">
+<!-- 共通モジュール（body 直後が定位置）: ヘッダー → 小学生用の正解エフェクト → 学習記録 → 漢字の線と読みのデータ -->
+<script src="/assets/divp-header.js"></script>
+<script src="/assets/divp-correct.js"></script>
+<script src="/assets/divp-core.js"></script>
+<script>if(window.Divp&&Divp.init)Divp.init('japanese_es_kanji_tegaki');</script>
+<script src="/assets/kanji-es-data.js"></script>
+
+<div class="app">
+  <section id="scr-menu">
+    <div class="hero">
+      <h1>書き順マスター <small>漢字の手書き</small></h1>
+      <p>□に入る漢字を、ゆびやペンで書こう。<br>字が合っていて、書き順も正しければ ◯。書き順がちがうと △ だよ。</p>
+    </div>
+
+    <h2 class="sec-h">学年でチャレンジ <small>その学年の漢字から10問</small></h2>
+    <div class="g-grid" id="g-grid"></div>
+
+    <h2 class="sec-h">漢字をえらんでチャレンジ <small>20字まで</small></h2>
+    <div class="pick">
+      <input id="q-find" type="search" placeholder="さがす（れい：海、うみ）" autocomplete="off" aria-label="漢字をさがす">
+      <div class="tabs" id="tabs"></div>
+      <div class="k-info" id="k-info"></div>
+      <div class="k-grid" id="k-grid"></div>
+    </div>
+    <div class="tray" id="tray" hidden>
+      <div class="chosen" id="chosen"></div>
+      <button id="btn-unpick">えらびなおす</button>
+      <button class="go" id="btn-go"></button>
+    </div>
+    <div class="credit">書き順のデータ：<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 3.0</a>）を加工　／　読みのデータ：<a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）</div>
+  </section>
+
+  <section id="scr-play" hidden>
+    <div class="topbar">
+      <button class="back-btn" id="btn-back">← もどる</button>
+      <div class="tb-title maru" id="tb-title"></div>
+      <div class="tb-count maru" id="tb-count"></div>
+    </div>
+    <div id="q-card">
+      <div class="q-label">□に入る漢字を書こう</div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div id="write">
+      <div class="pad-wrap">
+        <canvas id="pad"></canvas>
+        <div class="pad-hint" id="pad-hint">ここに大きく<br>1画ずつ、はなして書こう</div>
+      </div>
+      <div class="pad-count" id="pad-count"></div>
+      <div class="tools">
+        <button id="btn-undo">↶ 1画もどす</button>
+        <button id="btn-clear">ぜんぶけす</button>
+        <button id="btn-giveup">わからない</button>
+        <button id="btn-check" disabled>こたえあわせ</button>
+      </div>
+    </div>
+    <div class="judge" id="judge" hidden>
+      <div class="j-mark maru" id="j-mark"></div>
+      <div class="j-why" id="j-why"></div>
+      <div class="j-pair">
+        <figure id="fig-you"><figcaption>あなたの字</figcaption><div id="svg-you"></div></figure>
+        <figure><figcaption>おてほん</figcaption><div id="svg-model"></div></figure>
+      </div>
+      <div class="j-order" id="j-order"></div>
+      <div class="j-btns">
+        <button id="btn-replay">▶ 書き順を見る</button>
+        <button id="btn-next">つぎへ →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-result" hidden>
+    <div class="res-card">
+      <div class="maru" id="res-title"></div>
+      <div class="res-score maru" id="res-score"></div>
+      <div class="res-sum maru" id="res-sum"></div>
+      <div class="res-list" id="res-list"></div>
+      <div class="res-btns" id="res-btns"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ============================================================
+// 問題文（1字に1つ。「漢字:文」を空白で区切る。[ ]＝□に入る字の読み）
+//   文にはその学年までに習う漢字だけを使う。答えの漢字を文の中に出さない。
+//   文を直しても記録はずれない（question_params は漢字だけ）。
+// ============================================================
+var PROMPTS = [
+// 小1
+"一:[いち]ばんになる 右:[みぎ]の手 雨:[あめ]がふる 円:百[えん]玉 王:[おう]さまのかんむり 音:大きな[おと]がする 下:つくえの[した] 火:ろうそくの[ひ]をけす 花:きれいな[はな]がさく 貝:すなはまで[かい]をひろう 学:小[がく]生 気:天[き]がいい 九:[ここの]つのりんご 休:学校を[やす]む 玉:うんどうかいの[たま]入れ 金:お[かね]をはらう 空:青い[そら]",
+"月:まるいお[つき]さま 犬:[いぬ]がワンとなく 見:テレビを[み]る 五:[いつ]つのりんご 口:[くち]をあける 校:小学[こう] 左:[ひだり]の手 三:[みっ]つのりんご 山:[やま]にのぼる 子:男の[こ] 四:[よっ]つのりんご 糸:はりと[いと]でぬう 字:きれいな[じ]をかく 耳:[みみ]できく 七:[なな]つのりんご 車:[くるま]にのる 手:[て]をあらう",
+"十:[じゅう]円玉 出:いえからそとへ[で]る 女:[おんな]の子 小:[ちい]さいありさん 上:つくえの[うえ] 森:木がたくさんある[もり] 人:[ひと]がおおい 水:つめたい[みず]をのむ 正:[ただ]しいこたえ 生:赤ちゃんが[う]まれる 青:[あお]いうみ 夕:[ゆう]やけ空 石:かたい[いし]をひろう 赤:[あか]いりんご 千:[せん]円さつ 川:[かわ]でさかなをとる 先:[せん]生にきく",
+"早:あさ[はや]くおきる 草:にわの[くさ]をぬく 足:[あし]でボールをける 村:[むら]まつり 大:[おお]きいぞうさん 男:[おとこ]の子 竹:[たけ]とんぼ 中:はこの[なか] 虫:[むし]とりあみ 町:[まち]のとしょかん 天:[てん]気がいい 田:[た]うえをする 土:[つち]をほる 二:[ふた]つのりんご 日:[ひ]がのぼる 入:はこに[い]れる",
+"年:一[ねん]生 白:[しろ]いゆき 八:[やっ]つのりんご 百:[ひゃく]円玉 文:さく[ぶん]をかく 木:大きな[き]にのぼる 本:[ほん]をよむ 名:[な]まえをかく 目:[め]をとじる 立:[た]ち上がる 力:[ちから]もち 林:[はやし]の中をあるく 六:[むっ]つのりんご",
+// 小2
+"引:つなを[ひ]く 羽:鳥の[はね] 雲:空に白い[くも]がうかぶ 園:どうぶつ[えん] 遠:[とお]い国 何:これは[なに]ですか 科:理[か]のじっけん 夏:あつい[なつ]休み 家:[いえ]に帰る 歌:[うた]をうたう 画:[が]用紙 回:こまを[まわ]す 会:友だちに[あ]う 海:[うみ]でおよぐ 絵:[え]をかく 外:[そと]であそぶ 角:まがり[かど] 楽:[たの]しいえん足 活:生[かつ]科",
+"間:三時[かん]目 丸:[まる]いボール 岩:大きな[いわ] 顔:[かお]をあらう 汽:[き]車がけむりを出す 記:日[き]を書く 帰:家に[かえ]る 弓:[ゆみ]とや 牛:[うし]がモーとなく 魚:[さかな]をつる 京:東[きょう]タワー 強:[つよ]い力 教:先生が[おし]える 近:[ちか]い道 兄:[あに]と弟 形:まるい[かたち] 計:時[けい]を見る 元:[げん]気な声 言:大きな声で[い]う",
+"原:草[はら]であそぶ 戸:[と]をあける 古:[ふる]いお寺 午:[ご]前九時 後:[うし]ろをむく 語:国[ご]の時間 工:図画[こう]作 公:[こう]園であそぶ 広:[ひろ]い海 交:[こう]番のおまわりさん 光:星が[ひか]る 考:よく[かんが]える 行:学校へ[い]く 高:[たか]い山 黄:[き]色いひまわり 合:答えが[あ]う 谷:山と[たに]の間 国:ほかの[くに]へ行く",
+"黒:[くろ]いからす 今:[いま]、何時ですか 才:絵の[さい]のうがある 細:[ほそ]い糸 作:ケーキを[つく]る 算:[さん]数のもんだい 止:車が[と]まる 市:朝[いち]で魚を買う 矢:弓と[や] 姉:[あね]と妹 思:楽しいと[おも]う 紙:[かみ]ひこうき 寺:お[てら]のかね 自:[じ]分でする 時:四[じ]間目 室:教[しつ]に入る 社:会[しゃ]ではたらく 弱:[よわ]い風",
+"首:[くび]の長いきりん 秋:すずしい[あき] 週:一[しゅう]間は七日 春:あたたかい[はる] 書:字を[か]く 少:人が[すく]ない 場:[ば]しょを教える 色:きれいな[いろ] 食:ごはんを[た]べる 心:やさしい[こころ] 新:[あたら]しいくつ 親:[おや]子ではなす 図:[ず]書室で本を読む 数:お金を[かぞ]える 西:[にし]に日がしずむ 声:大きな[こえ]で歌う",
+"星:夜空の[ほし]が光る 晴:空が[は]れる 切:はさみで[き]る 雪:[ゆき]だるま 船:[ふね]で海をわたる 線:まっすぐな[せん]を引く 前:[まえ]をむく 組:二年一[くみ] 走:はやく[はし]る 多:人が[おお]い 太:[ふと]い木のみき 体:[からだ]を大切にする 台:高い[だい]にのる 地:[ち]図を見る 池:[いけ]にこいがいる 知:名前を[し]る 茶:お[ちゃ]をのむ",
+"昼:お[ひる]ごはん 長:[なが]いひも 鳥:[とり]がとぶ 朝:[あさ]早くおきる 直:こわれた時計を[なお]す 通:人がたくさん[とお]る 弟:兄と[おとうと] 店:お[みせ]で買う 点:テストで百[てん]をとる 電:[でん]車にのる 刀:さむらいの[かたな] 冬:さむい[ふゆ] 当:ボールが[あ]たる 東:[ひがし]から日がのぼる 答:しつもんに[こた]える 頭:[あたま]をさげる",
+"同:[おな]じ色のふく 道:広い[みち]を歩く 読:本を[よ]む 内:線の[うち]がわ 南:[みなみ]の国はあつい 肉:[にく]を食べる 馬:[うま]にのる 売:店でやさいを[う]る 買:店でおかしを[か]う 麦:[むぎ]茶をのむ 半:りんごを[はん]分に切る 番:一[ばん]になる 父:[ちち]と母 風:つよい[かぜ]がふく 分:二つに[わ]ける 聞:音楽を[き]く 米:お[こめ]をたく",
+"歩:ゆっくり[ある]く 母:父と[はは] 方:夕[がた]に帰る 北:[きた]の国はさむい 毎:[まい]日はみがきをする 妹:姉と[いもうと] 万:一[まん]円さつ 明:[あか]るい教室 鳴:かみなりが[な]る 毛:ひつじの[け] 門:学校の[もん]を通る 夜:[よる]に星が光る 野:[の]山を歩く 友:[とも]だちとあそぶ 用:画[よう]紙 曜:日[よう]日 来:友だちが家に[く]る",
+"里:山[ざと]の秋 理:[り]科のじっけん 話:友だちと[はな]す",
+// 小3
+"悪:[わる]い行い 安:ねだんが[やす]い 暗:[くら]い夜道 医:[い]者にみてもらう 委:クラスの[い]員会 意:[い]見を言う 育:野さいを[そだ]てる 員:会社[いん]になる 院:病[いん]へ行く 飲:水を[の]む 運:荷物を[はこ]ぶ 泳:プールで[およ]ぐ 駅:[えき]で電車を待つ 央:町の中[おう] 横:[よこ]に線を引く 屋:家の[や]根にのぼる 温:[あたた]かいスープを飲む 化:お[ば]けやしき",
+"荷:重い[に]物 界:世[かい]地図 開:まどを[ひら]く 階:長い[かい]だん 寒:冬は[さむ]い 感:本を読んだ[かん]想 漢:[かん]字の練習 館:図書[かん] 岸:海[がん]を歩く 起:朝早く[お]きる 期:一学[き]のしゅうぎょう式 客:店にお[きゃく]さんが来る 究:虫の研[きゅう] 急:[いそ]いで走る 級:同じ学[きゅう]の友だち 宮:お[みや]まいりをする 球:野[きゅう]のせん手",
+"去:[きょ]年の夏 橋:川に[はし]をかける 業:じゅ[ぎょう]が始まる 曲:道を右に[ま]がる 局:ゆうびん[きょく] 銀:金メダルと[ぎん]メダル 区:校[く]のちず 苦:[にが]いくすり 具:絵の[ぐ]で色をぬる 君:山田[くん]とあそぶ 係:生き物[がかり]になる 軽:[かる]い荷物 血:ころんでひざから[ち]が出る 決:目当てを[き]める 研:[けん]究をつづける 県:となりの[けん]へ行く",
+"庫:図書館の書[こ] 湖:[みずうみ]でボートに乗る 向:前を[む]く 幸:[しあわ]せな時間 港:[みなと]に船が着く 号:車の番[ごう] 根:木の[ね]が土の中にのびる 祭:夏[まつ]りのたいこ 皿:おかしを[さら]にのせる 仕:先生の[し]事 死:虫が[し]ぬ 使:はさみを[つか]う 始:これから会を[はじ]める 指:[ゆび]わをはめる 歯:[は]をみがく 詩:教科書の[し]を音読する",
+"次:[つぎ]の駅でおりる 事:大きな出来[ごと] 持:かばんを[も]つ 式:入学[しき] 実:木の[み]がなる 写:ノートに書き[うつ]す 者:医[しゃ]になりたい 主:店の[しゅ]人 守:やくそくを[まも]る 取:ぼうしを手に[と]る 酒:お[さけ]は大人の飲み物 受:ボールを[う]ける 州:本[しゅう]と北海道 拾:ごみを[ひろ]う 終:じゅ業が[お]わる 習:ピアノを[なら]う",
+"集:切手を[あつ]める 住:町に[す]む 重:石はとても[おも]い 宿:夏休みの[しゅく]題 所:ひろい場[しょ] 暑:夏は[あつ]い 助:こまっている人を[たす]ける 昭:[しょう]和の日は四月二十九日 消:けしごむで字を[け]す 商:[しょう]店がい 章:文[しょう]を書く 勝:しあいに[か]つ 乗:バスに[の]る 植:なえを[う]える 申:おれいを[もう]し上げる 身:[み]の回りをかたづける",
+"神:[じん]社におまいりする 真:[ま]っ白な雪 深:[ふか]い海 進:前に[すす]む 世:[せ]界中の人 整:列を[ととの]える 昔:[むかし]話を聞く 全:[ぜん]部食べる 相:先生に[そう]だんする 送:手紙を[おく]る 想:感[そう]文を書く 息:[いき]をすって、はく 速:足が[はや]い 族:家[ぞく]で旅行する 他:その[た]の人 打:くぎを[う]つ 対:三[たい]一で勝つ",
+"待:駅で友だちを[ま]つ 代:バスの[だい]金をはらう 第:[だい]一回の大会 題:算数の問[だい] 炭:[すみ]で火をおこす 短:[みじか]いえんぴつ 談:友だちに相[だん]する 着:服を[き]る 注:コップに水を[そそ]ぐ 柱:家の太い[はしら] 丁:とうふを一[ちょう]買う 帳:日記[ちょう]に書く 調:じ書で[しら]べる 追:おにごっこで[お]いかける 定:あしたの予[てい]を聞く",
+"庭:[にわ]に花を植える 笛:リコーダーはたて[ぶえ] 鉄:[てつ]ぼうであそぶ 転:自[てん]車に乗る 都:東京[と] 度:気温が三十[ど]になる 投:ボールを[な]げる 豆:[まめ]まきをする 島:海にうかぶ[しま] 湯:お[ゆ]をわかす 登:山に[のぼ]る 等:ケーキを[ひと]しく分ける 動:体を[うご]かす 童:[どう]話を読む 農:[のう]家の人が米を作る 波:海の[なみ]が高い",
+"配:プリントを[くば]る 倍:三の二[ばい]は六 箱:[はこ]に入れる 畑:[はたけ]で野さいを作る 発:[はっ]表する 反:[はん]対がわの道 坂:[さか]道を上る 板:黒[ばん]に字を書く 皮:みかんの[かわ]をむく 悲:友だちがひっこして[かな]しい 美:[うつく]しい花 鼻:ぞうの[はな]は長い 筆:[ふで]で習字をする 氷:つめたい[こおり] 表:紙の[おもて]とうら 秒:一分は六十[びょう]",
+"病:[びょう]気がなおる 品:店にならんだ[しな]物 負:しあいに[ま]ける 部:全[ぶ]で百円 服:洋[ふく]を着る 福:[ふく]の神が来る 物:重い荷[もつ] 平:[たい]らな土地 返:本を[かえ]す 勉:毎日[べん]強する 放:鳥を空に[はな]す 味:あまい[あじ]がする 命:小さな虫にも[いのち]がある 面:お[めん]をかぶる 問:先生に[と]いかける 役:げきの[やく]を決める",
+"薬:びょう気の時に[くすり]を飲む 由:自[ゆう]に絵をかく 油:フライパンに[あぶら]をひく 有:[ゆう]名な人 遊:公園で[あそ]ぶ 予:あしたの天気[よ]ほう 羊:[ひつじ]の毛 洋:太平[よう]をわたる船 葉:木の[は]がおちる 陽:太[よう]がまぶしい 様:王[さま]のおしろ 落:木から[お]ちる 流:川の水が[なが]れる 旅:船で世界を[たび]する 両:[りょう]手で持つ",
+"緑:[みどり]色の葉 礼:お[れい]の手紙 列:一[れつ]にならぶ 練:ピアノの[れん]習 路:道[ろ]を工事する 和:[わ]食と洋食",
+// 小4
+"愛:親の[あい]じょう 案:よい[あん]を出し合う 以:十さい[い]上の人 衣:夏の[い]服にかえる 位:一[い]になる 茨:[いばら]城県の水戸市 印:地図に[しるし]をつける 英:[えい]語で話す 栄:町が[さか]える 媛:愛[ひめ]県のみかん 塩:[しお]からい海の水 岡:福[おか]県は九州にある 億:一万の一万倍は一[おく] 加:なべに水を[くわ]える 果:実験の結[か]をまとめる 貨:百円[か]",
+"課:放[か]後に遊ぶ 芽:種から[め]が出る 賀:年[が]じょうを書く 改:悪い点を[あらた]める 械:工場の機[かい] 害:台風のひ[がい] 街:市[がい]地を歩く 各:[かく]自で昼食を取る 覚:漢字を[おぼ]える 潟:新[がた]県のお米 完:作品が[かん]成する 官:外交[かん]になる 管:水道[かん]がこわれる 関:[かん]東地方の天気 観:朝顔の[かん]察 願:流れ星に[ねが]う 岐:[ぎ]阜県",
+"希:[き]望を持つ 季:[き]節の花 旗:[はた]をふっておうえんする 器:食[き]をあらう 機:飛行[き]に乗る 議:会[ぎ]で話し合う 求:助けを[もと]める 泣:悲しくて[な]く 給:[きゅう]食を食べる 挙:手を[あ]げて発表する 漁:大[りょう]で魚がたくさんとれる 共:友だちと[とも]に学ぶ 協:みんなで[きょう]力する 鏡:[かがみ]に顔をうつす 競:百メートル[きょう]走 極:南[きょく]のペンギン",
+"熊:[くま]本県は九州にある 訓:漢字の音読みと[くん]読み 軍:昔の[ぐん]たい 郡:[ぐん]は町や村の集まり 群:羊の[む]れ 径:円の直[けい]は半けいの二倍 景:山の上からの美しい[け]色 芸:学[げい]会でげきをする 欠:コップが[か]ける 結:ひもを[むす]ぶ 建:家を[た]てる 健:[けん]康に気をつける 験:理科の実[けん] 固:ねん土が[かた]まる 功:実験が成[こう]する 好:[す]きな食べ物",
+"香:花のよい[かお]り 候:天[こう]が悪い 康:健[こう]な体 佐:[さ]賀県は九州にある 差:かさを[さ]す 菜:野[さい]を食べる 最:[もっと]も高い山 埼:[さい]玉県は東京都の北 材:木[ざい]で家をつくる 崎:長[さき]県は九州にある 昨:[さく]日の天気 札:[ふだ]を取るカルタ遊び 刷:新聞を印[さつ]する 察:虫を観[さつ]する 参:お寺にお[まい]りする 産:にわとりがたまごを[う]む",
+"散:花びらが[ち]る 残:ごはんを[のこ]す 氏:[し]名を書く 司:[し]会をつとめる 試:くつをはいて[ため]す 児:[じ]童会の活動 治:びょう気を[なお]す 滋:[し]賀県のびわ湖 辞:国語[じ]典で調べる 鹿:奈良公園の[しか] 失:しあいで[しっ]点する 借:図書館で本を[か]りる 種:花の[たね]をまく 周:池の[まわ]りを歩く 祝:たん生日を[いわ]う 順:[じゅん]番にならぶ",
+"初:[はじ]めて海を見る 松:[まつ]の木とまつぼっくり 笑:楽しくて[わら]う 唱:みんなで合[しょう]する 焼:魚を[や]く 照:太陽が[て]る 城:高いお[しろ]の石がき 縄:[なわ]とびをする 臣:そう理大[じん] 信:友だちを[しん]じる 井:[い]戸の水をくむ 成:実験が[せい]功する 省:むだを[はぶ]く 清:[きよ]らかな水の流れ 静:[しず]かな図書館 席:教室の[せき]にすわる",
+"積:雪が[つ]もる 折:紙を半分に[お]る 節:四つの季[せつ] 説:使い方を[せつ]明する 浅:[あさ]い川 戦:強い相手と[たたか]う 選:好きな本を[えら]ぶ 然:大自[ぜん]の中で遊ぶ 争:一位を[あらそ]う 倉:荷物を入れる[そう]庫 巣:鳥の[す]にひながいる 束:花[たば]をおくる 側:道の右[がわ]を歩く 続:雨がふり[つづ]く 卒:六年生の[そつ]業式 孫:おじいさんと[まご]",
+"帯:着物の[おび]をしめる 隊:音楽[たい]のパレード 達:友[だち]と遊ぶ 単:長さの[たん]位を習う 置:つくえの上に[お]く 仲:[なか]のよい友だち 沖:[おき]縄の青い海 兆:一億の一万倍は一[ちょう] 低:せが[ひく]い 底:海の[そこ]にしずむ 的:矢が[まと]に当たる 典:国語辞[てん] 伝:気持ちを[つた]える 徒:生[と]会の活動 努:目標に向かって[つと]める 灯:電[とう]をつける",
+"働:会社で[はたら]く 特:[とく]別な日 徳:[とく]島県は四国にある 栃:[とち]木県の日光 奈:[な]良公園のしか 梨:くだものの[なし]を食べる 熱:[あつ]いお茶を飲む 念:記[ねん]写真をとる 敗:しあいに[やぶ]れる 梅:[うめ]ぼしのおにぎり 博:[はく]物館を見学する 阪:大[さか]府 飯:夕[はん]を食べる 飛:鳥が空を[と]ぶ 必:[かなら]ずやくそくを守る 票:投[ひょう]で決める",
+"標:目[ひょう]を立てる 不:[ふ]思議な話 夫:[おっと]とつま 付:名ふだを[つ]ける 府:京都[ふ] 阜:岐[ふ]県 富:[と]山県は日本海に面している 副:[ふく]委員長になる 兵:昔の[へい]隊 別:友だちと駅で[わか]れる 辺:三角形の三つの[へん] 変:色が[か]わる 便:手紙を出すゆう[びん]局 包:プレゼントを紙で[つつ]む 法:よい方[ほう]を考える 望:遠くの山を[のぞ]む",
+"牧:[ぼく]場の牛 末:月[まつ]に計算する 満:月が[み]ちる 未:[み]来の自動車 民:市[みん]プール 無:お金が[な]くなる 約:[やく]束を守る 勇:[ゆう]気を出す 要:[い]らない物をすてる 養:栄[よう]のある食事 浴:シャワーを[あ]びる 利:道具を[り]用する 陸:飛行機が着[りく]する 良:仲の[よ]い友だち 料:母の手[りょう]理 量:水の[りょう]をはかる",
+"輪:指[わ]をはめる 類:本を種[るい]ごとに分ける 令:大きな声で号[れい]をかける 冷:氷で[つめ]たい水 例:[たと]えばの話 連:犬を[つ]れて歩く 老:[ろう]人をうやまう 労:苦[ろう]して完成させる 録:テレビ番組を[ろく]画する",
+// 小5
+"圧:気[あつ]が低い 囲:みんなで先生を[かこ]む 移:席を[うつ]す 因:事故の原[いん] 永:[えい]遠に続く 営:家族で店を[いとな]む 衛:人工[えい]星 易:[やさ]しい問題を解く 益:店の利[えき]が出る 液:水は[えき]体、氷は固体 演:げきで主役を[えん]じる 応:チームを[おう]えんする 往:学校まで[おう]復する 桜:春に[さくら]の花がさく 可:許[か]をもらう",
+"仮:[かり]の名前をつける 価:商品の[か]格 河:銀[が]鉄道の夜 過:夏休みを楽しく[す]ごす 快:[こころよ]く引き受ける 解:問題を[と]く 格:試験に合[かく]する 確:答えを[たし]かめる 額:絵を[がく]に入れる 刊:週[かん]のざっし 幹:木の太い[みき] 慣:新しい学校に[な]れる 眼:[がん]科で目をみてもらう 紀:二十一世[き] 基:[き]本の動きを練習する 寄:本屋に立ち[よ]る",
+"規:交通[き]則を守る 喜:合格して[よろこ]ぶ 技:すばらしい演[ぎ] 義:正[ぎ]の味方 逆:鉄ぼうの[さか]上がり 久:[ひさ]しぶりに会う 旧:[きゅう]正月の行事 救:おぼれた人を[すく]う 居:[い]間でテレビを見る 許:失敗を[ゆる]す 境:となりの県との[さかい]の川 均:平[きん]点を計算する 禁:立ち入り[きん]止 句:五・七・五の[く]を作る 型:新しい[かた]の車",
+"経:長い時間が[た]つ 潔:清[けつ]なハンカチ 件:事[けん]が起きる 険:山道はき[けん]だ 検:[けん]査を受ける 限:時間に[かぎ]りがある 現:月が雲の間から[あらわ]れる 減:体重が[へ]る 故:交通事[こ] 個:みかんを三[こ]食べる 護:自然を保[ご]する 効:薬がよく[き]く 厚:[あつ]い本 耕:田を[たがや]す 航:船で世界を[こう]海する 鉱:鉄[こう]石をほり出す",
+"構:文章の[こう]成を考える 興:本に[きょう]味を持つ 講:[こう]堂で話を聞く 告:けっかを報[こく]する 混:赤と白の絵の具を[ま]ぜる 査:学力の調[さ] 再:ビデオを[さい]生する 災:[さい]害にそなえる 妻:夫と[つま] 採:こん虫[さい]集に行く 際:国[さい]交流の会 在:この町に[ざい]住する 財:[さい]布にお金を入れる 罪:[つみ]をおかす 殺:虫を[ころ]す 雑:庭の[ざっ]草をぬく",
+"酸:二[さん]化炭素 賛:その意見に[さん]成する 士:消ぼう[し]が火を消す 支:柱で屋根を[ささ]える 史:日本の歴[し]を学ぶ 志:医者を[こころざ]す 枝:木の[えだ]が折れる 師:医[し]にみてもらう 資:[し]料を集める 飼:家で犬を[か]う 示:矢印で方向を[しめ]す 似:母と顔が[に]る 識:道路標[しき] 質:先生に[しつ]問する 舎:木造の校[しゃ] 謝:悪いことをして[あやま]る",
+"授:[じゅ]業を受ける 修:古い家を[しゅう]理する 述:自分の考えを[の]べる 術:病院で手[じゅつ]をする 準:遠足の[じゅん]備 序:順[じょ]よくならぶ 招:友達を家に[まね]く 証:実験で[しょう]明する 象:鼻の長い[ぞう] 賞:一等[しょう]をもらう 条:[じょう]件を出す 状:年賀[じょう] 常:日[じょう]の生活 情:友[じょう]を大切にする 織:布を[お]る 職:[しょく]業を選ぶ 制:[せい]服を着る",
+"性:明るい[せい]格 政:国の[せい]治 勢:大[ぜい]の人が集まる 精:[せい]神を集中する 製:日本[せい]の車 税:消費[ぜい]をはらう 責:[せき]任を持つ 績:よい成[せき]をとる 接:新しい駅に電車が[せっ]続する 設:公園を[せつ]計する 絶:連らくが[た]える 祖:[そ]父の家に行く 素:空気中の酸[そ] 総:人数の[そう]合計 造:工場で船を[つく]る 像:大仏の[ぞう]",
+"増:人数が[ふ]える 則:規[そく]正しい生活 測:長さを[はか]る 属:鉄は金[ぞく]だ 率:円周[りつ]は約三・一四 損:百円の[そん]をする 貸:友達に本を[か]す 態:よい[たい]度で話を聞く 団:応えん[だん]長 断:さそいを[ことわ]る 築:新[ちく]の家 貯:お年玉を[ちょ]金する 張:テントを[は]る 停:バス[てい]で待つ 提:宿題を[てい]出する 程:日[てい]を決める",
+"適:運動に[てき]した服 統:伝[とう]のある祭り 堂:食[どう]でご飯を食べる 銅:金・銀・[どう]メダル 導:生徒を正しい道に[みちび]く 得:百円[とく]をする 毒:[どく]のあるきのこ 独:[ひと]り言を言う 任:仕事を[まか]せる 燃:火が[も]える 能:才[のう]をのばす 破:紙を[やぶ]る 犯:事件の[はん]人をつかまえる 判:正しいかどうかを[はん]断する 版:木の[はん]画をほる",
+"比:大きさを[くら]べる 肥:畑に[ひ]料をまく 非:[ひ]常口からにげる 費:旅行の[ひ]用 備:台風に[そな]える 評:[ひょう]判のよい店 貧:[まず]しい生活 布:[ぬの]でふくろをぬう 婦:夫[ふ]で旅行する 武:昔の[ぶ]士 復:習ったことを[ふく]習する 複:人が[ふく]数いる 仏:お寺の[ほとけ]様 粉:小麦[こ]でパンを作る 編:毛糸でマフラーを[あ]む 弁:お[べん]当を食べる",
+"保:温度を一定に[たも]つ 墓:お[はか]まいりに行く 報:天気予[ほう]を見る 豊:作物が[ゆた]かに実る 防:火事を[ふせ]ぐ 貿:外国との[ぼう]易 暴:馬が[あば]れる 脈:手首で[みゃく]をはかる 務:司会を[つと]める 夢:ねている間に[ゆめ]を見る 迷:道に[まよ]う 綿:[わた]あめを食べる 輸:外国に車を[ゆ]出する 余:ご飯が[あま]る 容:箱の[よう]積を求める",
+"略:説明を省[りゃく]する 留:外国に[りゅう]学する 領:大統[りょう]のえん説 歴:日本の[れき]史",
+// 小6
+"胃:食べ物は[い]で消化される 異:外国の[こと]なる文化 遺:世界[い]産の寺 域:地[いき]の祭り 宇:[う]宙に行くロケット 映:鏡に顔が[うつ]る 延:雨で試合が[えん]期になる 沿:線路に[そ]って歩く 恩:先生に[おん]返しをする 我:[われ]に返る 灰:燃えたあとの[はい] 拡:図を二倍に[かく]大する 革:[かわ]のくつをはく 閣:総理大臣と内[かく] 割:ガラスが[わ]れる 株:木の切り[かぶ]",
+"干:せんたく物を[ほ]す 巻:のりを[ま]く 看:病人の[かん]病をする 簡:[かん]単な問題 危:[あぶ]ない場所に近づかない 机:教室の[つくえ]といす 揮:オーケストラの指[き]者 貴:[き]重な体験 疑:本当かどうか[うたが]う 吸:息を[す]う 供:お墓に花を[そな]える 胸:[むね]に手を当てる 郷:ふるさとの[きょう]土料理 勤:会社に[つと]める 筋:話の[すじ]をまとめる 系:太陽[けい]のわく星",
+"敬:お年寄りを[うやま]う 警:[けい]察官になる 劇:文化祭で[げき]をする 激:[はげ]しい雨が降る 穴:地面に[あな]をほる 券:電車の乗車[けん]を買う 絹:かいこから[きぬ]糸を作る 権:国民の[けん]利と義務 憲:日本国[けん]法 源:川の[みなもと]をたどる 厳:[きび]しい練習 己:自[こ]しょうかいをする 呼:友達の名前を[よ]ぶ 誤:計算を[あやま]る 后:天皇と皇[ごう]",
+"孝:親[こう]行をする 皇:天[のう]陛下 紅:秋の[こう]葉を見に行く 降:駅で電車を[お]りる 鋼:じょうぶな[こう]鉄の橋 刻:野菜を細かく[きざ]む 穀:米や麦などの[こく]物 骨:転んで足の[ほね]を折る 困:お金がなくて[こま]る 砂:[すな]場で遊ぶ 座:いすに[すわ]る 済:用事が[す]む 裁:[さい]判官が判決を出す 策:解決のための対[さく] 冊:本を三[さつ]借りる 蚕:[かいこ]のまゆ",
+"至:東京から大阪に[いた]る道 私:[わたし]の家族 姿:鏡に全身の[すがた]を映す 視:目がよく[し]力がいい 詞:曲に合わせて歌[し]を書く 誌:月刊の雑[し]を読む 磁:[じ]石に鉄がつく 射:弓で矢を[い]る 捨:ごみを[す]てる 尺:地図の縮[しゃく] 若:[わか]い人 樹:公園の[じゅ]木 収:領[しゅう]書をもらう 宗:仏教やキリスト教などの[しゅう]教 就:会社に[しゅう]職する 衆:アメリカ合[しゅう]国",
+"従:先生の指示に[したが]う 縦:[たて]と横の長さ 縮:セーターが[ちぢ]む 熟:二字の[じゅく]語 純:[じゅん]すいな心 処:ごみを[しょ]理する 署:消防[しょ]の見学 諸:太平洋の[しょ]島 除:じゃまな物を取り[のぞ]く 承:[しょう]知しました 将:[しょう]来の夢 傷:[きず]口を消毒する 障:機械が故[しょう]する 蒸:水が[じょう]発する 針:[はり]と糸でぬう 仁:[じん]義を大切にする",
+"垂:水てきが[た]れる 推:犯人を[すい]理する 寸:服の[すん]法を測る 盛:茶わんにご飯を[も]る 聖:オリンピックの[せい]火 誠:[せい]実な人がら 舌:[した]を出してなめる 宣:開会を[せん]言する 専:バス[せん]用の道路 泉:温[せん]に入る 洗:せっけんで手を[あら]う 染:布を赤く[そ]める 銭:さい[せん]箱にお金を入れる 善:[ぜん]は急げ 奏:ピアノをえん[そう]する 窓:[まど]ガラスをふく",
+"創:学校の[そう]立記念日 装:はでな服[そう]をする 層:切り立ったがけの地[そう] 操:朝のラジオ体[そう] 蔵:冷[ぞう]庫に牛乳を入れる 臓:心[ぞう]がどきどきする 存:自然を保[ぞん]する 尊:人の命を[そん]重する 退:一歩後ろに[しりぞ]く 宅:学校から帰[たく]する 担:給食当番を[たん]当する 探:なくした物を[さが]す 誕:[たん]生日のケーキ 段:階[だん]を上る 暖:[あたた]かい春の日",
+"値:品物の[ね]段 宙:宇[ちゅう]飛行士 忠:[ちゅう]実な犬 著:本の[ちょ]者 庁:県[ちょう]所在地 頂:山の[いただき]に立つ 腸:胃と[ちょう]で消化する 潮:[しお]の満ち引き 賃:電車の運[ちん]をはらう 痛:転んでひざが[いた]い 敵:強い[てき]と戦う 展:絵の[てん]覧会 討:クラスで[とう]論する 党:国会の政[とう] 糖:紅茶に砂[とう]を入れる 届:荷物が家に[とど]く 難:[むずか]しい問題",
+"乳:牛の[ちち]をしぼる 認:相手のよさを[みと]める 納:税金を[おさ]める 脳:人間の[のう]は頭の中にある 派:立[は]な建物 拝:神社で手を合わせて[おが]む 背:[せ]中をのばす 肺:[はい]で呼吸をする 俳:[はい]句を作る 班:五人で一つの[はん]になる 晩:朝昼[ばん]の食事 否:うわさを[ひ]定する 批:他人の意見を[ひ]判する 秘:友達の[ひ]密を守る 俵:すもうの土[ひょう] 腹:空[ふく]でおなかが鳴る",
+"奮:勇気を[ふる]う 並:一列に[なら]ぶ 陛:天皇[へい]下 閉:ドアを[し]める 片:くつの[かた]方をなくす 補:足りない分を[おぎな]う 暮:日が[く]れる 宝:海にしずんだ[たから]物 訪:先生の家を[おとず]れる 亡:有名な作家が[な]くなる 忘:かさを店に[わす]れる 棒:鉄[ぼう]で逆上がりをする 枚:紙を一[まい]配る 幕:ぶ台の[まく]が上がる 密:人口[みつ]度を求める 盟:国際連[めい]",
+"模:飛行機の[も]型を作る 訳:英語を日本語に[やく]す 郵:[ゆう]便局で切手を買う 優:[やさ]しい気持ち 預:銀行にお金を[あず]ける 幼:[おさな]い子ども 欲:新しい服が[ほ]しい 翌:[よく]日の朝 乱:列が[みだ]れる 卵:にわとりの[たまご] 覧:回[らん]板をとなりの家に回す 裏:紙の表と[うら] 律:国の法[りつ] 臨:[りん]時の列車が出る 朗:詩を[ろう]読する 論:みんなで議[ろん]する"
+];
+</script>
+<script>
+// ============================================================
+// 採点（KJ）
+//   Google の手書き入力は「何の字のつもりか」を当てるので、1画足りない字も8〜9割が正しい字として読まれる。
+//   そこで Google だけに任せず、次の順に見る。1つでもだめなら不正解:
+//     1. 画数     … お手本と同じ数か
+//     2. 画の位置 … 書いた画をお手本の画に1対1で対応させ、いちばんずれた画が SHAPE_T 以内か
+//     3. 似た字   … Google の読みとりが答えの字か（未と末・土と士など、位置だけでは決めにくい字）
+//   書き順と書く向きは 2 の対応から分かる。字が合っていて書き順か向きがちがうときは △（orderNote / finish）。
+//   学習記録は ◯ ✕ の2つしか無いので、△ は「正解」で残す＝字は書けているので正答率を下げず、解き直しにも入れない。
+//   とめ・はね・はらいは見ない（指の線では決められない）。
+// ============================================================
+var KJ = (function(){
+  var SHAPE_T = 22;      // 字の大きさを100としたときの、画のずれの上限（大きくするとあまくなる）
+  var NP = 10;           // 1画を何点で比べるか
+  var D = {}, ORDER = [];
+  (window.KANJI_ES ? KANJI_ES.rows : []).forEach(function(r){
+    var a = r.split(':');
+    var o = { k: a[0], yomi: a[1].split(','), n: 0, g: 0, _enc: a[2] };
+    o.n = a[2].split(' ').length;
+    D[o.k] = o; ORDER.push(o);
+  });
+  (window.KANJI_ES ? KANJI_ES.grades : []).forEach(function(s, i){ Array.from(s).forEach(function(k){ D[k].g = i + 1; }); });
+
+  // お手本の線 [[ [x,y],… ],…]（0〜109）
+  function strokes(k){
+    var o = D[k];
+    if (!o.st) o.st = o._enc.split(' ').map(function(s){
+      var p = [];
+      for (var i = 0; i < s.length; i += 4) p.push([parseInt(s.substr(i, 2), 36) / 10, parseInt(s.substr(i + 2, 2), 36) / 10]);
+      return p;
+    });
+    return o.st;
+  }
+  function resample(s){
+    var L = [0], i, o = [];
+    for (i = 1; i < s.length; i++) L.push(L[i-1] + Math.hypot(s[i][0] - s[i-1][0], s[i][1] - s[i-1][1]));
+    var tot = L[L.length - 1];
+    if (!tot) { for (i = 0; i < NP; i++) o.push([s[0][0], s[0][1]]); return o; }
+    var j = 1;
+    for (i = 0; i < NP; i++) {
+      var t = tot * i / (NP - 1);
+      while (j < s.length - 1 && L[j] < t) j++;
+      var d = L[j] - L[j-1], u = d ? (t - L[j-1]) / d : 0;
+      o.push([s[j-1][0] + u * (s[j][0] - s[j-1][0]), s[j-1][1] + u * (s[j][1] - s[j-1][1])]);
+    }
+    return o;
+  }
+  // 字ぜんたいの大きさと場所をそろえる（縦横の比はそのまま）
+  function norm(st){
+    var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    st.forEach(function(s){ s.forEach(function(p){ x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+    var m = Math.max(x1 - x0, y1 - y0) || 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return st.map(function(s){ return resample(s.map(function(p){ return [(p[0] - cx) / m * 100, (p[1] - cy) / m * 100]; })); });
+  }
+  function dist(a, b, rev){
+    var d = 0;
+    for (var i = 0; i < NP; i++) { var q = b[rev ? NP - 1 - i : i]; d += Math.hypot(a[i][0] - q[0], a[i][1] - q[1]); }
+    return d / NP;
+  }
+  // 書いた画 i → お手本の画 map[i]。rev[i]＝逆向き、cost[i]＝ずれ
+  function match(A, B){
+    var n = A.length, C = [], R = [], e = [], i, j;
+    for (i = 0; i < n; i++) { C.push([]); R.push([]);
+      for (j = 0; j < n; j++) { var f = dist(A[i], B[j], false), r = dist(A[i], B[j], true); C[i][j] = Math.min(f, r); R[i][j] = r < f; e.push([C[i][j], i, j]); } }
+    e.sort(function(a, b){ return a[0] - b[0]; });
+    var map = new Array(n).fill(-1), used = {};
+    e.forEach(function(x){ if (map[x[1]] < 0 && !used[x[2]]) { map[x[1]] = x[2]; used[x[2]] = 1; } });
+    // 2画を入れかえて ずれの合計が減るなら直す
+    for (var ch = true; ch;) { ch = false;
+      for (i = 0; i < n; i++) for (j = i + 1; j < n; j++)
+        if (C[i][map[j]] + C[j][map[i]] < C[i][map[i]] + C[j][map[j]] - 1e-6) { var t = map[i]; map[i] = map[j]; map[j] = t; ch = true; } }
+    var cost = map.map(function(m, q){ return C[q][m]; });
+    return { map: map, rev: map.map(function(m, q){ return R[q][m]; }), cost: cost,
+             max: Math.max.apply(null, cost), sum: cost.reduce(function(a, b){ return a + b; }, 0) };
+  }
+  function modelNorm(k){ var o = D[k]; return o.nm || (o.nm = norm(strokes(k))); }
+  function compare(st, k){ return match(norm(st), modelNorm(k)); }
+  // 同じ画数の漢字（小学校の1026字）の中で、書いた字にいちばん形が近い字
+  function nearest(st){
+    var A = norm(st), best = null, bs = 1e9;
+    ORDER.forEach(function(o){ if (o.n !== st.length) return; var s = match(A, modelNorm(o.k)).sum; if (s < bs) { bs = s; best = o.k; } });
+    return best;
+  }
+  // Google の候補から、答えの字と読めるか。1番目ならよい。
+  // 2〜3番目のときは、形がいちばん近い字も答えの字のときだけよい（口とロ、士と土など）
+  function readOk(cands, st, k){
+    var i = (cands || []).slice(0, 3).indexOf(k);
+    return i === 0 || (i > 0 && nearest(st) === k);
+  }
+  // 1・2 の判定と書き順。{ok, why:'count'|'shape', bad:[ずれた画], order:[…], rev:[…]}
+  function shape(st, k){
+    var n = D[k].n;
+    if (st.length !== n) return { ok: false, why: 'count', n: n };
+    var m = compare(st, k), bad = [], rev = [];
+    m.cost.forEach(function(c, i){ if (c > SHAPE_T) bad.push(i); });
+    if (bad.length) return { ok: false, why: 'shape', n: n, bad: bad, m: m };
+    m.rev.forEach(function(r, i){ if (r) rev.push(i); });
+    return { ok: true, n: n, m: m, map: m.map, inOrder: m.map.every(function(x, i){ return x === i; }), rev: rev };
+  }
+  return { D: D, ORDER: ORDER, strokes: strokes, shape: shape, readOk: readOk, nearest: nearest, compare: compare, SHAPE_T: SHAPE_T };
+})();
+
+// ---- Google の手書き入力（手書き英単語と同じもの。送るのは線の座標だけ）----
+var REC_URL = 'https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8';
+// inks = 字ごとの線の配列。返り値 Promise<字ごとの候補の配列>
+function recognizeOnce(inks){
+  var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 8000);
+  return fetch(REC_URL, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+    body: JSON.stringify({ options: 'enable_pre_space', requests: inks.map(function(st){
+      return { writing_guide: { writing_area_width: 327, writing_area_height: 327 }, language: 'ja',
+        ink: st.map(function(s){ return [s.map(function(p){ return Math.round(p[0] * 3); }), s.map(function(p){ return Math.round(p[1] * 3); }), []]; }) };
+    }) })
+  }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      clearTimeout(timer);
+      if (!j || j[0] !== 'SUCCESS' || !Array.isArray(j[1])) throw new Error('bad response');
+      return inks.map(function(_, i){ return (j[1][i] && Array.isArray(j[1][i][1])) ? j[1][i][1] : []; });
+    }, function(e){ clearTimeout(timer); throw e; });
+}
+// 混んでいると候補が空で返ることがあるので、失敗・空は1回だけ送り直す
+function recognizeKanji(st){
+  function one(){ return recognizeOnce([st]).then(function(r){ if (!r[0].length) { var e = new Error("empty"); e.empty = true; throw e; } return r[0]; }); }
+  return one().catch(function(){
+    return new Promise(function(ok){ setTimeout(ok, 400 + Math.random() * 400); }).then(one);
+  });
+}
+</script>
+<script>
+// ============================================================
+// 画面
+//   学習記録: unit_key = japanese_es_kanji_tegaki / question_key = g1〜g6（その漢字を習う学年）
+//   question_params = {k:"漢字"} だけ（⚠ 形を変えると既存の解き直しの params_hash と合わなくなる）
+// ============================================================
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var Q = {};
+PROMPTS.join(' ').split(/\s+/).forEach(function(t){ if (t) Q[t.charAt(0)] = t.slice(2); });
+
+function show(id){ ['scr-menu','scr-play','scr-result'].forEach(function(s){ $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+
+// ---- 学年でチャレンジ（10問ずつ。その学年を1周するまで同じ字は出さない）----
+var SET = 10, decks = {};
+function drawGrade(g){
+  var d = decks[g] || [], out = [];
+  while (out.length < SET) {
+    if (!d.length) d = shuffle(KJ.ORDER.filter(function(o){ return o.g === g && out.indexOf(o.k) < 0; }).map(function(o){ return o.k; }));
+    out.push(d.pop());
+  }
+  decks[g] = d;
+  return out;
+}
+function startGrade(g){ startSession('小' + g + 'の漢字', drawGrade(g), { again: function(){ startGrade(g); }, againLabel: 'つぎの10問へ' }); }
+KJ.ORDER.length && [1,2,3,4,5,6].forEach(function(g){
+  var b = document.createElement('button');
+  b.className = 'g-card'; b.dataset.g = g;
+  b.innerHTML = '小' + g + '<small>' + KJ.ORDER.filter(function(o){ return o.g === g; }).length + '字</small>';
+  b.addEventListener('click', function(){ startGrade(g); });
+  $('g-grid').appendChild(b);
+});
+if (!KJ.ORDER.length) $('g-grid').textContent = '漢字のデータを読みこめませんでした。ページを開きなおしてください。';
+
+// ---- 漢字をえらんでチャレンジ ----
+var MAX_PICK = 20, picked = [], tabG = 1;
+function toHira(s){ return s.replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
+// 漢字が入っていればその漢字、かなだけなら読みで探す（ぴったり → 前から一致の順。送りがなつきの読みもよい）
+function findKanji(text){
+  var s = toHira(String(text).trim().replace(/[\s、,・]+/g, ' '));
+  if (!s) return null;
+  var ks = Array.from(s).filter(function(c){ return KJ.D[c]; });
+  if (/[㐀-鿿]/.test(s)) return ks.filter(function(c, i){ return ks.indexOf(c) === i; });
+  var words = s.split(' '), a = [], b = [];
+  KJ.ORDER.forEach(function(o){
+    var hit = 0;
+    words.forEach(function(w){ o.yomi.forEach(function(y){ if (y === w) hit = 2; else if (!hit && y.indexOf(w) === 0) hit = 1; }); });
+    if (hit === 2) a.push(o.k); else if (hit) b.push(o.k);
+  });
+  return a.concat(b);
+}
+function paintPick(){
+  var found = findKanji($('q-find').value);
+  var list = found || KJ.ORDER.filter(function(o){ return o.g === tabG; }).map(function(o){ return o.k; });
+  $('tabs').hidden = !!found;
+  $('k-info').textContent = found ? (found.length ? found.length + '字見つかりました。タップしてえらぼう' : '見つかりません。小学校で習う漢字を、漢字かひらがなで入れてね') : 'タップしてえらぼう';
+  $('k-grid').innerHTML = list.map(function(k){ var on = picked.indexOf(k) >= 0; return '<button data-k="' + k + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + k + '</button>'; }).join('');
+  Array.prototype.forEach.call($('tabs').children, function(b, i){ b.classList.toggle('on', i + 1 === tabG); });
+}
+function paintTray(){
+  $('tray').hidden = !picked.length;
+  $('chosen').textContent = picked.join('');
+  $('btn-go').textContent = picked.length + '字でチャレンジ';
+}
+[1,2,3,4,5,6].forEach(function(g){
+  var b = document.createElement('button'); b.textContent = '小' + g;
+  b.addEventListener('click', function(){ tabG = g; paintPick(); $('k-grid').scrollTop = 0; });
+  $('tabs').appendChild(b);
+});
+$('q-find').addEventListener('input', paintPick);
+$('k-grid').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  var k = b.dataset.k, i = picked.indexOf(k);
+  if (i >= 0) picked.splice(i, 1);
+  else if (picked.length >= MAX_PICK) { $('k-info').textContent = 'えらべるのは' + MAX_PICK + '字までです'; return; }
+  else picked.push(k);
+  b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
+  paintTray();
+});
+$('btn-unpick').addEventListener('click', function(){ picked = []; paintPick(); paintTray(); });
+$('btn-go').addEventListener('click', function(){ startPicked(picked.slice()); });
+function startPicked(ks){ startSession('えらんだ漢字', shuffle(ks), { again: function(){ startPicked(ks); }, againLabel: 'もう一度ぜんぶ' }); }
+
+// ---- 出題 ----
+// items = 漢字、または解き直しの {k, params, qk}
+var S = null;
+function startSession(title, items, opt){
+  S = { title: title, opt: opt || {}, items: items.map(function(x){ return typeof x === 'string' ? { k: x } : x; }), idx: 0, score: 0, wrong: [], order: [], answered: false };
+  $('tb-title').textContent = title;
+  show('scr-play');
+  renderQ();
+}
+function cur(){ return S && S.items[S.idx]; }
+function splitQ(k){ var m = /^(.*)\[(.+)\](.*)$/.exec(Q[k]); return { a: m[1], y: m[2], b: m[3] }; }
+function renderQ(){
+  var it = cur();
+  if (!it) { showResult(); return; }
+  var q = splitQ(it.k);
+  S.answered = false;
+  stopAnim();
+  $('q-text').innerHTML = esc(q.a) + '<span class="q-box"><span class="yomi">' + esc(q.y) + '</span><span class="sq" id="q-sq"></span></span>' + esc(q.b);
+  $('tb-count').textContent = (S.idx + 1) + ' / ' + S.items.length;
+  $('judge').hidden = true; $('write').hidden = false;
+  pad.fit(); pad.clear();
+  window.scrollTo(0, 0);
+}
+function status(msg, err){ $('pad-count').textContent = msg; $('pad-count').className = 'pad-count' + (err ? ' err' : ''); }
+function onPad(){
+  $('btn-check').disabled = !pad.strokes.length;
+  status(pad.strokes.length ? 'いま ' + pad.strokes.length + ' 画' : '');
+}
+
+function check(){
+  var it = cur();
+  if (!it || S.answered || !pad.strokes.length || $('btn-check').disabled) return;
+  var st = pad.strokes.map(function(s){ return s.slice(); }), ver = pad.ver, sess = S;
+  var r = KJ.shape(st, it.k);
+  if (!r.ok) { finish(false, r, st); return; }
+  $('btn-check').disabled = true;
+  status('読みとり中…');
+  recognizeKanji(st).then(function(cands){
+    if (S !== sess || cur() !== it || S.answered || pad.ver !== ver) return;
+    if (KJ.readOk(cands, st, it.k)) finish(true, r, st);
+    else { r.ok = false; r.why = 'read'; r.read = cands[0]; finish(false, r, st); }
+  }).catch(function(e){
+    if (S !== sess || cur() !== it || S.answered || pad.ver !== ver) return;
+    status(e && e.empty ? 'うまく読みとれませんでした。もう一度おすか、書きなおしてね' : '読みとりの通信ができませんでした。もう一度「こたえあわせ」をおしてね', true);
+    $('btn-check').disabled = false;
+  });
+}
+
+// 書き順・向きの知らせ。返り値 {good, text}
+function orderNote(r){
+  var t = [];
+  if (!r.inOrder) {
+    var w = []; r.map.forEach(function(m, i){ if (m !== i) w.push(i); });
+    if (w.length === 2) t.push((w[0] + 1) + '画目と' + (w[1] + 1) + '画目の順番が逆だよ');
+    else t.push((w[0] + 1) + '画目から順番がちがうよ。' + (r.map[w[0]] + 1) + '番目に書く線を、先に書いているよ');
+  }
+  if (r.rev.length) t.push('おてほんの ' + r.rev.map(function(i){ return r.map[i] + 1; }).sort(function(a, b){ return a - b; }).join('・') + ' の線は、書く向きが逆だよ');
+  return { good: !t.length, text: t.length ? '書き順：' + t.join('。') : '書き順もばっちり！' };
+}
+function finish(ok, r, st){
+  var it = cur(), k = it.k, why = '', wrongText = '';
+  S.answered = true;
+  if (!st) { why = 'おてほんを見て、おぼえよう'; wrongText = '（わからない）'; }
+  else if (!ok && r.why === 'count') { why = '画の数がちがうよ。あなたの字は <b>' + st.length + '画</b>、正しくは <b>' + r.n + '画</b>'; wrongText = '画数ちがい（' + st.length + '画・正しくは' + r.n + '画）'; }
+  else if (!ok && r.why === 'shape') { why = '赤い線の場所や形が、おてほんとちがうよ'; wrongText = '形がちがう（' + r.bad.map(function(i){ return i + 1; }).join('・') + '画目）'; }
+  else if (!ok) { why = '「' + esc(r.read) + '」に見えるよ。線の長さや場所をくらべてみよう'; wrongText = r.read; }
+  var note = (st && ok) ? orderNote(r) : null;
+  var tri = !!(note && !note.good);          // △＝字は合っているが、書き順か向きがちがう
+  if (!ok) S.wrong.push(it);
+  else if (tri) S.order.push({ it: it, text: note.text });
+  else S.score++;
+
+  $('judge').className = 'judge ' + (tri ? 'tri' : ok ? 'ok' : 'ng');
+  $('j-mark').textContent = tri ? '△ 字は合ってるよ！' : ok ? '◯ 正解！' : (st ? '✕ おしい！' : '答えはこれ');
+  $('j-why').innerHTML = why; $('j-why').hidden = !why;
+  $('fig-you').hidden = !st;
+  if (st) $('svg-you').innerHTML = kanjiSVG(st, { bad: r.bad || [], nums: tri });
+  $('j-order').hidden = !note;
+  if (note) { $('j-order').textContent = note.text; $('j-order').className = 'j-order' + (note.good ? ' good' : ''); }
+  $('q-sq').textContent = k;
+  $('write').hidden = true; $('judge').hidden = false;
+  playModel(k);
+  $('judge').scrollIntoView({ block: 'nearest' });
+
+  if (ok && !tri && window.Divp && typeof Divp.correct === 'function') { try { Divp.correct({ target: $('q-card') }); } catch (e) {} }
+  if (window.Divp && typeof Divp.answer === 'function') {
+    var q = splitQ(k);
+    try { Divp.answer(ok, {
+      question_key: it.qk || 'g' + KJ.D[k].g,
+      question_params: it.params || { k: k },
+      question_text: q.a + '［' + q.y + '］' + q.b + '　※［　］を漢字で書く',
+      correct_answer: k,
+      wrong_answer: ok ? '' : wrongText
+    }); } catch (e) {}
+  }
+}
+
+// ---- 字の図 ----
+var GUIDE = '<path d="M54.5 0V109M0 54.5H109" fill="none" stroke="#E3DED0" stroke-width=".8" stroke-dasharray="3 3"/>';
+function pathD(s){ return s.length < 2 ? 'M' + s[0][0].toFixed(1) + ' ' + s[0][1].toFixed(1) + 'h.1' : 'M' + s.map(function(p){ return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }
+function numAt(s, i){
+  var a = s[0], b = s[Math.min(s.length - 1, 3)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  var x = Math.min(104, Math.max(5, a[0] - (b[0] - a[0]) / L * 5)), y = Math.min(106, Math.max(8, a[1] - (b[1] - a[1]) / L * 5 + 3));
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="9" font-weight="700" text-anchor="middle" fill="#2C5F8A" stroke="#fff" stroke-width="2.4" paint-order="stroke">' + (i + 1) + '</text>';
+}
+function kanjiSVG(st, o){
+  return '<svg viewBox="0 0 109 109">' + GUIDE + st.map(function(s, i){
+    return '<path class="s" d="' + pathD(s) + '" fill="none" stroke="' + (o.bad && o.bad.indexOf(i) >= 0 ? '#C73E2E' : '#33312B') + '" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  }).join('') + (o.nums ? st.map(numAt).join('') : '') + '</svg>';
+}
+// お手本を1画ずつかく（動きを減らす設定の端末では、番号つきの完成した字だけ出す）
+var anim = 0;
+function stopAnim(){ anim++; }
+function playModel(k){
+  var me = ++anim, st = KJ.strokes(k), box = $('svg-model');
+  box.innerHTML = kanjiSVG(st, { nums: true });
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var ps = Array.from(box.querySelectorAll('.s')), ts = Array.from(box.querySelectorAll('text'));
+  var len = ps.map(function(p){ var L = p.getTotalLength(); p.style.strokeDasharray = L + ' ' + (L + 10); p.style.strokeDashoffset = L; p.style.visibility = 'hidden'; return L; });
+  ts.forEach(function(t){ t.style.visibility = 'hidden'; });
+  var i = 0, t0 = 0;
+  function step(now){
+    if (me !== anim) return;
+    if (!t0) { t0 = now; ps[i].style.visibility = ts[i].style.visibility = 'visible'; }
+    var u = Math.min(1, (now - t0) / (180 + len[i] * 5));
+    ps[i].style.strokeDashoffset = len[i] * (1 - u);
+    if (u === 1) { i++; t0 = 0; if (i >= ps.length) return; setTimeout(function(){ requestAnimationFrame(step); }, 120); return; }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ---- 書くところ（座標は 0〜109＝お手本と同じ枠）。ペンを使った端末では手のひら（指）を無視する ----
+var pad = (function(){
+  var cv = $('pad'), cx = cv.getContext('2d'), P = { strokes: [], ver: 0 }, now = null, pid = null, pen = false;
+  function line(s){
+    cx.beginPath(); cx.moveTo(s[0][0], s[0][1]);
+    if (s.length === 1) cx.lineTo(s[0][0] + .1, s[0][1]); else for (var i = 1; i < s.length; i++) cx.lineTo(s[i][0], s[i][1]);
+    cx.stroke();
+  }
+  P.redraw = function(){
+    var s = cv.width / 109;
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.setTransform(s, 0, 0, s, 0, 0);
+    cx.lineWidth = .5; cx.strokeStyle = '#D5CFBF'; cx.setLineDash([3, 3]);
+    cx.beginPath(); cx.moveTo(54.5, 0); cx.lineTo(54.5, 109); cx.moveTo(0, 54.5); cx.lineTo(109, 54.5); cx.stroke();
+    cx.setLineDash([]); cx.lineCap = cx.lineJoin = 'round'; cx.lineWidth = 4.2; cx.strokeStyle = '#33312B';
+    P.strokes.forEach(line);
+    $('pad-hint').hidden = P.strokes.length > 0;
+  };
+  P.fit = function(){
+    var w = cv.clientWidth; if (!w) return;
+    cv.width = cv.height = Math.round(w * (window.devicePixelRatio || 1)); P.redraw();
+  };
+  function changed(){ P.ver++; P.redraw(); onPad(); }
+  P.clear = function(){ P.strokes = []; now = null; changed(); };
+  P.undo = function(){ if (now) return; P.strokes.pop(); changed(); };
+  function pos(e){ var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 109, (e.clientY - r.top) / r.height * 109]; }
+  cv.addEventListener('pointerdown', function(e){
+    if (e.pointerType === 'pen') pen = true;
+    if (!S || S.answered || now || (pen && e.pointerType === 'touch') || e.button > 0) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    pid = e.pointerId; now = [pos(e)]; P.strokes.push(now); changed();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!now || e.pointerId !== pid) return;
+    e.preventDefault();
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!evs.length) evs = [e];
+    evs.forEach(function(v){
+      var p = pos(v), q = now[now.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) < .7) return;
+      now.push(p); line([q, p]);
+    });
+  });
+  function end(e){ if (now && e.pointerId === pid) { now = null; P.ver++; } }
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  ['touchstart','touchmove'].forEach(function(t){ cv.addEventListener(t, function(e){ e.preventDefault(); }, { passive: false }); });
+  window.addEventListener('resize', function(){ if (!$('scr-play').hidden) P.fit(); });
+  return P;
+})();
+
+$('btn-undo').addEventListener('click', function(){ pad.undo(); });
+$('btn-clear').addEventListener('click', function(){ pad.clear(); });
+$('btn-check').addEventListener('click', check);
+$('btn-giveup').addEventListener('click', function(){ if (S && !S.answered) finish(false, {}, null); });
+$('btn-next').addEventListener('click', function(){ if (S && S.answered) { S.idx++; renderQ(); } });
+$('btn-replay').addEventListener('click', function(){ if (cur()) playModel(cur().k); });
+$('btn-back').addEventListener('click', toMenu);
+function toMenu(){
+  if (S && cur() && (S.idx > 0 || S.answered) && !confirm('とちゅうでやめますか？')) return;
+  S = null; stopAnim(); show('scr-menu');
+}
+
+// ---- けっか ----
+function showResult(){
+  var s = S, html = '';
+  stopAnim();
+  $('res-title').textContent = s.title + ' のけっか';
+  $('res-score').innerHTML = s.score + '<small> / ' + s.items.length + '</small>';
+  $('res-sum').textContent = '◯ ' + s.score + '　△ ' + s.order.length + '　✕ ' + s.wrong.length;
+  if (s.wrong.length) html += '<h3>✕ まちがえた漢字</h3>' + s.wrong.map(function(it){ var q = splitQ(it.k); return '<div class="res-row"><b>' + it.k + '</b><span>' + esc(q.a + '［' + q.y + '］' + q.b) + '</span></div>'; }).join('');
+  if (s.order.length) html += '<h3>△ 書き順に気をつける漢字</h3>' + s.order.map(function(o){ return '<div class="res-row"><b>' + o.it.k + '</b><span>' + esc(o.text.replace('書き順：', '')) + '</span></div>'; }).join('');
+  if (!html) html = '<h3 style="text-align:center">ぜんぶ正解！ 書き順もばっちり！</h3>';
+  $('res-list').innerHTML = html;
+  $('res-btns').innerHTML = '';
+  function btn(label, pri, fn){ var b = document.createElement('button'); b.textContent = label; if (pri) b.className = 'pri'; b.addEventListener('click', fn); $('res-btns').appendChild(b); }
+  var redo = s.wrong.concat(s.order.map(function(o){ return o.it; }));
+  if (redo.length) btn((s.wrong.length && s.order.length ? '✕ と △ の ' : s.order.length ? '△ の ' : '✕ の ') + redo.length + ' 字をもう一度', true, function(){ startSession(s.title, redo, s.opt); });
+  if (s.opt.again) btn(s.opt.againLabel, !redo.length, s.opt.again);
+  btn('さいしょの画面にもどる', false, function(){ S = null; show('scr-menu'); });
+  show('scr-result');
+}
+
+// ---- 解き直し（?retry=1）。保存されていた params をそのまま送り返す ----
+function initRetry(){
+  if (!window.Divp || typeof Divp.getRetries !== 'function') return Promise.resolve();
+  var focus = (location.search.match(/[?&]focus=([a-f0-9]{64})/i) || [])[1];
+  return Divp.getRetries().then(function(items){
+    var list = (items || []).filter(function(it){ return it.question_params && Q[it.question_params.k]; })
+      .map(function(it){ return { k: it.question_params.k, params: it.question_params, qk: it.question_key, hash: it.params_hash }; });
+    if (focus) { var hit = list.filter(function(x){ return x.hash === focus; }); if (hit.length) list = hit; }
+    if (list.length) startSession('まちがい直し', list, {});
+  });
+}
+window.initRetry = initRetry;
+
+paintPick();
+if (/[?&]retry=1/.test(location.search)) initRetry();
+</script>
+</body>
+</html>

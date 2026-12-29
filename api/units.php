@@ -200,6 +200,12 @@ return [
         'sub'   => '算数・小4',
         'url'   => '/learning/math/math_es4_warizan_hissan.html',
     ],
+    // 小学校の漢字1026字を手書き。question_key は習う学年（g1〜g6）、解き直しは {k: 漢字} で同じ字を出す
+    'japanese_es_kanji_tegaki' => [
+        'title' => '書き順マスター',
+        'sub'   => '国語・全小学生',
+        'url'   => '/learning/japanese/japanese_es_kanji_tegaki.html',
+    ],
     'japanese_js1_kaeriten' => [
         'title' => '漢文 返り点ドリル',
         'sub'   => '国語・中1',
@@ -476,11 +482,11 @@ return [
         'sub'   => '社会・中学（地理 日本の諸地域）',
         'url'   => '/learning/social/social_js_shuyou_toshi.html',
     ],
-    // 中学歴史（古代〜日露戦争・25章×確認問題20問＝500問の6択）。question_key は時代（6区分）、
+    // 中学歴史（古代〜現代・35章×確認問題20問＝700問の6択）。question_key は時代（8区分）、
     // 解き直しは {id} で BANK から引く（世界の諸地域マスターと同じ作り）
     'social_js_rekishi_ichimon' => [
         'title' => '歴史一問一答マスター',
-        'sub'   => '社会・中学（歴史 古代〜日露戦争）',
+        'sub'   => '社会・中学（歴史 古代〜現代）',
         'url'   => '/learning/social/social_js_rekishi_ichimon.html',
     ],
     // 歴史人物41人の顔（オリジナルイラスト）を見て名前を答える4択／名前から顔を選ぶ4択。question_key は時代（7区分）、

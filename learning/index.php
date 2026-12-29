@@ -96,7 +96,7 @@ $unitOrder = [
     'science_js3_ion', 'science_js3_ionlab', 'science_js3_undou_energy', 'science_js3_tentai', 'science_js3_shizen_ningen',
 
     // ---- 国語 ----
-    'japanese_esjs_shinzoku',
+    'japanese_es_kanji_tegaki', 'japanese_esjs_shinzoku',
 
     // ---- 社会（中学は 地理 → 歴史 → 公民）----
     'social_es4_todofuken',
@@ -302,6 +302,13 @@ function grade_keys(string $grade, array $gradeTabs): string
     return implode(' ', array_filter($gradeTabs, function (string $g) use ($school): bool {
         return mb_substr($g, 0, 1) === $school;
     }));
+}
+
+// バッジに出す文字。小1〜小6 がぜんぶそろっているツールは「小1・小2・…」と並べず「全小学生」にする
+// （並び順・学年タブは元の $grade のまま＝どの学年のタブにも出る）
+function grade_label(string $grade): string
+{
+    return $grade === '小1・小2・小3・小4・小5・小6' ? '全小学生' : $grade;
 }
 
 function h(?string $s): string
@@ -578,7 +585,7 @@ function subject_color(array $subjects, string $folder): string
       <a class="card<?= $isExt ? ' external' : '' ?>" href="<?= h($t['href']) ?>"
          <?php if ($isExt): ?>target="_blank" rel="noopener"<?php else: ?>style="border-left-color:<?= h($color) ?>"<?php endif; ?>
          data-search="<?= h($search) ?>" data-grades="<?= h(grade_keys($t['grade'], $gradeTabs)) ?>">
-        <span class="badge grade"><?= h($t['grade']) ?></span>
+        <span class="badge grade"><?= h(grade_label($t['grade'])) ?></span>
         <div class="txt">
           <h3><?= h($t['title']) ?></h3>
           <?php if (($t['note'] ?? '') !== ''): ?><p class="note">※ <?= h($t['note']) ?></p><?php endif; ?>
